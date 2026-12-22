@@ -41,7 +41,7 @@ UPP = 8              # world units per pixel at the deepest zoom
 FULL = GRID_UNITS // UPP  # 6400 px
 MAX_ZOOM = 5
 TILE_PX = 256
-MAP_VERSION = 4
+MAP_VERSION = 5
 STYLES = ("game", "relief", "abyss")
 ABYSS_Y = 1500.0     # points above this height are in the Abyss (the sky realm)
 
@@ -53,6 +53,27 @@ BMP_W = 3488
 BMP_UPP = 10.0
 BMP_X0 = -23579.0
 BMP_Z0 = 16410.0
+
+# The land texture stores the Great Ocean (the DLC sea) enlarged: a world point inside that sector
+# of the region bitmap is drawn in the texture at world * SEA_S + SEA_B. Fitted on the game's own
+# data (the centres of the sea's island regions against the islands in the texture, and the DLC
+# points against those islands); the enlarged sector's coast then meets the mainland coast.
+# The map is drawn in world space, like the game's: the sea is sampled back from the texture.
+SEA_S = (1.6715157, 1.6707586)
+SEA_B = (ORIGIN_X * (1 - SEA_S[0]) + 32 * -364.65606, ORIGIN_Z * (1 - SEA_S[1]) - 32 * -401.24493)
+SEA_REGION = 4     # low byte of the bitmap value: the Great Ocean (region 9's bitmap id)
+
+
+def _sea_sector(bmp: np.ndarray) -> np.ndarray:
+    return (bmp >= 256) & ((bmp & 0xFF) == SEA_REGION)
+
+
+def sea_to_map(x, z):
+    return x * SEA_S[0] + SEA_B[0], z * SEA_S[1] + SEA_B[1]
+
+
+def sea_to_world(x, z):
+    return (x - SEA_B[0]) / SEA_S[0], (z - SEA_B[1]) / SEA_S[1]
 
 
 def projection() -> dict:
@@ -182,18 +203,27 @@ def _bitmap_ids(fs: GameFS) -> dict[int, int]:
     return out
 
 
-def _resample_bitmap(bmp: np.ndarray, px: int):
-    """The region bitmap resampled (nearest) onto the full grid at `px` pixels, plus its coverage."""
+def _resample_bitmap(bmp: np.ndarray, px: int, sea_in_texture: bool = False):
+    """The region bitmap resampled (nearest) onto the full grid at `px` pixels, plus its coverage.
+    With sea_in_texture, the Great Ocean sector is placed where the land texture draws it."""
     step = GRID_UNITS / px
     wx = ORIGIN_X + (np.arange(px) + 0.5) * step
     wz = ORIGIN_Z - (np.arange(px) + 0.5) * step
+    if sea_in_texture:
+        wx, wz = sea_to_world(wx, wz)
+    return _resample_at(bmp, wx, wz)
+
+
+def _resample_at(bmp: np.ndarray, wx: np.ndarray, wz: np.ndarray):
+    """Nearest bitmap values at the world columns `wx` and rows `wz`."""
+    px = len(wx)
     bi = np.floor((wx - BMP_X0) / BMP_UPP).astype(np.int64)
     bj = np.floor((BMP_Z0 - wz) / BMP_UPP).astype(np.int64)
     okx = (bi >= 0) & (bi < BMP_W)
     okz = (bj >= 0) & (bj < BMP_W)
-    out = np.zeros((px, px), bmp.dtype)
+    out = np.zeros((len(wz), px), bmp.dtype)
     out[np.ix_(np.nonzero(okz)[0], np.nonzero(okx)[0])] = bmp[np.ix_(bj[okz], bi[okx])]
-    inside = np.zeros((px, px), bool)
+    inside = np.zeros((len(wz), px), bool)
     inside[np.ix_(okz, okx)] = True
     return out, inside
 
@@ -213,6 +243,10 @@ class _Regions:
         for b, k in ids.items():
             if b < n and k in self.regs:
                 self.key[b] = k
+        sea = ids.get(SEA_REGION)
+        if sea in self.regs:  # the sea's sub-areas are (area << 8) | 4: all of them are the Great Ocean
+            v = np.arange(n)
+            self.key[_sea_sector(v) & (self.key == 0)] = sea
         self.ok = True
 
     def ancestor(self, rk, level: int):
@@ -245,24 +279,15 @@ class _Regions:
         return lut
 
 
-def _outside_ok(px: int) -> np.ndarray:
-    """Beyond the region bitmap: the open ocean and its islands (east and south) are playable,
-    the mainland strip west of it is not."""
-    step = GRID_UNITS / px
-    wx = ORIGIN_X + (np.arange(px) + 0.5) * step
-    wz = ORIGIN_Z - (np.arange(px) + 0.5) * step
-    return (wx[None, :] > BMP_X0 + BMP_W * BMP_UPP) | (wz[:, None] < BMP_Z0 - BMP_W * BMP_UPP)
-
-
 def _playable(R: _Regions) -> np.ndarray:
     """Soft mask (FULL x FULL, 0..1): 1 where the player can go, 0 on out-of-bounds land."""
-    px = FULL // 4  # 32 units per pixel is plenty for a soft fog edge
+    px = FULL // 2  # 16 units per pixel: a crisp edge, like the game's
     if R.ok:
         ids, inside = _resample_bitmap(R.bmp, px)
-        good = np.where(inside, ~R.offlimits_lut()[ids], _outside_ok(px))
+        good = inside & (ids > 0) & ~R.offlimits_lut()[ids]
     else:
         good = np.ones((px, px), bool)
-    m = Image.fromarray((good * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3))
+    m = Image.fromarray((good * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8))
     return np.asarray(m.resize((FULL, FULL), Image.BILINEAR), np.float32) / 255.0
 
 
@@ -399,6 +424,8 @@ def _regions(R: _Regions, catalog: dict | None, land: np.ndarray, out_dir: Path)
     e6 = edges(np.where(ok, grid, 0))
     e5 = edges(np.where(ok, state, 0))
     e4 = edges(np.where(ok, lv4, 0))
+    sea_ids = np.where(_sea_sector(ids), ids, 0)
+    es = edges(np.where(small_land, 0, sea_ids))  # the sea's areas, outlined like the game does
 
     def soft(m, r, w=1):
         im = Image.fromarray((m * 255).astype(np.uint8))
@@ -406,12 +433,42 @@ def _regions(R: _Regions, catalog: dict | None, land: np.ndarray, out_dir: Path)
             im = im.filter(ImageFilter.MaxFilter(w))
         return np.asarray(im.filter(ImageFilter.GaussianBlur(r)), np.float32)
 
-    alpha = np.maximum(np.maximum(soft(e6, 0.7) * 0.5, soft(e5, 0.8) * 0.9), soft(e4, 0.9, 3) * 1.0)
+    alpha = np.maximum(np.maximum(soft(e6, 0.7) * 0.45, soft(e5, 0.8) * 0.8), soft(e4, 0.9, 3) * 1.0)
+    alpha = np.maximum(alpha, soft(es, 0.8) * 0.9)
     rgba = np.zeros(alpha.shape + (4,), np.uint8)
-    rgba[..., :3] = (96, 32, 24)
+    rgba[..., :3] = (156, 138, 104)  # the game's thin tan borders
     rgba[..., 3] = alpha.clip(0, 235).astype(np.uint8)
     Image.fromarray(rgba, "RGBA").save(out_dir / "borders.png", optimize=True)
     return {"px": REG_PX, "subs": subs, "big": big}
+
+
+# ---------------------------------------------------------------- the Great Ocean
+
+def _sea_masks(R: _Regions):
+    """At full size: W, the sector where it really is (the map draws it there), and E, where the
+    land texture draws it enlarged (whatever the texture holds there is replaced)."""
+    if R.bmp is None:
+        return None, None
+    px = FULL // 2
+    w, _ = _resample_bitmap(R.bmp, px)
+    e, _ = _resample_bitmap(R.bmp, px, sea_in_texture=True)
+
+    def up(m):
+        return np.asarray(Image.fromarray(m.astype(np.uint8) * 255).resize((FULL, FULL), Image.NEAREST)) > 0
+    return up(_sea_sector(w)), up(_sea_sector(e))
+
+
+def _sea_fix(a: np.ndarray, W, E, fill: int = 0) -> np.ndarray:
+    """A texture layer with its enlarged sea moved back to world scale."""
+    if W is None:
+        return a
+    # full-size pixel (u, v) of the world shows texture pixel (sx * u + cu, sy * v + cv)
+    cu = (SEA_S[0] * ORIGIN_X + SEA_B[0] - ORIGIN_X) / UPP
+    cv = (ORIGIN_Z - SEA_S[1] * ORIGIN_Z - SEA_B[1]) / UPP
+    warped = np.asarray(Image.fromarray(a).transform((FULL, FULL), Image.AFFINE,
+                                                     (SEA_S[0], 0, cu, 0, SEA_S[1], cv),
+                                                     resample=Image.BILINEAR))
+    return np.where(W, warped, np.where(E, np.uint8(fill), a))
 
 
 # ---------------------------------------------------------------- tiles
@@ -450,35 +507,30 @@ def _f(a):
     return a.astype(np.float32)
 
 
-def _game(landa, elev, shade, coast_ink, ripple, roads, mnt, cont, play, paper, seapat, cloud):
-    """The game's chart: parchment land with contours, a washed sea with its wave pattern, ink coasts."""
-    pap = _f(paper).mean(axis=2, keepdims=True) / 255.0
-    grain = 0.62 + 0.38 * pap / max(float(pap.mean()), 1e-3)
+# colours measured on the game's own world map
+G_LAND = np.array([204, 203, 199], np.float32)      # playable land
+G_WATER = np.array([63, 105, 119], np.float32)      # playable sea, lakes and rivers
+G_OFF_LAND = np.array([173, 174, 169], np.float32)  # land out of bounds
+G_OFF_WATER = np.array([147, 156, 155], np.float32)  # water out of bounds
+G_DETAIL = np.array([150, 150, 144], np.float32)    # mountains, roads
+
+
+def _game(landa, shade, roads, mnt, play, paper):
+    """The game's world map: flat pale land, a deep teal sea, grey beyond the playable world."""
+    grain = _f(paper).mean(axis=2, keepdims=True)
+    grain = 0.975 + 0.05 * grain / max(float(grain.mean()), 1e-3) - 0.05
     L = landa[..., None]
-    e3 = elev[..., None]
+    p = play[..., None]
     sh = shade[..., None]
-    low = np.array([206, 186, 142], np.float32)
-    high = np.array([234, 222, 190], np.float32)
-    ground = (low * (1 - e3) + high * e3) * grain * (0.74 + 0.48 * sh)
-    m = (mnt * 0.16)[..., None]
-    ground = ground * (1 - m) + np.array([150, 120, 88], np.float32) * m
-    if cont is not None:
-        ci = (cont * (0.28 + 0.27 * elev))[..., None]
-        ground = ground * (1 - ci) + np.array([128, 94, 62], np.float32) * ci
-    r = (roads * 0.5)[..., None]
-    ground = ground * (1 - r) + np.array([128, 82, 52], np.float32) * r
-    wave = 1 - _f(seapat)[..., None] / 255.0
-    sea = np.array([148, 164, 158], np.float32) * grain
-    sea = sea * (1 - 0.34 * wave) + np.array([94, 114, 114], np.float32) * 0.34 * wave
-    rp = ripple[..., None]
-    sea = sea * (1 - 0.35 * rp) + np.array([86, 102, 100], np.float32) * 0.35 * rp
-    img = sea * (1 - L) + ground * L
-    ink = (coast_ink * 0.85)[..., None]
-    img = img * (1 - ink) + np.array([70, 52, 38], np.float32) * ink
-    fog = ((1 - play) * landa)[..., None]
-    cl = _f(cloud)[..., None] / 255.0
-    fogc = np.array([206, 202, 192], np.float32) * (0.8 + 0.2 * cl)
-    return img * (1 - 0.8 * fog) + fogc * 0.8 * fog
+    land = G_LAND * (0.955 + 0.07 * sh)
+    m = (mnt * 0.10)[..., None]
+    land = land * (1 - m) + G_DETAIL * m
+    r = (roads * 0.22)[..., None]
+    land = land * (1 - r) + G_DETAIL * r
+    off_land = G_OFF_LAND * (0.975 + 0.04 * sh)
+    ground = land * p + off_land * (1 - p)
+    water = G_WATER * p + G_OFF_WATER * (1 - p)
+    return (water * (1 - L) + ground * L) * grain
 
 
 def _relief(landa, elev, shade, coast_ink, roads, cont, play):
@@ -497,21 +549,54 @@ def _relief(landa, elev, shade, coast_ink, roads, cont, play):
     return img * (1 - ink) + np.array([16, 22, 26], np.float32) * ink
 
 
-def _abyss(landa, coast_ink, hexa, aroad, cloud):
-    """The Abyss: hex tiles floating over a dark void, its paths glowing, Pywel faint far below."""
-    h = _f(hexa) / 255.0
-    cell = np.clip((h - 0.35) / 0.4, 0, 1)[..., None]
-    rim = np.exp(-((h - 0.30) / 0.07) ** 2)[..., None]
+A_PAPER = np.array([175, 176, 172], np.float32)
+A_WATER = np.array([141, 152, 155], np.float32)
+A_LAND = np.array([196, 199, 198], np.float32)
+A_SEA = np.array([160, 172, 178], np.float32)
+A_HEX = np.array([226, 232, 235], np.float32)
+A_ROAD = np.array([240, 244, 246], np.float32)
+
+
+def _abyss(landa, shade, field, clear, hexa, aroad, cloud, paper):
+    """The Abyss map: Pywel in grey paper below; over it a pale mist of hex cells, cleared where the
+    Abyss is (the hex texture leaves those cells out), with the Abyss paths drawn on top."""
+    grain = _f(paper).mean(axis=2, keepdims=True)
+    grain = 0.975 + 0.05 * grain / max(float(grain.mean()), 1e-3) - 0.05
+    L = landa[..., None]
+    F = field[..., None]
+    C = clear[..., None]
+    sh = shade[..., None]
+    below = A_WATER * (1 - L) + A_PAPER * (0.98 + 0.03 * sh) * L
+    lit = A_SEA * (1 - L) + A_LAND * (0.97 + 0.05 * sh) * L
+    img = below * (1 - F) + lit * F
+    h = _f(hexa)[..., None] / 255.0
     cl = _f(cloud)[..., None] / 255.0
-    void = np.array([14, 12, 30], np.float32) * (0.85 + 0.3 * cl)
-    tile = np.array([46, 38, 92], np.float32) * (0.85 + 0.25 * cl)
-    img = void * (1 - cell) + tile * cell
-    img = img * (1 - 0.6 * rim) + np.array([126, 104, 220], np.float32) * 0.6 * rim
-    img = img + (landa[..., None] * 10 + coast_ink[..., None] * 40) * np.array([0.6, 0.6, 1.0], np.float32)
-    r = _smooth(aroad, 90, 140)[..., None]
-    glow = _smooth(aroad, 40, 140)[..., None]
-    img = img + np.array([40, 110, 130], np.float32) * 0.5 * glow
-    return img * (1 - r) + np.array([150, 236, 240], np.float32) * r
+    mist = F * (1 - C) * (0.30 + 0.25 * cl)  # unexplored cells: milky
+    img = img * (1 - mist * h) + np.array([236, 240, 242], np.float32) * mist * h
+    rim = F * (1 - C) * np.exp(-((h - 0.45) / 0.18) ** 2) * 0.35  # the cell outlines
+    img = img * (1 - rim) + A_HEX * rim
+    glow = F * (1 - F) * 4 * 0.35 * (0.6 + 0.4 * cl)  # the misty rim of the field
+    img = img * (1 - glow) + np.array([240, 243, 244], np.float32) * glow
+    r = (_smooth(aroad, 110, 140) * 0.9)[..., None]
+    edge = np.clip((_smooth(aroad, 88, 112) - _smooth(aroad, 110, 140)) * 0.35, 0, 1)[..., None]
+    img = img * (1 - edge) + np.array([118, 126, 130], np.float32) * edge
+    return (img * (1 - r) + A_ROAD * r) * grain
+
+
+def _abyss_field(hexa: np.ndarray, play: np.ndarray, landa: np.ndarray):
+    """`clear`: where the hex texture leaves its cells out (the Abyss itself); `field`: the misty
+    area around it and over the playable world, where the cells are drawn."""
+    n = FULL // 8
+    small = np.asarray(Image.fromarray(hexa).resize((n, n), Image.BOX), np.float32)
+    nohex = small < 40  # the gaps between cells are thin: only real holes average this dark
+    rows = np.nonzero((small > 40).mean(axis=1) > 0.02)[0]  # the texture stops short of the bottom
+    if len(rows):
+        nohex[rows.max() + 1:] = False
+    clear = Image.fromarray(nohex.astype(np.uint8) * 255).filter(ImageFilter.GaussianBlur(1.2))
+    pl = np.asarray(Image.fromarray((play * landa * 255).astype(np.uint8)).resize((n, n), Image.BILINEAR)) > 128
+    f = Image.fromarray(((nohex | pl) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.GaussianBlur(14))
+    up = lambda im: np.asarray(im.resize((FULL, FULL), Image.BILINEAR), np.float32) / 255.0
+    return np.clip(up(f) * 1.6, 0, 1), up(clear)
 
 
 def render(game_dir: Path, out_dir: Path, log=print, progress=None, catalog: dict | None = None) -> dict:
@@ -544,12 +629,9 @@ def render(game_dir: Path, out_dir: Path, log=print, progress=None, catalog: dic
         height[CORE_OFF:CORE_OFF + n, CORE_OFF:CORE_OFF + n] = hm
         del hm
     paper = _pattern(fs, "ui/texture/cd_worldmap_paper_pattern.dds", 1024, gray=False)
-    seapat = _pattern(fs, "ui/texture/cd_worldmap_sea_pattern.dds", 640)
     cloud = _pattern(fs, "ui/texture/cd_worldmap_cloud_pattern.dds", 1536)
     if paper is None:
         paper = np.full((FULL, FULL, 3), (222, 206, 170), np.uint8)
-    if seapat is None:
-        seapat = np.full((FULL, FULL), 255, np.uint8)
     if cloud is None:
         cloud = np.full((FULL, FULL), 230, np.uint8)
     step(0.12)
@@ -557,6 +639,12 @@ def render(game_dir: Path, out_dir: Path, log=print, progress=None, catalog: dic
     log("Mapa: regiões do jogo…")
     R = _Regions(fs, catalog)
     play = _playable(R)
+    W, E = _sea_masks(R)
+    land = _sea_fix(land, W, E)
+    mountain = _sea_fix(mountain, W, E)
+    road = _sea_fix(road, W, E)
+    wagon = _sea_fix(wagon, W, E)
+    del W, E
     step(0.18)
 
     landa = _smooth(land, 118, 138)
@@ -568,7 +656,6 @@ def render(game_dir: Path, out_dir: Path, log=print, progress=None, catalog: dic
     del height
     lf = land.astype(np.float32)
     coast_ink = np.exp(-((lf - 128.0) / 5.0) ** 2)
-    ripple = 0.55 * np.exp(-((lf - 104.0) / 3.2) ** 2) + 0.35 * np.exp(-((lf - 84.0) / 3.2) ** 2)
     del lf
     roads = np.maximum(_smooth(road, 108, 124) * 0.8, _smooth(wagon, 104, 122)) * play
     del road, wagon
@@ -579,31 +666,33 @@ def render(game_dir: Path, out_dir: Path, log=print, progress=None, catalog: dic
     step(0.24)
 
     log("Mapa: estilo do jogo…")
-    img = _compose(_game, landa, elev, shade, coast_ink, ripple, roads, mnt, cont, play, paper, seapat, cloud)
+    img = _compose(_game, landa, shade, roads, mnt, play, paper)
     _tiles(img, out_dir / "game", progress, 0.26, 0.52)
     Image.fromarray(img).resize((1600, 1600), Image.LANCZOS).save(out_dir / "overview.jpg", quality=85)
-    del img, paper, seapat, ripple
+    del img
 
     log("Mapa: estilo relevo…")
     img = _compose(_relief, landa, elev, shade, coast_ink, roads, cont, play)
     _tiles(img, out_dir / "relief", progress, 0.52, 0.74)
-    del img, elev, shade, roads, cont, mnt
+    shade2 = shade
+    del img, elev, roads, cont, mnt
 
     log("Mapa: Abismo…")
     hexa = _layer(fs, "abyss_hex", tp)
     aroad = _layer(fs, "abyss_road", tp)
-    img = _compose(_abyss, landa, coast_ink, hexa, aroad, cloud)
+    field, clear = _abyss_field(hexa, play, landa)
+    img = _compose(_abyss, landa, shade2, field, clear, hexa, aroad, cloud, paper)
     _tiles(img, out_dir / "abyss", progress, 0.74, 0.94)
-    del img, hexa, aroad, cloud, coast_ink
+    del img, hexa, aroad, cloud, coast_ink, field, clear, shade2, paper
 
-    Image.new("RGB", (TILE_PX, TILE_PX), (148, 164, 158)).save(out_dir / "sea.jpg", quality=90)
+    Image.new("RGB", (TILE_PX, TILE_PX), tuple(int(v) for v in G_OFF_WATER)).save(out_dir / "sea.jpg", quality=90)
     log("Mapa: fronteiras e nomes das regiões…")
     regions = _regions(R, catalog, land, out_dir)
     step(0.99)
 
     meta = projection()
     # zoom/pan limit: the playable land (plus a margin), never the empty ocean edge
-    small = np.asarray(Image.fromarray((landa * play * 255).astype(np.uint8)).resize((800, 800), Image.BILINEAR)) > 100
+    small = np.asarray(Image.fromarray((play * 255).astype(np.uint8)).resize((800, 800), Image.BILINEAR)) > 100
     ys, xs = np.nonzero(small)
     if len(xs):
         u = GRID_UNITS / 800

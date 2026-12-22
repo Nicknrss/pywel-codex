@@ -22,13 +22,14 @@ Mapa ao vivo que segue o seu personagem, a missão que você está fazendo com o
 |---|---|
 | **Lê o save sozinho** | Acha o save mais recente e relê a cada salvamento do jogo. Nada de marcar item por item. |
 | **Missão acompanhada** | A missão que você segue no jogo aparece no topo. Quando você troca de missão, o guia dela abre sozinho, com a etapa atual destacada e um mapa de onde ir. |
-| **Mapa do jogo** | Desenhado no seu PC com os mesmos ingredientes do mapa do jogo: pergaminho, curvas de nível, costa em tinta, mar com ondas, névoa sobre o que fica fora dos limites e as **fronteiras oficiais** de reinos, estados e territórios. As ilhas da expansão aparecem inteiras. Mais de 30 categorias com ícones próprios, filtros *Tudo / Faltam / Feitos*, e o seu personagem sempre por cima dos ícones. |
-| **Abismo** | A camada das áreas superiores, na grade hexagonal do jogo, com as Ilhas do Abismo. O mapa troca sozinho quando você sobe ao Abismo e quando volta. |
+| **Mapa do jogo** | Igual ao mapa do jogo: terra clara, rios e lagos azuis, o mar em azul-petróleo, o cinza do que fica fora dos limites e os contornos finos dos reinos, territórios e das áreas do mar. É desenhado no seu PC com as próprias texturas e o bitmap de regiões do jogo. As ilhas da expansão aparecem onde o jogo as desenha, cada uma com os seus pontos. Mais de 30 categorias com ícones próprios, filtros *Tudo / Faltam / Feitos*, e o seu personagem sempre por cima dos ícones. |
+| **Abismo** | A camada das áreas superiores como no jogo: a névoa clara com a grade de hexágonos, as trilhas do Abismo e as Ilhas do Abismo. O mapa troca sozinho quando você sobe ao Abismo e quando volta. |
 | **Sugestões pela missão** | Se a missão acompanhada é de procurados, tesouros, ruínas, labirintos…, o mapa e o overlay mostram primeiro os mais próximos dessa categoria, com seta de direção e distância. |
 | **Guia 100%** | Roteiro, história, facções (ex.: *Jubas Cinzentas → Reunindo-se com companheiros 7/8*), desafios, exploração e diário. Em cada um, o que falta e onde fica. |
 | **Conquistas** | As 41 da Steam, separadas em *Em progresso*, *Faltam fazer* e *Concluídas*, com o ícone, o que fazer, o progresso medido pelo save e avisos de perdíveis. |
 | **Início** | Progresso 100%, últimas conquistas com data e hora, tempo de jogo total e última sessão, além do último save. |
 | **10 temas** | Grafite, Ouro de Pywel, Floresta de Hernand, Deserto Escarlate e Grande Oceano, cada um em escuro e claro (ou acompanhando o sistema). |
+| **PlayStation e Xbox** | Sem save no PC? O app faz um questionário rápido (capítulo da história, facções, desafios e troféus) e o guia 100% já mostra só o que falta. Depois é só tocar no círculo de cada missão, nos pontos do mapa e nas conquistas para marcar, também pelo celular. |
 | **Celular e overlay** | Abra no celular pela rede local com um QR code. O overlay compacto fica por cima do jogo, segue o personagem, nunca deixa o mapa encolher demais e você escolhe o que ele exibe. |
 | **Atualiza sozinho** | A cada abertura o app procura uma versão nova no GitHub e instala sozinho. |
 
@@ -37,11 +38,15 @@ Mapa ao vivo que segue o seu personagem, a missão que você está fazendo com o
 <table>
 <tr>
 <td width="50%"><img src="docs/screenshots/inicio.png" alt="Início"><br><sub><b>Início</b>: sua jornada, a missão acompanhada, o progresso por área e o que está perto.</sub></td>
-<td width="50%"><img src="docs/screenshots/mapa.png" alt="Mapa"><br><sub><b>Mapa do jogo</b>: pergaminho com relevo, fronteiras oficiais, o que falta e o seu personagem ao vivo.</sub></td>
+<td width="50%"><img src="docs/screenshots/mapa.png" alt="Mapa"><br><sub><b>Mapa do jogo</b>: o visual do mapa do jogo, as fronteiras oficiais, o que falta e o seu personagem ao vivo.</sub></td>
 </tr>
 <tr>
-<td><img src="docs/screenshots/mapa-abismo.png" alt="Abismo"><br><sub><b>Abismo</b>: as áreas superiores, com as Ilhas do Abismo.</sub></td>
+<td><img src="docs/screenshots/mapa-abismo.png" alt="Abismo"><br><sub><b>Abismo</b>: a névoa com hexágonos, as trilhas e as Ilhas do Abismo.</sub></td>
 <td><img src="docs/screenshots/overlay.png" alt="Overlay" width="300"><br><sub><b>Overlay</b>: a missão acompanhada e, por ela ser de procurados, os procurados mais perto.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/mapa-ilhas.png" alt="Ilhas da expansão"><br><sub><b>Grande Oceano</b>: as ilhas da expansão, cada uma com os seus pontos no lugar certo.</sub></td>
+<td><img src="docs/screenshots/questionario.png" alt="Questionário"><br><sub><b>PlayStation e Xbox</b>: um questionário rápido monta o seu progresso sem save.</sub></td>
 </tr>
 <tr>
 <td><img src="docs/screenshots/missao-acompanhada.png" alt="Missão"><br><sub><b>Missão acompanhada</b>: passo a passo, com as etapas feitas marcadas pelo save.</sub></td>
@@ -104,7 +109,7 @@ Em **Ajustes → Abrir no celular**, ligue *Acesso pela rede local* e leia o QR 
 
 **Algo não foi marcado como feito.** Algumas categorias (baús, Ruínas do Abismo, Artefatos Selados) o jogo não registra no save. Para elas o app mostra a lista de locais, sem marcar como feitos.
 
-**Funciona para quem joga no PlayStation ou no Xbox?** Ainda não. O mapa, as missões e o progresso vêm dos arquivos e do save da versão de PC, e os consoles não deixam um app de fora ler o save.
+**Funciona para quem joga no PlayStation ou no Xbox?** Sim, com marcação manual. Os consoles não deixam um app de fora ler o save, então quando o app não acha um save no PC ele faz um questionário rápido: em que capítulo você está (ou se já terminou a história), quais facções e desafios já fechou e quais troféus já tem. A partir daí o guia 100% mostra só o que falta, e você marca o resto tocando nas missões, nos pontos do mapa e nas conquistas. Também dá para abrir pelo celular na mesma rede e marcar de lá. O app ainda precisa rodar num PC com o jogo instalado, porque o mapa e as missões vêm dos arquivos do jogo. Para trocar entre save e marcação manual, vá em **Ajustes → PlayStation e Xbox**.
 
 **Mudei de idioma no jogo.** Troque em **Ajustes → Idioma**. O app relê os textos no idioma novo (são 15 idiomas).
 
@@ -119,7 +124,8 @@ Em **Ajustes → Abrir no celular**, ligue *Acesso pela rede local* e leia o QR 
 | Progresso do jogador | `pywel_codex/save/progress.py` |
 | Regras de 100% e conquistas | `pywel_codex/compute.py` |
 | Conquistas e estado da Steam | `pywel_codex/steam.py` |
-| Mapa (camadas SDF, curvas de nível, padrões e bitmap de regiões do jogo → blocos) | `pywel_codex/mapgen.py` |
+| Mapa (camadas SDF, bitmap de regiões e a correção do Grande Oceano, que a textura guarda ampliado) | `pywel_codex/mapgen.py` |
+| Marcação manual (questionário, PlayStation e Xbox) | `pywel_codex/manual.py`, `pywel_codex/web/manual.js` |
 | Servidor local + eventos ao vivo | `pywel_codex/server.py` |
 | Atualizações (GitHub Releases) | `pywel_codex/updater.py` |
 | Instalador do Windows | `installer/`, `pywel_codex/winsetup.py` |

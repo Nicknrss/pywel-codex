@@ -163,7 +163,7 @@ function mapItems() {
       const doneSet = new Set(pd[src] || []);
       (cat.points?.[src] || []).forEach((p, i) => {
         const m = p.mission && mission(p.mission);
-        out.push({ cat: c.id, pos: p.pos, title: p.title || catLabel(c), sub: p.title ? catLabel(c) : '', desc: m?.desc || '', quest: p.quest, mission: p.mission, done: doneSet.has(i), trackable: !!p.mission || (pd[src] != null) });
+        out.push({ cat: c.id, pos: p.pos, title: p.title || catLabel(c), sub: p.title ? catLabel(c) : '', desc: m?.desc || '', quest: p.quest, mission: p.mission, done: doneSet.has(i), trackable: !!p.mission || (pd[src] != null) || isManual(), src, idx: i });
       });
     }
   }
@@ -174,6 +174,15 @@ function mapItems() {
   }
   return out;
 }
+
+/* Tiles drawn 1px larger so neighbours overlap: no hairline seams at fractional zoom. */
+const SeamlessTiles = L.TileLayer.extend({
+  _initTile(tile) {
+    L.TileLayer.prototype._initTile.call(this, tile);
+    const s = this.getTileSize();
+    tile.style.width = (s.x + 1) + 'px'; tile.style.height = (s.y + 1) + 'px';
+  },
+});
 
 /* ---------- regions (from map.json + regions.png) ---------- */
 const REG = { img: null, w: 0, subs: {}, masks: {} };
@@ -356,6 +365,7 @@ const MarkerCanvas = L.Layer.extend({
   },
   drawRegions(g, z, size) {
     const map = this._map, R = S.mapMeta.regions, boxes = [];
+    const game = map._style === 'game';  // the game's map: spaced grey capitals, no outline
     const put = (txt, at, font, color, spacing, alpha) => {
       const p = map.latLngToContainerPoint([at[1], at[0]]);
       if (p.x < -200 || p.y < -50 || p.x > size.x + 200 || p.y > size.y + 50) return;
@@ -365,14 +375,16 @@ const MarkerCanvas = L.Layer.extend({
       if (boxes.some(b => b[0] < box[0] + box[2] && box[0] < b[0] + b[2] && b[1] < box[1] + box[3] && box[1] < b[1] + b[3])) return;
       boxes.push(box);
       g.globalAlpha = alpha; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.lineWidth = 4.5; g.lineJoin = 'round'; g.strokeStyle = 'rgba(20,14,8,.9)'; g.strokeText(txt, p.x, p.y);
+      if (game) { g.lineWidth = 3; g.lineJoin = 'round'; g.strokeStyle = 'rgba(214,213,208,.55)'; g.strokeText(txt, p.x, p.y); }
+      else { g.lineWidth = 4.5; g.lineJoin = 'round'; g.strokeStyle = 'rgba(20,14,8,.9)'; g.strokeText(txt, p.x, p.y); }
       g.fillStyle = color; g.fillText(txt, p.x, p.y);
       g.globalAlpha = 1; g.letterSpacing = '0px';
     };
     const serif = '"Cinzel","Trajan Pro","Palatino Linotype","Book Antiqua",Georgia,serif';
-    if (z < 3.2) for (const b of R.big.filter(b => b.level === 4)) put(b.title.toUpperCase(), b.at, `700 ${z < 2 ? 15 : 18}px ${serif}`, '#f4dc9c', 3, 1);
-    if (z >= 2.4 && z < 4) for (const b of R.big.filter(b => b.level === 5)) put(b.title, b.at, `600 14px ${serif}`, '#efe3c6', 1, z < 2.8 ? .75 : 1);
-    if (z >= 3.4 && z < 5.3) for (const s of R.subs) put(s.title, s.at, `600 ${z < 4.2 ? 12 : 13.5}px ${serif}`, '#f2ead6', .6, .95);
+    const ink = game ? ['#6f6e67', '#6f6e67', '#5d5c56'] : ['#f4dc9c', '#efe3c6', '#f2ead6'];
+    if (z < 3.2) for (const b of R.big.filter(b => b.level === 4)) put(b.title.toUpperCase(), b.at, `${game ? 500 : 700} ${z < 2 ? 15 : 18}px ${serif}`, ink[0], game ? 7 : 3, game ? .9 : 1);
+    if (z >= 2.4 && z < 4) for (const b of R.big.filter(b => b.level === 5)) put(game ? b.title.toUpperCase() : b.title, b.at, `600 ${game ? 12 : 14}px ${serif}`, ink[1], game ? 3 : 1, z < 2.8 ? .75 : 1);
+    if (z >= 3.4 && z < 5.3) for (const s of R.subs) put(s.title, s.at, `600 ${z < 4.2 ? 12 : 13.5}px ${serif}`, ink[2], .6, .95);
     this._regionBoxes = boxes;
   },
   drawNames(g, drawn, z, size, pp) {
@@ -430,7 +442,7 @@ function makeMap(el, opts = {}) {
     dragging: !opts.mini, scrollWheelZoom: !opts.mini, doubleClickZoom: !opts.mini, touchZoom: !opts.mini, boxZoom: false, keyboard: !opts.mini });
   const style = opts.style || mapPrefs().style;
   map._style = style;
-  map._tiles = L.tileLayer(`/map/${style}/{z}/{x}_{y}.jpg?v=${P.version}`, { tileSize: P.tile, maxNativeZoom: P.maxZoom, maxZoom: P.maxZoom + 2.5, bounds: P.bounds, noWrap: true, keepBuffer: 3, updateWhenZooming: false }).addTo(map);
+  map._tiles = new SeamlessTiles(`/map/${style}/{z}/{x}_{y}.jpg?v=${P.version}`, { className: 'map-tiles', tileSize: P.tile, maxNativeZoom: P.maxZoom, maxZoom: P.maxZoom + 2.5, bounds: P.bounds, noWrap: true, keepBuffer: 3, updateWhenZooming: false }).addTo(map);
   map._borders = L.imageOverlay('/map/borders.png?v=' + P.version, P.bounds, { opacity: 0.85, interactive: false, className: 'map-borders' });
   map._wantBorders = !opts.mini && !opts.noBorders;
   if (map._wantBorders && mapPrefs().regions && style !== 'abyss') map._borders.addTo(map);
@@ -563,6 +575,7 @@ function pageMap(main) {
   if (innerWidth < 900 && S.ui.sideHidden == null) { S.ui.sideHidden = true; $('.map-wrap').classList.add('side-off'); }
   renderMapSide();
   if (S.pendingGoto) { mapGoto(S.pendingGoto); S.pendingGoto = null; }
+  else { const at = new URLSearchParams(location.search).get('at'); if (at) { const [x, z, zz] = at.split(',').map(Number); map.setView([z, x], zz || 5, { animate: false }); } }  // screenshots / shared links
   setTimeout(() => map.invalidateSize(), 60);
 }
 /* jump to the layer (Pywel or the Abyss) a point is on */
@@ -600,7 +613,7 @@ function renderCard() {
     ${desc ? `<p class="mc-desc">${esc(desc).slice(0, 320)}</p>` : ''}
     <div class="mc-meta">${it.done ? `<span class="badge ok">${IC.check}${t(c.group === 'places' ? 'known' : 'st_done')}</span>` : c.group === 'places' ? `<span class="badge">${t('unknown')}</span>` : it.trackable === false ? '' : `<span class="badge warn">${t('remaining_one')}</span>`}
       ${d != null ? `<span class="badge">${IC.compass}${distLabel(d)}</span>` : ''}${reg?.chain?.length > 1 ? `<span class="faint">${esc(reg.chain.slice(1).join(' · '))}</span>` : ''}</div>
-    <div class="mc-actions">${q ? `<button class="btn small primary" data-quest="${q.key}">${IC.quests}${t('open_guide')}</button>` : ''}
+    <div class="mc-actions">${it.mission ? manualQuestBtn(q) : manualPointBtn(it)}${!it.mission && it.cat === 'quests' ? manualQuestBtn(q) : ''}${q ? `<button class="btn small primary" data-quest="${q.key}">${IC.quests}${t('open_guide')}</button>` : ''}
       <button class="btn small" id="cardCenter">${IC.target}${t('center')}</button></div>`;
   $('#cardClose').onclick = () => { S.mapSel = null; renderCard(); S.mapLayer?.schedule(); };
   $('#cardCenter').onclick = () => S.map.setView([it.pos[2], it.pos[0]], Math.max(S.map.getZoom(), 5));

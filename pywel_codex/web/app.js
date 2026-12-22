@@ -57,7 +57,7 @@ function connect() {
   const es = new EventSource('/api/events');
   es.addEventListener('progress', scheduleView);
   es.addEventListener('status', e => { try { S.status = { ...S.status, job: JSON.parse(e.data).job }; } catch {} renderJob(); if (!S.cat) render(); });
-  es.addEventListener('catalog', async () => { await loadStatus(); await loadCatalog(); await loadView(); render(); });
+  es.addEventListener('catalog', async () => { await loadStatus(); await loadCatalog(); await loadView(); render(); maybeAskManual(); });
   es.addEventListener('map', async () => { await loadStatus(); await loadMapMeta(); destroyMap(); render(); });
   es.addEventListener('update', e => {
     try { S.status.update = JSON.parse(e.data); } catch {}
@@ -73,6 +73,7 @@ function connect() {
 }
 
 async function boot() {
+  if (new URLSearchParams(location.search).has('static')) document.body.classList.add('static');  // screenshots: no entrance animations
   $('#brand').innerHTML = logoSVG('logo') + $('#brand').innerHTML;
   $('#modalClose').onclick = closeModal;
   $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
@@ -92,13 +93,14 @@ async function boot() {
   await Promise.all([loadCatalog(), loadMapMeta()]);
   if (S.cat) await loadView();
   route();
+  maybeAskManual();
   if (new URLSearchParams(location.search).has('static')) return;  // screenshots / printing
   connect();
   setInterval(async () => {
     if (!(S.status?.job?.running || !S.cat || !S.mapMeta)) return;
     try { await loadStatus(); } catch { return; }
     renderJob();
-    if (S.status.catalog && !S.cat) { await loadCatalog(); await loadView(); await loadMapMeta(); render(); }
+    if (S.status.catalog && !S.cat) { await loadCatalog(); await loadView(); await loadMapMeta(); render(); maybeAskManual(); }
     else if (S.status.map && !S.mapMeta) { await loadMapMeta(); render(); }
     else if (!S.cat) render();
   }, 2000);

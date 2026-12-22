@@ -146,3 +146,47 @@ def test_region_bitmap_resample_and_label():
 
 def test_projection_has_abyss_height():
     assert mapgen.projection()["abyssY"] > 1000
+
+
+def test_manual_progress(tmp_path):
+    from pywel_codex.manual import Manual
+    cat = _catalog()
+    cat["chapters"] += [{"key": 1002, "name": "Chapter_2", "title": ""}]
+    model = Model(cat)
+    m = Manual(tmp_path / "manual.json")
+    assert m.progress(model)["quests"] == {}
+    m.update({"enabled": True, "chapter": "Chapter_2", "factions": [], "challenges": [2]})
+    prog = m.progress(model)
+    assert prog["quests"].get(1) == DONE and prog["missions"].get(10) == DONE  # chapter 1 is before chapter 2
+    assert prog["quests"].get(2) == DONE  # the maze challenge
+    m.update({"quests": {"1": False}})
+    assert 1 not in m.progress(model)["quests"]
+    m.update({"quests": {"1": None}})  # clearing a quick mark restores the answer
+    assert m.progress(model)["quests"].get(1) == DONE
+    assert Manual(tmp_path / "manual.json").data["enabled"] is True  # persisted
+    st = m.steam({"items": [{"id": "A", "unlocked": True, "time": 5}, {"id": "B", "unlocked": False}]})
+    assert st["unlocked"] == 0
+    m.update({"achievements": ["B"]})
+    assert [i["unlocked"] for i in m.steam({"items": [{"id": "A"}, {"id": "B"}]})["items"]] == [False, True]
+
+
+def test_great_ocean_sector_and_fix():
+    import numpy as np
+    from pywel_codex import mapgen as M
+    x, z = -3000.0, -9000.0
+    assert np.allclose(M.sea_to_world(*M.sea_to_map(x, z)), (x, z))
+    v = np.array([0, 4, 13, 260, 23044, 13060 + 1], np.uint16)  # only (area << 8) | 4 is the sea
+    assert M._sea_sector(v).tolist() == [False, False, False, True, True, False]
+    # a texture with one "island" pixel where the texture draws a sea point; after the fix it is
+    # found at the point's real (world) place, and the enlarged copy is gone
+    a = np.zeros((M.FULL, M.FULL), np.uint8)
+    tu = int((M.sea_to_map(x, z)[0] - M.ORIGIN_X) / M.UPP)
+    tv = int((M.ORIGIN_Z - M.sea_to_map(x, z)[1]) / M.UPP)
+    a[tv - 2:tv + 3, tu - 2:tu + 3] = 255
+    W = np.zeros_like(a, bool)
+    E = np.zeros_like(a, bool)
+    wu, wv = int((x - M.ORIGIN_X) / M.UPP), int((M.ORIGIN_Z - z) / M.UPP)
+    W[wv - 20:wv + 20, wu - 20:wu + 20] = True
+    E[tv - 30:tv + 30, tu - 30:tu + 30] = True
+    out = M._sea_fix(a, W, E)
+    assert out[wv, wu] > 100 and out[tv, tu] == 0

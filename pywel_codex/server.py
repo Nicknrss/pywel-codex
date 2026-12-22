@@ -16,6 +16,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import __version__, steam
 from .compute import Model
+from .manual import Manual
 from .data.extract import CATALOG_VERSION, Extractor, build_catalog
 from .mapgen import MAP_VERSION, render
 from .save.progress import list_slots, read_progress
@@ -33,6 +34,7 @@ class State:
     def __init__(self, settings: Settings):
         self.s = settings
         self.lock = threading.RLock()
+        self.manual = Manual(app_dir() / "manual.json")
         self.catalog: dict | None = None
         self.catalog_raw: bytes | None = None
         self.model: Model | None = None
@@ -249,6 +251,7 @@ class State:
             "slots": list_slots(Path(self.s.get("saveDir")) if self.s.get("saveDir") else None),
             "settings": self.s.data,
             "saveError": self.progress_error,
+            "manual": self.manual.data,
             "lan": lan_urls(self.lan_httpd.server_address[1]) if self.lan_httpd else [],
             "update": self.updater.state,
             "platform": "windows" if os.name == "nt" else "linux",
@@ -269,6 +272,10 @@ class State:
         st = self.steam_data()
         if not model:
             return {"ready": False, "steam": st}
+        manual = bool(self.manual.data.get("enabled"))
+        if manual:  # PlayStation / Xbox (or no save): the questionnaire and quick marks
+            prog = self.manual.progress(model)
+            st = self.manual.steam(st)
         out = {
             "ready": True,
             "slot": self.progress_slot,
@@ -279,6 +286,7 @@ class State:
             "factions": model.factions(prog),
             "knowledge": model.knowledge_summary(prog),
             "steam": {"available": st["available"], "unlocked": st["unlocked"], "total": st["total"]},
+            "manual": manual,
             "play": self.play_data(),
         }
         if prog:
@@ -291,7 +299,7 @@ class State:
             out["learned"] = prog["knowledge"]
             out["discovered"] = prog["discovered"]
             out["tracked"] = model.tracked(prog)
-            out["pointsDone"] = model.points_done(prog)
+            out["pointsDone"] = self.manual.points_done() if manual else model.points_done(prog)
         return out
 
 
@@ -403,13 +411,19 @@ def make_handler(state: State):
 
         def do_POST(self):
             host = self.client_address[0]
-            if not (host.startswith("127.") or host == "::1"):
-                self._send(403, b"forbidden", "text/plain")
-                return
-            # only this app's own pages may change things: refuse other sites (CSRF) and rebinding hosts
             origin = self.headers.get("Origin")
             hname = (self.headers.get("Host") or "").rsplit(":", 1)[0]
-            if (origin and urlparse(origin).hostname not in ("127.0.0.1", "localhost")) or hname not in ("127.0.0.1", "localhost", "[::1]"):
+            p = urlparse(self.path).path
+            local = host.startswith("127.") or host == "::1"
+            if local:
+                # only this app's own pages may change things: refuse other sites (CSRF) and rebinding hosts
+                ok = (not origin or urlparse(origin).hostname in ("127.0.0.1", "localhost")) and hname in ("127.0.0.1", "localhost", "[::1]")
+            else:
+                # a phone on the local network may mark progress, from this app's own page only:
+                # the Host must be one of this PC's addresses and the Origin that same address
+                mine = {urlparse(u).hostname for u in (lan_urls(state.lan_httpd.server_address[1]) if state.lan_httpd else [])}
+                ok = p == "/api/manual" and bool(origin) and hname in mine and urlparse(origin).hostname == hname
+            if not ok:
                 self._send(403, b"forbidden", "text/plain")
                 return
             n = int(self.headers.get("Content-Length") or 0)
@@ -417,7 +431,10 @@ def make_handler(state: State):
                 body = json.loads(self.rfile.read(n) or b"{}")
             except ValueError:
                 return self._json({"error": "bad json"}, 400)
-            p = urlparse(self.path).path
+            if p == "/api/manual":
+                state.manual.update(body)
+                state.emit("progress", {"manual": True})
+                return self._json(state.status())
             if p == "/api/settings":
                 old_loc = state.s.get("locale")
                 for k, v in body.items():

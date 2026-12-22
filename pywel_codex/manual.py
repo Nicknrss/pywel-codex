@@ -1,0 +1,116 @@
+"""Manual progress, for players the tracker cannot read a save for (PlayStation, Xbox, or a PC
+without the save): a short questionnaire (story chapter, factions, challenges, achievements)
+plus quick marks anywhere in the app. It produces the same progress shape the save reader
+does, so every page works the same way."""
+
+from __future__ import annotations
+
+import json
+import threading
+import time
+from pathlib import Path
+
+from .compute import MAIN_CHAPTERS, Model
+from .save.progress import DONE
+
+EMPTY = {
+    "enabled": False,      # use manual progress instead of the save
+    "asked": False,        # the questionnaire was shown (answered or skipped)
+    "platform": None,      # ps5 | xbox | pc
+    "chapter": None,       # name of the chapter the player is on ("done" = story finished)
+    "factions": [],        # faction keys whose quests are all done
+    "challenges": [],      # challenge quest keys fully done
+    "quests": {},          # quest key -> 1 done / 0 not done (quick marks override the answers)
+    "points": {},          # map category -> point indexes done
+    "achievements": [],    # achievement ids unlocked
+    "updated": 0,
+}
+
+
+class Manual:
+    def __init__(self, path: Path):
+        self.path = path
+        self._lock = threading.Lock()
+        self.data = json.loads(json.dumps(EMPTY))
+        if path.is_file():
+            try:
+                saved = json.loads(path.read_text("utf-8"))
+                if isinstance(saved, dict):
+                    self.data.update({k: v for k, v in saved.items() if k in EMPTY})
+            except (OSError, ValueError):
+                pass
+
+    def update(self, patch: dict) -> dict:
+        """Merge a patch. `quests` / `points` merge key by key; lists and flags replace."""
+        with self._lock:
+            for k, v in (patch or {}).items():
+                if k not in EMPTY or k == "updated":
+                    continue
+                if k == "quests" and isinstance(v, dict):
+                    q = dict(self.data.get("quests") or {})
+                    for qk, on in v.items():
+                        if on is None:
+                            q.pop(str(qk), None)
+                        else:
+                            q[str(qk)] = 1 if on else 0
+                    self.data["quests"] = q
+                elif k == "points" and isinstance(v, dict):
+                    p = dict(self.data.get("points") or {})
+                    for cid, idx in v.items():
+                        p[str(cid)] = sorted({int(i) for i in idx or []})
+                    self.data["points"] = p
+                elif k in ("factions", "challenges"):
+                    self.data[k] = sorted({int(x) for x in v or []})
+                elif k == "achievements":
+                    self.data[k] = sorted({str(x) for x in v or []})
+                elif k in ("enabled", "asked"):
+                    self.data[k] = bool(v)
+                elif k in ("platform", "chapter"):
+                    self.data[k] = str(v) if v else None
+            self.data["updated"] = time.time()
+            tmp = self.path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(self.data, ensure_ascii=False, indent=1), "utf-8")
+            tmp.replace(self.path)
+            return dict(self.data)
+
+    # -- progress ------------------------------------------------------------
+    def progress(self, model: Model) -> dict:
+        """A save-shaped progress dict built from the answers and quick marks."""
+        d = self.data
+        done: set[int] = set()
+        # story: every chapter before the current one (all of them when the story is finished)
+        ch = d.get("chapter")
+        if ch:
+            for name in MAIN_CHAPTERS:
+                if name == ch:
+                    break
+                g = model.group_by_name.get(name)
+                done.update(model.chapter_quests.get(g, []))
+        for f in model.cat.get("factions", []):
+            if f["key"] in set(d.get("factions") or []):
+                done.update(f["quests"])
+        done.update(int(x) for x in d.get("challenges") or [])
+        for qk, on in (d.get("quests") or {}).items():
+            (done.add if on else done.discard)(int(qk))
+        quests, missions = {}, {}
+        for qk in done:
+            q = model.quests.get(qk)
+            if not q:
+                continue
+            quests[qk] = DONE
+            for mk in q["missions"]:
+                missions[mk] = DONE
+                for sk in (model.missions.get(mk) or {}).get("steps") or []:
+                    missions[sk] = DONE
+        return {"manual": True, "quests": quests, "missions": missions, "missionPos": {}, "knowledge": [],
+                "discovered": [], "tracked": None, "player": None, "character": None,
+                "stagesDone": 0, "minigames": {}, "pins": [], "items": [], "mercenaries": []}
+
+    def points_done(self) -> dict:
+        return {k: list(v) for k, v in (self.data.get("points") or {}).items() if v}
+
+    def steam(self, st: dict) -> dict:
+        """Achievements with the manual marks applied (console players have no Steam record)."""
+        on = set(self.data.get("achievements") or [])
+        items = [{**a, "unlocked": a["id"] in on, "time": 0} for a in st.get("items", [])]
+        return {**st, "items": items, "unlocked": sum(i["unlocked"] for i in items), "manual": True}
