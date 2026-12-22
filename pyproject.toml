@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pywel-codex"
-version = "0.1.0"
+version = "0.2.0"
 description = "Companion 100% para Crimson Desert: lê o seu save, mapa ao vivo, guia de missões, coletáveis e conquistas."
 readme = "README.md"
 license = { text = "MIT" }
@@ -27,7 +27,7 @@ packages = ["pywel_codex", "pywel_codex.gamefs", "pywel_codex.save", "pywel_code
 include-package-data = true
 
 [tool.setuptools.package-data]
-pywel_codex = ["web/*", "web/vendor/leaflet/*", "guides/*.json"]
+pywel_codex = ["web/*", "web/vendor/leaflet/*", "web/vendor/leaflet/images/*", "web/vendor/qrcode/*", "guides/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -19,8 +19,32 @@ from pathlib import Path
 
 from ..gamefs.archive import GameFS, checksum
 from ..gamefs.tables import GAME_LANG, Strings, Tables
+from . import points as points_mod
 
-CATALOG_VERSION = 6
+# place kind from the node's internal name (first match wins)
+NODE_KINDS = [
+    ("castle", ("Castle", "Fort", "Fortress", "Citadel", "Palace", "Keep")),
+    ("city", ("Town", "City", "Capital")),
+    ("village", ("Village", "Hamlet", "Settlement")),
+    ("camp", ("Camp", "Hideout", "Base", "Nest")),
+    ("tower", ("Tower", "Watchtower", "Beacon", "Watch", "Spire")),
+    ("ruins", ("Ruins", "Ruin", "Tomb", "Temple", "Sanctum", "Altar", "Shrine", "Chapel")),
+    ("cave", ("Cave", "Cavern", "Hollow", "Mine", "Quarry", "Sinkhole")),
+    ("farm", ("Farm", "Ranch", "Manor", "Orchard", "Vineyard", "Cabin", "House")),
+    ("port", ("Port", "Dock", "Harbor", "Harbour", "Shipyard", "Shipwreck", "Fishing")),
+    ("outpost", ("Outpost", "Post", "Gate", "Station", "Bridge", "Checkpoint")),
+    ("trade", ("Market", "Trade", "Shop", "Inn", "Tavern", "Workshop", "Factory", "Forge", "Smith")),
+]
+
+
+def node_kind(name: str) -> str:
+    words = re.findall(r"[A-Z][a-z]+", name.split("_", 2)[-1] if name.count("_") >= 2 else name)
+    for kind, keys in NODE_KINDS:
+        if any(w in keys for w in words):
+            return kind
+    return "place"
+
+CATALOG_VERSION = 8
 SENTINEL = 0xEAC5E173
 META_PREFIXES = ("Quest_Node_", "Shop_", "Func_", "ReBlockading_", "Contents_MiniGame_", "Contents_Bounty", "Quest_Faction_")
 
@@ -217,8 +241,8 @@ class Extractor:
             title = txt("Knowledge_" + r.name, NS_KNOW_TITLE)
             kn = know_by_name.get("Knowledge_" + r.name) if title else None
             if p:
-                nodes.append({"key": r.key, "name": r.name, "title": title, "pos": p, "knowledge": kn,
-                              "region": r.name.split("_")[1] if r.name.count("_") >= 2 else ""})
+                nodes.append({"key": r.key, "name": r.name, "title": title, "pos": p, "knowledge": kn, "kind": node_kind(r.name),
+                              "area": r.name.split("_")[1] if r.name.count("_") >= 2 else ""})
 
         gates = []
         for r in T.rows("gimmickgateinfo"):
@@ -228,6 +252,95 @@ class Extractor:
 
         # where each quest happens: its own objective markers, else the map node it is named after
         node_by_name = {n["name"]: n for n in nodes}
+
+        self.log("Lendo regiões…")
+        regions = {}
+        rx_sid = re.compile(rb"([\x05-\x14])\x00\x00\x00(\d{5,20})")
+        for r in T.rows("regioninfo"):
+            d = r.data
+            if len(d) < 20:
+                continue
+            m = rx_sid.search(d[:96])
+            sid = int(m.group(2)) if m and len(m.group(2)) == m.group(1)[0] else None
+            regions[r.key] = {"key": r.key, "name": r.name, "level": d[11], "parent": struct.unpack_from("<H", d, 17)[0],
+                              "title": clean(smap.get(sid, "")) if sid else ""}
+        reg_by_name = {v["name"].lower(): k for k, v in regions.items()}
+        for n in nodes:
+            rk = reg_by_name.get(("Region_" + n["name"]).lower())
+            n["region"] = rk
+
+        self.log("Lendo pontos do mapa…")
+        try:
+            pts = points_mod.extract(self.fs, log=lambda *_: None)
+        except Exception as e:  # never block the catalog on map extras
+            self.log(f"Pontos indisponíveis: {e}")
+            pts = {}
+        # tie puzzle/challenge points to their challenge mission: real name + done state
+        mis_by_name = {m["name"].lower(): m for m in missions.values()}
+
+        def link(src: str, cid: str):
+            if cid == "hidden_place":
+                return mis_by_name.get(src)
+            if cid == "ancient_ruins":
+                mm = re.match(r"puzzle_([a-z]+)_(\d+)_standstone", src)
+                return mm and mis_by_name.get(f"challenge_standstone_puzzle_{mm.group(1)}_{mm.group(2)}")
+            if cid == "sanctum":
+                mm = re.match(r"(shadowtemple_\d+)", src)
+                return mm and mis_by_name.get(mm.group(1))
+            if cid == "maze":
+                mm = re.match(r"puzzle_maze_(\d+)", src)
+                return mm and next((m for n, m in mis_by_name.items() if n.startswith(f"maze_{mm.group(1)}")), None)
+            return None
+
+        for cid, lst in pts.items():
+            for p in lst:
+                m = link(p["src"], cid)
+                if m:
+                    p["mission"] = m["key"]
+                    p["quest"] = m["quest"]
+                    if m["title"]:
+                        p["title"] = m["title"]
+
+        # interior levels use local coordinates: put them at the entrance place of the same name, or drop them
+        node_by_title = {}
+        for n in nodes:
+            if n.get("title"):
+                node_by_title.setdefault(n["title"], n["pos"])
+        for cid in list(pts):
+            keep = []
+            for p in pts[cid]:
+                local = abs(p["pos"][0]) < 1500 and abs(p["pos"][2]) < 1500
+                if local or cid == "sanctum":
+                    np_ = node_by_title.get(p.get("title"))
+                    if np_:
+                        p["pos"] = list(np_)
+                        local = False
+                if not local:
+                    keep.append(p)
+            pts[cid] = keep
+
+        # name the expansion's islands after their regions
+        pending_islands = []
+        for p in pts.get("island", []):
+            m = re.match(r"construction_([a-z]+)island", p["src"])
+            if m:
+                want = m.group(1) + "island"
+                rk = next((k for k, v in regions.items() if want in v["name"].lower().replace("_", "")), None)
+                if rk and regions[rk]["title"]:
+                    p["title"] = regions[rk]["title"]
+                    continue
+                pending_islands.append((p, m.group(1)))
+        if pending_islands:
+            # island names: find "<Name> Island" in the English text, show it in the user's language
+            emap = smap if lang == "eng" else Strings(self.fs, "eng").map
+            by_token = {}
+            for tid, txt_ in emap.items():
+                if (tid & 0xFFFF) in (0x490, 0x890) and txt_.endswith(" Island"):
+                    by_token.setdefault(txt_[:-7].lower().replace(" ", "").replace("-", ""), tid)
+            for p, token in pending_islands:
+                tid = by_token.get(token)
+                if tid:
+                    p["title"] = clean(smap.get(tid, "")) or clean(emap[tid])
         for q in quests.values():
             pos = None
             for mk in q["missions"]:
@@ -262,6 +375,9 @@ class Extractor:
             "nodes": nodes,
             "gates": gates,
             "factions": [f for f in fac_rows.values() if f["quests"]],
+            "regions": regions,
+            "gimmickTypes": {r.key: r.name for r in T.rows("levelgimmicksceneobjectinfo")},
+            "points": pts,
         }
         self.log(f"Catálogo pronto em {time.time() - t0:.1f}s")
         return cat

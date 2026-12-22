@@ -185,3 +185,63 @@ def achievements(locale: str = "pt-BR", account_id: str | None = None) -> dict:
         return {"available": True, "items": items,
                 "unlocked": sum(i["unlocked"] for i in items), "total": len(items)}
     return {"available": False, "items": [], "unlocked": 0, "total": 0}
+
+
+# --------------------------------------------------------------------------
+# Play time and library art (local Steam files only)
+# --------------------------------------------------------------------------
+
+def _num(block: str, key: str) -> int | None:
+    m = re.search(r'"%s"\s+"(\d+)"' % re.escape(key), block)
+    return int(m.group(1)) if m else None
+
+
+def play_info() -> dict:
+    """Total play time, last launch and the last session's length, from Steam's localconfig.vdf."""
+    root = steam_root()
+    best: dict = {}
+    if not root or not (root / "userdata").is_dir():
+        return best
+    for cfg in (root / "userdata").glob("*/config/localconfig.vdf"):
+        try:
+            text = cfg.read_text("utf-8", "replace")
+        except OSError:
+            continue
+        for app in APP_IDS:
+            for m in re.finditer(r'"%d"\s*\{' % app, text):
+                block = text[m.end():m.end() + 1500]
+                last = _num(block, "LastPlayed")
+                if last is None:
+                    continue
+                cur = {"minutes": _num(block, "Playtime") or 0, "lastPlayed": last,
+                       "lastLaunch": _num(block, "lastlaunch"), "lastExit": _num(block, "lastexit")}
+                if cur["lastLaunch"] and cur["lastExit"] and cur["lastExit"] >= cur["lastLaunch"]:
+                    cur["lastSession"] = cur["lastExit"] - cur["lastLaunch"]
+                if not best or last > best["lastPlayed"]:
+                    best = cur
+    return best
+
+
+ART_NAMES = {"hero": "library_hero.jpg", "header": "library_header.jpg", "capsule": "library_capsule.jpg",
+             "logo": "logo.png", "header_old": "header.jpg", "capsule_old": "library_600x900.jpg"}
+
+
+def art_file(kind: str) -> Path | None:
+    """The game's library artwork from Steam's local cache (the same images the Steam client shows)."""
+    root = steam_root()
+    name = ART_NAMES.get(kind)
+    if not root or not name:
+        return None
+    cache = root / "appcache" / "librarycache"
+    for app in APP_IDS:
+        d = cache / str(app)
+        if d.is_dir():
+            hits = sorted(d.rglob(name), key=lambda p: p.stat().st_mtime, reverse=True)
+            if hits:
+                return hits[0]
+        flat = cache / f"{app}_{name}"
+        if flat.is_file():
+            return flat
+    if kind in ("header", "capsule"):
+        return art_file(kind + "_old")
+    return None

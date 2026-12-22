@@ -13,8 +13,12 @@ SUPPORTED_LOCALES = ["pt-BR", "en", "es", "es-MX", "fr", "de", "it", "pl", "ru",
 
 
 def app_dir() -> Path:
-    base = os.environ.get("LOCALAPPDATA") or os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local/share")
-    d = Path(base) / "PywelCodex"
+    if os.name == "nt":
+        base = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData/Local")
+        d = Path(base) / "PywelCodex"
+    else:
+        base = os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local/share")
+        d = Path(base) / "pywel-codex"
     d.mkdir(parents=True, exist_ok=True)
     return d
 
@@ -55,7 +59,11 @@ DEFAULTS = {
     "gameDir": None,
     "saveDir": None,
     "slot": "auto",
-    "theme": "dark",
+    "theme": "dark",        # mode: dark | light | system
+    "palette": "graphite",  # graphite | gold | forest | crimson | ocean
+    "autoUpdate": True,
+    "skipVersion": None,
+    "trackedOpen": True,    # open the guide of a newly tracked mission
     "port": 47240,
     "lan": False,
     "nearbyRadius": 1500,

@@ -11,9 +11,31 @@ from .reader import SaveBody, SaveError, load
 DONE = 5  # QuestStateType value the game writes for completed quests/missions/stages
 
 
+SAVE_REL = Path("Pearl Abyss") / "CD" / "save"
+
+
 def save_root() -> Path:
-    base = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData/Local")
-    return Path(base) / "Pearl Abyss" / "CD" / "save"
+    """Where the game keeps its saves: %LOCALAPPDATA% on Windows, the Proton prefix on Linux."""
+    if os.name == "nt":
+        base = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData/Local")
+        return Path(base) / SAVE_REL
+    for p in proton_save_roots():
+        if p.is_dir():
+            return p
+    return Path.home() / ".local/share/Steam/steamapps/compatdata/3321460/pfx/drive_c/users/steamuser/AppData/Local" / SAVE_REL
+
+
+def proton_save_roots() -> list[Path]:
+    from ..steam import APP_IDS, library_folders, steam_root
+    out = []
+    root = steam_root()
+    for lib in library_folders(root) if root else []:
+        for app in APP_IDS:
+            users = lib / "steamapps" / "compatdata" / str(app) / "pfx" / "drive_c" / "users"
+            if users.is_dir():
+                for u in users.iterdir():
+                    out.append(u / "AppData" / "Local" / SAVE_REL)
+    return out
 
 
 def list_slots(root: Path | None = None) -> list[dict]:

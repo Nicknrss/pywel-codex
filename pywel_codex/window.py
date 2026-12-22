@@ -35,9 +35,36 @@ class Api:
             webbrowser.open(url)
 
 
+BG = {"graphite": "#151515", "gold": "#0e0c09", "forest": "#0d1410", "crimson": "#140d0c", "ocean": "#0a1218"}
+
+
 def run_window(url: str, settings, state) -> None:
+    import os
     import webview
     api = Api(url, settings)
-    webview.create_window(APP_NAME, url, js_api=api, width=1360, height=860, min_size=(960, 620),
-                          background_color="#141414" if settings.get("theme") != "light" else "#f3f3f3")
-    webview.start(gui="edgechromium" if __import__("os").name == "nt" else None, debug=False)
+    bg = "#f3f1ec" if settings.get("theme") == "light" else BG.get(settings.get("palette"), "#151515")
+    main = webview.create_window(APP_NAME, url, js_api=api, width=1440, height=900, min_size=(980, 640),
+                                 background_color=bg)
+
+    def quit_app():
+        for w in list(webview.windows):
+            try:
+                w.destroy()
+            except Exception:
+                pass
+        os._exit(0)
+
+    def show():
+        try:
+            main.restore()
+            main.show()
+            main.on_top = True
+            main.on_top = False
+        except Exception:
+            pass
+
+    state.on_quit = quit_app
+    state.on_show = show
+    state.windowed = True
+    main.events.closed += lambda: os._exit(0)
+    webview.start(gui="edgechromium" if os.name == "nt" else None, debug=False)

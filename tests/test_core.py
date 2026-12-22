@@ -87,3 +87,38 @@ def test_steam_icon_url():
 def test_real_save_reads():
     p = read_progress(list_slots()[0]["path"])
     assert p["player"] and isinstance(p["quests"], dict) and p["knowledge"]
+
+
+def test_tracked_mission():
+    m = Model(_catalog())
+    assert m.tracked(None) is None
+    tr = m.tracked({"tracked": 11, "missionPos": {11: [5, 0, 5]}, "quests": {}, "missions": {}})
+    assert tr and tr["quest"] == 1
+
+
+def test_updater_version_compare():
+    from pywel_codex.updater import _ver, asset_name_matches
+    assert _ver("v0.2.0") > _ver("0.1.9")
+    assert _ver("0.10.0") > _ver("0.9.3")
+    if os.name == "nt":
+        assert asset_name_matches("PywelCodex-Setup-0.2.0.exe")
+        assert not asset_name_matches("PywelCodex-0.2.0-linux-x86_64.tar.gz")
+    else:
+        assert asset_name_matches("PywelCodex-0.2.0-linux-x86_64.tar.gz")
+
+
+def test_save_root_platform():
+    from pywel_codex.save.progress import save_root
+    r = save_root()
+    assert r.parts[-2:] == ("CD", "save")
+
+
+def test_frontend_parses():
+    """The web bundle stays syntactically valid (needs node; skipped otherwise)."""
+    import shutil, subprocess
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node not installed")
+    web = Path(__file__).resolve().parent.parent / "pywel_codex" / "web"
+    for f in ("core.js", "mapview.js", "pages.js", "app.js", "i18n.js"):
+        subprocess.run([node, "--check", str(web / f)], check=True)

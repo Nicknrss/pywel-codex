@@ -12,19 +12,45 @@ from .server import start
 from .settings import Settings
 
 
+def _already_running(port) -> bool:
+    """A second launch brings the open copy to the front instead of starting another one."""
+    if not port:
+        return False
+    import json
+    import urllib.request
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/status", timeout=1.5) as r:
+            if "version" not in json.loads(r.read()):
+                return False
+        req = urllib.request.Request(f"http://127.0.0.1:{port}/api/show", data=b"{}", method="POST",
+                                     headers={"Content-Type": "application/json"})
+        urllib.request.urlopen(req, timeout=2).close()
+        return True
+    except Exception:
+        return False
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="pywel-codex", description=f"{APP_NAME} {__version__}")
     ap.add_argument("--browser", action="store_true", help="abrir no navegador em vez da janela própria")
     ap.add_argument("--server", action="store_true", help="só iniciar o servidor (para outro dispositivo)")
     ap.add_argument("--port", type=int, help="porta do servidor local")
     ap.add_argument("--version", action="version", version=__version__)
+    ap.add_argument("--uninstall", action="store_true", help=argparse.SUPPRESS)
+    ap.add_argument("--quiet", action="store_true", help=argparse.SUPPRESS)
     args = ap.parse_args(argv)
+    if args.uninstall and sys.platform == "win32":
+        from .winsetup import uninstall
+        return uninstall(args.quiet)
 
     settings = Settings()
     if args.port:
         settings.data["port"] = args.port
+    elif not args.server and _already_running(settings.get("port")):
+        return 0
     httpd, state = start(settings)
     url = f"http://127.0.0.1:{httpd.server_address[1]}/"
+    state.on_show = lambda: webbrowser.open(url)
     print(f"{APP_NAME} {__version__}: {url}", flush=True)
 
     if args.server:
@@ -40,6 +66,8 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         except Exception as e:  # no WebView2 / pywebview: fall back to the browser
             print(f"Janela própria indisponível ({e}); abrindo no navegador.", file=sys.stderr)
+            state.windowed = False
+            state.on_show = lambda: webbrowser.open(url)
     webbrowser.open(url)
     try:
         while True:

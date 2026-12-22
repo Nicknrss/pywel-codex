@@ -1,54 +1,104 @@
+<div align="center">
+
+<img src="pywel_codex/web/icon.png" width="96" alt="Pywel Codex">
+
 # Pywel Codex
 
-**Companion 100% para Crimson Desert.** Lê o seu save automaticamente, mostra onde você está num mapa ao vivo e monta um guia personalizado só com o que falta: missões passo a passo, facções, desafios, diário/coletáveis e as 41 conquistas da Steam.
+**O guia 100% de Crimson Desert que lê o seu save.**
+Mapa ao vivo que segue o seu personagem, a missão que você está fazendo com o passo a passo completo, facções, desafios, diário e as 41 conquistas da Steam. Tudo marcado sozinho, só com o que falta.
 
-> Inspirado no [Hyrule Tracker](https://github.com/jv-prado/hyrule-tracker), com o visual do VIceStation. Projeto de fã, sem afiliação com a Pearl Abyss.
+[![Baixar para Windows](https://img.shields.io/badge/Windows-Baixar%20setup.exe-c8402f?style=for-the-badge&logo=windows)](../../releases/latest)
+[![Linux / Steam Deck](https://img.shields.io/badge/Linux-tar.gz-d4a64a?style=for-the-badge&logo=linux&logoColor=white)](../../releases/latest)
 
-## O que ele faz
+<img src="docs/screenshots/demo.gif" width="860" alt="Demonstração do Pywel Codex">
 
-- **Lê o save sozinho.** Detecta o save mais recente em `%LOCALAPPDATA%\Pearl Abyss\CD\save`, decodifica e acompanha as mudanças a cada salvamento (ou escolha um slot fixo). Nada de marcar item por item.
-- **Mapa ao vivo.** O mapa é renderizado a partir das camadas do próprio jogo (terra, relevo, estradas, rios). Seu personagem aparece com a direção para onde olha, e o mapa segue você. Camadas: locais (conhecidos e não descobertos), missões pendentes, objetivos ativos, pontos descobertos e Portões do Abismo.
-- **“Perto de você”.** Lista os objetivos ativos e os locais mais próximos, com a distância.
-- **Guia 100% personalizado.**
-  - *Roteiro*: ordem recomendada e o que é perdível.
-  - *História*: capítulos com as missões que faltam.
-  - *Facções*: todas as facções do jogo (Família Celeste, Jubas Cinzentas, Serkis…) com as missões restantes e dicas de ordem.
-  - *Desafios*: cada categoria (Labirinto, Pináculos, Constelações, Abismo, maestrias…) com cada desafio que falta.
-  - *Diário*: personagens, criaturas, chefes, coletáveis, colecionáveis e mais, com o que você já aprendeu.
-- **Missões passo a passo.** Cada missão abre com os objetivos e subetapas, os textos oficiais do jogo, o que já foi feito marcado e um botão para ver no mapa.
-- **Conquistas.** As 41 conquistas da Steam, com o estado real da sua conta, o progresso medido pelo save, um guia de como conseguir e avisos de perdíveis.
-- **Overlay.** Uma janela compacta, sempre por cima, com minimapa e o que há por perto.
-- **No celular.** Ative “Acesso pela rede local” e abra o endereço mostrado em Configurações.
-- **Multi-idioma.** Os textos de missões e locais vêm do próprio jogo, em 15 idiomas.
+</div>
 
-## Segurança
+> Projeto de fã, inspirado no [Hyrule Tracker](https://github.com/jv-prado/hyrule-tracker). Sem afiliação com a Pearl Abyss.
 
-O Pywel Codex **só lê** arquivos. Nunca altera o jogo nem os saves. Nenhum conteúdo do jogo é distribuído com o app: os textos, as missões e o mapa são extraídos na hora, da sua própria instalação, e ficam em cache em `%LOCALAPPDATA%\PywelCodex`.
+## Destaques
 
-## Como usar
+| | |
+|---|---|
+| **Lê o save sozinho** | Acha o save mais recente e relê a cada salvamento do jogo. Nada de marcar item por item. |
+| **Missão acompanhada** | A missão que você segue no jogo aparece no topo. Quando você troca de missão, o guia dela abre sozinho, com a etapa atual destacada e um mapa de onde ir. |
+| **Mapa ao vivo** | O mapa é desenhado das camadas do próprio jogo. Tem pergaminho ou relevo 3D, regiões e reinos, mais de 30 categorias com ícones próprios, e filtros *Tudo / Faltam / Feitos*. |
+| **Guia 100%** | Roteiro, história, facções (ex.: *Jubas Cinzentas → Reunindo-se com companheiros 7/8*), desafios, exploração e diário. Em cada um, o que falta e onde fica. |
+| **Conquistas** | As 41 da Steam, separadas em *Em progresso*, *Faltam fazer* e *Concluídas*, com o ícone, o que fazer, o progresso medido pelo save e avisos de perdíveis. |
+| **Início** | Progresso 100%, últimas conquistas com data e hora, tempo de jogo total e última sessão, além do último save. |
+| **10 temas** | Grafite, Ouro de Pywel, Floresta de Hernand, Deserto Escarlate e Grande Oceano, cada um em escuro e claro (ou acompanhando o sistema). |
+| **Celular e overlay** | Abra no celular pela rede local com um QR code. O overlay compacto fica por cima do jogo. |
+| **Atualiza sozinho** | A cada abertura o app procura uma versão nova no GitHub e instala sozinho. |
 
-### Pelo executável
-Baixe a release, extraia e abra `PywelCodex.exe`. Na primeira execução ele lê os dados do jogo e gera o mapa (menos de um minuto).
+## Telas
 
-### Pelo código-fonte (Python 3.11+)
-```bat
-git clone https://github.com/Nicknrss/pywel-codex
-cd pywel-codex
-"Pywel Codex.bat"
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/inicio.png" alt="Início"><br><sub><b>Início</b>: sua jornada, a missão acompanhada, o progresso por área e o que está perto.</sub></td>
+<td width="50%"><img src="docs/screenshots/mapa.png" alt="Mapa"><br><sub><b>Mapa</b>: ícones por categoria, regiões, o que falta e o seu personagem ao vivo.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/missao-acompanhada.png" alt="Missão"><br><sub><b>Missão acompanhada</b>: passo a passo, com as etapas feitas marcadas pelo save.</sub></td>
+<td><img src="docs/screenshots/guia-faccao.png" alt="Facção"><br><sub><b>Facções</b>: cada missão com a próxima etapa já aberta.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/conquistas.png" alt="Conquistas"><br><sub><b>Conquistas</b>: o que fazer em cada uma e quanto falta.</sub></td>
+<td><img src="docs/screenshots/roteiro-100.png" alt="Roteiro"><br><sub><b>Roteiro 100%</b>: uma ordem eficiente, sem perder nada.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/inicio-claro.png" alt="Tema claro"><br><sub>Tema <b>Ouro de Pywel</b>, versão clara.</sub></td>
+<td><img src="docs/screenshots/exploracao-claro.png" alt="Exploração"><br><sub><b>Exploração</b>: o que está mais perto de você, por categoria.</sub></td>
+</tr>
+</table>
+
+## Instalação
+
+### Windows
+1. Baixe o **`PywelCodex-Setup-<versão>.exe`** em [Releases](../../releases/latest) e execute.
+2. Ele instala só para o seu usuário (sem pedir administrador) e cria os atalhos no Menu Iniciar e, se quiser, na área de trabalho.
+3. Na primeira abertura o app lê os arquivos do jogo e desenha o mapa, o que leva cerca de 1 a 2 minutos. Isso só se repete quando o jogo atualiza.
+
+Para desinstalar, use *Configurações → Aplicativos* do Windows. Seus saves nunca são tocados.
+
+### Linux / Steam Deck
+```sh
+tar xzf PywelCodex-<versão>-linux-x86_64.tar.gz
+cd PywelCodex && ./install.sh      # cria o atalho "Pywel Codex" no menu
 ```
-Ou manualmente:
-```bat
-py -m venv .venv
-.venv\Scripts\pip install -r requirements.txt
-.venv\Scripts\python -m pywel_codex            :: janela própria (WebView2)
-.venv\Scripts\python -m pywel_codex --browser  :: no navegador padrão
-.venv\Scripts\python -m pywel_codex --server   :: só o servidor (para outro dispositivo)
-```
+O app acha o jogo nas bibliotecas da Steam (inclusive Flatpak) e o save dentro do prefixo do Proton (`steamapps/compatdata/3321460`). No Linux ele abre no navegador padrão; para fechar, use **Ajustes → Fechar o Pywel Codex**. Para remover: `./install.sh --remove`.
 
-### Gerar o .exe
-```powershell
-.\build.ps1
+### Pelo código-fonte
+```sh
+git clone https://github.com/Nicknrss/pywel-codex && cd pywel-codex
+python -m venv .venv && .venv/bin/pip install -e .      # Windows: .venv\Scripts\pip
+.venv/bin/python -m pywel_codex                         # --browser abre no navegador
 ```
+Requer Python 3.11 ou mais novo. No Windows também dá para abrir pelo `Pywel Codex.bat`. Para gerar o instalador do Windows, use `.\build.ps1`.
+
+## Atualizações automáticas
+
+A cada abertura o app consulta a última *release* do GitHub. Se houver versão nova, ela é baixada e instalada sozinha. No Windows o instalador roda em silêncio e reabre o app; no Linux os arquivos são substituídos no lugar. Isso pode ser desligado em **Ajustes → Atualizações**.
+
+> As atualizações usam a API pública do GitHub, então o repositório precisa ser público. Com o repositório privado, defina a variável de ambiente `PYWEL_GITHUB_TOKEN` com um token de leitura.
+
+## No celular
+
+Em **Ajustes → Abrir no celular**, ligue *Acesso pela rede local* e leia o QR code com o celular conectado ao mesmo Wi‑Fi. O celular só lê os dados e tem tema e camadas próprios; nada pode ser alterado por ele.
+
+## Privacidade e segurança
+
+- **Só leitura.** O Pywel Codex nunca altera o jogo nem os saves.
+- **Nada do jogo é distribuído.** Textos, missões e o mapa são extraídos da sua instalação, na sua máquina, e ficam em cache em `%LOCALAPPDATA%\PywelCodex` (Windows) ou `~/.local/share/pywel-codex` (Linux).
+- O servidor interno só atende o próprio computador, e só aceita mudanças vindas das páginas do próprio app. O acesso pela rede é opcional, somente leitura, e pode ser desligado a qualquer momento.
+- O tempo de jogo e as artes da biblioteca vêm dos arquivos locais da Steam. Os ícones das conquistas vêm do CDN público da Steam.
+
+## Perguntas
+
+**O mapa mostra armaduras e eventos aleatórios?** Ainda não. Esses dados não existem nos arquivos do jogo como pontos fixos. Se você conhece uma fonte confiável com essas localizações, abra uma *issue*.
+
+**Algo não foi marcado como feito.** Algumas categorias (baús, Ruínas do Abismo, Artefatos Selados) o jogo não registra no save. Para elas o app mostra a lista de locais, sem marcar como feitos.
+
+**Mudei de idioma no jogo.** Troque em **Ajustes → Idioma**. O app relê os textos no idioma novo (são 15 idiomas).
 
 ## Como funciona
 
@@ -63,13 +113,17 @@ py -m venv .venv
 | Conquistas e estado da Steam | `pywel_codex/steam.py` |
 | Mapa (camadas SDF do jogo → blocos) | `pywel_codex/mapgen.py` |
 | Servidor local + eventos ao vivo | `pywel_codex/server.py` |
+| Atualizações (GitHub Releases) | `pywel_codex/updater.py` |
+| Instalador do Windows | `installer/`, `pywel_codex/winsetup.py` |
 | Interface | `pywel_codex/web/` |
 | Guias escritos (conquistas, roteiro, facções) | `pywel_codex/guides/` |
 
 ## Testes
-```bat
-.venv\Scripts\python -m pytest
+```sh
+python -m pytest
 ```
+O GitHub Actions roda os testes no Windows e no Linux, e gera o pacote Linux a cada release.
 
-## Licença
-MIT. Veja [LICENSE](LICENSE) e [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Crimson Desert é marca da Pearl Abyss.
+## Créditos e licença
+
+MIT. Veja [LICENSE](LICENSE) e [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Usa Leaflet, qrcode-generator, pywebview, NumPy, Pillow e cryptography. Crimson Desert é marca da Pearl Abyss Corp.

@@ -1,0 +1,558 @@
+/* Pywel Codex: world map. Leaflet tiles + one canvas for markers, names and region labels. */
+'use strict';
+
+/* Glyphs on a 24×24 grid, drawn as white strokes on a coloured badge. */
+const GLYPH = {
+  tracked: 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z',
+  active: 'M12 4a8 8 0 1 0 .01 0M12 9a3 3 0 1 0 .01 0M12 2v3M12 19v3M2 12h3M19 12h3',
+  quests: 'M12 5v9M12 18.2v.3',
+  sealed_artifact: 'M12 3l6.5 9L12 21l-6.5-9zM5.5 12h13',
+  treasure: 'M4 10h16v9H4zM4 10l2-4h12l2 4M11 12h2v3h-2z',
+  abyss_ruins: 'M3 12s3.4-6 9-6 9 6 9 6-3.4 6-9 6-9-6-9-6zM12 9.5a2.5 2.5 0 1 0 .01 0',
+  hidden_place: 'M3 19l6-9 4 6 2-3 6 6zM15 4v6M15 4h4l-1 1.5 1 1.5h-4',
+  ancient_ruins: 'M5 20h14M6.5 20V10M10 20V10M14 20V10M17.5 20V10M4 10l8-5.5L20 10z',
+  maze: 'M4 4h16v16H4zM8 8h8v8H8zM12 4v4M12 16v4M4 12h4',
+  constellation: 'M6 7h.01M17 5h.01M12 12h.01M7 18h.01M18 17h.01M6 7l6 5 5-7M12 12l-5 6M12 12l6 5',
+  sanctum: 'M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2-4 0 2 1 3 2 3 0-3-1-6 1-9z',
+  bell: 'M6 16.5h12l-1.6-2.2V10a4.4 4.4 0 0 0-8.8 0v4.3zM10.4 19.3a1.6 1.6 0 0 0 3.2 0M12 4v1.6',
+  cave_pt: 'M3 20c0-8 4-13 9-13s9 5 9 13M8.5 20c0-3 1.6-5.5 3.5-5.5s3.5 2.5 3.5 5.5',
+  visione: 'M12 2.5l4 6.5-4 12.5L8 9zM8 9h8',
+  wanted: 'M6 3h12v18H6zM9.5 7.5h5M12 10.5a2.2 2.2 0 1 0 .01 0M9 17h6',
+  mine: 'M5 20l8.5-8.5M10.5 4.5c4.5-1.5 8 1 9 4.5M10.5 4.5l9 9M19.5 9c1 2.5.5 4.5-.5 5',
+  island: 'M12 21v-9M12 12c-2-4-6-4-8-2M12 12c2-4 6-4 8-2M12 12c0-4-2-6-5-7M3 21h18',
+  abyss_island: 'M5 10h14l-3 5H8zM9.5 15l2.5 5 2.5-5M12 3v4M9.5 5h5',
+  gates: 'M7 21V10a5 5 0 0 1 10 0v11M4 21h16M12 13v.01',
+  castle: 'M4 21V8l3 2V6l3 2V4l2 1 2-1v4l3-2v4l3-2v13zM10 21v-4h4v4',
+  city: 'M3 21h18M5 21V9h5v12M10 21V4h9v17M13 8h3M13 12h3M13 16h3',
+  village: 'M4 11l8-7 8 7v9H4zM10 20v-5h4v5',
+  camp: 'M3 20L12 4l9 16zM12 4v16M9 20l3-5 3 5',
+  tower: 'M8 21V8h8v13M7 8V4h2v2h2V4h2v2h2V4h2v4M11 12h2',
+  ruins: 'M5 21h14M7.5 21V9l2-2M16.5 21v-9M12 21v-6M6.5 9h4',
+  cave: 'M3 20c0-8 4-13 9-13s9 5 9 13M8.5 20c0-3 1.6-5.5 3.5-5.5s3.5 2.5 3.5 5.5',
+  farm: 'M12 21V8M12 8c-3 0-4-3-4-5 2 0 4 2 4 5zM12 8c3 0 4-3 4-5-2 0-4 2-4 5zM12 14c-3 0-4-3-4-5 2 0 4 2 4 5zM12 14c3 0 4-3 4-5-2 0-4 2-4 5z',
+  port: 'M12 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM12 7v14M5 14a7 7 0 0 0 14 0M8.5 10.5h7',
+  outpost: 'M6 21V4M6 4h11l-3 4 3 4H6',
+  trade: 'M7.5 8h9l2.5 12h-14zM9 8a3 3 0 0 1 6 0',
+  place: 'M12 20s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10zM12 10h.01',
+};
+
+/* Categories: group, colour, glyph and where the items come from. style 'pin' = coloured badge, 'place' = dark badge. */
+const MAPCATS = [
+  { id: 'tracked', group: 'progress', color: '#f2c14e', on: true },
+  { id: 'active', group: 'progress', color: '#e5484d', on: true },
+  { id: 'quests', group: 'progress', color: '#f0a04b', on: true },
+  { id: 'hidden_place', group: 'explore', color: '#43b892', quest: 'Challenge_Standstone_Adventure', on: true },
+  { id: 'ancient_ruins', group: 'explore', color: '#c49a6c', quest: 'Challenge_Standstone_Puzzle', on: true },
+  { id: 'sanctum', group: 'explore', color: '#ef6b4a', quest: 'Challenge_ShadowTemple', on: true },
+  { id: 'maze', group: 'explore', color: '#86b94a', quest: 'Challenge_Maze', on: true },
+  { id: 'constellation', group: 'explore', color: '#5aa9e6', quest: 'Challenge_Anamorphic', on: true },
+  { id: 'abyss_ruins', group: 'explore', color: '#6d78f0', on: true },
+  { id: 'sealed_artifact', group: 'explore', color: '#a77ddb', on: true },
+  { id: 'treasure', group: 'explore', color: '#dcb43c', on: true },
+  { id: 'gates', group: 'explore', color: '#8e6fd0', on: false },
+  { id: 'visione', group: 'explore', color: '#22b8cc', on: false },
+  { id: 'bell', group: 'explore', color: '#caa233', on: true },
+  { id: 'cave_pt', group: 'explore', color: '#8d7f6a', src: 'cave', on: false },
+  { id: 'mine', group: 'explore', color: '#86685a', on: false },
+  { id: 'wanted', group: 'explore', color: '#c0392b', on: true },
+  { id: 'island', group: 'dlc', color: '#22a8b5', on: true },
+  { id: 'abyss_island', group: 'dlc', color: '#7b54c0', on: true },
+  { id: 'castle', group: 'places', color: '#e9e1cf', kind: 'castle', on: true },
+  { id: 'city', group: 'places', color: '#f4efe4', kind: 'city', on: true },
+  { id: 'village', group: 'places', color: '#d9cfb8', kind: 'village', on: true },
+  { id: 'port', group: 'places', color: '#6cc3ee', kind: 'port', on: true },
+  { id: 'camp', group: 'places', color: '#c9a582', kind: 'camp', on: false },
+  { id: 'tower', group: 'places', color: '#bfc8cf', kind: 'tower', on: false },
+  { id: 'outpost', group: 'places', color: '#f0b25a', kind: 'outpost', on: false },
+  { id: 'trade', group: 'places', color: '#f2cf5b', kind: 'trade', on: true },
+  { id: 'farm', group: 'places', color: '#a8cf73', kind: 'farm', on: false },
+  { id: 'ruins', group: 'places', color: '#c8b5a6', kind: 'ruins', on: false },
+  { id: 'cave', group: 'places', color: '#9fb0ba', kind: 'cave', on: false },
+  { id: 'place', group: 'places', color: '#b5b5b5', kind: 'place', on: false },
+];
+const CATBY = Object.fromEntries(MAPCATS.map(c => [c.id, c]));
+const MAPGROUPS = ['progress', 'explore', 'dlc', 'places'];
+function catLabel(c) {
+  if (typeof c === 'string') c = CATBY[c];
+  if (!c) return '';
+  if (c.quest) { const q = Object.values(S.cat?.quests || {}).find(x => x.name === c.quest); if (q?.title) return q.title; }
+  return t('cat_map_' + c.id);
+}
+
+/* ---------- items ---------- */
+function mapItems() {
+  const out = [];
+  const v = S.view || {}, cat = S.cat;
+  if (!cat) return out;
+  const learned = new Set(v.learned || []);
+  const tr = v.tracked;
+  if (tr && tr.pos) {
+    const q = quest(tr.quest), m = mission(tr.step || tr.mission);
+    out.push({ cat: 'tracked', pos: tr.pos, title: q?.title || '', sub: missionTitle(m) || missionTitle(mission(tr.mission)), quest: tr.quest, done: false });
+  }
+  for (const [mk, pos] of Object.entries(v.missionPos || {})) {
+    if (tr && (+mk === tr.mission || +mk === tr.step)) continue;
+    const m = mission(mk); if (!m) continue;
+    const top = topMission(mk) || m, q = quest(top.quest);
+    out.push({ cat: 'active', pos, title: missionTitle(m) || missionTitle(top) || q?.title || '', sub: q?.title || '', quest: q?.key, done: false });
+  }
+  const activeQ = new Set(out.map(i => i.quest));
+  for (const q of Object.values(cat.quests)) {
+    if (!q.title || q.meta || !q.pos || questCategory(q) === 'challenge' || activeQ.has(q.key)) continue;
+    if (tr && tr.quest === q.key) continue;
+    const st = qStatus(q.key);
+    out.push({ cat: 'quests', pos: q.pos, title: q.title, sub: [t('cat_' + questCategory(q)), t('st_' + st)].join(' · '), quest: q.key, done: st === 'done' });
+  }
+  const pd = v.pointsDone || {};
+  for (const c of MAPCATS) {
+    const src = c.src || c.id;
+    if (c.group === 'explore' || c.group === 'dlc') {
+      if (c.id === 'gates') { cat.gates.forEach(g => out.push({ cat: 'gates', pos: g.pos, title: t('cat_map_gates'), done: false })); continue; }
+      const doneSet = new Set(pd[src] || []);
+      (cat.points?.[src] || []).forEach((p, i) => {
+        const m = p.mission && mission(p.mission);
+        out.push({ cat: c.id, pos: p.pos, title: p.title || catLabel(c), sub: p.title ? catLabel(c) : '', desc: m?.desc || '', quest: p.quest, mission: p.mission, done: doneSet.has(i), trackable: !!p.mission || (pd[src] != null) });
+      });
+    }
+  }
+  for (const n of cat.nodes) {
+    if (!n.title || !CATBY[n.kind]) continue;
+    const known = n.knowledge ? learned.has(n.knowledge) : false;
+    out.push({ cat: n.kind, pos: n.pos, title: n.title, sub: known ? t('known') : t('unknown'), done: known, knowledge: n.knowledge });
+  }
+  return out;
+}
+
+/* ---------- regions (from map.json + regions.png) ---------- */
+const REG = { img: null, w: 0, subs: {}, masks: {} };
+function loadRegions() {
+  const R = S.mapMeta?.regions;
+  REG.img = null; REG.subs = {}; REG.masks = {};
+  if (!R || !R.px) return;
+  for (const s of R.subs) REG.subs[s.i] = s;
+  const im = new Image();
+  im.onload = () => {
+    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+    const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+    REG.img = g.getImageData(0, 0, im.width, im.height).data; REG.w = im.width;
+  };
+  im.src = '/map/regions.png?v=' + S.mapMeta.version;
+}
+function regionIndex(x, z) {
+  if (!REG.img || !S.mapMeta) return 0;
+  const B = S.mapMeta.bounds, span = B[1][1] - B[0][1];
+  const px = Math.floor((x - B[0][1]) / span * REG.w), py = Math.floor((B[1][0] - z) / span * REG.w);
+  if (px < 0 || py < 0 || px >= REG.w || py >= REG.w) return 0;
+  const o = (py * REG.w + px) * 4;
+  return REG.img[o] + REG.img[o + 1] * 256;
+}
+function regionAt(x, z) { const i = regionIndex(x, z); return i ? REG.subs[i] : null; }
+function regionMask(i, color) {
+  const key = i + color;
+  if (REG.masks[key]) return REG.masks[key];
+  const w = REG.w, c = document.createElement('canvas'); c.width = w; c.height = w;
+  const g = c.getContext('2d'), id = g.createImageData(w, w), d = id.data, src = REG.img;
+  const [r, gg, b] = [parseInt(color.slice(1, 3), 16), parseInt(color.slice(3, 5), 16), parseInt(color.slice(5, 7), 16)];
+  for (let p = 0; p < w * w; p++) {
+    const o = p * 4;
+    if (src[o] + src[o + 1] * 256 === i) { d[o] = r; d[o + 1] = gg; d[o + 2] = b; d[o + 3] = 70; }
+  }
+  g.putImageData(id, 0, 0);
+  REG.masks = { [key]: c };  // keep one
+  return c;
+}
+
+/* ---------- sprites ---------- */
+const SPR = {};
+function sprite(catId, done, size) {
+  const key = catId + (done ? 'd' : '') + size;
+  if (SPR[key]) return SPR[key];
+  const c = CATBY[catId], dpr = window.devicePixelRatio || 1;
+  const px = Math.round(size * dpr), cv = document.createElement('canvas');
+  cv.width = cv.height = px + 2 * dpr;
+  const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const r = size / 2, cx = r + 1, cy = r + 1, place = c.group === 'places';
+  g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2);
+  g.fillStyle = done ? (place ? '#2a2a2a' : '#555') : (place ? '#1d1a16' : c.color);
+  g.fill();
+  g.lineWidth = 1.5; g.strokeStyle = done ? 'rgba(255,255,255,.35)' : place ? c.color : 'rgba(0,0,0,.55)'; g.stroke();
+  if (catId === 'tracked') { g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke(); }
+  const s = size * 0.6 / 24;
+  g.save(); g.translate(cx - 12 * s, cy - 12 * s); g.scale(s, s);
+  g.lineWidth = 2.2; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.strokeStyle = done ? 'rgba(255,255,255,.55)' : place ? c.color : '#fff';
+  g.stroke(new Path2D(GLYPH[catId] || GLYPH.place));
+  g.restore();
+  if (done) {
+    g.beginPath(); g.arc(cx + r * .62, cy + r * .62, r * .42, 0, Math.PI * 2); g.fillStyle = '#4caf50'; g.fill();
+    g.lineWidth = 1.4; g.strokeStyle = '#fff'; g.beginPath();
+    g.moveTo(cx + r * .45, cy + r * .63); g.lineTo(cx + r * .58, cy + r * .76); g.lineTo(cx + r * .8, cy + r * .48); g.stroke();
+  }
+  SPR[key] = cv;
+  return cv;
+}
+function badgeHTML(catId, size = 22) {
+  const c = CATBY[catId]; if (!c) return '';
+  const place = c.group === 'places';
+  return `<span class="mbadge ${place ? 'place' : ''}" style="--c:${c.color};width:${size}px;height:${size}px"><svg viewBox="0 0 24 24"><path d="${GLYPH[catId] || GLYPH.place}"/></svg></span>`;
+}
+
+/* ---------- canvas layer ---------- */
+const MarkerCanvas = L.Layer.extend({
+  initialize(opts) { this.o = opts; this.items = []; this.drawn = []; this.hover = null; this.hoverReg = 0; },
+  onAdd(map) {
+    this._map = map;
+    const c = this.c = L.DomUtil.create('canvas', 'mk-canvas');
+    map.getContainer().appendChild(c);
+    this._raf = null;
+    map.on('move zoom resize viewreset', this.schedule, this);
+    map.on('zoomstart', () => { c.style.opacity = 0; }, this);
+    map.on('zoomend', () => { c.style.opacity = 1; this.schedule(); }, this);
+    map.on('mousemove', this._move, this);
+    map.on('mouseout', () => { this.hover = null; this.hoverReg = 0; this.o.onHoverRegion?.(null); this.schedule(); }, this);
+    map.on('click', this._click, this);
+    this.schedule();
+  },
+  onRemove(map) { map.off(null, null, this); this.c.remove(); },
+  setItems(items) { this.items = items; this.schedule(); },
+  schedule() { if (!this._raf) this._raf = requestAnimationFrame(() => { this._raf = null; this.draw(); }); },
+  draw() {
+    const map = this._map; if (!map) return;
+    const size = map.getSize(), dpr = window.devicePixelRatio || 1, c = this.c;
+    if (c.width !== size.x * dpr || c.height !== size.y * dpr) { c.width = size.x * dpr; c.height = size.y * dpr; c.style.width = size.x + 'px'; c.style.height = size.y + 'px'; }
+    const g = c.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, size.x, size.y);
+    const z = map.getZoom(), o = this.o, pref = o.prefs();
+    // hovered region
+    if (this.hoverReg && REG.img && pref.regions !== false) {
+      const B = S.mapMeta.bounds;
+      const a = map.latLngToContainerPoint([B[1][0], B[0][1]]), b = map.latLngToContainerPoint([B[0][0], B[1][1]]);
+      g.imageSmoothingEnabled = true;
+      g.drawImage(regionMask(this.hoverReg, getComputedStyle(document.body).getPropertyValue('--map-hl').trim() || '#f2c14e'), a.x, a.y, b.x - a.x, b.y - a.y);
+    }
+    // markers: higher priority claims space first; crowded ones become small dots
+    const sz = z < 1.5 ? 14 : z < 2.5 ? 16 : z < 3.5 ? 19 : z < 4.5 ? 23 : 27;
+    const pad = 20, drawn = [], dots = [];
+    const PRI = { progress: 0, explore: 1, dlc: 1, places: 2 };
+    const list = this.items.slice().sort((a, b) => (a.cat === 'tracked' ? -2 : a.cat === 'active' ? -1 : PRI[CATBY[a.cat].group]) - (b.cat === 'tracked' ? -2 : b.cat === 'active' ? -1 : PRI[CATBY[b.cat].group]) || a.done - b.done);
+    const cell = Math.max(8, sz * 0.8), grid = new Map(), declutter = z < 5.75;
+    const near = (x, y, r) => {
+      const cx = Math.floor(x / cell), cy = Math.floor(y / cell);
+      for (let i = cx - 1; i <= cx + 1; i++) for (let j = cy - 1; j <= cy + 1; j++) {
+        const arr = grid.get(i + ',' + j); if (!arr) continue;
+        for (const o of arr) if (Math.abs(o.x - x) < r && Math.abs(o.y - y) < r) return true;
+      }
+      return false;
+    };
+    for (const it of list) {
+      const p = map.latLngToContainerPoint([it.pos[2], it.pos[0]]);
+      if (p.x < -pad || p.y < -pad || p.x > size.x + pad || p.y > size.y + pad) continue;
+      const s = it.cat === 'tracked' ? sz + 8 : it.cat === 'active' ? sz + 2 : CATBY[it.cat].group === 'places' && it.cat !== 'castle' && it.cat !== 'city' ? sz - 3 : sz;
+      if (declutter && it.cat !== 'tracked' && near(p.x, p.y, s * 0.72)) { dots.push({ it, x: p.x, y: p.y }); continue; }
+      const d = { it, x: p.x, y: p.y, r: s / 2 + 3, s };
+      drawn.push(d);
+      const k = Math.floor(p.x / cell) + ',' + Math.floor(p.y / cell);
+      (grid.get(k) || grid.set(k, []).get(k)).push(d);
+    }
+    for (const d of dots) {
+      g.beginPath(); g.arc(d.x, d.y, z < 2.5 ? 2.6 : 3.4, 0, Math.PI * 2);
+      g.fillStyle = d.it.done ? 'rgba(120,120,120,.8)' : CATBY[d.it.cat].color; g.fill();
+      g.lineWidth = 1; g.strokeStyle = 'rgba(0,0,0,.6)'; g.stroke();
+    }
+    for (let i = drawn.length - 1; i >= 0; i--) {
+      const d = drawn[i], sp = sprite(d.it.cat, d.it.done, d.s), w = sp.width / dpr;
+      g.globalAlpha = d.it.done ? 0.8 : 1;
+      g.drawImage(sp, d.x - w / 2, d.y - w / 2, w, w);
+    }
+    g.globalAlpha = 1;
+    // selected / hovered ring
+    for (const sel of [this.o.selected?.(), this.hover?.it]) {
+      if (!sel) continue;
+      const p = map.latLngToContainerPoint([sel.pos[2], sel.pos[0]]);
+      g.beginPath(); g.arc(p.x, p.y, sz / 2 + 6, 0, Math.PI * 2); g.lineWidth = 2.5; g.strokeStyle = '#fff'; g.stroke();
+    }
+    // region names above the markers, so the map always reads
+    if (pref.regions !== false && S.mapMeta?.regions) this.drawRegions(g, z, size);
+    // names (with collision avoidance)
+    if (pref.names !== false && z >= 4.5) this.drawNames(g, drawn, z, size);
+    this.drawn = drawn;
+  },
+  drawRegions(g, z, size) {
+    const map = this._map, R = S.mapMeta.regions, boxes = [];
+    const put = (txt, at, font, color, spacing, alpha) => {
+      const p = map.latLngToContainerPoint([at[1], at[0]]);
+      if (p.x < -200 || p.y < -50 || p.x > size.x + 200 || p.y > size.y + 50) return;
+      g.font = font; g.letterSpacing = spacing + 'px';
+      const w = g.measureText(txt).width, h = 16, box = [p.x - w / 2 - 4, p.y - h / 2, w + 8, h];
+      if (box[0] < 2 || box[1] < 2 || box[0] + box[2] > size.x - 2 || box[1] + box[3] > size.y - 2) return;
+      if (boxes.some(b => b[0] < box[0] + box[2] && box[0] < b[0] + b[2] && b[1] < box[1] + box[3] && box[1] < b[1] + b[3])) return;
+      boxes.push(box);
+      g.globalAlpha = alpha; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.lineWidth = 4.5; g.lineJoin = 'round'; g.strokeStyle = 'rgba(20,14,8,.9)'; g.strokeText(txt, p.x, p.y);
+      g.fillStyle = color; g.fillText(txt, p.x, p.y);
+      g.globalAlpha = 1; g.letterSpacing = '0px';
+    };
+    const serif = '"Cinzel","Trajan Pro","Palatino Linotype","Book Antiqua",Georgia,serif';
+    if (z < 3.2) for (const b of R.big.filter(b => b.level === 4)) put(b.title.toUpperCase(), b.at, `700 ${z < 2 ? 15 : 18}px ${serif}`, '#f4dc9c', 3, 1);
+    if (z >= 2.4 && z < 4) for (const b of R.big.filter(b => b.level === 5)) put(b.title, b.at, `600 14px ${serif}`, '#efe3c6', 1, z < 2.8 ? .75 : 1);
+    if (z >= 3.4 && z < 5.3) for (const s of R.subs) put(s.title, s.at, `600 ${z < 4.2 ? 12 : 13.5}px ${serif}`, '#f2ead6', .6, .95);
+    this._regionBoxes = boxes;
+  },
+  drawNames(g, drawn, z, size) {
+    const boxes = (this._regionBoxes || []).slice();
+    g.font = '600 11.5px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left';
+    const order = drawn.slice().sort((a, b) => (a.it.cat === 'tracked' ? -1 : 0) - (b.it.cat === 'tracked' ? -1 : 0));
+    let n = 0;
+    for (const d of order) {
+      if (n > 220) break;
+      const txt = d.it.title; if (!txt) continue;
+      const w = g.measureText(txt).width;
+      const cands = [[d.x + d.r + 3, d.y], [d.x - d.r - 3 - w, d.y], [d.x - w / 2, d.y + d.r + 8], [d.x - w / 2, d.y - d.r - 8]];
+      for (const [x, y] of cands) {
+        const box = [x - 2, y - 8, w + 4, 16];
+        if (box[0] < 0 || box[0] + box[2] > size.x) continue;
+        if (boxes.some(b => b[0] < box[0] + box[2] && box[0] < b[0] + b[2] && b[1] < box[1] + box[3] && box[1] < b[1] + b[3])) continue;
+        if (drawn.some(o => o !== d && Math.abs(o.x - (x + w / 2)) < w / 2 + o.r && Math.abs(o.y - y) < 8 + o.r)) continue;
+        boxes.push(box); n++;
+        g.lineWidth = 3; g.strokeStyle = 'rgba(15,12,9,.85)'; g.strokeText(txt, x, y);
+        g.fillStyle = d.it.done ? 'rgba(235,235,235,.6)' : '#fff'; g.fillText(txt, x, y);
+        break;
+      }
+    }
+  },
+  _pick(pt) {
+    let best = null, bd = 1e9;
+    for (const d of this.drawn) { const dd = Math.hypot(d.x - pt.x, d.y - pt.y); if (dd < d.r && dd < bd) { bd = dd; best = d; } }
+    return best;
+  },
+  _move(e) {
+    const h = this._pick(e.containerPoint);
+    if ((h?.it) !== (this.hover?.it)) { this.hover = h; this._map.getContainer().style.cursor = h ? 'pointer' : ''; this.schedule(); }
+    const ri = regionIndex(e.latlng.lng, e.latlng.lat);
+    if (ri !== this.hoverReg) { this.hoverReg = ri; this.o.onHoverRegion?.(ri ? REG.subs[ri] : null); this.schedule(); }
+    this.o.onMove?.(e.latlng, h?.it);
+  },
+  _click(e) { const h = this._pick(e.containerPoint); this.o.onPick?.(h ? h.it : null, e); },
+});
+
+/* ---------- map creation ---------- */
+function mapPrefs() {
+  const ml = S.status?.settings?.mapLayers || {};
+  return { cats: ml.cats || {}, style: ml.style || 'base', names: ml.names !== false, regions: ml.regions !== false, status: ml.status || 'remaining' };
+}
+function saveMapPrefs(p) { const ml = { ...(S.status?.settings?.mapLayers || {}), ...p }; setSetting('mapLayers', ml); }
+function catOn(id) { const p = mapPrefs().cats; return p[id] ?? CATBY[id].on; }
+
+function makeMap(el, opts = {}) {
+  const P = S.mapMeta;
+  const CRS = L.extend({}, L.CRS.Simple, { transformation: new L.Transformation(P.a, P.b, P.c, P.d) });
+  const lim = L.latLngBounds(P.limits || P.bounds);
+  const map = L.map(el, { crs: CRS, minZoom: 0, maxZoom: P.maxZoom + 2.5, zoomSnap: 0.25, zoomDelta: 0.5, wheelPxPerZoomLevel: 90,
+    attributionControl: false, zoomControl: false, fadeAnimation: false, maxBounds: lim.pad(0.04), maxBoundsViscosity: 1, inertia: true,
+    dragging: !opts.mini, scrollWheelZoom: !opts.mini, doubleClickZoom: !opts.mini, touchZoom: !opts.mini, boxZoom: false, keyboard: !opts.mini });
+  const style = opts.style || mapPrefs().style;
+  map._tiles = L.tileLayer(`/map/${style}/{z}/{x}_{y}.jpg?v=${P.version}`, { tileSize: P.tile, maxNativeZoom: P.maxZoom, maxZoom: P.maxZoom + 2.5, bounds: P.bounds, noWrap: true, keepBuffer: 3, updateWhenZooming: false }).addTo(map);
+  map._borders = L.imageOverlay('/map/borders.png?v=' + P.version, P.bounds, { opacity: 0.85, interactive: false, className: 'map-borders' });
+  if (!opts.mini && mapPrefs().regions) map._borders.addTo(map);
+  // never zoom out past the whole world
+  const fitZ = map.getBoundsZoom(lim, true);
+  map.setMinZoom(opts.mini ? 0 : Math.max(0, Math.floor(fitZ * 4) / 4));
+  const p = S.view?.player;
+  if (opts.center) map.setView([opts.center[2], opts.center[0]], opts.zoom ?? 4);
+  else if (p) map.setView([p.z, p.x], opts.zoom ?? 4);
+  else map.fitBounds(lim);
+  // the container may still be laying out: keep Leaflet's size (and tiles) in step with it
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => map.invalidateSize({ pan: false })); ro.observe(el); map.on('unload', () => ro.disconnect()); }
+  return map;
+}
+function setMapStyle(map, style) { map._tiles.setUrl(`/map/${style}/{z}/{x}_{y}.jpg?v=${S.mapMeta.version}`); }
+function playerIcon(yaw) {
+  return L.divIcon({ className: 'player-marker', iconSize: [38, 38], iconAnchor: [19, 19],
+    html: `<div class="halo"></div><div class="arrow" style="transform:rotate(${-yaw}deg)"><svg viewBox="0 0 38 38"><path d="M19 4 29 31 19 25 9 31z"/></svg></div>` });
+}
+function updatePlayer(map, follow) {
+  const p = S.view?.player; if (!p || !map) return;
+  const ll = [p.z, p.x];
+  if (!map._player) map._player = L.marker(ll, { icon: playerIcon(p.yaw), zIndexOffset: 1000, interactive: false, keyboard: false }).addTo(map);
+  else { map._player.setLatLng(ll); const a = map._player.getElement()?.querySelector('.arrow'); if (a) a.style.transform = `rotate(${-p.yaw}deg)`; }
+  if (follow) map.panTo(ll, { animate: true, duration: 0.6 });
+}
+function destroyMap() {
+  if (S.map) { try { S.map.remove(); } catch {} }
+  S.map = null; S.mapLayer = null; S.mapSel = null;
+}
+function destroyMinis(root) {
+  S.maps = S.maps.filter(m => {
+    if (!root || root.contains(m.getContainer()) || !document.body.contains(m.getContainer())) { try { m.remove(); } catch {} return false; }
+    return true;
+  });
+}
+
+/* Small static map: objective (and the player when close). */
+function mountMinis(root) {
+  if (!S.mapMeta) { $$('[data-mini]', root).forEach(e => e.remove()); return; }
+  $$('[data-mini]', root).forEach(el => {
+    const pos = el.dataset.mini.split(',').map(Number);
+    const cat = el.dataset.cat || 'active';
+    const map = makeMap(el, { mini: true, center: pos, zoom: +(el.dataset.zoom || 4) });
+    const layer = new MarkerCanvas({ prefs: () => ({ names: true, regions: true }), selected: () => null });
+    layer.addTo(map);
+    layer.setItems([{ cat, pos, title: el.dataset.label || '', done: false }]);
+    const p = S.view?.player;
+    if (p) {
+      updatePlayer(map, false);
+      const d = Math.hypot(pos[0] - p.x, pos[2] - p.z);
+      if (d > 30 && d < 6000) { map.options.zoomSnap = 1; map.fitBounds(L.latLngBounds([[pos[2], pos[0]], [p.z, p.x]]).pad(0.35), { maxZoom: 5 }); }
+    }
+    el.addEventListener('click', () => gotoMap(pos, el.dataset.label || ''));
+    S.maps.push(map);
+  });
+}
+
+/* ---------- map page ---------- */
+function filteredItems() {
+  const pr = mapPrefs();
+  const items = S.mapAll || [];
+  return items.filter(it => catOn(it.cat) && (pr.status === 'all' || (pr.status === 'done' ? it.done : !it.done)));
+}
+function pageMap(main) {
+  if (!S.mapMeta) { main.innerHTML = firstRun(); return; }
+  S.mapAll = mapItems();
+  if (S.map && $('#map')) { S.mapLayer.setItems(filteredItems()); updatePlayer(S.map, S.follow); renderMapSide(); renderCard(); return; }
+  destroyMap();
+  const pr = mapPrefs();
+  main.innerHTML = `<div class="map-wrap ${S.ui.sideHidden ? 'side-off' : ''}">
+    <aside class="map-side" id="side"></aside>
+    <div class="map-area"><div id="map"></div>
+      <div class="map-top">
+        <button class="icon-btn solid" id="sideBtn" title="${t('layers')}">${IC.layers}</button>
+        <div class="seg" id="styleSeg"><button data-s="base" class="${pr.style === 'base' ? 'on' : ''}">${t('style_base')}</button><button data-s="relief" class="${pr.style === 'relief' ? 'on' : ''}">${t('style_relief')}</button></div>
+        <div class="map-where" id="mapWhere"></div>
+      </div>
+      <div class="map-tools">
+        <button class="tool ${S.follow ? 'on' : ''}" id="tFollow" title="${t('follow')}">${IC.target}</button>
+        <button class="tool ${pr.names ? 'on' : ''}" id="tNames" title="${t('names')}"><b>Aa</b></button>
+        <button class="tool ${pr.regions ? 'on' : ''}" id="tRegions" title="${t('regions')}">${IC.compass}</button>
+        <span class="tool-sep"></span>
+        <button class="tool" id="tIn" title="+"><b>+</b></button>
+        <button class="tool" id="tOut" title="−"><b>−</b></button>
+        <button class="tool" id="tFit" title="${t('fit')}"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      </div>
+      <div class="map-coords" id="coords"></div>
+      <div class="map-card hidden" id="mapCard"></div>
+    </div></div>`;
+  const map = S.map = makeMap($('#map'));
+  loadRegionsOnce();
+  S.mapLayer = new MarkerCanvas({
+    prefs: mapPrefs,
+    selected: () => S.mapSel,
+    onPick: it => { S.mapSel = it; renderCard(); S.mapLayer.schedule(); },
+    onHoverRegion: r => { const el = $('#mapWhere'); if (el) el.innerHTML = r ? `<b>${esc(r.title)}</b>${r.chain.length > 1 ? `<span>${esc(r.chain.slice(1).join(' · '))}</span>` : ''}` : ''; },
+    onMove: ll => { const c = $('#coords'); if (c) c.textContent = `X ${fmtN(Math.round(ll.lng))} · Z ${fmtN(Math.round(ll.lat))}`; },
+  }).addTo(map);
+  S.mapLayer.setItems(filteredItems());
+  updatePlayer(map, false);
+  map.on('dragstart', () => { if (S.follow) { S.follow = false; $('#tFollow')?.classList.remove('on'); } });
+  $('#sideBtn').onclick = () => { S.ui.sideHidden = !S.ui.sideHidden; $('.map-wrap').classList.toggle('side-off', S.ui.sideHidden); setTimeout(() => map.invalidateSize(), 220); };
+  $$('#styleSeg button').forEach(b => b.onclick = () => { $$('#styleSeg button').forEach(x => x.classList.toggle('on', x === b)); setMapStyle(map, b.dataset.s); saveMapPrefs({ style: b.dataset.s }); });
+  $('#tFollow').onclick = () => { S.follow = !S.follow; $('#tFollow').classList.toggle('on', S.follow); if (S.follow) updatePlayer(map, true); };
+  $('#tNames').onclick = () => { const v = !mapPrefs().names; saveMapPrefs({ names: v }); $('#tNames').classList.toggle('on', v); S.mapLayer.schedule(); };
+  $('#tRegions').onclick = () => { const v = !mapPrefs().regions; saveMapPrefs({ regions: v }); $('#tRegions').classList.toggle('on', v); v ? map._borders.addTo(map) : map.removeLayer(map._borders); S.mapLayer.schedule(); };
+  $('#tIn').onclick = () => map.zoomIn(0.5);
+  $('#tOut').onclick = () => map.zoomOut(0.5);
+  $('#tFit').onclick = () => map.fitBounds(L.latLngBounds(S.mapMeta.limits || S.mapMeta.bounds));
+  if (innerWidth < 900 && S.ui.sideHidden == null) { S.ui.sideHidden = true; $('.map-wrap').classList.add('side-off'); }
+  renderMapSide();
+  if (S.pendingGoto) { mapGoto(S.pendingGoto); S.pendingGoto = null; }
+  setTimeout(() => map.invalidateSize(), 60);
+}
+let regionsLoadedFor = null;
+function loadRegionsOnce() { if (regionsLoadedFor !== S.mapMeta?.version) { regionsLoadedFor = S.mapMeta?.version; loadRegions(); } }
+function mapGoto(g) {
+  if (!S.map) return;
+  S.follow = false; $('#tFollow')?.classList.remove('on');
+  if (g.cat && !catOn(g.cat)) { const cats = { ...mapPrefs().cats, [g.cat]: true }; saveMapPrefs({ cats }); S.mapLayer.setItems(filteredItems()); renderMapSide(); }
+  S.map.setView([g.pos[2], g.pos[0]], Math.max(S.map.getZoom(), 4.75));
+  const all = S.mapAll || [];
+  let best = null, bd = 40;
+  for (const it of all) { const d = Math.hypot(it.pos[0] - g.pos[0], it.pos[2] - g.pos[2]); if (d < bd) { bd = d; best = it; } }
+  S.mapSel = best || { cat: g.cat || 'active', pos: g.pos, title: g.label || '', done: false, temp: true };
+  renderCard(); S.mapLayer?.schedule();
+}
+function renderCard() {
+  const el = $('#mapCard'); if (!el) return;
+  const it = S.mapSel;
+  if (!it) { el.classList.add('hidden'); return; }
+  const c = CATBY[it.cat], reg = regionAt(it.pos[0], it.pos[2]), d = distTo(it.pos);
+  const q = it.quest && quest(it.quest);
+  const desc = it.desc || (q && it.cat !== 'active' && it.cat !== 'tracked' ? (q.desc || '').split('\n')[0] : '');
+  el.classList.remove('hidden');
+  el.innerHTML = `<button class="icon-btn small close" id="cardClose">${IC.close}</button>
+    <div class="mc-head">${badgeHTML(it.cat, 34)}<div><div class="eyebrow">${esc(catLabel(c))}${reg ? ' · ' + esc(reg.title) : ''}</div><h3>${esc(it.title || catLabel(c))}</h3>${it.sub ? `<div class="muted">${esc(it.sub)}</div>` : ''}</div></div>
+    ${desc ? `<p class="mc-desc">${esc(desc).slice(0, 320)}</p>` : ''}
+    <div class="mc-meta">${it.done ? `<span class="badge ok">${IC.check}${t(c.group === 'places' ? 'known' : 'st_done')}</span>` : c.group === 'places' ? `<span class="badge">${t('unknown')}</span>` : it.trackable === false ? '' : `<span class="badge warn">${t('remaining_one')}</span>`}
+      ${d != null ? `<span class="badge">${IC.compass}${distLabel(d)}</span>` : ''}${reg?.chain?.length > 1 ? `<span class="faint">${esc(reg.chain.slice(1).join(' · '))}</span>` : ''}</div>
+    <div class="mc-actions">${q ? `<button class="btn small primary" data-quest="${q.key}">${IC.quests}${t('open_guide')}</button>` : ''}
+      <button class="btn small" id="cardCenter">${IC.target}${t('center')}</button></div>`;
+  $('#cardClose').onclick = () => { S.mapSel = null; renderCard(); S.mapLayer?.schedule(); };
+  $('#cardCenter').onclick = () => S.map.setView([it.pos[2], it.pos[0]], Math.max(S.map.getZoom(), 5));
+  bindRows(el);
+}
+function renderMapSide() {
+  const el = $('#side'); if (!el) return;
+  const pr = mapPrefs(), all = S.mapAll || [];
+  const tab = S.ui.mapTab || 'layers';
+  const counts = {};
+  for (const it of all) { const k = counts[it.cat] || (counts[it.cat] = [0, 0]); k[1]++; if (it.done) k[0]++; }
+  const shown = all.filter(it => catOn(it.cat));
+  const sd = shown.filter(i => i.done).length;
+  const q = (S.ui.mapQ || '').trim().toLowerCase();
+  let body = '';
+  if (q) {
+    const res = all.filter(it => it.title && it.title.toLowerCase().includes(q)).slice(0, 80);
+    body = `<div class="side-list">${res.map((it, i) => `<button class="side-row" data-res="${i}">${badgeHTML(it.cat, 22)}<span class="grow"><b>${esc(it.title)}</b><small>${esc(catLabel(it.cat))}</small></span>${it.done ? `<span class="ok-dot">${IC.check}</span>` : ''}<span class="dist">${distLabel(distTo(it.pos))}</span></button>`).join('') || `<div class="faint pad">${t('no_results')}</div>`}</div>`;
+    S.ui.mapRes = res;
+  } else if (tab === 'near') {
+    const p = S.view?.player;
+    const near = p ? all.filter(it => catOn(it.cat) && !it.done).map(it => [it, distTo(it.pos)]).filter(x => x[1] != null && x[1] < 4000).sort((a, b) => a[1] - b[1]).slice(0, 60) : [];
+    S.ui.mapRes = near.map(x => x[0]);
+    body = `<div class="side-where"><div class="eyebrow">${t('where')}</div><b>${esc(whereText() || '—')}</b></div>
+      <div class="side-list">${near.map(([it, d], i) => `<button class="side-row" data-res="${i}">${badgeHTML(it.cat, 22)}<span class="grow"><b>${esc(it.title)}</b><small>${esc(it.sub || catLabel(it.cat))}</small></span><span class="dist">${distLabel(d)}</span></button>`).join('') || `<div class="faint pad">${p ? t('none_near') : t('no_save')}</div>`}</div>`;
+  } else {
+    body = MAPGROUPS.map(g => {
+      const cats = MAPCATS.filter(c => c.group === g && counts[c.id]?.[1]);
+      if (!cats.length) return '';
+      const allOn = cats.every(c => catOn(c.id));
+      return `<div class="side-group"><div class="side-gh"><span>${t('grp_' + g)}</span><button class="link" data-grp="${g}">${allOn ? t('hide_all') : t('show_all')}</button></div>
+        ${cats.map(c => { const [d, tt] = counts[c.id]; const on = catOn(c.id); const trackable = c.group !== 'progress' && (c.group === 'places' || all.some(i => i.cat === c.id && i.trackable !== false)); return `<label class="side-cat ${on ? 'on' : ''}"><input type="checkbox" data-cat="${c.id}" ${on ? 'checked' : ''}>${badgeHTML(c.id, 24)}<span class="grow">${esc(catLabel(c))}</span><span class="cnt">${trackable ? `${d}/${tt}` : tt}</span></label>`; }).join('')}</div>`;
+    }).join('');
+  }
+  el.innerHTML = `<div class="side-head"><div class="side-prog"><div><span class="eyebrow">${t('shown_progress')}</span><b>${fmtN(sd)} / ${fmtN(shown.length)}</b></div>${bar(sd, shown.length)}</div>
+    <div class="searchbox">${IC.search}<input id="mapQ" placeholder="${t('map_search')}" value="${esc(S.ui.mapQ || '')}"></div>
+    <div class="seg full" id="statusSeg">${['all', 'remaining', 'done_f'].map(s => `<button data-st="${s}" class="${(pr.status === s || (s === 'done_f' && pr.status === 'done') || (s === 'remaining' && pr.status === 'remaining')) ? 'on' : ''}">${t('mf_' + s)}</button>`).join('')}</div>
+    ${q ? '' : `<div class="tabs mini"><button class="tab ${tab === 'layers' ? 'on' : ''}" data-tab="layers">${IC.layers}${t('layers')}</button><button class="tab ${tab === 'near' ? 'on' : ''}" data-tab="near">${IC.compass}${t('nearby')}</button></div>`}</div>
+    <div class="side-body">${body}</div>
+    ${!q && tab === 'layers' ? `<div class="side-foot"><button class="btn small ghost" id="allOn">${t('show_all')}</button><button class="btn small ghost" id="allOff">${t('hide_all')}</button></div>` : ''}`;
+  const inp = $('#mapQ');
+  inp.oninput = e => { S.ui.mapQ = e.target.value; const pos = e.target.selectionStart; renderMapSide(); const n = $('#mapQ'); n.focus(); n.setSelectionRange(pos, pos); };
+  $$('#statusSeg button').forEach(b => b.onclick = () => { const st = b.dataset.st === 'done_f' ? 'done' : b.dataset.st; saveMapPrefs({ status: st }); S.mapLayer.setItems(filteredItems()); renderMapSide(); });
+  $$('[data-tab]', el).forEach(b => b.onclick = () => { S.ui.mapTab = b.dataset.tab; renderMapSide(); });
+  $$('[data-cat]', el).forEach(cb => cb.onchange = () => { const cats = { ...mapPrefs().cats, [cb.dataset.cat]: cb.checked }; saveMapPrefs({ cats }); S.mapLayer.setItems(filteredItems()); renderMapSide(); });
+  $$('[data-grp]', el).forEach(b => b.onclick = () => { const cats = { ...mapPrefs().cats }; const cs = MAPCATS.filter(c => c.group === b.dataset.grp); const v = !cs.every(c => catOn(c.id)); cs.forEach(c => cats[c.id] = v); saveMapPrefs({ cats }); S.mapLayer.setItems(filteredItems()); renderMapSide(); });
+  const setAll = v => { const cats = {}; MAPCATS.forEach(c => cats[c.id] = v); saveMapPrefs({ cats }); S.mapLayer.setItems(filteredItems()); renderMapSide(); };
+  if ($('#allOn')) { $('#allOn').onclick = () => setAll(true); $('#allOff').onclick = () => setAll(false); }
+  $$('[data-res]', el).forEach(b => b.onclick = () => {
+    const it = S.ui.mapRes[+b.dataset.res];
+    S.follow = false; $('#tFollow')?.classList.remove('on');
+    S.map.setView([it.pos[2], it.pos[0]], Math.max(S.map.getZoom(), 5));
+    S.mapSel = it; renderCard(); S.mapLayer.schedule();
+    if (innerWidth < 900) { S.ui.sideHidden = true; $('.map-wrap').classList.add('side-off'); }
+  });
+}
+function refreshMap() {
+  if (!S.map) return;
+  S.mapAll = mapItems();
+  S.mapLayer?.setItems(filteredItems());
+  updatePlayer(S.map, S.follow);
+  if (S.page === 'map') { if (!$('#mapQ') || document.activeElement !== $('#mapQ')) renderMapSide(); renderCard(); }
+}

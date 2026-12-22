@@ -208,6 +208,62 @@ class Model:
         ms.sort(key=lambda x: x["dist"])
         return {"nodes": nodes[:40], "missions": ms[:40]}
 
+    def top_mission(self, mk: int) -> dict | None:
+        m = self.missions.get(mk)
+        seen = 0
+        while m and m.get("parent") and m["parent"] in self.missions and seen < 10:
+            m = self.missions[m["parent"]]
+            seen += 1
+        return m
+
+    def tracked(self, prog: dict | None) -> dict | None:
+        """The mission the player is following in game (the one pinned on the HUD)."""
+        if not prog or not prog.get("tracked"):
+            return None
+        mk = prog["tracked"]
+        m = self.missions.get(mk)
+        if not m:
+            return None
+        top = self.top_mission(mk) or m
+        q = self.quests.get(top["quest"])
+        if not q:
+            return None
+        pos = prog.get("missionPos", {}).get(mk) or prog.get("missionPos", {}).get(top["key"]) or m.get("pos") or top.get("pos") or q.get("pos")
+        return {"quest": q["key"], "mission": top["key"], "step": mk if mk != top["key"] else None, "pos": pos}
+
+    def points_done(self, prog: dict | None) -> dict:
+        """Map points already completed, matched against what the save lists as discovered."""
+        from .data.points import gimmick_types
+        if not prog:
+            return {}
+        types = gimmick_types()
+        info = self.cat.get("gimmickTypes") or {}
+        disc = prog.get("discovered") or []
+        out = {}
+        for cid, pts in (self.cat.get("points") or {}).items():
+            want = set(types.get(cid) or [])
+            keys = {int(k) for k, v in info.items() if v in want} if info else set()
+            cand = [d for d in disc if d.get("pos") and (not keys or d.get("type") in keys)]
+            done = []
+            for i, p in enumerate(pts):
+                mk = p.get("mission")
+                if mk:
+                    if prog["missions"].get(mk) == DONE or prog["quests"].get(p.get("quest")) == DONE:
+                        done.append(i)
+                    continue
+                if not cand:
+                    continue
+                px, pz = p["pos"][0], p["pos"][2]
+                for d in cand:
+                    if abs(d["pos"][0] - px) < 40 and abs(d["pos"][2] - pz) < 40:
+                        if d.get("done") or not want:
+                            done.append(i)
+                        break
+            if done:
+                out[cid] = done
+        # learned places count as visited
+        return out
+
     def overview(self, prog: dict | None, steam: dict) -> dict:
         ach = self.achievements(prog, steam)
         chs = self.chapters(prog)

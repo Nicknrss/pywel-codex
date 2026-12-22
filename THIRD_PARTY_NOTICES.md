@@ -3,6 +3,7 @@
 ## Bibliotecas incluídas
 
 - **Leaflet 1.9.4**, BSD-2-Clause, © 2010-2023 Vladimir Agafonkin, © 2010-2011 CloudMade. Licença em `pywel_codex/web/vendor/leaflet/LICENSE`.
+- **qrcode-generator 1.4.4**, MIT, © 2009 Kazuhiko Arase. Licença em `pywel_codex/web/vendor/qrcode/LICENSE`.
 
 ## Dependências em tempo de execução (instaladas via pip)
 
@@ -10,6 +11,7 @@
 - numpy (BSD-3-Clause)
 - Pillow (MIT-CMU)
 - pywebview (BSD-3-Clause)
+- PyInstaller (GPL-2.0 com exceção para empacotamento; usado só para gerar os executáveis)
 
 ## Pesquisa e documentação da comunidade
 
@@ -23,4 +25,4 @@ A ideia e o fluxo de uso se inspiram no Hyrule Tracker (MIT), de jv-prado.
 
 ## Conteúdo do jogo
 
-Nenhum arquivo, texto ou imagem de Crimson Desert é distribuído com este projeto. Tudo é lido da instalação do próprio usuário, em tempo de execução. Crimson Desert © Pearl Abyss Corp.
+Nenhum arquivo, texto ou imagem de Crimson Desert é distribuído com este projeto. Tudo é lido da instalação do próprio usuário, em tempo de execução. As artes da biblioteca exibidas no Início vêm do cache local da Steam do usuário, e os ícones de conquistas vêm do CDN público da Steam. As capturas de tela em `docs/screenshots` mostram o app em uso, apenas como demonstração. Crimson Desert © Pearl Abyss Corp.

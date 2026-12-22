@@ -1,0 +1,65 @@
+name: CI e builds
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m pytest -q
+
+  linux:
+    needs: test
+    if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-22.04  # older glibc = runs on more distros (Steam Deck included)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build
+        run: |
+          python -m pip install -e ".[dev]"
+          VER=$(python -c "import pywel_codex; print(pywel_codex.__version__)")
+          python -m PyInstaller --noconfirm --clean --name PywelCodex \
+            --add-data "pywel_codex/web:web" --add-data "pywel_codex/guides:guides" run_pywel.py
+          cp packaging/linux/install.sh packaging/linux/pywel-codex.desktop pywel_codex/web/icon.png dist/PywelCodex/
+          chmod +x dist/PywelCodex/install.sh dist/PywelCodex/PywelCodex
+          tar -C dist -czf "PywelCodex-$VER-linux-x86_64.tar.gz" PywelCodex
+          echo "ASSET=PywelCodex-$VER-linux-x86_64.tar.gz" >> "$GITHUB_ENV"
+      - name: Smoke test
+        run: |
+          ./dist/PywelCodex/PywelCodex --server --port 47333 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:47333/api/status && break; sleep 1; done
+          curl -fs http://127.0.0.1:47333/ | grep -q "Pywel"
+          kill %1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: ${{ env.ASSET }}
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" "$ASSET" --clobber
