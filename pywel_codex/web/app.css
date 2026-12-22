@@ -184,7 +184,7 @@ details.fold > .body { padding: 0 14px 12px 42px; }
 /* overlay page */
 body.overlay .topbar, body.overlay .job { display: none; }
 body.overlay main { overflow: hidden; }
-.ov { display: grid; grid-template-rows: 46% auto 1fr; height: 100vh; }
+.ov { display: grid; grid-template-rows: 46% auto 1fr; grid-template-columns: minmax(0, 1fr); height: 100vh; width: 100vw; overflow: hidden; }
 .ov #map { height: 100%; }
 .ov .ov-head { padding: 8px 12px; border-bottom: 1px solid var(--border); display: flex; gap: 10px; align-items: center; font-size: 12px; }
 .ov .ov-list { overflow: auto; padding: 8px; }
