@@ -6,8 +6,17 @@ const DONE = 5;
 const SITE_MODE = !!window.PYWEL_SITE;  // the web version (phones, consoles): no PC app behind it
 const WEB_URL = 'https://nicknrss.github.io/pywel-codex/';
 const AUTHOR_URL = 'https://github.com/Nicknrss';
+/* the PC app, always the newest release: each release also carries the files under these fixed names */
+const DL_BASE = 'https://github.com/Nicknrss/pywel-codex/releases/latest';
+const DL = { win: DL_BASE + '/download/PywelCodex-Setup.exe', linux: DL_BASE + '/download/PywelCodex-linux-x86_64.tar.gz', page: DL_BASE };
+function downloadTarget() {
+  const ua = navigator.userAgent || '';
+  if (/Windows/i.test(ua)) return { href: DL.win, os: 'win' };
+  if (/Linux/i.test(ua) && !/Android/i.test(ua)) return { href: DL.linux, os: 'linux' };
+  return { href: DL.page, os: /Android|iPhone|iPad|Mobile/i.test(ua) ? 'phone' : 'other' };
+}
 /* the author's signature: the footer of the main pages */
-const signHTML = () => `<footer class="app-sign"><span class="logo-mini">${logoSVG('logo sm')}</span><span>Pywel Codex ${esc(S.status?.version || '')}</span><span class="dot">·</span><a href="#" data-author>made by <b>NickNrss</b></a></footer>`;
+const signHTML = () => `<footer class="app-sign"><span class="logo-mini">${logoSVG('logo sm')}</span><span>Pywel Codex ${esc(S.status?.version || '')}</span><span class="dot">·</span><a href="#" data-author>made by <b>Nicknrss</b></a></footer>`;
 const REMOTE = SITE_MODE || !['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
 const $ = (sel, el = document) => el.querySelector(sel);
 const $$ = (sel, el = document) => Array.from(el.querySelectorAll(sel));
@@ -282,7 +291,7 @@ function render() {
   if (S.page !== 'map' && S.page !== 'overlay') destroyMap();
   destroyMinis(main);
   const loading = (S.status?.catalog && !S.cat) || (S.cat && !S.view && S.page !== 'settings');
-  if (loading) { main.innerHTML = `<div class="loading">${logoSVG('logo xl spin')}<p>${t(SITE_MODE ? 'loading_site' : 'loading')}</p><p class="sig">made by <b>NickNrss</b></p></div>`; return; }
+  if (loading) { main.innerHTML = `<div class="loading">${logoSVG('logo xl spin')}<p>${t(SITE_MODE ? 'loading_site' : 'loading')}</p><p class="sig">made by <b>Nicknrss</b></p></div>`; return; }
   if (!S.cat) { main.innerHTML = firstRun(); if (S.page === 'settings' && S.status) pageSettings(main); return; }
   const fn = { overview: pageOverview, map: pageMap, guide: pageGuide, quests: pageQuests, achievements: pageAchievements, collection: pageCollection, settings: pageSettings, overlay: pageOverlay }[S.page];
   const keep = S.keepScroll ? main.scrollTop : null;

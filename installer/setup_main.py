@@ -143,7 +143,7 @@ def gui() -> int:
     tt = tk.Frame(head, bg=BG)
     tt.pack(side="left", padx=14)
     tk.Label(tt, text=APP_NAME.upper(), fg=TEXT, bg=BG, font=("Georgia", 20, "bold")).pack(anchor="w")
-    tk.Label(tt, text=f"Guia 100% de Crimson Desert · versão {__version__} · made by NickNrss", fg=GOLD, bg=BG, font=("Segoe UI", 10)).pack(anchor="w")
+    tk.Label(tt, text=f"Guia 100% de Crimson Desert · versão {__version__} · made by Nicknrss", fg=GOLD, bg=BG, font=("Segoe UI", 10)).pack(anchor="w")
 
     body = tk.Frame(root, bg=PANEL, highlightbackground=LINE, highlightthickness=1)
     body.pack(fill="both", expand=True, padx=28, pady=10)

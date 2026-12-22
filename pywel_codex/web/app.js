@@ -86,6 +86,10 @@ async function boot() {
   $('#phoneBtn').onclick = openPhone;
   $('#overlayBtn').onclick = () => { if (window.pywebview?.api?.toggle_overlay) window.pywebview.api.toggle_overlay(); else window.open('#/overlay', 'pywel-overlay', 'width=400,height=640'); };
   if (REMOTE) { $('#phoneBtn').remove(); $('#overlayBtn').remove(); }
+  if (SITE_MODE) {  // the web version offers the PC app, newest release
+    const d = downloadTarget();
+    $('#paletteBtn').insertAdjacentHTML('beforebegin', `<a class="btn small primary dl-top" href="${d.href}" rel="noopener" title="${t('dl_app_d')}">${IC.download}<span>${t('dl_app')}</span></a>`);
+  }
   matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme);
   window.addEventListener('hashchange', route);
   await loadStatus();

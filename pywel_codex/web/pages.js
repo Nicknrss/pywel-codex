@@ -68,7 +68,9 @@ function pageOverview(main) {
         <p class="welcome-text">${play.lastPlayed ? t('ov_last_played', { when: relTime(play.lastPlayed), time: play.lastSession ? duration(play.lastSession / 60) : '—' }) : t(isManual() ? 'ov_welcome_manual' : 'ov_welcome')}</p>
         <div class="welcome-where">${v.player ? `${IC.pin}<span>${esc(whereText())}</span>` : ''}</div>
         <div class="hero-actions">${tq ? `<a class="btn primary big" href="#/quests/${tq.key}">${IC.play}${t('continue_quest')}</a>` : `<a class="btn primary big" href="#/guide">${IC.guide}${t('open_guide100')}</a>`}
-          <a class="btn big glass" href="#/map">${IC.map}${t('open_map')}</a></div>
+          <a class="btn big glass" href="#/map">${IC.map}${t('open_map')}</a>
+          ${SITE_MODE ? (() => { const d = downloadTarget(); return `<a class="btn big glass" href="${d.href}" rel="noopener">${IC.download}${t(d.os === 'linux' ? 'dl_linux' : d.os === 'win' ? 'dl_win' : 'dl_app')}</a>`; })() : ''}</div>
+        ${SITE_MODE ? `<p class="dl-note">${t('dl_note')}</p>` : ''}
       </div>
       ${art.capsule ? `<div class="welcome-cover"><img src="/api/art/capsule" alt=""></div>` : `<div class="welcome-cover emblem">${logoSVG('logo xxl')}</div>`}
     </section>

@@ -2,7 +2,7 @@
    interface languages without a table here use English. */
 window.I18N = {
   'pt-BR': {
-    tagline: 'guia 100% · Crimson Desert', made_by: 'made by NickNrss', overlay: 'Overlay no jogo', theme: 'Tema', mode: 'Claro / escuro', phone: 'Abrir no celular', close: 'Fechar',
+    tagline: 'guia 100% · Crimson Desert', made_by: 'made by Nicknrss', dl_app: 'Baixar o app', dl_app_d: 'Baixa a versão mais recente do Pywel Codex para PC', dl_win: 'Baixar para Windows', dl_linux: 'Baixar para Linux', dl_note: 'No PC, o app lê o seu save e marca tudo sozinho. Você sempre baixa a versão mais recente, e ele se atualiza sozinho.', overlay: 'Overlay no jogo', theme: 'Tema', mode: 'Claro / escuro', phone: 'Abrir no celular', close: 'Fechar',
     nav_overview: 'Início', nav_map: 'Mapa', nav_guide: 'Guia 100%', nav_quests: 'Missões', nav_achievements: 'Conquistas', nav_collection: 'Diário', nav_settings: 'Ajustes',
     live_on: 'Ao vivo', live_off: 'Sem save', updated: 'atualizado', slot: 'Save', level: 'Nível',
     tracking: 'Acompanhando', tracking_now: 'Você está acompanhando', now_tracking: 'Você está aqui', next_step: 'Próximo passo', you_are_here: 'agora', next: 'Próximo',
@@ -94,7 +94,7 @@ window.I18N = {
     first_text: 'Na primeira execução o app lê os arquivos do seu jogo (missões, locais, textos) e desenha o mapa. Leva cerca de um minuto e só se repete quando o jogo atualizar.'
   },
   en: {
-    tagline: '100% guide · Crimson Desert', made_by: 'made by NickNrss', overlay: 'In-game overlay', theme: 'Theme', mode: 'Light / dark', phone: 'Open on phone', close: 'Close',
+    tagline: '100% guide · Crimson Desert', made_by: 'made by Nicknrss', dl_app: 'Download the app', dl_app_d: 'Downloads the newest Pywel Codex for PC', dl_win: 'Download for Windows', dl_linux: 'Download for Linux', dl_note: 'On PC, the app reads your save and checks everything off on its own. You always get the newest version, and it updates itself.', overlay: 'In-game overlay', theme: 'Theme', mode: 'Light / dark', phone: 'Open on phone', close: 'Close',
     nav_overview: 'Home', nav_map: 'Map', nav_guide: '100% Guide', nav_quests: 'Quests', nav_achievements: 'Achievements', nav_collection: 'Journal', nav_settings: 'Settings',
     live_on: 'Live', live_off: 'No save', updated: 'updated', slot: 'Save', level: 'Level',
     tracking: 'Tracking', tracking_now: 'You are tracking', now_tracking: 'You are here', next_step: 'Next step', you_are_here: 'now', next: 'Next',

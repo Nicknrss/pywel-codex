@@ -20,8 +20,30 @@ from .data.extract import CATALOG_VERSION, build_catalog
 from .mapgen import MAP_VERSION, render
 from .settings import SUPPORTED_LOCALES, app_dir
 
+ROOT = Path(__file__).resolve().parent.parent
 WEB = Path(__file__).parent / "web"
 GUIDES = Path(__file__).parent / "guides"
+SITE_URL = "https://nicknrss.github.io/pywel-codex/"
+REPO_URL = "https://github.com/Nicknrss/pywel-codex"
+AUTHOR = "Nicknrss"
+TITLE = "Pywel Codex: Crimson Desert 100% tracker, interactive map and guide"
+DESCRIPTION = ("Free Crimson Desert 100% companion by Nicknrss: an interactive map with every chest, wanted "
+               "poster, Abyss ruin and collectible, quest walkthroughs, all 41 achievements and progress "
+               "tracking. Works in the browser on phones, for PC, PS5 and Xbox players.")
+# what search engines (and anyone without JavaScript) read before the app takes over the page
+INTRO = f"""<section class="seo-intro">
+  <h1>Pywel Codex: the Crimson Desert 100% tracker</h1>
+  <p>{DESCRIPTION}</p>
+  <ul>
+    <li><b>Interactive map</b> of Pywel drawn like the in-game map: chests, wanted criminals, Abyss ruins, sealed artifacts, constellations, labyrinths, the Abyss and the Great Ocean islands.</li>
+    <li><b>100% guide</b>: story, factions, challenges, exploration and the journal, with what is left and where it is.</li>
+    <li><b>All 41 achievements / trophies</b> with what to do and missable warnings.</li>
+    <li><b>Wanted posters and board quests</b> of each region, with what you have not picked up yet.</li>
+    <li>For <b>PC</b> (reads your save on its own), <b>PS5 and Xbox</b> (manual tracking) and <b>phones</b> (iPhone and Android).</li>
+  </ul>
+  <p lang="pt-BR">Guia 100% de Crimson Desert com mapa interativo, baús, procurados, conquistas e missões. Funciona no celular, no PC, no PS5 e no Xbox.</p>
+  <p><a href="{REPO_URL}/releases/latest">Download for Windows and Linux</a> · <a href="{REPO_URL}">Source code on GitHub</a> · made by <b>{AUTHOR}</b></p>
+</section>"""
 SKIP_MAP = {"leaf.png"}  # the reveal-as-you-go veil needs a save: not on the web
 
 
@@ -58,6 +80,31 @@ def _achievements(loc: str) -> dict:
     return {"items": [{k: a[k] for k in keep if k in a} for a in st.get("items", [])]}
 
 
+def _seo_head() -> str:
+    from html import escape
+    ld = {"@context": "https://schema.org", "@type": "WebApplication", "name": "Pywel Codex", "url": SITE_URL,
+          "description": DESCRIPTION, "applicationCategory": "GameApplication", "operatingSystem": "Windows, Linux, iOS, Android, Web",
+          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "inLanguage": ["en", "pt-BR"],
+          "author": {"@type": "Person", "name": AUTHOR, "url": "https://github.com/Nicknrss"},
+          "image": SITE_URL + "og.png", "sameAs": [REPO_URL]}
+    d, t = escape(DESCRIPTION), escape(TITLE)
+    return (f'<meta name="description" content="{d}">\n'
+            f'<meta name="author" content="{AUTHOR}">\n'
+            '<meta name="keywords" content="Crimson Desert, Crimson Desert map, Crimson Desert interactive map, Crimson Desert 100%, '
+            'Crimson Desert tracker, Crimson Desert achievements, Crimson Desert trophies, Crimson Desert chests, Crimson Desert wanted posters, '
+            'Pywel, Pywel Codex, mapa Crimson Desert, guia Crimson Desert">\n'
+            '<meta name="robots" content="index, follow">\n'
+            f'<link rel="canonical" href="{SITE_URL}">\n'
+            '<meta property="og:type" content="website">\n<meta property="og:site_name" content="Pywel Codex">\n'
+            f'<meta property="og:title" content="{t}">\n<meta property="og:description" content="{d}">\n'
+            f'<meta property="og:url" content="{SITE_URL}">\n<meta property="og:image" content="{SITE_URL}og.png">\n'
+            '<meta property="og:image:width" content="1440">\n<meta property="og:image:height" content="900">\n'
+            '<meta name="twitter:card" content="summary_large_image">\n'
+            f'<meta name="twitter:title" content="{t}">\n<meta name="twitter:description" content="{d}">\n'
+            f'<meta name="twitter:image" content="{SITE_URL}og.png">\n'
+            f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n')
+
+
 def _index(build: str, locales: list[str]) -> str:
     html = (WEB / "index.html").read_text("utf-8")
     cfg = json.dumps({"version": __version__, "build": build, "locales": locales})
@@ -66,8 +113,10 @@ def _index(build: str, locales: list[str]) -> str:
             '<meta name="apple-mobile-web-app-capable" content="yes">\n'
             '<meta name="mobile-web-app-capable" content="yes">\n'
             '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n'
-            '<meta name="description" content="Guia 100% de Crimson Desert: missões, conquistas, mapa e progresso.">\n')
+            + _seo_head())
     html = html.replace("</head>", head + "</head>")
+    html = html.replace("<title>Pywel Codex</title>", f"<title>{TITLE}</title>")
+    html = html.replace('<main id="main"></main>', f'<main id="main">{INTRO}</main>')
     html = html.replace('<script src="core.js"></script>',
                         f'<script>window.PYWEL_SITE = {cfg};</script>\n<script src="core.js"></script>\n<script src="static.js"></script>')
     # cache-bust the app's own files
@@ -94,7 +143,8 @@ self.addEventListener('fetch', e => {
 """
 
 
-def build(out: Path, game: Path | None = None, locales: list[str] | None = None, log=print) -> None:
+def build(out: Path, game: Path | None = None, locales: list[str] | None = None, log=print,
+          google_verify: str | None = None) -> None:
     game = game or steam.find_game_dir()
     if not game:
         raise SystemExit("Crimson Desert não encontrado: use --game")
@@ -139,13 +189,25 @@ def build(out: Path, game: Path | None = None, locales: list[str] | None = None,
         log(f"ícones: {e}")
     (out / "manifest.webmanifest").write_text(json.dumps({
         "name": "Pywel Codex", "short_name": "Pywel Codex",
-        "description": "Guia 100% de Crimson Desert",
+        "description": DESCRIPTION,
         "start_url": "./#/overview", "scope": "./", "display": "standalone",
         "background_color": "#121212", "theme_color": "#121212",
         "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
                   {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}],
     }, ensure_ascii=False), "utf-8")
     (out / ".nojekyll").write_text("")
+    # search engines: where the site is and that it may be indexed
+    shot = ROOT / "docs" / "screenshots" / "mapa.png"
+    if shot.is_file():
+        shutil.copyfile(shot, out / "og.png")
+    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n", "utf-8")
+    (out / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f'  <url><loc>{SITE_URL}</loc><lastmod>{time.strftime("%Y-%m-%d")}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>\n'
+        '</urlset>\n', "utf-8")
+    if google_verify:
+        (out / "index.html").write_text((out / "index.html").read_text("utf-8").replace(
+            "</head>", f'<meta name="google-site-verification" content="{google_verify}">\n</head>'), "utf-8")
     log(f"site pronto em {out}")
 
 
@@ -154,8 +216,9 @@ def main() -> None:
     ap.add_argument("out", type=Path)
     ap.add_argument("--game", type=Path)
     ap.add_argument("--locales", help="lista separada por vírgulas (padrão: todos)")
+    ap.add_argument("--google-verify", help="código de verificação do Google Search Console")
     a = ap.parse_args()
-    build(a.out, a.game, a.locales.split(",") if a.locales else None)
+    build(a.out, a.game, a.locales.split(",") if a.locales else None, google_verify=a.google_verify)
 
 
 if __name__ == "__main__":

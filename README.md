@@ -13,7 +13,7 @@ A live map that follows your character, the quest you are tracking with a full w
 
 <img src="docs/screenshots/demo.gif" width="860" alt="Pywel Codex demo">
 
-<sub>made by <b>NickNrss</b></sub>
+<sub>made by <b>Nicknrss</b></sub>
 
 </div>
 
@@ -163,6 +163,6 @@ GitHub Actions runs the tests on Windows and Linux and builds the Linux package 
 
 ## Credits and license
 
-Made by **[NickNrss](https://github.com/Nicknrss)**.
+Made by **[Nicknrss](https://github.com/Nicknrss)**.
 
 MIT. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Uses Leaflet, qrcode-generator, pywebview, NumPy, Pillow and cryptography. Crimson Desert is a trademark of Pearl Abyss Corp.

@@ -703,3 +703,14 @@ body.static *, body.static *::before, body.static *::after { animation: none !im
 .map-hint .mh-list li { color: var(--text-2); font-size: 12px; line-height: 1.35; }
 .map-hint .mh-list li b { color: var(--gold); font-size: 13px; min-width: 18px; display: inline-block; }
 .map-hint .mh-list em { font-style: normal; color: var(--text-3); }
+
+/* web version: get the PC app */
+.dl-top { gap: 6px; white-space: nowrap; }
+.dl-top svg { width: 16px; height: 16px; }
+.dl-note { margin: 10px 0 0; font-size: 12px; color: var(--text-3); max-width: 520px; }
+@media (max-width: 1000px) { .dl-top span { display: none; } }
+@media (max-width: 720px) { .dl-top { display: none; } }
+/* the page as search engines see it, until the app takes over */
+.seo-intro { max-width: 760px; margin: 60px auto; padding: 0 24px; line-height: 1.6; color: var(--text-2); }
+.seo-intro h1 { font: 700 28px var(--serif); color: var(--text); }
+.seo-intro a { color: var(--accent); }
