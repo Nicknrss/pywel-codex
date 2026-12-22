@@ -181,6 +181,12 @@ function mapItems() {
 
 /* Tiles drawn 1px larger so neighbours overlap: no hairline seams at fractional zoom. */
 const SeamlessTiles = L.TileLayer.extend({
+  // open sea is not stored: the PC server answers with the style's plain tile, a static site with a 404
+  createTile(coords, done) {
+    const tile = L.TileLayer.prototype.createTile.call(this, coords, done);
+    tile.addEventListener('error', () => { const e = this._url.replace(/\{z\}.*$/, 'empty.jpg'); if (!tile.src.includes('empty.jpg')) tile.src = e; }, { once: true });
+    return tile;
+  },
   _initTile(tile) {
     L.TileLayer.prototype._initTile.call(this, tile);
     const s = this.getTileSize();

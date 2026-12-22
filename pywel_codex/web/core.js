@@ -274,7 +274,7 @@ function render() {
   if (S.page !== 'map' && S.page !== 'overlay') destroyMap();
   destroyMinis(main);
   const loading = (S.status?.catalog && !S.cat) || (S.cat && !S.view && S.page !== 'settings');
-  if (loading) { main.innerHTML = `<div class="loading">${logoSVG('logo xl spin')}<p>${t('loading')}</p></div>`; return; }
+  if (loading) { main.innerHTML = `<div class="loading">${logoSVG('logo xl spin')}<p>${t(SITE_MODE ? 'loading_site' : 'loading')}</p></div>`; return; }
   if (!S.cat) { main.innerHTML = firstRun(); if (S.page === 'settings' && S.status) pageSettings(main); return; }
   const fn = { overview: pageOverview, map: pageMap, guide: pageGuide, quests: pageQuests, achievements: pageAchievements, collection: pageCollection, settings: pageSettings, overlay: pageOverlay }[S.page];
   const keep = S.keepScroll ? main.scrollTop : null;
