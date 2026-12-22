@@ -45,7 +45,7 @@ function renderWizard() {
   let body = '';
   if (step === 'platform') {
     const opt = (id, ic, sub) => `<button class="wz-opt ${w.platform === id ? 'on' : ''}" data-plat="${id}">${ic}<span><b>${t('plat_' + id)}</b><small>${sub}</small></span></button>`;
-    body = `<h2>${t('wz_title')}</h2><p class="muted">${S.status?.slot ? t('wz_intro_save') : t('wz_intro')}</p>
+    body = `<h2>${t('wz_title')}</h2><p class="muted">${S.status?.slot ? t('wz_intro_save') : t(SITE_MODE ? 'wz_intro_site' : 'wz_intro')}</p>
       <div class="wz-opts">${opt('ps5', IC.play, t('plat_console_d'))}${opt('xbox', IC.play, t('plat_console_d'))}${opt('pc', IC.save, t('plat_pc_d'))}</div>
       ${w.platform === 'pc' ? `<div class="note">${t('wz_pc_note')}</div>` : ''}`;
   } else if (step === 'story') {
