@@ -88,6 +88,7 @@ async function boot() {
   if (REMOTE) { $('#phoneBtn').remove(); $('#overlayBtn').remove(); }
   if (SITE_MODE) {  // the web version offers the PC app, newest release
     const d = downloadTarget();
+    $('#paletteBtn').insertAdjacentHTML('beforebegin', `<a class="icon-btn gh-top" href="${AUTHOR_URL}" target="_blank" rel="noopener" title="GitHub · Nicknrss" aria-label="GitHub · Nicknrss">${GH_ICON}</a>`);
     $('#paletteBtn').insertAdjacentHTML('beforebegin', `<a class="btn small primary dl-top" href="${d.href}" rel="noopener" title="${t('dl_app_d')}">${IC.download}<span>${t('dl_app')}</span></a>`);
   }
   matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme);

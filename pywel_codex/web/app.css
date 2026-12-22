@@ -714,3 +714,7 @@ body.static *, body.static *::before, body.static *::after { animation: none !im
 .seo-intro { max-width: 760px; margin: 60px auto; padding: 0 24px; line-height: 1.6; color: var(--text-2); }
 .seo-intro h1 { font: 700 28px var(--serif); color: var(--text); }
 .seo-intro a { color: var(--accent); }
+.app-sign a { display: inline-flex; align-items: center; gap: 6px; }
+.app-sign a .gh, .gh-top .gh { width: 16px; height: 16px; }
+.gh-top { color: var(--text-2); }
+.gh-top:hover { color: var(--text); }

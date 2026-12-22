@@ -42,7 +42,7 @@ INTRO = f"""<section class="seo-intro">
     <li>For <b>PC</b> (reads your save on its own), <b>PS5 and Xbox</b> (manual tracking) and <b>phones</b> (iPhone and Android).</li>
   </ul>
   <p lang="pt-BR">Guia 100% de Crimson Desert com mapa interativo, baús, procurados, conquistas e missões. Funciona no celular, no PC, no PS5 e no Xbox.</p>
-  <p><a href="{REPO_URL}/releases/latest">Download for Windows and Linux</a> · <a href="{REPO_URL}">Source code on GitHub</a> · made by <b>{AUTHOR}</b></p>
+  <p><a href="{REPO_URL}/releases/latest">Download for Windows and Linux</a> · <a href="{REPO_URL}">Source code on GitHub</a> · made by <a href="https://github.com/Nicknrss" rel="author"><b>{AUTHOR}</b></a></p>
 </section>"""
 SKIP_MAP = {"leaf.png"}  # the reveal-as-you-go veil needs a save: not on the web
 
