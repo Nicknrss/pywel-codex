@@ -28,7 +28,17 @@ PAGE = f"https://github.com/{REPO}/releases/latest"
 
 
 def _ver(v: str) -> tuple:
-    return tuple(int(x) for x in re.findall(r"\d+", v or "")[:3]) or (0,)
+    """(major, minor, patch, final?, pre-release number): 1.0.0-beta < 1.0.0-beta.2 < 1.0.0."""
+    v = (v or "").lower().lstrip("v")
+    m = re.match(r"(\d+)(?:\.(\d+))?(?:\.(\d+))?(.*)", v)
+    if not m:
+        return (0,)
+    nums = tuple(int(x or 0) for x in m.group(1, 2, 3))
+    rest = m.group(4)
+    if re.search(r"(alpha|beta|rc|a|b)", rest):
+        pre = re.findall(r"\d+", rest)
+        return nums + (0, int(pre[0]) if pre else 0)
+    return nums + (1, 0)
 
 
 def _get(url: str, accept: str = "application/vnd.github+json", timeout: float = 15):

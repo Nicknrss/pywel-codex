@@ -4,154 +4,165 @@
 
 # Pywel Codex
 
-**O guia 100% de Crimson Desert que lê o seu save.**
-Mapa ao vivo que segue o seu personagem, a missão que você está fazendo com o passo a passo completo, facções, desafios, diário e as 41 conquistas da Steam. Tudo marcado sozinho, só com o que falta.
+**The Crimson Desert 100% companion that reads your save.**
+A live map that follows your character, the quest you are tracking with a full walkthrough, factions, challenges, the journal, wanted posters and all 41 Steam achievements. Everything is checked off on its own, and you only see what is left.
 
-[![Baixar para Windows](https://img.shields.io/badge/Windows-Baixar%20setup.exe-c8402f?style=for-the-badge&logo=windows)](../../releases/latest)
+[![Download for Windows](https://img.shields.io/badge/Windows-Download%20setup.exe-c8402f?style=for-the-badge&logo=windows)](../../releases/latest)
 [![Linux / Steam Deck](https://img.shields.io/badge/Linux-tar.gz-d4a64a?style=for-the-badge&logo=linux&logoColor=white)](../../releases/latest)
-[![Versão web (celular, PS5, Xbox)](https://img.shields.io/badge/Web-iPhone%20%C2%B7%20Android%20%C2%B7%20PS5%20%C2%B7%20Xbox-3d6b78?style=for-the-badge&logo=googlechrome&logoColor=white)](https://nicknrss.github.io/pywel-codex/)
+[![Web version (phone, PS5, Xbox)](https://img.shields.io/badge/Web-iPhone%20%C2%B7%20Android%20%C2%B7%20PS5%20%C2%B7%20Xbox-3d6b78?style=for-the-badge&logo=googlechrome&logoColor=white)](https://nicknrss.github.io/pywel-codex/)
 
-<img src="docs/screenshots/demo.gif" width="860" alt="Demonstração do Pywel Codex">
+<img src="docs/screenshots/demo.gif" width="860" alt="Pywel Codex demo">
+
+<sub>made by <b>NickNrss</b></sub>
 
 </div>
 
-> Projeto de fã, inspirado no [Hyrule Tracker](https://github.com/jv-prado/hyrule-tracker). Sem afiliação com a Pearl Abyss.
+> A fan project, inspired by [Hyrule Tracker](https://github.com/jv-prado/hyrule-tracker). Not affiliated with Pearl Abyss.
 
-## Destaques
+## Highlights
 
 | | |
 |---|---|
-| **Lê o save sozinho** | Acha o save mais recente e relê a cada salvamento do jogo. Nada de marcar item por item. |
-| **Missão acompanhada** | A missão que você segue no jogo aparece no topo. Quando você troca de missão, o guia dela abre sozinho, com a etapa atual destacada e um mapa de onde ir. |
-| **Mapa do jogo** | Igual ao mapa do jogo: terra clara, rios e lagos azuis, o mar em azul-petróleo, o cinza do que fica fora dos limites e os contornos finos dos reinos, territórios e das áreas do mar. É desenhado no seu PC com as próprias texturas e o bitmap de regiões do jogo, em alta resolução (2 unidades do mundo por pixel no zoom máximo), com fronteiras vetoriais sempre nítidas. As ilhas da expansão aparecem onde o jogo as desenha, cada uma com os seus pontos. Mais de 30 categorias com os ícones do próprio jogo, filtros *Tudo / Faltam / Feitos*, e o seu personagem sempre por cima dos ícones. |
-| **Abismo** | A camada das áreas superiores como no jogo: a névoa clara com a grade de hexágonos, as trilhas do Abismo, as Ilhas do Abismo e os 70 baús do Abismo. O mapa troca sozinho quando você sobe ao Abismo e quando volta. |
-| **Baús** | Todos os baús que o jogo coloca no mundo, lidos dos arquivos de cada área: os do mundo e das cavernas, os do Abismo e os baús de recompensa dos acampamentos. |
-| **Mapa revelado ou pelo progresso** | Você escolhe: o mapa inteiro, ou só o que já visitou, com o resto em cinza como no jogo (lido da névoa do mapa no seu save). |
-| **Sugestões pela missão** | Se a missão acompanhada é de procurados, tesouros, ruínas, labirintos…, o mapa e o overlay mostram primeiro os mais próximos dessa categoria, com seta de direção e distância. |
-| **Guia 100%** | Roteiro, história, facções (ex.: *Jubas Cinzentas → Reunindo-se com companheiros 7/8*), desafios, exploração e diário. Em cada um, o que falta e onde fica. |
-| **Conquistas** | As 41 da Steam, separadas em *Em progresso*, *Faltam fazer* e *Concluídas*, com o ícone, o que fazer, o progresso medido pelo save e avisos de perdíveis. |
-| **Início** | Progresso 100%, últimas conquistas com data e hora, tempo de jogo total e última sessão, além do último save. |
-| **10 temas** | Grafite, Ouro de Pywel, Floresta de Hernand, Deserto Escarlate e Grande Oceano, cada um em escuro e claro (ou acompanhando o sistema). |
-| **PlayStation e Xbox** | Sem save no PC? O app faz um questionário rápido (capítulo da história, facções, desafios e troféus) e o guia 100% já mostra só o que falta. Depois é só tocar no círculo de cada missão, nos pontos do mapa e nas conquistas para marcar, também pelo celular. |
-| **Versão web** | [nicknrss.github.io/pywel-codex](https://nicknrss.github.io/pywel-codex/): o app inteiro no navegador do celular (iPhone e Android), sem PC ligado. Ideal para PS5 e Xbox. Instale na tela inicial e use como um app; o progresso fica salvo no aparelho, com cópia em arquivo. |
-| **Celular e overlay** | Abra no celular pela rede local com um QR code. O overlay compacto fica por cima do jogo, segue o personagem, nunca deixa o mapa encolher demais e você escolhe o que ele exibe. |
-| **Atualiza sozinho** | A cada abertura o app procura uma versão nova no GitHub e instala sozinho. |
+| **Reads your save** | Finds your most recent save and re-reads it every time the game saves. You never check items off by hand. |
+| **Tracked quest** | The quest you follow in the game sits at the top. When you switch quests, its guide opens on its own, with the current step highlighted and a map of where to go. |
+| **The game's map** | Looks like the in-game map: pale land, blue rivers and lakes, a teal sea, grey off-limits land, and thin outlines of kingdoms, territories and sea areas. It is drawn on your PC from the game's own textures and region bitmap, in high resolution (2 world units per pixel at full zoom), with vector borders that stay sharp. The expansion's islands sit where the game draws them, each with its points. 30+ categories with the game's own icons, *All / Left / Done* filters, and your character always on top. |
+| **Smooth map** | Icons are laid out once per zoom level, so they no longer flicker while you pan. Tiles for the next zoom level are fetched in the background. |
+| **Board quests** | Wanted posters and every other quest of the same kind (picked up from a board or an NPC), listed whether or not you have picked them up yet, each with its state from your save: still waiting for you, in progress, or done. When your region has some you have not picked up, the map tells you and shows them. |
+| **The Abyss** | The upper layer as in the game: the pale mist with the hexagon grid, the Abyss trails, the Abyss Islands and the 70 Abyss chests. The map switches on its own when you go up to the Abyss and when you come back. |
+| **Chests** | Every chest the game places in the world, read from each area's level files: world and cave chests, Abyss chests and camp reward chests. |
+| **Full map or by progress** | Your choice: the whole map, or only what you have visited, with the rest greyed out as in the game (read from the map fog in your save). |
+| **Suggestions from the quest** | If the tracked quest is about wanted criminals, treasure, ruins, labyrinths…, the map and the overlay list the nearest ones of that category first, with a direction arrow and distance. |
+| **100% guide** | Route, story, factions (e.g. *Greymanes → Gathering companions 7/8*), challenges, exploration and the journal. For each one, what is left and where it is. |
+| **Achievements** | All 41 Steam achievements, split into *In progress*, *To do* and *Unlocked*, with the icon, what to do, progress measured from the save and missable warnings. |
+| **Home** | 100% progress, recent achievements with date and time, total play time and last session, plus the last save. |
+| **20 themes** | Graphite, Pywel Gold, Hernand Forest, Scarlet Desert, Great Ocean, The Abyss, Pailune Snows, Delesyia Sunset, Calphade Rose and Parchment, each in dark and light (or following the system). |
+| **PlayStation and Xbox** | No save on the PC? The app runs a short questionnaire (story chapter, factions, challenges and trophies), and the 100% guide shows only what is left. After that, tap the circle of each quest, the map points and the achievements to check them off, from your phone too. |
+| **Web version** | [nicknrss.github.io/pywel-codex](https://nicknrss.github.io/pywel-codex/): the whole app in your phone's browser (iPhone and Android), with no PC running. Ideal for PS5 and Xbox. Add it to your home screen and use it like an app. Progress is kept on the device, with a backup file. |
+| **Phone and overlay** | Open it on your phone over the local network with a QR code. The compact overlay sits on top of the game and follows your character. It never lets the map get too small, and you choose what it shows. |
+| **Updates itself** | Each time it starts, the app checks GitHub for a new version and installs it on its own. |
 
-## Telas
+## Screens
 
 <table>
 <tr>
-<td width="50%"><img src="docs/screenshots/inicio.png" alt="Início"><br><sub><b>Início</b>: sua jornada, a missão acompanhada, o progresso por área e o que está perto.</sub></td>
-<td width="50%"><img src="docs/screenshots/mapa.png" alt="Mapa"><br><sub><b>Mapa do jogo</b>: o visual do mapa do jogo, as fronteiras oficiais, o que falta e o seu personagem ao vivo.</sub></td>
+<td width="50%"><img src="docs/screenshots/inicio.png" alt="Home"><br><sub><b>Home</b>: your journey, the tracked quest, progress per area and what is nearby.</sub></td>
+<td width="50%"><img src="docs/screenshots/mapa.png" alt="Map"><br><sub><b>The game's map</b>: the in-game look, the official borders, what is left and your character, live.</sub></td>
 </tr>
 <tr>
-<td><img src="docs/screenshots/mapa-abismo.png" alt="Abismo"><br><sub><b>Abismo</b>: a névoa com hexágonos, as trilhas, as Ilhas e os baús do Abismo.</sub></td>
-<td><img src="docs/screenshots/overlay.png" alt="Overlay" width="300"><br><sub><b>Overlay</b>: a missão acompanhada e, por ela ser de procurados, os procurados mais perto.</sub></td>
+<td><img src="docs/screenshots/mapa-procurados.png" alt="Board quests"><br><sub><b>Board quests</b>: what your region still has for you and the hunts in progress.</sub></td>
+<td><img src="docs/screenshots/temas.png" alt="Themes"><br><sub><b>20 themes</b>: ten palettes, in dark and light.</sub></td>
 </tr>
 <tr>
-<td><img src="docs/screenshots/mapa-ilhas.png" alt="Ilhas da expansão"><br><sub><b>Grande Oceano</b>: as ilhas da expansão, cada uma com os seus pontos no lugar certo.</sub></td>
-<td><img src="docs/screenshots/questionario.png" alt="Questionário"><br><sub><b>PlayStation e Xbox</b>: um questionário rápido monta o seu progresso sem save.</sub></td>
+<td><img src="docs/screenshots/mapa-abismo.png" alt="The Abyss"><br><sub><b>The Abyss</b>: the mist with hexagons, the trails, the islands and the Abyss chests.</sub></td>
+<td><img src="docs/screenshots/overlay.png" alt="Overlay" width="300"><br><sub><b>Overlay</b>: the tracked quest and, since it is a wanted quest, the nearest wanted criminals.</sub></td>
 </tr>
 <tr>
-<td><img src="docs/screenshots/mapa-progresso.png" alt="Mapa pelo progresso"><br><sub><b>Mapa pelo progresso</b>: o que você ainda não visitou fica em cinza, como no jogo.</sub></td>
-<td><img src="docs/screenshots/web-celular.png" alt="Versão web no celular"><br><sub><b>Versão web</b>: no celular, sem PC, instalável na tela inicial.</sub></td>
+<td><img src="docs/screenshots/mapa-ilhas.png" alt="Expansion islands"><br><sub><b>Great Ocean</b>: the expansion's islands, each with its points in the right place.</sub></td>
+<td><img src="docs/screenshots/questionario.png" alt="Questionnaire"><br><sub><b>PlayStation and Xbox</b>: a short questionnaire builds your progress without a save.</sub></td>
 </tr>
 <tr>
-<td><img src="docs/screenshots/missao-acompanhada.png" alt="Missão"><br><sub><b>Missão acompanhada</b>: passo a passo, com as etapas feitas marcadas pelo save.</sub></td>
-<td><img src="docs/screenshots/guia-faccao.png" alt="Facção"><br><sub><b>Facções</b>: cada missão com a próxima etapa já aberta.</sub></td>
+<td><img src="docs/screenshots/mapa-progresso.png" alt="Map by progress"><br><sub><b>Map by progress</b>: places you have not visited are greyed out, as in the game.</sub></td>
+<td><img src="docs/screenshots/web-celular.png" alt="Web version on a phone"><br><sub><b>Web version</b>: on your phone, no PC needed, installable on the home screen.</sub></td>
 </tr>
 <tr>
-<td><img src="docs/screenshots/conquistas.png" alt="Conquistas"><br><sub><b>Conquistas</b>: o que fazer em cada uma e quanto falta.</sub></td>
-<td><img src="docs/screenshots/roteiro-100.png" alt="Roteiro"><br><sub><b>Roteiro 100%</b>: uma ordem eficiente, sem perder nada.</sub></td>
+<td><img src="docs/screenshots/missao-acompanhada.png" alt="Quest"><br><sub><b>Tracked quest</b>: step by step, with finished steps checked from the save.</sub></td>
+<td><img src="docs/screenshots/guia-faccao.png" alt="Faction"><br><sub><b>Factions</b>: every quest with its next step already open.</sub></td>
 </tr>
 <tr>
-<td><img src="docs/screenshots/inicio-claro.png" alt="Tema claro"><br><sub>Tema <b>Ouro de Pywel</b>, versão clara.</sub></td>
-<td><img src="docs/screenshots/exploracao-claro.png" alt="Exploração"><br><sub><b>Exploração</b>: o que está mais perto de você, por categoria.</sub></td>
+<td><img src="docs/screenshots/conquistas.png" alt="Achievements"><br><sub><b>Achievements</b>: what to do for each one and how much is left.</sub></td>
+<td><img src="docs/screenshots/roteiro-100.png" alt="Route"><br><sub><b>100% route</b>: an efficient order that misses nothing.</sub></td>
 </tr>
 </table>
 
-## Instalação
+<sub>Screenshots show the app in Brazilian Portuguese. It speaks the game's 15 languages.</sub>
+
+## Install
 
 ### Windows
-1. Baixe o **`PywelCodex-Setup-<versão>.exe`** em [Releases](../../releases/latest) e execute.
-2. Ele instala só para o seu usuário (sem pedir administrador) e cria os atalhos no Menu Iniciar e, se quiser, na área de trabalho.
-3. Na primeira abertura o app lê os arquivos do jogo e desenha o mapa, o que leva cerca de 1 a 2 minutos. Isso só se repete quando o jogo atualiza.
+1. Download **`PywelCodex-Setup-<version>.exe`** from [Releases](../../releases/latest) and run it.
+2. It installs for your user only (no administrator prompt) and creates shortcuts in the Start menu and, if you want, on the desktop.
+3. On first launch the app reads the game files and draws the map. This takes about 1 to 2 minutes and only happens again when the game updates.
 
-Para desinstalar, use *Configurações → Aplicativos* do Windows. Seus saves nunca são tocados.
+To uninstall, use Windows *Settings → Apps*. Your saves are never touched.
 
 ### Linux / Steam Deck
 ```sh
-tar xzf PywelCodex-<versão>-linux-x86_64.tar.gz
-cd PywelCodex && ./install.sh      # cria o atalho "Pywel Codex" no menu
+tar xzf PywelCodex-<version>-linux-x86_64.tar.gz
+cd PywelCodex && ./install.sh      # adds "Pywel Codex" to the menu
 ```
-O app acha o jogo nas bibliotecas da Steam (inclusive Flatpak) e o save dentro do prefixo do Proton (`steamapps/compatdata/3321460`). No Linux ele abre no navegador padrão; para fechar, use **Ajustes → Fechar o Pywel Codex**. Para remover: `./install.sh --remove`.
+The app finds the game in your Steam libraries (Flatpak included) and the save inside the Proton prefix (`steamapps/compatdata/3321460`). On Linux it opens in your default browser; to quit, use **Settings → Quit Pywel Codex**. To remove it: `./install.sh --remove`.
 
-### Pelo código-fonte
+### From source
 ```sh
 git clone https://github.com/Nicknrss/pywel-codex && cd pywel-codex
 python -m venv .venv && .venv/bin/pip install -e .      # Windows: .venv\Scripts\pip
-.venv/bin/python -m pywel_codex                         # --browser abre no navegador
+.venv/bin/python -m pywel_codex                         # --browser opens it in a browser
 ```
-Requer Python 3.11 ou mais novo. No Windows também dá para abrir pelo `Pywel Codex.bat`. Para gerar o instalador do Windows, use `.\build.ps1`.
+Requires Python 3.11 or newer. On Windows you can also start it with `Pywel Codex.bat`. To build the Windows installer, run `.\build.ps1`.
 
-## Atualizações automáticas
+## Automatic updates
 
-A cada abertura o app consulta a última *release* do GitHub. Se houver versão nova, ela é baixada e instalada sozinha. No Windows o instalador roda em silêncio e reabre o app; no Linux os arquivos são substituídos no lugar. Isso pode ser desligado em **Ajustes → Atualizações**.
+Each time it starts, the app checks the latest GitHub *release*. If there is a newer version, it is downloaded and installed on its own. On Windows the installer runs silently and reopens the app; on Linux the files are replaced in place. You can turn this off in **Settings → Updates**.
 
-> As atualizações usam a API pública do GitHub, então o repositório precisa ser público. Com o repositório privado, defina a variável de ambiente `PYWEL_GITHUB_TOKEN` com um token de leitura.
+> Updates use GitHub's public API, so the repository must be public. For a private repository, set the `PYWEL_GITHUB_TOKEN` environment variable to a read-only token.
 
-## No celular
+## On your phone
 
-**Sem PC:** abra a [versão web](https://nicknrss.github.io/pywel-codex/) no celular. No iPhone, *Compartilhar → Adicionar à Tela de Início*; no Android, *⋮ → Instalar app*. Ela tem o guia, o mapa e as conquistas, com marcação manual salva no próprio aparelho (exporte uma cópia em **Ajustes** para levar a outro aparelho). Depois de aberta uma vez, funciona até sem internet.
+**Without a PC:** open the [web version](https://nicknrss.github.io/pywel-codex/) on your phone. On iPhone, *Share → Add to Home Screen*; on Android, *⋮ → Install app*. It has the guide, the map and the achievements, and what you check off is saved on the device (export a copy in **Settings** to move it to another device). Once it has been opened, it works offline too.
 
-**Com o PC ligado:** em **Ajustes → Abrir no celular**, ligue *Acesso pela rede local* e leia o QR code com o celular conectado ao mesmo Wi‑Fi. O celular só lê os dados e tem tema e camadas próprios; nada pode ser alterado por ele.
+**With the PC on:** in **Settings → Open on your phone**, turn on *Local network access* and scan the QR code with a phone on the same Wi‑Fi. The phone only reads data and has its own theme and layers; it cannot change anything.
 
-## Privacidade e segurança
+## Privacy and safety
 
-- **Só leitura.** O Pywel Codex nunca altera o jogo nem os saves.
-- **O app de PC não baixa nada do jogo.** Textos, missões e o mapa são extraídos da sua instalação, na sua máquina, e ficam em cache em `%LOCALAPPDATA%\PywelCodex` (Windows) ou `~/.local/share/pywel-codex` (Linux). Só a versão web, feita para quem não tem o jogo no PC, publica o catálogo e o mapa já prontos (`python -m pywel_codex.site`); nenhum arquivo do jogo e nenhum save vão para ela.
-- O servidor interno só atende o próprio computador, e só aceita mudanças vindas das páginas do próprio app. O acesso pela rede é opcional, somente leitura, e pode ser desligado a qualquer momento.
-- O tempo de jogo e as artes da biblioteca vêm dos arquivos locais da Steam. Os ícones das conquistas vêm do CDN público da Steam.
+- **Read-only.** Pywel Codex never changes the game or your saves.
+- **The PC app downloads nothing from the game.** Texts, quests and the map are extracted from your own install, on your machine, and cached in `%LOCALAPPDATA%\PywelCodex` (Windows) or `~/.local/share/pywel-codex` (Linux). Only the web version, made for players without the game on a PC, publishes the ready-made catalog and map (`python -m pywel_codex.site`). No game files and no saves go into it.
+- The built-in server only answers your own computer, and only accepts changes from the app's own pages. Network access is optional, read-only, and can be turned off at any time.
+- Play time and library art come from Steam's local files. Achievement icons come from Steam's public CDN.
 
-## Perguntas
+## FAQ
 
-**O mapa mostra armaduras e eventos aleatórios?** Ainda não. Esses dados não existem nos arquivos do jogo como pontos fixos. Se você conhece uma fonte confiável com essas localizações, abra uma *issue*.
+**Does the map show armor and random events?** Not yet. That data does not exist in the game files as fixed points. If you know a reliable source for those locations, open an *issue*.
 
-**Algo não foi marcado como feito.** Algumas categorias (baús, Ruínas do Abismo, Artefatos Selados) o jogo não registra no save. Para elas o app mostra a lista de locais, sem marcar como feitos.
+**Only a few wanted criminals showed up before.** Older versions only read three of them. Wanted posters and the other quests of that kind are now read from the game files, whether or not you have picked them up. Posters hang on the notice boards of each region's towns and villages: take one, and the hunt shows up as in progress.
 
-**Funciona para quem joga no PlayStation ou no Xbox?** Sim, com marcação manual. Os consoles não deixam um app de fora ler o save, então quando o app não acha um save no PC ele faz um questionário rápido: em que capítulo você está (ou se já terminou a história), quais facções e desafios já fechou e quais troféus já tem. A partir daí o guia 100% mostra só o que falta, e você marca o resto tocando nas missões, nos pontos do mapa e nas conquistas. Também dá para abrir pelo celular na mesma rede e marcar de lá. Sem PC, use a [versão web](https://nicknrss.github.io/pywel-codex/) direto no celular. Para trocar entre save e marcação manual, vá em **Ajustes → PlayStation e Xbox**.
+**Something was not checked off.** The game does not record some categories in the save (chests, Abyss Ruins, Sealed Artifacts). For those the app lists the places but cannot check them off.
 
-**Mudei de idioma no jogo.** Troque em **Ajustes → Idioma**. O app relê os textos no idioma novo (são 15 idiomas).
+**Does it work for PlayStation or Xbox players?** Yes, with manual tracking. Consoles do not let an outside app read the save, so when the app finds no save on the PC it runs a short questionnaire: which chapter you are on (or whether you finished the story), which factions and challenges you completed and which trophies you have. From then on the 100% guide shows only what is left, and you check off the rest by tapping quests, map points and achievements. You can also open it on your phone on the same network and check things off there. Without a PC, use the [web version](https://nicknrss.github.io/pywel-codex/) right on your phone. To switch between save and manual tracking, go to **Settings → PlayStation and Xbox**.
 
-## Como funciona
+**I changed the game's language.** Change it in **Settings → Language**. The app re-reads the texts in the new language (15 languages).
 
-| Parte | Arquivo |
+## How it works
+
+| Part | File |
 |---|---|
-| Leitura dos pacotes `.pamt/.paz` (ChaCha20 + LZ4) | `pywel_codex/gamefs/` |
-| Tabelas estáticas e textos `.paloc` | `pywel_codex/gamefs/tables.py` |
-| Catálogo (missões, objetivos, facções, diário, locais) | `pywel_codex/data/extract.py` |
-| Save: descriptografia, LZ4 e o formato refletido | `pywel_codex/save/reader.py` |
-| Progresso do jogador | `pywel_codex/save/progress.py` |
-| Regras de 100% e conquistas | `pywel_codex/compute.py` |
-| Conquistas e estado da Steam | `pywel_codex/steam.py` |
-| Mapa (camadas SDF, bitmap de regiões e a correção do Grande Oceano, que a textura guarda ampliado) | `pywel_codex/mapgen.py` |
-| Marcação manual (questionário, PlayStation e Xbox) | `pywel_codex/manual.py`, `pywel_codex/web/manual.js` |
-| Baús (lidos dos arquivos de nível de cada área) | `pywel_codex/data/points.py` |
-| Ícones do mapa (recortados dos atlas de interface do jogo) | `pywel_codex/icons.py` |
-| Névoa do mapa (o que você já visitou, do save) | `pywel_codex/save/progress.py` |
-| Versão web (PWA estática, o mesmo app sem o PC) | `pywel_codex/site.py`, `pywel_codex/web/static.js` |
-| Servidor local + eventos ao vivo | `pywel_codex/server.py` |
-| Atualizações (GitHub Releases) | `pywel_codex/updater.py` |
-| Instalador do Windows | `installer/`, `pywel_codex/winsetup.py` |
+| Reading the `.pamt/.paz` packages (ChaCha20 + LZ4) | `pywel_codex/gamefs/` |
+| Static tables and `.paloc` texts | `pywel_codex/gamefs/tables.py` |
+| Catalog (quests, objectives, factions, journal, places) | `pywel_codex/data/extract.py` |
+| Save: decryption, LZ4 and the reflected format | `pywel_codex/save/reader.py` |
+| Player progress | `pywel_codex/save/progress.py` |
+| 100% rules and achievements | `pywel_codex/compute.py` |
+| Steam achievements and state | `pywel_codex/steam.py` |
+| Map (SDF layers, the region bitmap and the Great Ocean correction, since the texture stores it scaled up) | `pywel_codex/mapgen.py` |
+| Manual tracking (questionnaire, PlayStation and Xbox) | `pywel_codex/manual.py`, `pywel_codex/web/manual.js` |
+| Chests (read from each area's level files) | `pywel_codex/data/points.py` |
+| Wanted criminals and board quests (routes from the game's sequence paths) | `pywel_codex/data/points.py` |
+| Map icons (cut from the game's UI atlases) | `pywel_codex/icons.py` |
+| Map fog (what you have visited, from the save) | `pywel_codex/save/progress.py` |
+| Web version (static PWA: the same app without the PC) | `pywel_codex/site.py`, `pywel_codex/web/static.js` |
+| Local server + live events | `pywel_codex/server.py` |
+| Updates (GitHub Releases) | `pywel_codex/updater.py` |
+| Windows installer | `installer/`, `pywel_codex/winsetup.py` |
 | Interface | `pywel_codex/web/` |
-| Guias escritos (conquistas, roteiro, facções) | `pywel_codex/guides/` |
+| Written guides (achievements, route, factions) | `pywel_codex/guides/` |
 
-## Testes
+## Tests
 ```sh
 python -m pytest
 ```
-O GitHub Actions roda os testes no Windows e no Linux, e gera o pacote Linux a cada release.
+GitHub Actions runs the tests on Windows and Linux and builds the Linux package for each release.
 
-## Créditos e licença
+## Credits and license
 
-MIT. Veja [LICENSE](LICENSE) e [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Usa Leaflet, qrcode-generator, pywebview, NumPy, Pillow e cryptography. Crimson Desert é marca da Pearl Abyss Corp.
+Made by **[NickNrss](https://github.com/Nicknrss)**.
+
+MIT. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Uses Leaflet, qrcode-generator, pywebview, NumPy, Pillow and cryptography. Crimson Desert is a trademark of Pearl Abyss Corp.

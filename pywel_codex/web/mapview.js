@@ -167,7 +167,8 @@ function mapItems() {
       const doneSet = new Set(pd[src] || []);
       (cat.points?.[src] || []).forEach((p, i) => {
         const m = p.mission && mission(p.mission);
-        out.push({ cat: c.id, pos: p.pos, title: p.title || catLabel(c), sub: p.title ? catLabel(c) : '', desc: m?.desc || '', quest: p.quest, mission: p.mission, done: doneSet.has(i), trackable: !!p.mission || (pd[src] != null) || isManual(), src, idx: i });
+        const sub = c.id === 'wanted' ? wantedSub(p) : p.title ? catLabel(c) : '';
+        out.push({ cat: c.id, pos: p.pos, title: p.title || catLabel(c), sub, desc: m?.desc || '', quest: p.quest, mission: p.mission, done: doneSet.has(i), trackable: !!p.mission || (pd[src] != null) || isManual(), src, idx: i });
       });
     }
   }
@@ -194,6 +195,119 @@ const SeamlessTiles = L.TileLayer.extend({
   },
 });
 
+/* ---------- regional quest series ----------
+   Wanted posters, townsfolk and merchant tales, frontier stories…: series a region offers that only
+   show up in the game once you pick them up from a board or an NPC. The catalog has them all, and
+   the save says, mission by mission, whether it was picked up (a step done), finished, or not yet. */
+const SERIES = ['Wanted', 'CitizenStory', 'MerchantStory', 'Daily', 'FinaleStory', 'FriendStory', 'Research'];
+/* the kingdom a series belongs to comes from its name (Quest_Node_Her_…): the positions the
+   catalog has for these quests come from stage rows and are not reliable */
+const SERIES_KINGDOM = { Crim: [3, 17], Her: [4], Cal: [4], Del: [5], Dem: [6], Kwe: [2, 12] };
+function seriesKind(q) {
+  if (!q?.name || !/^Quest_(Node|Faction)_/.test(q.name)) return null;
+  const k = q.name.split('_').pop();
+  return SERIES.includes(k) ? k : null;
+}
+function seriesKingdoms(q) {
+  for (const part of q.name.split('_')) if (SERIES_KINGDOM[part]) return SERIES_KINGDOM[part];
+  return [];
+}
+function seriesState(mk, qk) {
+  const v = S.view || {}, m = mission(mk);
+  if (v.missions?.[mk] === DONE || v.quests?.[qk] === DONE) return 'done';
+  return (m?.steps || []).some(s => v.missions?.[s] === DONE) ? 'doing' : 'todo';
+}
+/* wanted posters: the first step is "read the poster", so picked up = the hunt is on */
+function wantedState(p) {
+  return { todo: 'poster', doing: 'hunting', done: 'done' }[seriesState(p.mission, p.quest)];
+}
+function wantedSub(p) {
+  const q = quest(p.quest);
+  return [q?.title, t('wanted_' + wantedState(p))].filter(Boolean).join(' · ');
+}
+/* every series quest with its kingdom and counts */
+function seriesQuests() {
+  const cat = S.cat; if (!cat) return [];
+  const out = [];
+  for (const q of Object.values(cat.quests)) {
+    const kind = seriesKind(q); if (!kind || !q.title) continue;
+    const g = { q, kind, ks: seriesKingdoms(q), todo: 0, doing: 0, done: 0 };
+    if (!g.ks.length) continue;
+    for (const mk of q.missions || []) {
+      const m = mission(mk); if (!m || m.parent) continue;
+      g[seriesState(mk, q.key)]++;
+    }
+    if (g.todo + g.doing + g.done) out.push(g);
+  }
+  return out;
+}
+/* The series of the kingdom the player (or, without a save, the map) is in that still have
+   something to do: a hint on the map with how many, of which kind, and where to get them. */
+function wantedHint() {
+  const el = $('#mapHint'); if (!el || !S.map) return;
+  const pl = S.view?.player, c = S.map.getCenter();
+  const ref = pl ? [pl.x, pl.z] : [c.lng, c.lat];
+  const hide = () => el.classList.add('hidden');
+  if (S.map._style === 'abyss' || (pl && inAbyss([pl.x, pl.y, pl.z]))) return hide();
+  const reg = regionAt(ref[0], ref[1]), kingdom = reg?.kingdom;
+  if (!kingdom) return hide();
+  const off = S.ui.wantedOff || (S.ui.wantedOff = new Set());
+  const near = seriesQuests().filter(g => g.ks.includes(kingdom) && !off.has(g.q.key) && g.todo + g.doing > 0);
+  if (!near.length) return hide();
+  const by = {};
+  for (const g of near) {
+    const k = by[g.kind] || (by[g.kind] = { todo: 0, doing: 0, done: 0 });
+    k.todo += g.todo; k.doing += g.doing; k.done += g.done;
+  }
+  const manual = isManual();
+  const todo = near.reduce((n, g) => n + g.todo, 0), doing = near.reduce((n, g) => n + g.doing, 0);
+  const kinds = SERIES.filter(k => by[k]);
+  const place = reg.chain?.[reg.chain.length - 1] || '';
+  const title = manual ? t('sh_title_manual', { n: todo + doing, r: place }) : todo ? t('sh_title', { n: todo, r: place }) : t('sh_title_doing', { n: doing, r: place });
+  const rows = kinds.map(k => {
+    const x = by[k], n = manual ? x.todo + x.doing : x.todo || x.doing;
+    const extra = [!manual && x.todo && x.doing ? t('sh_doing', { n: x.doing }) : '', !manual && !x.todo ? t('sh_doing_only') : '', x.done ? t('sh_done', { n: x.done }) : ''].filter(Boolean).join(' · ');
+    return `<li><b>${n}</b> ${t('ser_' + k)}${extra ? `<em> · ${extra}</em>` : ''}</li>`;
+  }).join('');
+  const tip = manual ? t('sh_tip_manual') : !todo ? t('sh_tip_doing') : by.Wanted?.todo ? t('sh_tip_wanted') : t('sh_tip');
+  el.classList.remove('hidden');
+  el.innerHTML = `${badgeHTML(kinds.length === 1 && kinds[0] === 'Wanted' ? 'wanted' : 'quests', 30)}<div class="grow"><b>${esc(title)}</b>
+    <ul class="mh-list">${rows}</ul><small>${tip}</small></div>
+    <div class="mh-actions">${by.Wanted ? `<button class="btn small primary" id="whShow">${IC.target}${t('wh_show')}</button>` : ''}<button class="icon-btn small" id="whOff" title="${t('close')}">${IC.close}</button></div>`;
+  $('#whOff').onclick = () => { near.forEach(g => off.add(g.q.key)); hide(); };
+  const sh = $('#whShow');
+  if (sh) sh.onclick = () => {
+    // the wanted criminals of this kingdom: their routes are the one reliable place of a series
+    const qs = new Set(near.filter(g => g.kind === 'Wanted').map(g => g.q.key));
+    const pts = (S.cat.points?.wanted || []).filter(p => qs.has(p.quest) && wantedState(p) !== 'done');
+    if (!pts.length) return;
+    if (!catOn('wanted')) { saveMapPrefs({ cats: { ...mapPrefs().cats, wanted: true } }); S.mapLayer.setItems(filteredItems()); renderMapSide(); }
+    S.follow = false; $('#tFollow')?.classList.remove('on');
+    S.map.fitBounds(L.latLngBounds(pts.map(p => [p.pos[2], p.pos[0]])).pad(0.2), { maxZoom: 5 });
+  };
+}
+
+/* Warm the browser cache with the next zoom level of what is on screen, once the map rests:
+   zooming in then shows sharp tiles at once. */
+const PREF = { timer: 0, done: new Set() };
+function prefetchTiles(map, P) {
+  clearTimeout(PREF.timer);
+  PREF.timer = setTimeout(() => {
+    if (!map._loaded || !map._tiles) return;
+    const z = map.getZoom(), n = Math.min(P.maxZoom, Math.round(z) + 1);
+    if (n <= Math.round(z)) return;
+    const b = map.getPixelBounds(), f = Math.pow(2, n - z), ts = P.tile;
+    const x0 = Math.floor(b.min.x * f / ts), x1 = Math.floor(b.max.x * f / ts), y0 = Math.floor(b.min.y * f / ts), y1 = Math.floor(b.max.y * f / ts);
+    if ((x1 - x0 + 1) * (y1 - y0 + 1) > 80) return;
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
+      const u = `map/${map._style}/${n}/${x}_${y}.jpg?v=${P.version}`;
+      if (PREF.done.has(u)) continue;
+      PREF.done.add(u);
+      const im = new Image(); im.decoding = 'async'; im.src = u;
+    }
+  }, 350);
+}
+
 /* ---------- regions (from map.json + regions.png) ---------- */
 const REG = { img: null, w: 0, subs: {}, masks: {} };
 function loadRegions() {
@@ -216,11 +330,18 @@ function loadBorders() {
   if (!S.mapMeta?.regions) return;
   fetch('map/borders.json?v=' + S.mapMeta.version).then(r => r.ok ? r.json() : null).then(j => {
     if (!j?.lines) return;
+    // grouped by class and by 4096-unit cell (with each cell's bounds), so a frame only strokes
+    // the borders on screen
     const paths = {};
     for (const [cls, f] of j.lines) {
-      const p = paths[cls] || (paths[cls] = new Path2D());
-      p.moveTo(f[0], f[1]);
-      for (let i = 2; i < f.length; i += 2) p.lineTo(f[i], f[i + 1]);
+      let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
+      for (let i = 0; i < f.length; i += 2) { x0 = Math.min(x0, f[i]); x1 = Math.max(x1, f[i]); z0 = Math.min(z0, f[i + 1]); z1 = Math.max(z1, f[i + 1]); }
+      const key = Math.floor((x0 + x1) / 8192) + ',' + Math.floor((z0 + z1) / 8192);
+      const byCell = paths[cls] || (paths[cls] = {});
+      const c = byCell[key] || (byCell[key] = { p: new Path2D(), x0, z0, x1, z1 });
+      c.x0 = Math.min(c.x0, x0); c.x1 = Math.max(c.x1, x1); c.z0 = Math.min(c.z0, z0); c.z1 = Math.max(c.z1, z1);
+      c.p.moveTo(f[0], f[1]);
+      for (let i = 2; i < f.length; i += 2) c.p.lineTo(f[i], f[i + 1]);
     }
     BORD.paths = paths;
     S.mapLayer?.schedule();
@@ -258,12 +379,14 @@ function drawBorders(g, map, dpr) {
   g.save();
   g.setTransform(dpr * sx, 0, 0, dpr * sz, dpr * p0.x, dpr * p0.y);
   g.lineJoin = 'round'; g.lineCap = 'round';
-  for (const [cls, path] of Object.entries(BORD.paths)) {
+  const size = map.getSize(), a0 = map.containerPointToLatLng([0, 0]), a1 = map.containerPointToLatLng([size.x, size.y]);
+  const vx0 = Math.min(a0.lng, a1.lng), vx1 = Math.max(a0.lng, a1.lng), vz0 = Math.min(a0.lat, a1.lat), vz1 = Math.max(a0.lat, a1.lat);
+  for (const [cls, cells] of Object.entries(BORD.paths)) {
     const [w, a, zmin] = BORD_STYLE[cls] || BORD_STYLE[2];
     if (z < zmin) continue;
     g.lineWidth = w * (z > 6 ? 1.25 : 1) / Math.abs(sx);
     g.strokeStyle = map._style === 'relief' ? `rgba(240,226,190,${a * 0.8})` : `rgba(150,132,98,${a})`;
-    g.stroke(path);
+    for (const c of Object.values(cells)) if (c.x1 >= vx0 && c.x0 <= vx1 && c.z1 >= vz0 && c.z0 <= vz1) g.stroke(c.p);
   }
   g.restore();
 }
@@ -373,7 +496,8 @@ const MarkerCanvas = L.Layer.extend({
     const c = this.c = L.DomUtil.create('canvas', 'mk-canvas');
     map.getContainer().appendChild(c);
     this._raf = null;
-    map.on('move zoom resize viewreset', this.schedule, this);
+    map.on('move', this.drawNow, this);  // same frame as the tiles: markers never trail the map
+    map.on('zoom resize viewreset', this.schedule, this);
     map.on('zoomstart', () => { c.style.opacity = 0; }, this);
     map.on('zoomend', () => { c.style.opacity = 1; this.schedule(); }, this);
     map.on('mousemove', this._move, this);
@@ -384,6 +508,7 @@ const MarkerCanvas = L.Layer.extend({
   onRemove(map) { map.off(null, null, this); this.c.remove(); },
   setItems(items) { this.items = items; this.schedule(); },
   schedule() { if (!this._raf) this._raf = requestAnimationFrame(() => { this._raf = null; this.draw(); }); },
+  drawNow() { if (this._map?._animatingZoom) return; if (this._raf) { cancelAnimationFrame(this._raf); this._raf = null; } this.draw(); },
   draw() {
     const map = this._map; if (!map) return;
     const size = map.getSize(), dpr = window.devicePixelRatio || 1, c = this.c;
@@ -417,25 +542,38 @@ const MarkerCanvas = L.Layer.extend({
     const PRI = { progress: 0, explore: 1, dlc: 1, places: 2 };
     // tracked first; then collectibles and active objectives alike; places last
     const pri = it => it.cat === 'tracked' ? -1 : it.cat === 'active' ? 1 : PRI[CATBY[it.cat].group];
-    const list = this.items.slice().sort((a, b) => pri(a) - pri(b) || a.done - b.done);
-    const cell = Math.max(8, sz * 0.8), grid = new Map(), declutter = z < 5.75;
-    const near = (x, y, r) => {
-      const cx = Math.floor(x / cell), cy = Math.floor(y / cell);
-      for (let i = cx - 1; i <= cx + 1; i++) for (let j = cy - 1; j <= cy + 1; j++) {
-        const arr = grid.get(i + ',' + j); if (!arr) continue;
-        for (const o of arr) if (Math.abs(o.x - x) < r && Math.abs(o.y - y) < r) return true;
+    // Which markers get an icon and which become a dot is decided once per zoom level, in world
+    // pixels, over every marker: panning never changes it, so icons do not flicker while dragging
+    // and each frame only draws what is on screen.
+    let L0 = this._lay;
+    if (!L0 || L0.items !== this.items || L0.z !== z) {
+      const list = this.items.slice().sort((a, b) => pri(a) - pri(b) || a.done - b.done);
+      const cell = sz + 8, grid = new Map(), declutter = z < 5.75, all = [];
+      const near = (x, y, r) => {
+        const cx = Math.floor(x / cell), cy = Math.floor(y / cell);
+        for (let i = cx - 1; i <= cx + 1; i++) for (let j = cy - 1; j <= cy + 1; j++) {
+          const arr = grid.get(i * 65536 + j); if (!arr) continue;
+          for (const o of arr) if (Math.abs(o.X - x) < r && Math.abs(o.Y - y) < r) return true;
+        }
+        return false;
+      };
+      for (const it of list) {
+        const P = map.project([it.pos[2], it.pos[0]], z);
+        const s = it.cat === 'tracked' ? sz + 8 : it.cat === 'active' ? sz - 2 : CATBY[it.cat].group === 'places' && it.cat !== 'castle' && it.cat !== 'city' ? sz - 3 : sz;
+        if (declutter && it.cat !== 'tracked' && near(P.x, P.y, s * 0.92)) { all.push({ it, X: P.x, Y: P.y, dot: true }); continue; }
+        const d = { it, X: P.x, Y: P.y, r: s / 2 + 3, s };
+        all.push(d);
+        const k = Math.floor(P.x / cell) * 65536 + Math.floor(P.y / cell);
+        (grid.get(k) || grid.set(k, []).get(k)).push(d);
       }
-      return false;
-    };
-    for (const it of list) {
-      const p = map.latLngToContainerPoint([it.pos[2], it.pos[0]]);
-      if (p.x < -pad || p.y < -pad || p.x > size.x + pad || p.y > size.y + pad) continue;
-      const s = it.cat === 'tracked' ? sz + 8 : it.cat === 'active' ? sz - 2 : CATBY[it.cat].group === 'places' && it.cat !== 'castle' && it.cat !== 'city' ? sz - 3 : sz;
-      if (declutter && it.cat !== 'tracked' && near(p.x, p.y, s * 0.92)) { dots.push({ it, x: p.x, y: p.y }); continue; }
-      const d = { it, x: p.x, y: p.y, r: s / 2 + 3, s };
-      drawn.push(d);
-      const k = Math.floor(p.x / cell) + ',' + Math.floor(p.y / cell);
-      (grid.get(k) || grid.set(k, []).get(k)).push(d);
+      L0 = this._lay = { items: this.items, z, all };
+    }
+    const org = map.project(map.containerPointToLatLng([0, 0]), z);
+    for (const d0 of L0.all) {
+      const x = d0.X - org.x, y = d0.Y - org.y;
+      if (x < -pad || y < -pad || x > size.x + pad || y > size.y + pad) continue;
+      if (d0.dot) dots.push({ it: d0.it, x, y });
+      else drawn.push({ it: d0.it, x, y, r: d0.r, s: d0.s });
     }
     for (const d of dots) {
       if (nearPl(d.x, d.y)) continue;
@@ -559,6 +697,7 @@ function makeMap(el, opts = {}) {
   map._style = style;
   map._tiles = new SeamlessTiles(`map/${style}/{z}/{x}_{y}.jpg?v=${P.version}`, { className: 'map-tiles', tileSize: P.tile, maxNativeZoom: P.maxZoom, maxZoom: P.maxZoom + 1.5, bounds: P.bounds, noWrap: true, keepBuffer: 3, updateWhenZooming: false }).addTo(map);
   map._wantBorders = !opts.mini && !opts.noBorders;  // borders are drawn by the marker canvas
+  if (!opts.mini) map.on('moveend', () => prefetchTiles(map, P));
   if (style === 'abyss') el.classList.add('abyss');
   // never zoom out past the playable world; the overlay always stays filled with map
   const setMin = () => {
@@ -658,6 +797,7 @@ function pageMap(main) {
         <button class="tool" id="tFit" title="${t('fit')}"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
       </div>
       <div class="map-coords" id="coords"></div>
+      <div class="map-hint hidden" id="mapHint"></div>
       <div class="map-card hidden" id="mapCard"></div>
     </div></div>`;
   const map = S.map = makeMap($('#map'));
@@ -671,6 +811,7 @@ function pageMap(main) {
   }).addTo(map);
   S.mapLayer.setItems(filteredItems());
   updatePlayer(map, false);
+  map.on('moveend', wantedHint); wantedHint();
   map.on('dragstart', () => { if (S.follow) { S.follow = false; $('#tFollow')?.classList.remove('on'); } });
   $('#sideBtn').onclick = () => { S.ui.sideHidden = !S.ui.sideHidden; $('.map-wrap').classList.toggle('side-off', S.ui.sideHidden); setTimeout(() => map.invalidateSize(), 220); };
   const syncSeg = () => $$('#styleSeg button').forEach(x => x.classList.toggle('on', x.dataset.s === map._style));
@@ -801,5 +942,5 @@ function refreshMap() {
   S.mapAll = mapItems();
   S.mapLayer?.setItems(filteredItems());
   updatePlayer(S.map, S.follow);
-  if (S.page === 'map') { if (!$('#mapQ') || document.activeElement !== $('#mapQ')) renderMapSide(); renderCard(); }
+  if (S.page === 'map') { if (!$('#mapQ') || document.activeElement !== $('#mapQ')) renderMapSide(); renderCard(); wantedHint(); }
 }

@@ -44,7 +44,7 @@ def node_kind(name: str) -> str:
             return kind
     return "place"
 
-CATALOG_VERSION = 9
+CATALOG_VERSION = 10
 SENTINEL = 0xEAC5E173
 META_PREFIXES = ("Quest_Node_", "Shop_", "Func_", "ReBlockading_", "Contents_MiniGame_", "Contents_Bounty", "Quest_Faction_")
 
@@ -275,6 +275,13 @@ class Extractor:
         except Exception as e:  # never block the catalog on map extras
             self.log(f"Pontos indisponíveis: {e}")
             pts = {}
+        # wanted posters: each criminal where its route runs (the 3 level gimmicks were a small subset)
+        try:
+            wl = points_mod.wanted(self.fs, s_rows, missions)
+            if wl:
+                pts["wanted"] = wl
+        except Exception as e:
+            self.log(f"Procurados indisponíveis: {e}")
         # tie puzzle/challenge points to their challenge mission: real name + done state
         mis_by_name = {m["name"].lower(): m for m in missions.values()}
 

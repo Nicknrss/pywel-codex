@@ -233,3 +233,9 @@ def test_fog_decodes_low_bit_first():
     g = fog_grid(Body(fog))
     assert g.shape == (FOG_W, FOG_W) and g.sum() == 1 and g[0, 40]
     assert fog_grid(Body({})) is None
+
+
+def test_versions_order_betas_before_finals():
+    from pywel_codex.updater import _ver
+    assert _ver("v0.5.0") < _ver("v1.0.0-beta") < _ver("v1.0.0-beta.2") < _ver("v1.0.0") < _ver("v1.0.1")
+    assert _ver("1.0.0-beta") == _ver("v1.0.0-beta")

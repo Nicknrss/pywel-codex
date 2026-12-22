@@ -5,6 +5,9 @@ const S = { status: null, view: null, cat: null, guides: null, mapMeta: null, pa
 const DONE = 5;
 const SITE_MODE = !!window.PYWEL_SITE;  // the web version (phones, consoles): no PC app behind it
 const WEB_URL = 'https://nicknrss.github.io/pywel-codex/';
+const AUTHOR_URL = 'https://github.com/Nicknrss';
+/* the author's signature: the footer of the main pages */
+const signHTML = () => `<footer class="app-sign"><span class="logo-mini">${logoSVG('logo sm')}</span><span>Pywel Codex ${esc(S.status?.version || '')}</span><span class="dot">·</span><a href="#" data-author>made by <b>NickNrss</b></a></footer>`;
 const REMOTE = SITE_MODE || !['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
 const $ = (sel, el = document) => el.querySelector(sel);
 const $$ = (sel, el = document) => Array.from(el.querySelectorAll(sel));
@@ -103,6 +106,11 @@ const PALETTES = [
   { id: 'forest', sw: ['#0d1510', '#7cc16a', '#d2b46a'] },
   { id: 'crimson', sw: ['#160d0c', '#e0563c', '#e3b25b'] },
   { id: 'ocean', sw: ['#09131a', '#3cb9c6', '#e2c37a'] },
+  { id: 'abyss', sw: ['#0d0a17', '#9b7cf0', '#3fd0c8'] },
+  { id: 'pailune', sw: ['#0b1016', '#8fb8e8', '#d6c08a'] },
+  { id: 'sunset', sw: ['#140e09', '#f0954a', '#6b3fa0'] },
+  { id: 'rose', sw: ['#140b10', '#e06c95', '#e3bf7a'] },
+  { id: 'parchment', sw: ['#15110c', '#c79a55', '#8c5a2a'] },
 ];
 function themeMode() {
   const m = S.status?.settings?.theme || 'dark';
@@ -274,11 +282,15 @@ function render() {
   if (S.page !== 'map' && S.page !== 'overlay') destroyMap();
   destroyMinis(main);
   const loading = (S.status?.catalog && !S.cat) || (S.cat && !S.view && S.page !== 'settings');
-  if (loading) { main.innerHTML = `<div class="loading">${logoSVG('logo xl spin')}<p>${t(SITE_MODE ? 'loading_site' : 'loading')}</p></div>`; return; }
+  if (loading) { main.innerHTML = `<div class="loading">${logoSVG('logo xl spin')}<p>${t(SITE_MODE ? 'loading_site' : 'loading')}</p><p class="sig">made by <b>NickNrss</b></p></div>`; return; }
   if (!S.cat) { main.innerHTML = firstRun(); if (S.page === 'settings' && S.status) pageSettings(main); return; }
   const fn = { overview: pageOverview, map: pageMap, guide: pageGuide, quests: pageQuests, achievements: pageAchievements, collection: pageCollection, settings: pageSettings, overlay: pageOverlay }[S.page];
   const keep = S.keepScroll ? main.scrollTop : null;
   try { fn(main); } catch (e) { console.error(e); main.innerHTML = `<div class="page"><div class="empty"><h2>⚠</h2><p>${esc(e.message)}</p></div></div>`; }
+  if (['overview', 'settings', 'achievements', 'collection'].includes(S.page)) {
+    const pg = main.querySelector(':scope > .page'); if (pg) pg.insertAdjacentHTML('beforeend', signHTML());
+  }
+  const au = main.querySelector('[data-author]'); if (au) au.onclick = e => { e.preventDefault(); openExternal(AUTHOR_URL); };
   if (keep != null) main.scrollTop = keep;
   S.keepScroll = false;
 }

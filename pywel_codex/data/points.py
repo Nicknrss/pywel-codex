@@ -10,6 +10,7 @@ which gives us the category for free.
 
 from __future__ import annotations
 
+import math
 import re
 import struct
 
@@ -187,3 +188,64 @@ def extract(fs: GameFS, log=print) -> dict:
 
 def gimmick_types() -> dict[str, list[str]]:
     return {**{cid: types for cid, _p, _m, types in CATEGORIES}, **GIMMICK_EXTRA}
+
+
+# ---- wanted criminals -------------------------------------------------------------------
+# Every wanted poster is a mission ("Cartaz de Procurado - <name>") with a stage of the same
+# name; the stage names the sequence the criminal follows ("cd_seq_contents_wanted_criminal_N"),
+# and that sequence's path file holds the criminal's route in world coordinates.
+WANTED_SEQ_DIR = "sequencer/pathbinary__/stageseq/contents/wanted/"
+_RX_WANTED_SEQ = re.compile(rb"cd_seq_contents_wanted_[a-z0-9_]+")
+
+
+def _world(p) -> bool:
+    return all(map(math.isfinite, p)) and 300 < abs(p[0]) < 30000 and 50 < p[1] < 3000 and 30 < abs(p[2]) < 30000
+
+
+def seq_path(d: bytes) -> list[tuple[float, float, float]]:
+    """The points of a sequence path file: `u32 count` at 33 then count xyz floats; files laid
+    out otherwise fall back to the longest run of world-looking xyz triples."""
+    if len(d) >= 37:
+        n = struct.unpack_from("<I", d, 33)[0]
+        if 0 < n <= (len(d) - 37) // 12:
+            pts = [struct.unpack_from("<3f", d, 37 + 12 * i) for i in range(n)]
+            if all(_world(p) for p in pts):
+                return pts
+    best: list = []
+    for start in range(0, min(len(d) - 12, 4096)):
+        run = []
+        o = start
+        while o + 12 <= len(d):
+            p = struct.unpack_from("<3f", d, o)
+            if not _world(p):
+                break
+            run.append(p)
+            o += 12
+        if len(run) > len(best):
+            best = run
+    return best if len(best) >= 2 else []
+
+
+def wanted(fs: GameFS, stage_rows, missions: dict) -> list[dict]:
+    """One point per wanted poster: where its criminal roams, tied to the poster's mission."""
+    by_name = {m["name"]: m for m in missions.values()}
+    out = []
+    for r in stage_rows:
+        if "Wanted_Criminal" not in r.name and "_Wanted_Normal_" not in r.name:
+            continue
+        m = by_name.get("Mission_" + r.name) or next(
+            (v for k, v in by_name.items() if k.startswith("Mission_" + r.name) and not v.get("parent")), None)
+        sq = _RX_WANTED_SEQ.search(r.data)
+        if not m or not sq:
+            continue
+        try:
+            pts = seq_path(fs.read_path(WANTED_SEQ_DIR + sq.group().decode() + ".paschedulepath"))
+        except Exception:
+            pts = []
+        if not pts:
+            continue
+        a = np.array(pts)
+        c = np.median(a, axis=0)
+        out.append({"pos": [round(float(c[0]), 1), round(float(c[1]), 1), round(float(c[2]), 1)],
+                    "mission": m["key"], "quest": m["quest"], "title": m["title"], "src": sq.group().decode()})
+    return out
