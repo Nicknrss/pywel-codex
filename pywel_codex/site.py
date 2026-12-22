@@ -71,7 +71,7 @@ def _index(build: str, locales: list[str]) -> str:
     html = html.replace('<script src="core.js"></script>',
                         f'<script>window.PYWEL_SITE = {cfg};</script>\n<script src="core.js"></script>\n<script src="static.js"></script>')
     # cache-bust the app's own files
-    return re.sub(r'(src|href)="((?!vendor/)[a-z]+\.(?:js|css))"', rf'\1="\2?v={build}"', html)
+    return re.sub(r'(src|href)="((?!vendor/)[a-z0-9]+\.(?:js|css))"', rf'\1="\2?v={build}"', html)
 
 
 SW = """/* Pywel Codex web: works offline once opened; map tiles are kept as they are seen. */
