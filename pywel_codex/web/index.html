@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pywel Codex</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-theme="dark">
+<header class="topbar" id="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 8v9c0 6.6 5.1 11.8 12 13 6.9-1.2 12-6.4 12-13V8L16 2z" fill="var(--logo-b)"/><path d="M16 2v28c6.9-1.2 12-6.4 12-13V8L16 2z" fill="var(--logo-a)"/><path d="M11 10h10l-3 5h3l-8 9 2-7h-3l-1-7z" fill="var(--logo-fold)"/></svg>
+    <div class="brand-word"><strong>Pywel Codex</strong><small data-i18n="tagline">guia 100% · Crimson Desert</small></div>
+  </div>
+  <nav class="top-nav" id="nav"></nav>
+  <div class="top-right">
+    <div class="live" id="live" title=""><span class="dot"></span><span id="liveText">—</span></div>
+    <button class="icon-btn" id="overlayBtn" title="Overlay" data-i18n-title="overlay"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><rect x="12" y="10" width="7" height="6" rx="1"/></svg></button>
+    <button class="icon-btn" id="themeBtn" title="Tema" data-i18n-title="theme"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
+  </div>
+</header>
+<div class="job hidden" id="job"><div class="spinner"></div><span id="jobText"></span><div class="bar"><i id="jobBar"></i></div></div>
+<main id="main"></main>
+<div class="modal-backdrop hidden" id="modal"><div class="modal" role="dialog" aria-modal="true"><button class="icon-btn close" id="modalClose" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div id="modalBody"></div></div></div>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

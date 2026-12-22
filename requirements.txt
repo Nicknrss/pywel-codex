@@ -1,0 +1,4 @@
+cryptography>=42
+numpy>=1.26
+pillow>=10
+pywebview>=5; platform_system == "Windows"

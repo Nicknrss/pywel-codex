@@ -1,0 +1,89 @@
+"""Unit tests that run without the game; integration tests skip when it is absent."""
+
+import os
+from pathlib import Path
+
+import pytest
+
+from pywel_codex import mapgen, steam
+from pywel_codex.compute import Model
+from pywel_codex.gamefs import lz4
+from pywel_codex.gamefs.archive import checksum
+from pywel_codex.save.progress import DONE, list_slots, read_progress
+
+
+def test_lz4_literals_and_overlap():
+    # token: 3 literals "abc", match offset 3 length 4+5=9 -> "abc" repeated
+    block = bytes([0x35]) + b"abc" + (3).to_bytes(2, "little")
+    assert lz4.decompress(block, 12) == b"abcabcabcabc"
+
+
+def test_lz4_rejects_bad_offset():
+    with pytest.raises(lz4.LZ4Error):
+        lz4.decompress(bytes([0x10]) + b"a" + (9).to_bytes(2, "little"), 10)
+
+
+def test_checksum_stable():
+    assert checksum(b"Quest_Silver_Armor_Boss_Celester") == checksum(b"Quest_Silver_Armor_Boss_Celester")
+    assert checksum(b"a") != checksum(b"b")
+
+
+def test_projection_roundtrip():
+    p = mapgen.projection()
+    # world -> zoom-0 pixel -> world
+    x, z = -9674.6, 212.6
+    px, py = x * p["a"] + p["b"], z * p["c"] + p["d"]
+    assert 0 < px < p["size"] and 0 < py < p["size"]
+    assert abs((px - p["b"]) / p["a"] - x) < 1e-6
+    assert abs((py - p["d"]) / p["c"] - z) < 1e-6
+
+
+def _catalog():
+    return {
+        "chapters": [{"key": 1001, "name": "Chapter_1", "title": "Capítulo 1"}],
+        "quests": {
+            "1": {"key": 1, "name": "Quest_A", "title": "A", "subtitle": "", "desc": "", "group": 1001, "faction": 7, "missions": [10, 11], "pos": [0, 0, 0]},
+            "2": {"key": 2, "name": "Challenge_Maze", "title": "Labirinto", "subtitle": "", "desc": "", "group": 6002, "faction": None, "missions": [20], "pos": None},
+            "3": {"key": 3, "name": "Quest_Node_X", "title": "X", "subtitle": "", "desc": "", "group": 0, "faction": 7, "missions": [], "pos": None, "meta": True},
+        },
+        "missions": {
+            "10": {"key": 10, "title": "m1", "quest": 1, "parent": None, "steps": []},
+            "11": {"key": 11, "title": "m2", "quest": 1, "parent": None, "steps": []},
+            "20": {"key": 20, "title": "maze1", "quest": 2, "parent": None, "steps": []},
+        },
+        "knowledge": {"100": {"key": 100, "title": "K", "group": 50}},
+        "knowledgeGroups": {"50": {"key": 50, "title": "G", "desc": "", "parent": 0, "items": [100], "children": [51]},
+                            "51": {"key": 51, "title": "G2", "desc": "", "parent": 50, "items": [], "children": []}},
+        "nodes": [{"key": 9, "title": "Vila", "pos": [10, 0, 10], "knowledge": 100}],
+        "gates": [],
+        "factions": [{"key": 7, "title": "Família", "desc": "", "quests": [1, 3]}],
+    }
+
+
+def test_model_progress():
+    m = Model(_catalog())
+    prog = {"quests": {1: 2}, "missions": {10: DONE}, "knowledge": [100], "missionPos": {11: [5, 0, 5]},
+            "player": {"x": 0, "y": 0, "z": 0}}
+    assert m.quest_progress(prog, 1) == (1, 2)
+    assert m.chapter_progress(prog, "Chapter_1") == (0, 1)
+    f = m.factions(prog)
+    assert f[0]["total"] == 1  # meta quest excluded
+    steam_data = {"items": [{"id": "MazeHunter", "name": "x", "unlocked": False}]}
+    a = m.achievements(prog, steam_data)
+    assert a[0]["progress"] == [0, 1]
+    nb = m.nearby(prog, 100)
+    assert nb["nodes"][0]["known"] is True
+    assert nb["missions"][0]["title"] == "m2"
+    ov = m.overview(prog, steam_data)
+    assert 0 <= ov["percent"] <= 100
+
+
+def test_steam_icon_url():
+    assert steam._icon_url(3321460, "abc.jpg").endswith("/apps/3321460/abc.jpg")
+    assert steam._icon_url(1, "") == ""
+
+
+@pytest.mark.skipif(not list_slots(), reason="no Crimson Desert saves on this machine")
+def test_real_save_reads():
+    p = read_progress(list_slots()[0]["path"])
+    assert p["player"] and isinstance(p["quests"], dict) and p["knowledge"]

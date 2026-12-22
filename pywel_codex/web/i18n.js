@@ -1,0 +1,50 @@
+/* UI strings. Game text (quests, places, items) comes from the game itself in the chosen language. */
+window.I18N = {
+  'pt-BR': {
+    tagline: 'guia 100% · Crimson Desert', overlay: 'Overlay', theme: 'Tema',
+    nav_overview: 'Visão geral', nav_map: 'Mapa', nav_guide: 'Guia 100%', nav_quests: 'Missões', nav_achievements: 'Conquistas', nav_collection: 'Diário e coletáveis', nav_settings: 'Configurações',
+    live_on: 'Ao vivo · {slot}', live_off: 'Sem save', live_wait: 'Aguardando o jogo',
+    complete: 'concluído', total_progress: 'Progresso total', achievements: 'Conquistas', main_story: 'História principal', challenges: 'Desafios', knowledge: 'Diário (conhecimento)', factions: 'Facções',
+    current_chapter: 'Capítulo atual', where: 'Onde você está', nearby: 'Perto de você', nearby_places: 'Locais próximos', nearby_missions: 'Objetivos ativos por perto', next_steps: 'Próximos passos',
+    level: 'Nível', position: 'Posição', slot: 'Save', updated: 'Atualizado', none_near: 'Nada pendente por perto.',
+    show_done: 'Mostrar concluídos', remaining: 'faltam {n}', all_done: 'Tudo concluído!', search: 'Buscar…',
+    st_done: 'Concluída', st_active: 'Em andamento', st_locked: 'Não iniciada', status: 'Situação', all: 'Todas', pending: 'Pendentes', in_progress: 'Em andamento', completed: 'Concluídas',
+    cat_main: 'Principal', cat_faction: 'Facção', cat_challenge: 'Desafio', cat_other: 'Outras',
+    show_on_map: 'Ver no mapa', objectives: 'Objetivos', how_to: 'Como conseguir', missable: 'Perdível', dlc: 'Expansão', unlocked: 'Desbloqueada', locked: 'Bloqueada', unlocked_on: 'Desbloqueada em {d}', steam_off: 'Steam não encontrada: mostrando só o progresso do save.',
+    tab_roadmap: 'Roteiro', tab_story: 'História', tab_factions: 'Facções', tab_challenges: 'Desafios', tab_knowledge: 'Diário',
+    layers: 'Camadas', l_player: 'Você', l_places: 'Locais', l_quests: 'Missões pendentes', l_active: 'Objetivos ativos', l_found: 'Pontos descobertos', l_gates: 'Portões do Abismo', follow: 'Seguir personagem',
+    known: 'conhecido', unknown: 'não descoberto', disc_done: 'concluído', disc_open: 'descoberto, não concluído',
+    settings: 'Configurações', language: 'Idioma', language_d: 'Idioma da interface e dos textos do jogo.', save_slot: 'Save', save_slot_d: '“Automático” segue o save mais recente.', auto: 'Automático (mais recente)',
+    theme_d: 'Escuro ou claro.', dark: 'Escuro', light: 'Claro', radius: 'Raio de “perto de você”', radius_d: 'Distância em unidades do jogo.', lan: 'Acesso pela rede local', lan_d: 'Abra o tracker no celular ou em outro PC (reinicie o app).',
+    rebuild: 'Reconstruir dados', rebuild_d: 'Lê de novo os arquivos do jogo (após atualizações).', game_dir: 'Pasta do jogo', about: 'Sobre', building: 'Preparando dados do jogo…',
+    no_game: 'Não encontrei o Crimson Desert. Informe a pasta do jogo em Configurações.', no_save: 'Nenhum save encontrado ainda. Jogue e salve uma vez; o tracker atualiza sozinho.',
+    first_title: 'Preparando o Pywel Codex', first_text: 'Na primeira execução o app lê os arquivos do seu jogo (missões, locais e textos) e gera o mapa. Leva menos de um minuto e só acontece de novo quando o jogo atualizar.',
+    of: 'de', items: 'itens', learned: 'aprendidos', open_group: 'Abrir', units: 'm', chapter: 'Capítulo', faction: 'Facção', reward_hint: 'Dica',
+    readonly: 'O Pywel Codex só lê seus saves; nunca altera nada do jogo.', save_err: 'Não consegui ler o save: {e}',
+    dist_far: '{d} m', mission_count: '{d}/{t} objetivos', progress: 'Progresso', open: 'Abrir', prologue: 'Prólogo', epilogue: 'Epílogo'
+  },
+  en: {
+    tagline: '100% guide · Crimson Desert', overlay: 'Overlay', theme: 'Theme',
+    nav_overview: 'Overview', nav_map: 'Map', nav_guide: '100% Guide', nav_quests: 'Quests', nav_achievements: 'Achievements', nav_collection: 'Journal & collectibles', nav_settings: 'Settings',
+    live_on: 'Live · {slot}', live_off: 'No save', live_wait: 'Waiting for the game',
+    complete: 'complete', total_progress: 'Total progress', achievements: 'Achievements', main_story: 'Main story', challenges: 'Challenges', knowledge: 'Journal (knowledge)', factions: 'Factions',
+    current_chapter: 'Current chapter', where: 'Where you are', nearby: 'Near you', nearby_places: 'Nearby places', nearby_missions: 'Active objectives nearby', next_steps: 'Next steps',
+    level: 'Level', position: 'Position', slot: 'Save', updated: 'Updated', none_near: 'Nothing left nearby.',
+    show_done: 'Show completed', remaining: '{n} left', all_done: 'All done!', search: 'Search…',
+    st_done: 'Completed', st_active: 'In progress', st_locked: 'Not started', status: 'Status', all: 'All', pending: 'Pending', in_progress: 'In progress', completed: 'Completed',
+    cat_main: 'Main', cat_faction: 'Faction', cat_challenge: 'Challenge', cat_other: 'Other',
+    show_on_map: 'Show on map', objectives: 'Objectives', how_to: 'How to get it', missable: 'Missable', dlc: 'Expansion', unlocked: 'Unlocked', locked: 'Locked', unlocked_on: 'Unlocked {d}', steam_off: 'Steam not found: showing save progress only.',
+    tab_roadmap: 'Roadmap', tab_story: 'Story', tab_factions: 'Factions', tab_challenges: 'Challenges', tab_knowledge: 'Journal',
+    layers: 'Layers', l_player: 'You', l_places: 'Places', l_quests: 'Pending quests', l_active: 'Active objectives', l_found: 'Discovered points', l_gates: 'Abyss gates', follow: 'Follow character',
+    known: 'known', unknown: 'undiscovered', disc_done: 'completed', disc_open: 'found, not completed',
+    settings: 'Settings', language: 'Language', language_d: 'Language of the interface and game text.', save_slot: 'Save', save_slot_d: '“Automatic” follows the newest save.', auto: 'Automatic (newest)',
+    theme_d: 'Dark or light.', dark: 'Dark', light: 'Light', radius: '“Near you” radius', radius_d: 'Distance in game units.', lan: 'Local network access', lan_d: 'Open the tracker on your phone or another PC (restart the app).',
+    rebuild: 'Rebuild data', rebuild_d: 'Re-read the game files (after updates).', game_dir: 'Game folder', about: 'About', building: 'Preparing game data…',
+    no_game: 'Crimson Desert was not found. Set the game folder in Settings.', no_save: 'No save found yet. Play and save once; the tracker updates by itself.',
+    first_title: 'Preparing Pywel Codex', first_text: 'On first run the app reads your game files (quests, places, text) and renders the map. It takes under a minute and only happens again when the game updates.',
+    of: 'of', items: 'items', learned: 'learned', open_group: 'Open', units: 'm', chapter: 'Chapter', faction: 'Faction', reward_hint: 'Tip',
+    readonly: 'Pywel Codex only reads your saves; it never changes anything in the game.', save_err: 'Could not read the save: {e}',
+    dist_far: '{d} m', mission_count: '{d}/{t} objectives', progress: 'Progress', open: 'Open', prologue: 'Prologue', epilogue: 'Epilogue'
+  }
+};
+window.LOCALES = [['pt-BR','Português (Brasil)'],['en','English'],['es','Español'],['es-MX','Español (México)'],['fr','Français'],['de','Deutsch'],['it','Italiano'],['pl','Polski'],['ru','Русский'],['tr','Türkçe'],['ja','日本語'],['ko','한국어'],['zh-CN','简体中文'],['zh-TW','繁體中文'],['ar','العربية']];

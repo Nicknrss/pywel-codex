@@ -1,0 +1,417 @@
+"""Local HTTP server: serves the web UI, the JSON API and live updates (SSE)."""
+
+from __future__ import annotations
+
+import json
+import mimetypes
+import queue
+import socket
+import threading
+import time
+import traceback
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+from . import __version__, steam
+from .compute import Model
+from .data.extract import CATALOG_VERSION, Extractor, build_catalog
+from .mapgen import MAP_VERSION, render
+from .save.progress import list_slots, read_progress
+from .save.reader import SaveError
+from .settings import Settings, app_dir, resource
+
+WEB = resource("web")
+GUIDES = resource("guides")
+
+
+class State:
+    """Everything the server knows; guarded by one lock."""
+
+    def __init__(self, settings: Settings):
+        self.s = settings
+        self.lock = threading.RLock()
+        self.catalog: dict | None = None
+        self.catalog_raw: bytes | None = None
+        self.model: Model | None = None
+        self.progress: dict | None = None
+        self.progress_slot: str | None = None
+        self.progress_mtime = 0.0
+        self.progress_error: str | None = None
+        self.job = {"running": False, "step": "", "pct": 0.0, "error": None}
+        self.listeners: list[queue.Queue] = []
+        self.steam_cache: tuple[float, str, dict] | None = None
+        self.game_dir: Path | None = None
+
+    # -- events ----------------------------------------------------------------
+    def emit(self, kind: str, data: dict | None = None) -> None:
+        msg = f"event: {kind}\ndata: {json.dumps(data or {}, ensure_ascii=False)}\n\n".encode()
+        for q in list(self.listeners):
+            try:
+                q.put_nowait(msg)
+            except queue.Full:
+                pass
+
+    # -- game ------------------------------------------------------------------
+    def resolve_game(self) -> Path | None:
+        p = self.s.get("gameDir")
+        if p and (Path(p) / "meta" / "0.papgt").is_file():
+            self.game_dir = Path(p)
+        else:
+            self.game_dir = steam.find_game_dir()
+            if self.game_dir:
+                self.s.set("gameDir", str(self.game_dir))
+        return self.game_dir
+
+    def cache_dir(self) -> Path:
+        return app_dir() / "cache"
+
+    def catalog_path(self) -> Path:
+        return self.cache_dir() / f"catalog_{self.s.get('locale')}.json"
+
+    def map_dir(self) -> Path:
+        return self.cache_dir() / "map"
+
+    def map_ready(self) -> bool:
+        mj = self.map_dir() / "map.json"
+        if not mj.is_file():
+            return False
+        try:
+            return json.loads(mj.read_text("utf-8")).get("version") == MAP_VERSION
+        except (OSError, ValueError):
+            return False
+
+    def load_catalog(self) -> bool:
+        p = self.catalog_path()
+        if not p.is_file():
+            return False
+        try:
+            raw = p.read_bytes()
+            cat = json.loads(raw)
+        except (OSError, ValueError):
+            return False
+        if cat.get("version") != CATALOG_VERSION:
+            return False
+        if self.game_dir and cat.get("fingerprint") != Extractor(self.game_dir, cat.get("locale", "pt-BR"), log=lambda *a: None).fingerprint():
+            return False
+        with self.lock:
+            self.catalog = cat
+            self.catalog_raw = raw
+            self.model = Model(cat)
+        return True
+
+    def ensure_data(self, force: bool = False) -> None:
+        """Build the catalog and map in the background when missing or stale."""
+        if self.job["running"]:
+            return
+        if not self.resolve_game():
+            self.job.update(error="game-not-found")
+            self.emit("status", self.status())
+            return
+        need_cat = force or not self.load_catalog()
+        need_map = force or not self.map_ready()
+        if not need_cat and not need_map:
+            return
+
+        def run():
+            self.job.update(running=True, pct=0.0, error=None, step="Preparando")
+            self.emit("status", self.status())
+            try:
+                if need_cat:
+                    def log(msg):
+                        self.job["step"] = msg
+                        self.emit("status", self.status())
+                    build_catalog(self.game_dir, self.s.get("locale"), self.catalog_path(), log=log)
+                    self.load_catalog()
+                    self.job["pct"] = 0.4
+                    self.emit("catalog", {})
+                    self.refresh_progress(force=True)
+                if need_map:
+                    def prog(p):
+                        self.job["pct"] = 0.4 + 0.6 * p
+                        self.emit("status", self.status())
+                    def log(msg):
+                        self.job["step"] = msg
+                    render(self.game_dir, self.map_dir(), log=log, progress=prog)
+                    self.emit("map", {})
+            except Exception as e:  # surfaced in the UI
+                traceback.print_exc()
+                self.job["error"] = f"{type(e).__name__}: {e}"
+            finally:
+                self.job.update(running=False, pct=1.0, step="")
+                self.emit("status", self.status())
+
+        threading.Thread(target=run, daemon=True, name="build").start()
+
+    # -- save ----------------------------------------------------------------
+    def current_slot(self) -> dict | None:
+        slots = list_slots(Path(self.s.get("saveDir")) if self.s.get("saveDir") else None)
+        want = self.s.get("slot")
+        if want and want != "auto":
+            for sl in slots:
+                if sl["id"] == want:
+                    return sl
+        return slots[0] if slots else None
+
+    def refresh_progress(self, force: bool = False) -> bool:
+        sl = self.current_slot()
+        if not sl:
+            changed = self.progress is not None
+            self.progress = None
+            return changed
+        if not force and sl["id"] == self.progress_slot and sl["mtime"] == self.progress_mtime:
+            return False
+        try:
+            prog = read_progress(sl["path"])
+        except (SaveError, OSError, ValueError) as e:
+            self.progress_error = str(e)
+            return False
+        with self.lock:
+            self.progress = prog
+            self.progress_slot = sl["id"]
+            self.progress_mtime = sl["mtime"]
+            self.progress_error = None
+        return True
+
+    def watch(self) -> None:
+        while True:
+            try:
+                if self.refresh_progress():
+                    self.emit("progress", {"slot": self.progress_slot, "mtime": self.progress_mtime})
+            except Exception:
+                traceback.print_exc()
+            time.sleep(1.5)
+
+    def steam_data(self) -> dict:
+        loc = self.s.get("locale")
+        now = time.time()
+        if self.steam_cache and now - self.steam_cache[0] < 20 and self.steam_cache[1] == loc:
+            return self.steam_cache[2]
+        try:
+            data = steam.achievements(loc)
+        except Exception:
+            traceback.print_exc()
+            data = {"available": False, "items": [], "unlocked": 0, "total": 0}
+        self.steam_cache = (now, loc, data)
+        return data
+
+    # -- API payloads ------------------------------------------------------------
+    def status(self) -> dict:
+        sl = self.current_slot()
+        return {
+            "version": __version__,
+            "game": {"dir": str(self.game_dir) if self.game_dir else None, "found": bool(self.game_dir)},
+            "catalog": bool(self.catalog),
+            "map": self.map_ready(),
+            "job": dict(self.job),
+            "slot": sl,
+            "slots": list_slots(Path(self.s.get("saveDir")) if self.s.get("saveDir") else None),
+            "settings": self.s.data,
+            "saveError": self.progress_error,
+            "lan": lan_urls(self.s.get("port")) if self.s.get("lan") else [],
+        }
+
+    def view(self) -> dict:
+        with self.lock:
+            prog = self.progress
+            model = self.model
+        st = self.steam_data()
+        if not model:
+            return {"ready": False, "steam": st}
+        out = {
+            "ready": True,
+            "slot": self.progress_slot,
+            "mtime": self.progress_mtime,
+            "overview": model.overview(prog, st),
+            "achievements": model.achievements(prog, st),
+            "challenges": model.challenges(prog),
+            "factions": model.factions(prog),
+            "knowledge": model.knowledge_summary(prog),
+            "steam": {"available": st["available"], "unlocked": st["unlocked"], "total": st["total"]},
+        }
+        if prog:
+            out["player"] = prog.get("player")
+            out["character"] = prog.get("character")
+            out["nearby"] = model.nearby(prog, float(self.s.get("nearbyRadius") or 1500))
+            out["quests"] = prog["quests"]
+            out["missions"] = prog["missions"]
+            out["missionPos"] = prog["missionPos"]
+            out["learned"] = prog["knowledge"]
+            out["discovered"] = prog["discovered"]
+            out["tracked"] = prog.get("tracked")
+        return out
+
+
+def lan_urls(port: int) -> list[str]:
+    urls = []
+    try:
+        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            ip = info[4][0]
+            if not ip.startswith("127.") and f"http://{ip}:{port}/" not in urls:
+                urls.append(f"http://{ip}:{port}/")
+    except OSError:
+        pass
+    return urls
+
+
+def make_handler(state: State):
+    class Handler(BaseHTTPRequestHandler):
+        server_version = "PywelCodex"
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, fmt, *args):  # quiet
+            pass
+
+        # -- helpers -----------------------------------------------------------
+        def _send(self, code: int, body: bytes, ctype: str, extra: dict | None = None) -> None:
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-cache" if not self.path.startswith("/map/") else "max-age=86400")
+            for k, v in (extra or {}).items():
+                self.send_header(k, v)
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(body)
+
+        def _json(self, data, code: int = 200) -> None:
+            self._send(code, json.dumps(data, ensure_ascii=False).encode(), "application/json; charset=utf-8")
+
+        def _file(self, path: Path) -> None:
+            if not path.is_file():
+                self._send(404, b"not found", "text/plain")
+                return
+            ctype = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+            if ctype.startswith("text/") or ctype in ("application/javascript", "application/json"):
+                ctype += "; charset=utf-8"
+            self._send(200, path.read_bytes(), ctype)
+
+        def _allowed(self) -> bool:
+            host = self.client_address[0]
+            return host.startswith("127.") or host == "::1" or bool(state.s.get("lan"))
+
+        # -- routes --------------------------------------------------------------
+        def do_HEAD(self):
+            self.do_GET()
+
+        def do_GET(self):
+            if not self._allowed():
+                self._send(403, b"forbidden", "text/plain")
+                return
+            url = urlparse(self.path)
+            p = url.path
+            try:
+                if p == "/api/status":
+                    return self._json(state.status())
+                if p == "/api/view":
+                    return self._json(state.view())
+                if p == "/api/catalog":
+                    if state.catalog_raw is None:
+                        return self._json({"error": "not-ready"}, 503)
+                    return self._send(200, state.catalog_raw, "application/json; charset=utf-8")
+                if p == "/api/guides":
+                    loc = parse_qs(url.query).get("locale", [state.s.get("locale")])[0]
+                    f = GUIDES / f"{loc}.json"
+                    if not f.is_file():
+                        f = GUIDES / "pt-BR.json"
+                    return self._file(f)
+                if p == "/api/events":
+                    return self._events()
+                if p.startswith("/map/"):
+                    rel = p[len("/map/"):]
+                    if ".." in rel:
+                        return self._send(400, b"bad path", "text/plain")
+                    return self._file(state.map_dir() / rel)
+                rel = p.lstrip("/") or "index.html"
+                if ".." in rel:
+                    return self._send(400, b"bad path", "text/plain")
+                f = WEB / rel
+                if not f.is_file():
+                    f = WEB / "index.html"
+                return self._file(f)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+            except Exception as e:
+                traceback.print_exc()
+                try:
+                    self._json({"error": str(e)}, 500)
+                except OSError:
+                    pass
+
+        def do_POST(self):
+            host = self.client_address[0]
+            if not (host.startswith("127.") or host == "::1"):
+                self._send(403, b"forbidden", "text/plain")
+                return
+            n = int(self.headers.get("Content-Length") or 0)
+            try:
+                body = json.loads(self.rfile.read(n) or b"{}")
+            except ValueError:
+                return self._json({"error": "bad json"}, 400)
+            p = urlparse(self.path).path
+            if p == "/api/settings":
+                old_loc = state.s.get("locale")
+                for k, v in body.items():
+                    if k in state.s.data:
+                        state.s.set(k, v)
+                if body.get("locale") and body["locale"] != old_loc:
+                    state.catalog = None
+                    state.ensure_data()
+                if "slot" in body:
+                    state.refresh_progress(force=True)
+                    state.emit("progress", {})
+                return self._json(state.status())
+            if p == "/api/rebuild":
+                state.ensure_data(force=True)
+                return self._json(state.status())
+            if p == "/api/refresh":
+                state.refresh_progress(force=True)
+                state.steam_cache = None
+                state.emit("progress", {})
+                return self._json({"ok": True})
+            return self._json({"error": "unknown"}, 404)
+
+        def _events(self):
+            q: queue.Queue = queue.Queue(maxsize=100)
+            state.listeners.append(q)
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Connection", "keep-alive")
+            self.end_headers()
+            try:
+                self.wfile.write(b"event: hello\ndata: {}\n\n")
+                self.wfile.flush()
+                while True:
+                    try:
+                        msg = q.get(timeout=15)
+                    except queue.Empty:
+                        msg = b": ping\n\n"
+                    self.wfile.write(msg)
+                    self.wfile.flush()
+            except OSError:
+                pass
+            finally:
+                if q in state.listeners:
+                    state.listeners.remove(q)
+
+    return Handler
+
+
+def start(settings: Settings) -> tuple[ThreadingHTTPServer, State]:
+    state = State(settings)
+    state.resolve_game()
+    state.load_catalog()
+    state.refresh_progress(force=True)
+    host = "0.0.0.0" if settings.get("lan") else "127.0.0.1"
+    port = int(settings.get("port") or 0)
+    try:
+        httpd = ThreadingHTTPServer((host, port), make_handler(state))
+    except OSError:
+        httpd = ThreadingHTTPServer((host, 0), make_handler(state))
+    httpd.daemon_threads = True
+    settings.data["port"] = httpd.server_address[1]
+    threading.Thread(target=httpd.serve_forever, daemon=True, name="http").start()
+    threading.Thread(target=state.watch, daemon=True, name="watch").start()
+    state.ensure_data()
+    return httpd, state

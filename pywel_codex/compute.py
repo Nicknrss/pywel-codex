@@ -1,0 +1,234 @@
+"""Derive everything the UI shows from catalog + save progress."""
+
+from __future__ import annotations
+
+import math
+
+from .save.progress import DONE
+
+MAIN_CHAPTERS = ["Prologue"] + [f"Chapter_{i}" for i in range(1, 13)] + ["Epilogue"]
+
+EXPLORATION = ["Challenge_Abyss", "Challenge_Standstone_Adventure", "Challenge_Standstone_Puzzle", "Challenge_Maze",
+               "Challenge_ShadowTemple", "Challenge_Discover", "Challenge_Anamorphic", "Challenge_LegendAnimal",
+               "Challenge_WildBeasts_Boss_Reward"]
+MASTERY = ["Challenge_SealedArtifact_Mastery_" + w for w in
+           ("OneHandSword", "Shield", "Bow", "Spear", "TwohandWeapon", "Cannon", "Rapier", "Gun", "SpecialWeapon")] + [
+           "Challenge_SealedArtifact_Vehicle"]
+
+# Steam achievement id -> how to measure it from the save.
+#   quests: internal quest names whose missions must all be done
+#   chapters: quest-group names whose quests must all be done
+ACHIEVEMENT_RULES: dict[str, dict] = {
+    "NoviceAdventurer": {"chapters": ["Chapter_1"]},
+    "MasterCamper": {"quests": ["Quest_Faction_Graymane_BaseCamp"]},
+    "MazeHunter": {"quests": ["Challenge_Maze"]},
+    "TowerBreaker": {"quests": ["Challenge_Discover"]},
+    "StarpathNavigator": {"quests": ["Challenge_Anamorphic"]},
+    "Swordmaster": {"quests": ["Challenge_SealedArtifact_Mastery_OneHandSword"]},
+    "Shieldmaster": {"quests": ["Challenge_SealedArtifact_Mastery_Shield"]},
+    "Bowmaster": {"quests": ["Challenge_SealedArtifact_Mastery_Bow"]},
+    "Spearmaster": {"quests": ["Challenge_SealedArtifact_Mastery_Spear"]},
+    "GreatWeaponMaster": {"quests": ["Challenge_SealedArtifact_Mastery_TwohandWeapon"]},
+    "SiegeMaster": {"quests": ["Challenge_SealedArtifact_Mastery_Cannon"]},
+    "RapierMaster": {"quests": ["Challenge_SealedArtifact_Mastery_Rapier"]},
+    "Gunmaster": {"quests": ["Challenge_SealedArtifact_Mastery_Gun"]},
+    "UnbreakableFighter": {"quests": ["Challenge_SealedArtifact_Mastery_Battle"]},
+    "BattlefieldWarlord": {"quests": ["Challenge_SealedArtifact_Mastery_Skirmish"]},
+    "BrilliantTactician": {"quests": ["Challenge_SealedArtifact_Mastery_Operation"]},
+    "GoldenMerchant": {"quests": ["Challenge_SealedArtifact_Trust"]},
+    "BeastButcherer": {"quests": ["Challenge_WildBeasts_Boss_Reward"]},
+    "ShadowRuler": {"quests": ["Challenge_SealedArtifact_Crime"]},
+    "HonorarySovereign": {"quests": ["Challenge_SealedArtifact_ChallengeAndChange"]},
+    "ConfidentReturnee": {"quests": ["Quest_Graymane_BaseCamp_Pailune"]},
+    "SceneryPilgrim": {"quests": ["Challenge_Standstone_Adventure"]},
+    "PuzzleSolver": {"quests": ["Challenge_Standstone_Puzzle"]},
+    "LightLeader": {"quests": ["Challenge_ShadowTemple"]},
+    "UltimateWeaponCollector": {"quests": ["Challenge_SealedArtifact_Mastery_SpecialWeapon"]},
+    "LegendaryTrainer": {"quests": ["Challenge_SealedArtifact_Vehicle"]},
+    "GameConqueror": {"quests": ["Contents_MiniGame_PistolShot_Mission", "Contents_MiniGame_Armwrest_Mission",
+                                 "Contents_MiniGame_Duel_Unarmed_Mission", "Contents_MiniGame_Race_Mission",
+                                 "Contents_MiniGame_Seotda_Mission"]},
+    "PailuneseGuardian": {"chapters": ["Chapter_7"]},
+    "UltimateHunter": {"quests": ["Challenge_SealedArtifact_Hunting"]},
+    "NaturalGatherer": {"quests": ["Challenge_SealedArtifact_Living"]},
+    "ExpertStoryteller": {"chapters": MAIN_CHAPTERS},
+    "ConqueroroftheAbysses": {"quests": ["Challenge_Abyss"]},
+    "ExpertExplorer": {"quests": EXPLORATION},
+    "TheUltimateWarrior": {"quests": MASTERY},
+    "35": {"quests": ["Quest_PoliticianStory_Damian"]},
+    "36": {"quests": ["Quest_MapmakerStory_Kliff"]},
+    "37": {"quests": ["Quest_EngineerStory_Oongka"]},
+    "41": {"quests": ["Contents_BossRush"]},
+}
+
+
+class Model:
+    def __init__(self, catalog: dict):
+        self.cat = catalog
+        self.quests = {int(k): v for k, v in catalog["quests"].items()}
+        self.missions = {int(k): v for k, v in catalog["missions"].items()}
+        self.knowledge = {int(k): v for k, v in catalog["knowledge"].items()}
+        self.kgroups = {int(k): v for k, v in catalog["knowledgeGroups"].items()}
+        self.quest_by_name = {q["name"]: q for q in self.quests.values()}
+        self.group_by_name = {c["name"]: c["key"] for c in catalog["chapters"]}
+        self.chapter_quests: dict[int, list[int]] = {}
+        for q in self.quests.values():
+            self.chapter_quests.setdefault(q["group"], []).append(q["key"])
+
+    # -- helpers -----------------------------------------------------------
+    def quest_done(self, prog: dict, qk: int) -> bool:
+        return prog["quests"].get(qk) == DONE
+
+    def mission_done(self, prog: dict, mk: int) -> bool:
+        return prog["missions"].get(mk) == DONE
+
+    def quest_progress(self, prog: dict, qk: int) -> tuple[int, int]:
+        q = self.quests.get(qk)
+        if not q:
+            return 0, 0
+        ms = [m for m in q["missions"] if self.missions[m]["title"]] or q["missions"]
+        if not ms:
+            return (1, 1) if self.quest_done(prog, qk) else (0, 1)
+        if self.quest_done(prog, qk):
+            return len(ms), len(ms)
+        return sum(1 for m in ms if self.mission_done(prog, m)), len(ms)
+
+    def chapter_progress(self, prog: dict, name: str) -> tuple[int, int]:
+        g = self.group_by_name.get(name)
+        qs = [q for q in self.chapter_quests.get(g, []) if self.quests[q]["title"] and not self.quests[q].get("meta")]
+        return sum(1 for q in qs if self.quest_done(prog, q)), len(qs)
+
+    # -- views ---------------------------------------------------------------
+    def achievements(self, prog: dict | None, steam: dict) -> list[dict]:
+        out = []
+        for a in steam.get("items", []):
+            rule = ACHIEVEMENT_RULES.get(a["id"]) or {}
+            done = total = 0
+            parts = []
+            if prog:
+                for qn in rule.get("quests", []):
+                    q = self.quest_by_name.get(qn)
+                    if q:
+                        d, t = self.quest_progress(prog, q["key"])
+                        done += d
+                        total += t
+                        parts.append({"quest": q["key"], "title": q["title"], "done": d, "total": t})
+                for cn in rule.get("chapters", []):
+                    d, t = self.chapter_progress(prog, cn)
+                    done += d
+                    total += t
+            out.append({**a, "progress": [done, total] if total else None, "parts": parts,
+                        "quests": [self.quest_by_name[q]["key"] for q in rule.get("quests", []) if q in self.quest_by_name]})
+        return out
+
+    def chapters(self, prog: dict | None) -> list[dict]:
+        out = []
+        for c in self.cat["chapters"]:
+            if c["name"] not in MAIN_CHAPTERS:
+                continue
+            qs = [q for q in self.chapter_quests.get(c["key"], []) if self.quests[q]["title"] and not self.quests[q].get("meta")]
+            d = sum(1 for q in qs if prog and self.quest_done(prog, q))
+            out.append({"key": c["key"], "name": c["name"], "title": c["title"], "quests": qs, "done": d, "total": len(qs)})
+        return out
+
+    def challenges(self, prog: dict | None) -> list[dict]:
+        out = []
+        for q in self.quests.values():
+            if not q["name"].startswith("Challenge_") or not q["title"]:
+                continue
+            d, t = self.quest_progress(prog, q["key"]) if prog else (0, len(q["missions"]))
+            out.append({"key": q["key"], "name": q["name"], "title": q["title"], "subtitle": q["subtitle"],
+                        "group": q["group"], "done": d, "total": t})
+        out.sort(key=lambda x: (x["group"], x["title"]))
+        return out
+
+    def factions(self, prog: dict | None) -> list[dict]:
+        out = []
+        for f in self.cat.get("factions", []):
+            qs = [q for q in f["quests"] if self.quests[q]["title"] and not self.quests[q].get("meta")]
+            if not qs or not f["title"]:
+                continue
+            d = sum(1 for q in qs if prog and self.quest_done(prog, q))
+            out.append({"key": f["key"], "title": f["title"], "desc": f["desc"], "quests": qs, "done": d, "total": len(qs)})
+        return out
+
+    def knowledge_summary(self, prog: dict | None) -> list[dict]:
+        learned = set(prog["knowledge"]) if prog else set()
+        out = []
+
+        def collect(gk: int, seen: set) -> set:
+            if gk in seen:
+                return set()
+            seen.add(gk)
+            g = self.kgroups[gk]
+            s = set(g["items"])
+            for c in g["children"]:
+                s |= collect(c, seen)
+            return s
+
+        for g in self.kgroups.values():
+            if g["parent"] in self.kgroups or not g["title"] or not g["children"]:
+                continue
+            items = {k for k in collect(g["key"], set()) if self.knowledge.get(k, {}).get("title")}
+            out.append({"key": g["key"], "title": g["title"], "desc": g["desc"],
+                        "done": len(items & learned), "total": len(items)})
+        return out
+
+    def nearby(self, prog: dict, radius: float = 1500.0) -> dict:
+        p = prog.get("player")
+        if not p:
+            return {"nodes": [], "missions": []}
+        px, pz = p["x"], p["z"]
+        learned = set(prog["knowledge"])
+
+        def dist(pos):
+            return math.hypot(pos[0] - px, pos[2] - pz)
+
+        nodes = []
+        for n in self.cat["nodes"]:
+            d = dist(n["pos"])
+            if d <= radius and n["title"]:
+                nodes.append({"key": n["key"], "title": n["title"], "pos": n["pos"], "dist": round(d),
+                              "known": n["knowledge"] in learned if n["knowledge"] else None})
+        nodes.sort(key=lambda x: x["dist"])
+        ms = []
+        for mk, pos in prog.get("missionPos", {}).items():
+            m = self.missions.get(mk)
+            if not m or not pos:
+                continue
+            d = dist(pos)
+            top = m
+            while top.get("parent"):
+                top = self.missions.get(top["parent"], top) if top["parent"] in self.missions else top
+                if not top.get("parent"):
+                    break
+            q = self.quests.get(top["quest"])
+            ms.append({"key": mk, "title": m["title"] or top["title"], "quest": q["title"] if q else "",
+                       "questKey": top["quest"], "pos": pos, "dist": round(d)})
+        ms.sort(key=lambda x: x["dist"])
+        return {"nodes": nodes[:40], "missions": ms[:40]}
+
+    def overview(self, prog: dict | None, steam: dict) -> dict:
+        ach = self.achievements(prog, steam)
+        chs = self.chapters(prog)
+        main_d = sum(c["done"] for c in chs)
+        main_t = sum(c["total"] for c in chs)
+        chal = self.challenges(prog)
+        know = self.knowledge_summary(prog)
+        ach_d = sum(1 for a in ach if a["unlocked"])
+        parts = [
+            (ach_d, len(ach) or 1),
+            (main_d, main_t or 1),
+            (sum(c["done"] for c in chal), sum(c["total"] for c in chal) or 1),
+            (sum(k["done"] for k in know), sum(k["total"] for k in know) or 1),
+        ]
+        pct = sum(d / t for d, t in parts) / len(parts) * 100
+        return {
+            "percent": round(pct, 1),
+            "achievements": [ach_d, len(ach)],
+            "main": [main_d, main_t],
+            "challenges": [sum(c["done"] for c in chal), sum(c["total"] for c in chal)],
+            "knowledge": [sum(k["done"] for k in know), sum(k["total"] for k in know)],
+            "chapters": chs,
+            "currentChapter": next((c for c in chs if c["done"] < c["total"]), chs[-1] if chs else None),
+        }

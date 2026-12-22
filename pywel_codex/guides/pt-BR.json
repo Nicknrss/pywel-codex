@@ -1,0 +1,68 @@
+{
+  "roadmap": [
+    {"title": "1. Revele o mapa", "text": "Toque os sinos ocultos de cada região para dissipar a névoa e ative todos os pontos de viagem rápida que encontrar. O sino de Pailune só fica acessível com o avanço da história. Isso facilita tudo o que vem depois."},
+    {"title": "2. Artefatos Abissais Selados", "text": "Os desafios só passam a contar depois de liberados pelos Artefatos Abissais Selados, que ficam à beira das estradas e não aparecem no mapa. Use a Luz Guia para destacá-los. Desafios cumulativos (cavernas, insetos) contam retroativamente, mas os demais não."},
+    {"title": "3. História + desafios em paralelo", "text": "Avance a campanha e vá fazendo os desafios da região onde você está. O mapa do Pywel Codex mostra o que está pendente perto do seu personagem."},
+    {"title": "4. Perdíveis primeiro", "text": "Antes de libertar acampamentos inimigos e de concluir as caçadas de recompensa, faça os desafios que dependem deles (veja os avisos nas conquistas). Nunca venda, doe ou converta as 10 armas especiais."},
+    {"title": "5. Final de jogo", "text": "Realocação do acampamento para Pailune, Epílogo e, por último, as conquistas de categoria (Explorador Experiente e Estrategista Invencível). Expansões e atualizações trazem as conquistas 35–41."}
+  ],
+  "achievements": {
+    "NoviceAdventurer": {"how": "História: concluída ao fechar o Capítulo 1 das missões principais.", "missable": false},
+    "MasterCamper": {"how": "História: no Capítulo 3, ative o acampamento dos Jubas Cinzentas na Colina Uivante (missão “Acampamento Base”).", "missable": false},
+    "MazeHunter": {"how": "Exploração: conclua os 4 desafios de Labirinto. Cada labirinto tem um baú ao final; a Luz Guia mostra o caminho para a entrada.", "count": 4},
+    "TowerBreaker": {"how": "Exploração: escale e conclua os 8 Pináculos. Use os parapeitos e a Palma de Força para alcançar o topo.", "count": 8},
+    "StarpathNavigator": {"how": "Exploração: conclua as 13 Constelações. Encontre o ponto de observação certo e alinhe as estrelas olhando pelo ângulo indicado.", "count": 13},
+    "Swordmaster": {"how": "Maestria: 6 desafios de espada (golpes, combos e finalizações com espada de uma mão).", "count": 6},
+    "Shieldmaster": {"how": "Maestria: 6 desafios de escudo (bloqueios perfeitos, investidas e contra-ataques).", "count": 6},
+    "Bowmaster": {"how": "Maestria: 6 desafios de arco (tiros na cabeça, a cavalo e de longa distância).", "count": 6},
+    "Spearmaster": {"how": "Maestria: 5 desafios de lança. Lanças de raio e de bismuto quebram fácil e, se aprimoradas para Kuru, deixam de contar as eliminações — use outra lança enquanto faz os desafios.", "count": 5},
+    "GreatWeaponMaster": {"how": "Maestria: 6 desafios de arma de duas mãos.", "count": 6},
+    "SiegeMaster": {"how": "Maestria: 5 desafios de canhão. Acampamentos e fortes com artilharia fixa são o melhor lugar.", "count": 5},
+    "RapierMaster": {"how": "Maestria: 5 desafios de rapieira e escudo.", "count": 5},
+    "Gunmaster": {"how": "Maestria: 5 desafios de arma de fogo.", "count": 5},
+    "UnbreakableFighter": {"how": "Batalha: os 10 desafios de Treinamento (combate desarmado, agarrões, esquivas).", "count": 10},
+    "BattlefieldWarlord": {"how": "Batalha: os 10 desafios de Batalha. ATENÇÃO: “Sob a barragem” (5 inimigos com um tiro de canhão) é semiperdível; faça durante a Supressão Rebelde do Capítulo 8.", "count": 10, "missable": true},
+    "BrilliantTactician": {"how": "Batalha: os 10 desafios de Operação. ATENÇÃO: a Operação 7 depende dos Chacais em Pailune, que somem depois que os acampamentos e missões de facção de Pailune são concluídos. A opção de Novo Bloqueio (Configurações > Jogabilidade) pode recriá-los.", "count": 10, "missable": true},
+    "GoldenMerchant": {"how": "Desafios de Negociar (5): compre barato e venda caro, faça entregas comerciais e use as rotas de mercadores.", "count": 5},
+    "BeastButcherer": {"how": "Exploração: os 7 desafios de Novo Poder — derrote as feras chefes (Frenesi Primal) e resgate a recompensa.", "count": 7},
+    "ShadowRuler": {"how": "Os 10 desafios de Acima da Lei (roubo, furtos, fugas). ATENÇÃO: “Limpeza no beco” pode ficar impossível se você concluir antes todas as caçadas de recompensa. Faça-o cedo.", "count": 10, "missable": true},
+    "HonorarySovereign": {"how": "Conclua os 9 desafios de “Desafios e Mudanças” (antigo Juramento dos Jubas Cinzentas).", "count": 9},
+    "ConfidentReturnee": {"how": "Depois do Capítulo 7, faça a linha “Reconstruindo Pailune”: envie as 6 expedições pelo gerente de despachos na Colina Uivante e conclua as missões “Brasas Dispersas” dos Jubas Cinzentas. Exige muitos recursos (armaduras, pedra, madeira, comida e dinheiro). Libertar a Pedreira Karin e o Lanceiro Pontaguerra ajuda.", "missable": false},
+    "SceneryPilgrim": {"how": "Exploração: os 60 Lugares Escondidos (Infortúnio). O mapa mostra os que você já descobriu; complete-os voltando ao local.", "count": 60},
+    "PuzzleSolver": {"how": "Exploração: os 37 enigmas das Ruínas Antigas.", "count": 37},
+    "LightLeader": {"how": "Exploração: os 16 Sacrários.", "count": 16},
+    "UltimateWeaponCollector": {"how": "Os 10 desafios de Equipamento Especial. ATENÇÃO: o Elmo Laser Marni (a versão Kuku não conta) e o Recipiente da Perseguição Sombria não podem ser obtidos de novo — nunca os venda nem doe.", "count": 10, "missable": true},
+    "LegendaryTrainer": {"how": "Os 10 desafios de Cavalo (montarias, corridas, saltos).", "count": 10},
+    "GameConqueror": {"how": "Os desafios de minijogos nas 5 categorias: Tiro (2), Disputa de força (4), Duelo (5), Corrida (1) e Jogos Mentais (3).", "count": 15},
+    "PailuneseGuardian": {"how": "História: concluída ao fechar o Capítulo 7.", "missable": false},
+    "UltimateHunter": {"how": "Os 11 desafios de Caça.", "count": 11},
+    "NaturalGatherer": {"how": "Os 12 desafios de Atividades (vida): coleta, pesca, culinária, insetos e explorar 100 cavernas. Os cumulativos contam retroativamente.", "count": 12},
+    "ExpertStoryteller": {"how": "Conclua todas as missões principais, até a primeira missão do Epílogo.", "missable": false},
+    "ConqueroroftheAbysses": {"how": "Exploração: os 40 desafios de restauração do Abismo (ilhas flutuantes, acessadas pelos Portões do Abismo).", "count": 40},
+    "ExpertExplorer": {"how": "Todas as 9 categorias de exploração: Abismo (40), Lugares Escondidos (60), Ruínas Antigas (37), Labirintos (4), Sacrários (16), Pináculos (8), Constelações (13), Animais Lendários (22) e Novo Poder (7).", "count": 207},
+    "TheUltimateWarrior": {"how": "Todas as 10 categorias de maestria: espada, escudo, arco, lança, duas mãos, canhão, rapieira, arma de fogo, equipamento especial e cavalo.", "count": 64, "missable": true},
+    "35": {"how": "Expansão/atualização: conclua a missão adicional de Damiane, “Das Cinzas”.", "dlc": true},
+    "36": {"how": "Expansão/atualização: conclua a missão adicional de Kliff, “Além das Fronteiras”.", "dlc": true},
+    "37": {"how": "Expansão/atualização: conclua a missão adicional de Oongka, “Determinação Forjada”.", "dlc": true},
+    "38": {"how": "Expansão/atualização: conclua o desafio “Navegação”.", "dlc": true},
+    "39": {"how": "Expansão/atualização: conclua o desafio “Mergulho”.", "dlc": true},
+    "40": {"how": "Expansão/atualização: conclua todos os desafios de gestão.", "dlc": true},
+    "41": {"how": "Expansão/atualização: vença todos os desafios do Jardim das Provações (sequência de chefes).", "dlc": true}
+  },
+  "factions": {
+    "1000131": {
+      "intro": "A Família Celeste governa Hernand. As missões não formam uma única corrente: são ramos independentes. Dentro de cada ramo, siga a ordem. Os cartazes de procurados ficam no quadro de foragidos de Hernand.",
+      "order": [
+        "Foragido Procurado de Hernand — capture os alvos dos cartazes (vivos rendem mais). Comece pelos próximos da cidade.",
+        "Rainha da cidadela tecida em seda — derrote a Aranha Rainha no Castelo de Arboria; depois faça “Fábrica abandonada”.",
+        "Fábrica abandonada — restaure as 8 estações de produção e fabrique um elixir perfeito. Se não sair perfeito, revise as estações em vez de recomeçar.",
+        "Os Cães do Inferno — limpe o Forte do Bosque Infernal quando ele estiver acessível.",
+        "Portão Norte de Hernand / Lobo Lendário — investigue os ataques de lobos no Portão Norte.",
+        "Árvore Ancestral Congelada — derrote o chefe em Forterraiz. Não saia logo após a luta: volte onde ele caiu e pegue a lança deixada para trás.",
+        "Animais Lendários — ganhe a confiança do caçador e siga as pistas até o fim do ramo.",
+        "Caçador mascarado — derrote o chefe no Castelo de Drakesfall e conclua a continuação."
+      ],
+      "tip": "Se o diário parar antes do total, conclua a continuação ativa de cada ramo, colete o saque da área do chefe, avance a história principal e descanse ou recarregue o jogo."
+    }
+  }
+}

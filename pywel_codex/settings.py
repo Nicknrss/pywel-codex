@@ -1,0 +1,92 @@
+"""User settings and app paths."""
+
+from __future__ import annotations
+
+import json
+import locale as _locale
+import os
+import sys
+import threading
+from pathlib import Path
+
+SUPPORTED_LOCALES = ["pt-BR", "en", "es", "es-MX", "fr", "de", "it", "pl", "ru", "tr", "ja", "ko", "zh-CN", "zh-TW", "ar"]
+
+
+def app_dir() -> Path:
+    base = os.environ.get("LOCALAPPDATA") or os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local/share")
+    d = Path(base) / "PywelCodex"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def resource(name: str) -> Path:
+    """Bundled read-only resources (works from source and from PyInstaller)."""
+    base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+    return base / name if (base / name).exists() else Path(__file__).resolve().parent / name
+
+
+def system_locale() -> str:
+    try:
+        lang = (_locale.getlocale()[0] or os.environ.get("LANG") or "").replace("_", "-")
+    except ValueError:
+        lang = ""
+    if os.name == "nt":
+        try:
+            import ctypes
+            buf = ctypes.create_unicode_buffer(85)
+            if ctypes.windll.kernel32.GetUserDefaultLocaleName(buf, 85):
+                lang = buf.value
+        except (AttributeError, OSError):
+            pass
+    lang = lang.split(".")[0]
+    for cand in (lang, lang.split("-")[0]):
+        for s in SUPPORTED_LOCALES:
+            if s.lower() == cand.lower():
+                return s
+    if lang.lower().startswith("pt"):
+        return "pt-BR"
+    if lang.lower().startswith("zh"):
+        return "zh-CN"
+    return "en"
+
+
+DEFAULTS = {
+    "locale": None,
+    "gameDir": None,
+    "saveDir": None,
+    "slot": "auto",
+    "theme": "dark",
+    "port": 47240,
+    "lan": False,
+    "nearbyRadius": 1500,
+    "followPlayer": True,
+    "spoilers": False,
+    "overlayOpacity": 0.92,
+    "overlayOnTop": True,
+    "mapLayers": {},
+    "firstRun": True,
+}
+
+
+class Settings:
+    def __init__(self, path: Path | None = None):
+        self.path = path or app_dir() / "settings.json"
+        self._lock = threading.Lock()
+        self.data = dict(DEFAULTS)
+        if self.path.is_file():
+            try:
+                self.data.update(json.loads(self.path.read_text("utf-8")))
+            except (OSError, ValueError):
+                pass
+        if not self.data.get("locale") or self.data["locale"] not in SUPPORTED_LOCALES:
+            self.data["locale"] = system_locale()
+
+    def get(self, key: str):
+        return self.data.get(key, DEFAULTS.get(key))
+
+    def set(self, key: str, value) -> None:
+        with self._lock:
+            self.data[key] = value
+            tmp = self.path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(self.data, ensure_ascii=False, indent=2), "utf-8")
+            tmp.replace(self.path)

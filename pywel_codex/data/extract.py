@@ -1,0 +1,277 @@
+"""Build the tracker's catalog from the player's own game install.
+
+Nothing extracted here is shipped with Pywel Codex: the catalog is produced on
+the user's machine, cached under the app data folder and rebuilt when the
+game is patched. Row-layout knowledge (offsets below) was reverse-engineered
+for this project and is checked by tests against the live install.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import re
+import struct
+import time
+from collections import defaultdict
+from pathlib import Path
+
+from ..gamefs.archive import GameFS, checksum
+from ..gamefs.tables import GAME_LANG, Strings, Tables
+
+CATALOG_VERSION = 6
+SENTINEL = 0xEAC5E173
+META_PREFIXES = ("Quest_Node_", "Shop_", "Func_", "ReBlockading_", "Contents_MiniGame_", "Contents_Bounty", "Quest_Faction_")
+
+# PALOC namespaces: text id = (jenkins(internal name) << 32) | namespace
+NS_QUEST = 0x100
+NS_MISSION = 0x101
+NS_STAGE_DESC = 0x102
+NS_KNOW_TITLE = 0x490
+NS_KNOW_DESC = 0x491
+NS_KNOW_TITLE2 = 0x49D
+NS_KNOW_DESC2 = 0x49E
+NS_GROUP_TITLE = 0x92
+NS_GROUP_DESC = 0x93
+
+_TOKEN = re.compile(r"\{StaticInfo:[^#}]*#([^}]*)\}|\{[^}]*\}")
+
+
+def clean(text: str) -> str:
+    """Resolve the game's inline tokens to plain text."""
+    if not text:
+        return ""
+    text = _TOKEN.sub(lambda m: m.group(1) or "", text)
+    text = text.replace("<br/>", "\n").replace("<br>", "\n")
+    text = re.sub(r"<[^>]+>", "", text)
+    return re.sub(r"[ \t]+", " ", text).strip()
+
+
+def _f3(d: bytes, off: int):
+    if off + 12 > len(d):
+        return None
+    if struct.unpack_from("<I", d, off)[0] == SENTINEL:
+        return None
+    x, y, z = struct.unpack_from("<3f", d, off)
+    if not all(map(math.isfinite, (x, y, z))):
+        return None
+    if abs(x) > 40000 or abs(z) > 40000 or abs(y) > 10000 or (abs(x) < 1 and abs(z) < 1):
+        return None
+    return [round(x, 1), round(y, 1), round(z, 1)]
+
+
+def _key_list(d: bytes, keys: set[int], min_off: int = 0):
+    """Longest run `u32 count, count x u32` whose values are all in ``keys``."""
+    best = None
+    for o in range(min_off, len(d) - 8):
+        n = struct.unpack_from("<I", d, o)[0]
+        if 1 <= n <= 5000 and o + 4 + 4 * n <= len(d):
+            vals = struct.unpack_from(f"<{n}I", d, o + 4)
+            if all(v in keys for v in vals) and (best is None or n > len(best)):
+                best = list(vals)
+    return best or []
+
+
+class Extractor:
+    def __init__(self, game_dir: str | Path, locale: str = "pt-BR", log=print):
+        self.game_dir = Path(game_dir)
+        self.locale = locale
+        self.log = log
+        self.fs = GameFS(self.game_dir)
+        self.tables = Tables(self.fs)
+
+    # -- fingerprint ---------------------------------------------------------
+    def fingerprint(self) -> str:
+        h = hashlib.sha1()
+        for name in ("meta/0.papgt", "0008/0.pamt", "0012/0.pamt", "0015/0.pamt"):
+            p = self.game_dir / name
+            if p.is_file():
+                st = p.stat()
+                h.update(f"{name}:{st.st_size}:{int(st.st_mtime)}".encode())
+        h.update(str(CATALOG_VERSION).encode())
+        return h.hexdigest()[:16]
+
+    # -- build ---------------------------------------------------------------
+    def build(self) -> dict:
+        t0 = time.time()
+        lang = GAME_LANG.get(self.locale, "eng")
+        self.log(f"Lendo textos do jogo ({lang})…")
+        S = Strings(self.fs, lang)
+        if not S.map and lang != "eng":
+            S = Strings(self.fs, "eng")
+        smap = S.map
+
+        def txt(name: str, ns: int) -> str:
+            return clean(smap.get((checksum(name.encode()) << 32) | ns, ""))
+
+        T = self.tables
+        self.log("Lendo tabelas de missões…")
+        q_rows = T.rows("questinfo")
+        m_rows = T.rows("missioninfo")
+        s_rows = T.rows("stageinfo")
+        g_rows = T.rows("questgroupinfo")
+
+        chapters = []
+        for r in g_rows:
+            chapters.append({"key": r.key, "name": r.name, "title": txt(r.name, NS_QUEST) or txt(r.name, NS_MISSION)})
+
+        fac_rows = {}
+        for r in T.rows("faction"):
+            ft = txt("Knowledge_" + r.name, NS_KNOW_TITLE) or txt("Knowledge_" + r.name, NS_KNOW_TITLE2)
+            fac_rows[r.key] = {"key": r.key, "name": r.name, "title": ft,
+                               "desc": txt("Knowledge_" + r.name, NS_KNOW_DESC) or txt("Knowledge_" + r.name, NS_KNOW_DESC2),
+                               "quests": []}
+
+        quests = {}
+        for r in q_rows:
+            grp = struct.unpack_from("<H", r.data, 23)[0] if len(r.data) > 25 else 0
+            fac = struct.unpack_from("<I", r.data, 29)[0] if len(r.data) > 33 else 0
+            quests[r.key] = {
+                "key": r.key, "name": r.name, "title": txt(r.name, NS_QUEST),
+                "subtitle": txt(r.name, NS_MISSION), "desc": txt(r.name, NS_STAGE_DESC),
+                "group": grp, "faction": fac if fac in fac_rows else None, "missions": [],
+            }
+
+        missions = {}
+        order = 0
+        for r in m_rows:
+            qk = struct.unpack_from("<I", r.data, 41)[0] if len(r.data) > 45 else 0
+            pos = None
+            missions[r.key] = {
+                "key": r.key, "name": r.name, "title": txt(r.name, NS_MISSION),
+                "desc": txt(r.name, NS_STAGE_DESC), "quest": qk, "order": order,
+                "parent": None, "steps": [], "pos": pos,
+            }
+            order += 1
+        by_name = {m["name"]: k for k, m in missions.items()}
+        for k, m in missions.items():
+            base = re.sub(r"_\d+$", "", m["name"])
+            if base != m["name"] and base in by_name:
+                m["parent"] = by_name[base]
+                missions[by_name[base]]["steps"].append(k)
+            elif m["quest"] in quests:
+                quests[m["quest"]]["missions"].append(k)
+
+        self.log("Lendo objetivos e posições…")
+        stage_pos = defaultdict(list)
+        for r in s_rows:
+            if len(r.data) < 84:
+                continue
+            mk = struct.unpack_from("<I", r.data, 80)[0]
+            if mk not in missions:
+                continue
+            p = _f3(r.data, 24)
+            if p:
+                stage_pos[mk].append(p)
+        for mk, plist in stage_pos.items():
+            missions[mk]["pos"] = plist[0]
+            if len(plist) > 1:
+                missions[mk]["area"] = plist[:24]
+        # a mission without its own position inherits its first located step
+        for m in missions.values():
+            if not m["pos"]:
+                for s in m["steps"]:
+                    if missions[s]["pos"]:
+                        m["pos"] = missions[s]["pos"]
+                        break
+
+        self.log("Lendo conhecimento (diário)…")
+        k_rows = T.rows("knowledgeinfo")
+        kg_rows = T.rows("knowledgegroupinfo")
+        knowledge = {}
+        for r in k_rows:
+            title = txt(r.name, NS_KNOW_TITLE) or txt(r.name, NS_KNOW_TITLE2)
+            desc = txt(r.name, NS_KNOW_DESC) or txt(r.name, NS_KNOW_DESC2)
+            knowledge[r.key] = {"key": r.key, "name": r.name, "title": title, "desc": desc, "group": None}
+        kkeys = set(knowledge)
+        groups = {}
+        for r in kg_rows:
+            parent = struct.unpack_from("<I", r.data, 21)[0] if len(r.data) > 25 else 0
+            items = _key_list(r.data, kkeys, 40)
+            groups[r.key] = {
+                "key": r.key, "name": r.name,
+                "title": clean(smap.get((r.key << 32) | NS_GROUP_TITLE, "")),
+                "desc": clean(smap.get((r.key << 32) | NS_GROUP_DESC, "")),
+                "parent": parent, "items": items, "children": [],
+            }
+            for kk in items:
+                if knowledge[kk]["group"] is None:
+                    knowledge[kk]["group"] = r.key
+        for g in groups.values():
+            if g["parent"] in groups and g["parent"] != g["key"]:
+                groups[g["parent"]]["children"].append(g["key"])
+
+        self.log("Lendo locais do mapa…")
+        know_by_name = {v["name"]: k for k, v in knowledge.items()}
+        for q in quests.values():
+            if q["faction"]:
+                fac_rows[q["faction"]]["quests"].append(q["key"])
+        nodes = []
+        for r in T.rows("factionnode"):
+            p = None
+            for off in (64, 52, 417):
+                p = _f3(r.data, off)
+                if p:
+                    break
+            title = txt("Knowledge_" + r.name, NS_KNOW_TITLE)
+            kn = know_by_name.get("Knowledge_" + r.name) if title else None
+            if p:
+                nodes.append({"key": r.key, "name": r.name, "title": title, "pos": p, "knowledge": kn,
+                              "region": r.name.split("_")[1] if r.name.count("_") >= 2 else ""})
+
+        gates = []
+        for r in T.rows("gimmickgateinfo"):
+            p = _f3(r.data, 9)
+            if p:
+                gates.append({"key": r.key, "name": r.name, "pos": p})
+
+        # where each quest happens: its own objective markers, else the map node it is named after
+        node_by_name = {n["name"]: n for n in nodes}
+        for q in quests.values():
+            pos = None
+            for mk in q["missions"]:
+                m = missions.get(mk)
+                if not m:
+                    continue
+                pos = m["pos"] or next((missions[s]["pos"] for s in m["steps"] if s in missions and missions[s]["pos"]), None)
+                if pos:
+                    break
+            if not pos and q["name"].startswith("Quest_Node_"):
+                parts = q["name"][len("Quest_"):].split("_")
+                for n in range(len(parts), 2, -1):
+                    nd = node_by_name.get("_".join(parts[:n]))
+                    if nd:
+                        pos = nd["pos"]
+                        q["node"] = nd["key"]
+                        break
+            q["pos"] = pos
+            # state holders the game keeps per place/shop/system: no objectives, never "done"
+            q["meta"] = not q["missions"] and q["name"].startswith(META_PREFIXES)
+
+        cat = {
+            "version": CATALOG_VERSION,
+            "fingerprint": self.fingerprint(),
+            "locale": self.locale,
+            "built": int(time.time()),
+            "chapters": chapters,
+            "quests": quests,
+            "missions": missions,
+            "knowledge": knowledge,
+            "knowledgeGroups": groups,
+            "nodes": nodes,
+            "gates": gates,
+            "factions": [f for f in fac_rows.values() if f["quests"]],
+        }
+        self.log(f"Catálogo pronto em {time.time() - t0:.1f}s")
+        return cat
+
+
+def build_catalog(game_dir: Path, locale: str, out: Path, log=print) -> dict:
+    ex = Extractor(game_dir, locale, log)
+    cat = ex.build()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_suffix(".tmp")
+    tmp.write_text(json.dumps(cat, ensure_ascii=False, separators=(",", ":")), "utf-8")
+    tmp.replace(out)
+    return cat
