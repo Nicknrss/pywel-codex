@@ -47,6 +47,7 @@ class State:
         self.steam_cache: tuple[float, str, dict] | None = None
         self.game_dir: Path | None = None
         self.play_cache: tuple[float, dict] | None = None
+        self.reveal_cache: tuple | None = None
         self.updater = Updater(self.emit)
         self.lan_httpd: ThreadingHTTPServer | None = None
         self.handler = None
@@ -206,6 +207,41 @@ class State:
         self.steam_cache = (now, loc, data)
         return data
 
+    def fog_png(self) -> bytes | None:
+        """The "reveal as you go" veil: a PNG whose alpha covers every area of the game's region
+        bitmap the save's map fog has not touched yet (None without a fog or a map)."""
+        with self.lock:
+            prog, mtime = self.progress, self.progress_mtime
+        fog = (prog or {}).get("fog")
+        lf = self.map_dir() / "leaf.png"
+        if fog is None or not lf.is_file():
+            return None
+        key = (self.progress_slot, mtime, lf.stat().st_mtime)
+        if self.reveal_cache and self.reveal_cache[0] == key:
+            return self.reveal_cache[1]
+        try:
+            import io
+            import numpy as np
+            from PIL import Image, ImageFilter
+            rgb = np.asarray(Image.open(lf).convert("RGB"))
+            leaf = rgb[..., 0].astype(np.int32) + rgb[..., 1].astype(np.int32) * 256
+            if leaf.shape != fog.shape:
+                return None
+            seen = np.zeros(int(leaf.max()) + 1, bool)
+            seen[np.unique(leaf[fog])] = True
+            seen[0] = True  # off-limits and unmapped: never veiled
+            veil = (~seen[leaf]).astype(np.uint8) * 255
+            n = leaf.shape[0] // 2
+            a = Image.fromarray(veil, "L").resize((n, n), Image.BILINEAR).filter(ImageFilter.GaussianBlur(1.2))
+            im = Image.merge("RGBA", (Image.new("L", (n, n), 255),) * 3 + (a,))
+            buf = io.BytesIO()
+            im.save(buf, "PNG", optimize=True)
+            out = buf.getvalue()
+        except Exception:
+            out = None
+        self.reveal_cache = (key, out)
+        return out
+
     def play_data(self) -> dict:
         now = time.time()
         if self.play_cache and now - self.play_cache[0] < 30:
@@ -300,6 +336,8 @@ class State:
             out["discovered"] = prog["discovered"]
             out["tracked"] = model.tracked(prog)
             out["pointsDone"] = self.manual.points_done() if manual else model.points_done(prog)
+            if not manual and prog.get("fog") is not None:
+                out["fog"] = f"{self.progress_slot}:{self.progress_mtime}"
         return out
 
 
@@ -383,6 +421,11 @@ def make_handler(state: State):
                     if not f:
                         return self._send(404, b"no art", "text/plain")
                     return self._file(f, cache=86400)
+                if p == "/api/fog.png":
+                    png = state.fog_png()
+                    if png is None:
+                        return self._send(404, b"no fog", "text/plain")
+                    return self._send(200, png, "image/png")
                 if p == "/api/update":
                     return self._json(state.updater.state)
                 if p.startswith("/map/"):
@@ -391,7 +434,7 @@ def make_handler(state: State):
                         return self._send(400, b"bad path", "text/plain")
                     f = state.map_dir() / rel
                     if not f.is_file() and rel.endswith(".jpg") and "/" in rel:
-                        f = state.map_dir() / "sea.jpg"  # open sea tiles are not stored
+                        f = state.map_dir() / rel.split("/", 1)[0] / "empty.jpg"  # open sea tiles are not stored
                     return self._file(f)
                 rel = p.lstrip("/") or "index.html"
                 if ".." in rel:

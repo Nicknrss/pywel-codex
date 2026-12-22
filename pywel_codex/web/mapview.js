@@ -8,6 +8,8 @@ const GLYPH = {
   quests: 'M12 5v9M12 18.2v.3',
   sealed_artifact: 'M12 3l6.5 9L12 21l-6.5-9zM5.5 12h13',
   treasure: 'M4 10h16v9H4zM4 10l2-4h12l2 4M11 12h2v3h-2z',
+  abyss_treasure: 'M4 10h16v9H4zM4 10l2-4h12l2 4M11 12h2v3h-2z',
+  camp_treasure: 'M4 10h16v9H4zM4 10l2-4h12l2 4M11 12h2v3h-2z',
   abyss_ruins: 'M3 12s3.4-6 9-6 9 6 9 6-3.4 6-9 6-9-6-9-6zM12 9.5a2.5 2.5 0 1 0 .01 0',
   hidden_place: 'M3 19l6-9 4 6 2-3 6 6zM15 4v6M15 4h4l-1 1.5 1 1.5h-4',
   ancient_ruins: 'M5 20h14M6.5 20V10M10 20V10M14 20V10M17.5 20V10M4 10l8-5.5L20 10z',
@@ -49,6 +51,8 @@ const MAPCATS = [
   { id: 'abyss_ruins', group: 'explore', color: '#6d78f0', on: true },
   { id: 'sealed_artifact', group: 'explore', color: '#a77ddb', on: true },
   { id: 'treasure', group: 'explore', color: '#dcb43c', on: true },
+  { id: 'abyss_treasure', group: 'explore', color: '#c9a64a', on: true },
+  { id: 'camp_treasure', group: 'explore', color: '#b8893a', on: true },
   { id: 'gates', group: 'explore', color: '#8e6fd0', on: false },
   { id: 'visione', group: 'explore', color: '#22b8cc', on: false },
   { id: 'bell', group: 'explore', color: '#caa233', on: true },
@@ -89,7 +93,7 @@ function surfaceStyle() { const s = mapPrefs().style; return s === 'relief' ? 'r
 /* ---------- what the tracked mission is about: the map categories that help with it ---------- */
 const CTX_RULES = [
   [/wanted|bounty|police|criminal|thief/i, ['wanted']],
-  [/treasure|strongbox/i, ['treasure']],
+  [/treasure|strongbox/i, ['treasure', 'abyss_treasure', 'camp_treasure']],
   [/sealedartifact|sealed_artifact/i, ['sealed_artifact']],
   [/abyssruins|abyss_ruins/i, ['abyss_ruins']],
   [/standstone_adventure|hidden_?place/i, ['hidden_place']],
@@ -197,7 +201,65 @@ function loadRegions() {
     const g = c.getContext('2d'); g.drawImage(im, 0, 0);
     REG.img = g.getImageData(0, 0, im.width, im.height).data; REG.w = im.width;
   };
-  im.src = '/map/regions.png?v=' + S.mapMeta.version;
+  im.src = 'map/regions.png?v=' + S.mapMeta.version;
+}
+/* region borders: world-space polylines (map/borders.json), stroked with the map's own transform */
+const BORD = { paths: null };
+function loadBorders() {
+  BORD.paths = null;
+  if (!S.mapMeta?.regions) return;
+  fetch('map/borders.json?v=' + S.mapMeta.version).then(r => r.ok ? r.json() : null).then(j => {
+    if (!j?.lines) return;
+    const paths = {};
+    for (const [cls, f] of j.lines) {
+      const p = paths[cls] || (paths[cls] = new Path2D());
+      p.moveTo(f[0], f[1]);
+      for (let i = 2; i < f.length; i += 2) p.lineTo(f[i], f[i + 1]);
+    }
+    BORD.paths = paths;
+    S.mapLayer?.schedule();
+  }).catch(() => {});
+}
+/* "as you progress": areas the save's map fog has not touched are greyed like the game's locked land */
+const VEIL = { key: null, img: null, tinted: {} };
+function veilCanvas(style) {
+  const key = S.view?.fog;
+  if (!key) return null;
+  if (VEIL.key !== key) {
+    VEIL.key = key; VEIL.img = null; VEIL.tinted = {};
+    const im = new Image();
+    im.onload = () => { if (VEIL.key === key) { VEIL.img = im; S.mapLayer?.schedule(); } };
+    im.src = 'api/fog.png?k=' + encodeURIComponent(key);
+  }
+  if (!VEIL.img) return null;
+  if (!VEIL.tinted[style]) {
+    const c = document.createElement('canvas'); c.width = VEIL.img.width; c.height = VEIL.img.height;
+    const g = c.getContext('2d'); g.drawImage(VEIL.img, 0, 0);
+    g.globalCompositeOperation = 'source-in';
+    g.fillStyle = style === 'relief' ? 'rgba(20,22,24,.62)' : 'rgba(150,152,148,.82)';
+    g.fillRect(0, 0, c.width, c.height);
+    VEIL.tinted[style] = c;
+  }
+  return VEIL.tinted[style];
+}
+/* 1 kingdom … 4: [width px, alpha, min zoom] */
+const BORD_STYLE = { 1: [0.8, 0.45, 3.4], 2: [1.15, 0.8, 0], 3: [1.7, 0.95, 0] };
+function drawBorders(g, map, dpr) {
+  if (!BORD.paths) return;
+  const z = map.getZoom();
+  const p0 = map.latLngToContainerPoint([0, 0]), p1 = map.latLngToContainerPoint([1000, 1000]);
+  const sx = (p1.x - p0.x) / 1000, sz = (p1.y - p0.y) / 1000;
+  g.save();
+  g.setTransform(dpr * sx, 0, 0, dpr * sz, dpr * p0.x, dpr * p0.y);
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  for (const [cls, path] of Object.entries(BORD.paths)) {
+    const [w, a, zmin] = BORD_STYLE[cls] || BORD_STYLE[2];
+    if (z < zmin) continue;
+    g.lineWidth = w * (z > 6 ? 1.25 : 1) / Math.abs(sx);
+    g.strokeStyle = map._style === 'relief' ? `rgba(240,226,190,${a * 0.8})` : `rgba(150,132,98,${a})`;
+    g.stroke(path);
+  }
+  g.restore();
 }
 function regionIndex(x, z) {
   if (!REG.img || !S.mapMeta) return 0;
@@ -223,12 +285,49 @@ function regionMask(i, color) {
   return c;
 }
 
+/* ---------- the game's own map icons (cut from its UI atlases into the map cache) ---------- */
+const ICONS = {};
+let iconsFor = null;
+function loadIcons() {
+  const v = S.mapMeta?.version;
+  if (!S.mapMeta?.icons || iconsFor === v) return;
+  iconsFor = v;
+  fetch('map/icons/icons.json?v=' + v).then(r => r.ok ? r.json() : {}).then(meta => {
+    for (const [id, info] of Object.entries(meta || {})) {
+      for (const k of info.done ? [id, id + '_done'] : [id]) {
+        const im = new Image();
+        im.onload = () => { ICONS[k] = im; for (const key in SPR) delete SPR[key]; S.mapLayer?.schedule(); };
+        im.src = `map/icons/${k}.png?v=${v}`;
+      }
+    }
+  }).catch(() => {});
+}
+function iconURL(catId) { return S.mapMeta?.icons ? `map/icons/${catId}.png?v=${S.mapMeta.version}` : null; }
+
 /* ---------- sprites ---------- */
 const SPR = {};
 function sprite(catId, done, size) {
   const key = catId + (done ? 'd' : '') + size;
   if (SPR[key]) return SPR[key];
   const c = CATBY[catId], dpr = window.devicePixelRatio || 1;
+  if (ICONS[catId]) {
+    const px = Math.round(size * dpr), cv = document.createElement('canvas');
+    cv.width = cv.height = px + 4 * dpr;
+    const g = cv.getContext('2d'); g.scale(dpr, dpr);
+    const open = done && ICONS[catId + '_done'];
+    g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 3; g.shadowOffsetY = 1;
+    if (done && !open) { g.globalAlpha = 0.5; g.filter = 'grayscale(1)'; }
+    g.drawImage(open || ICONS[catId], 2, 2, size, size);
+    g.filter = 'none'; g.globalAlpha = 1; g.shadowColor = 'transparent';
+    if (done) {
+      const r = size / 2, cx = r + 2, cy = r + 2;
+      g.beginPath(); g.arc(cx + r * .62, cy + r * .62, r * .36, 0, Math.PI * 2); g.fillStyle = '#4caf50'; g.fill();
+      g.lineWidth = 1.3; g.strokeStyle = '#fff'; g.beginPath();
+      g.moveTo(cx + r * .47, cy + r * .63); g.lineTo(cx + r * .58, cy + r * .74); g.lineTo(cx + r * .78, cy + r * .5); g.stroke();
+    }
+    SPR[key] = cv;
+    return cv;
+  }
   const px = Math.round(size * dpr), cv = document.createElement('canvas');
   cv.width = cv.height = px + 2 * dpr;
   const g = cv.getContext('2d'); g.scale(dpr, dpr);
@@ -254,6 +353,8 @@ function sprite(catId, done, size) {
 }
 function badgeHTML(catId, size = 22) {
   const c = CATBY[catId]; if (!c) return '';
+  const u = iconURL(catId);
+  if (u) return `<img class="mbadge-img" src="${u}" alt="" width="${size}" height="${size}" onerror="this.replaceWith(document.createElement('span'))">`;
   const place = c.group === 'places';
   return `<span class="mbadge ${place ? 'place' : ''}" style="--c:${c.color};width:${size}px;height:${size}px"><svg viewBox="0 0 24 24"><path d="${GLYPH[catId] || GLYPH.place}"/></svg></span>`;
 }
@@ -284,14 +385,22 @@ const MarkerCanvas = L.Layer.extend({
     const g = c.getContext('2d');
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, size.x, size.y);
     const z = map.getZoom(), o = this.o, pref = o.prefs();
-    // hovered region
     const surface = map._style !== 'abyss';
+    if (surface && pref.reveal === 'progress' && !this.o.noBorders) {
+      const vc = veilCanvas(map._style), F = S.mapMeta?.fogFrame;
+      if (vc && F) {  // F: [x0, z0, x1, z1] of the game's region bitmap
+        const a = map.latLngToContainerPoint([F[1], F[0]]), b = map.latLngToContainerPoint([F[3], F[2]]);
+        g.imageSmoothingEnabled = true; g.drawImage(vc, a.x, a.y, b.x - a.x, b.y - a.y);
+      }
+    }
+    // hovered region
     if (this.hoverReg && REG.img && pref.regions !== false && surface) {
       const B = S.mapMeta.bounds;
       const a = map.latLngToContainerPoint([B[1][0], B[0][1]]), b = map.latLngToContainerPoint([B[0][0], B[1][1]]);
       g.imageSmoothingEnabled = true;
       g.drawImage(regionMask(this.hoverReg, getComputedStyle(document.body).getPropertyValue('--map-hl').trim() || '#f2c14e'), a.x, a.y, b.x - a.x, b.y - a.y);
     }
+    if (pref.regions !== false && surface && map._wantBorders !== false && !this.o.noBorders) drawBorders(g, map, dpr);
     // markers: higher priority claims space first; crowded ones become small dots
     const sz = z < 1.5 ? 14 : z < 2.5 ? 16 : z < 3.5 ? 19 : z < 4.5 ? 23 : 27;
     const pad = 20, drawn = [], dots = [];
@@ -428,7 +537,7 @@ const MarkerCanvas = L.Layer.extend({
 /* ---------- map creation ---------- */
 function mapPrefs() {
   const ml = S.status?.settings?.mapLayers || {};
-  return { cats: ml.cats || {}, style: ml.v4 && ml.style ? ml.style : 'game',  /* v4: the game-drawn map replaced the old styles */ names: ml.names !== false, regions: ml.regions !== false, status: ml.status || 'remaining' };
+  return { cats: ml.cats || {}, style: ml.v4 && ml.style ? ml.style : 'game',  /* v4: the game-drawn map replaced the old styles */ names: ml.names !== false, regions: ml.regions !== false, status: ml.status || 'remaining', reveal: ml.reveal === 'progress' ? 'progress' : 'all' };
 }
 function saveMapPrefs(p) { const ml = { ...(S.status?.settings?.mapLayers || {}), ...p, v4: true }; setSetting('mapLayers', ml); }
 function catOn(id) { const p = mapPrefs().cats; return p[id] ?? CATBY[id].on; }
@@ -437,15 +546,13 @@ function makeMap(el, opts = {}) {
   const P = S.mapMeta;
   const CRS = L.extend({}, L.CRS.Simple, { transformation: new L.Transformation(P.a, P.b, P.c, P.d) });
   const lim = L.latLngBounds(P.limits || P.bounds);
-  const map = L.map(el, { crs: CRS, minZoom: 0, maxZoom: P.maxZoom + 2.5, zoomSnap: 0.25, zoomDelta: 0.5, wheelPxPerZoomLevel: 90,
+  const map = L.map(el, { crs: CRS, minZoom: 0, maxZoom: P.maxZoom + 1.5, zoomSnap: 0.25, zoomDelta: 0.5, wheelPxPerZoomLevel: 90,
     attributionControl: false, zoomControl: false, fadeAnimation: false, maxBounds: lim.pad(0.04), maxBoundsViscosity: 1, inertia: true,
     dragging: !opts.mini, scrollWheelZoom: !opts.mini, doubleClickZoom: !opts.mini, touchZoom: !opts.mini, boxZoom: false, keyboard: !opts.mini });
   const style = opts.style || mapPrefs().style;
   map._style = style;
-  map._tiles = new SeamlessTiles(`/map/${style}/{z}/{x}_{y}.jpg?v=${P.version}`, { className: 'map-tiles', tileSize: P.tile, maxNativeZoom: P.maxZoom, maxZoom: P.maxZoom + 2.5, bounds: P.bounds, noWrap: true, keepBuffer: 3, updateWhenZooming: false }).addTo(map);
-  map._borders = L.imageOverlay('/map/borders.png?v=' + P.version, P.bounds, { opacity: 0.85, interactive: false, className: 'map-borders' });
-  map._wantBorders = !opts.mini && !opts.noBorders;
-  if (map._wantBorders && mapPrefs().regions && style !== 'abyss') map._borders.addTo(map);
+  map._tiles = new SeamlessTiles(`map/${style}/{z}/{x}_{y}.jpg?v=${P.version}`, { className: 'map-tiles', tileSize: P.tile, maxNativeZoom: P.maxZoom, maxZoom: P.maxZoom + 1.5, bounds: P.bounds, noWrap: true, keepBuffer: 3, updateWhenZooming: false }).addTo(map);
+  map._wantBorders = !opts.mini && !opts.noBorders;  // borders are drawn by the marker canvas
   if (style === 'abyss') el.classList.add('abyss');
   // never zoom out past the playable world; the overlay always stays filled with map
   const setMin = () => {
@@ -465,9 +572,9 @@ function makeMap(el, opts = {}) {
 function setMapStyle(map, style) {
   if (map._style === style) return;
   map._style = style;
-  map._tiles.setUrl(`/map/${style}/{z}/{x}_{y}.jpg?v=${S.mapMeta.version}`);
+  map._tiles.setUrl(`map/${style}/{z}/{x}_{y}.jpg?v=${S.mapMeta.version}`);
   map.getContainer().classList.toggle('abyss', style === 'abyss');
-  if (map._borders) { if (style === 'abyss' || !mapPrefs().regions || !map._wantBorders) map.removeLayer(map._borders); else map._borders.addTo(map); }
+  map._mk?.schedule();
 }
 /* The player is drawn by the marker canvas (on top of every icon). Following also switches
    between Pywel and the Abyss when the player flies up or comes back down. */
@@ -538,6 +645,7 @@ function pageMap(main) {
         <button class="tool ${S.follow ? 'on' : ''}" id="tFollow" title="${t('follow')}">${IC.target}</button>
         <button class="tool ${pr.names ? 'on' : ''}" id="tNames" title="${t('names')}"><b>Aa</b></button>
         <button class="tool ${pr.regions ? 'on' : ''}" id="tRegions" title="${t('regions')}">${IC.compass}</button>
+        ${SITE_MODE ? '' : `<button class="tool ${pr.reveal === 'progress' ? 'on' : ''}" id="tReveal" title="${t('reveal_progress')}">${IC.eye}</button>`}
         <span class="tool-sep"></span>
         <button class="tool" id="tIn" title="+"><b>+</b></button>
         <button class="tool" id="tOut" title="−"><b>−</b></button>
@@ -568,7 +676,13 @@ function pageMap(main) {
   });
   $('#tFollow').onclick = () => { S.follow = !S.follow; $('#tFollow').classList.toggle('on', S.follow); if (S.follow) updatePlayer(map, true); };
   $('#tNames').onclick = () => { const v = !mapPrefs().names; saveMapPrefs({ names: v }); $('#tNames').classList.toggle('on', v); S.mapLayer.schedule(); };
-  $('#tRegions').onclick = () => { const v = !mapPrefs().regions; saveMapPrefs({ regions: v }); $('#tRegions').classList.toggle('on', v); v && map._style !== 'abyss' ? map._borders.addTo(map) : map.removeLayer(map._borders); S.mapLayer.schedule(); };
+  if ($('#tReveal')) $('#tReveal').onclick = () => {
+    const v = mapPrefs().reveal === 'progress' ? 'all' : 'progress';
+    saveMapPrefs({ reveal: v }); $('#tReveal').classList.toggle('on', v === 'progress');
+    toast(v === 'progress' ? (S.view?.fog ? t('reveal_on') : t('reveal_nosave')) : t('reveal_off'));
+    S.mapLayer.schedule();
+  };
+  $('#tRegions').onclick = () => { const v = !mapPrefs().regions; saveMapPrefs({ regions: v }); $('#tRegions').classList.toggle('on', v); S.mapLayer.schedule(); };
   $('#tIn').onclick = () => map.zoomIn(0.5);
   $('#tOut').onclick = () => map.zoomOut(0.5);
   $('#tFit').onclick = () => map.fitBounds(L.latLngBounds(S.mapMeta.limits || S.mapMeta.bounds));
@@ -587,7 +701,7 @@ function showLayerOf(pos) {
   S.map.fire('layerchange');
 }
 let regionsLoadedFor = null;
-function loadRegionsOnce() { if (regionsLoadedFor !== S.mapMeta?.version) { regionsLoadedFor = S.mapMeta?.version; loadRegions(); } }
+function loadRegionsOnce() { if (regionsLoadedFor !== S.mapMeta?.version) { regionsLoadedFor = S.mapMeta?.version; loadRegions(); loadBorders(); loadIcons(); } }
 function mapGoto(g) {
   if (!S.map) return;
   S.follow = false; $('#tFollow')?.classList.remove('on');

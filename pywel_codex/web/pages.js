@@ -65,7 +65,7 @@ function pageOverview(main) {
       <div class="welcome-copy">
         <div class="pill"><span class="dot ${sl && v.player ? 'on' : ''}"></span>Pywel Codex · ${sl ? t('live_on') : t('live_off')}</div>
         ${art.logo ? `<img class="game-logo" src="/api/art/logo" alt="Crimson Desert">` : `<h1 class="game-title">Crimson Desert</h1>`}
-        <p class="welcome-text">${play.lastPlayed ? t('ov_last_played', { when: relTime(play.lastPlayed), time: play.lastSession ? duration(play.lastSession / 60) : '—' }) : t('ov_welcome')}</p>
+        <p class="welcome-text">${play.lastPlayed ? t('ov_last_played', { when: relTime(play.lastPlayed), time: play.lastSession ? duration(play.lastSession / 60) : '—' }) : t(isManual() ? 'ov_welcome_manual' : 'ov_welcome')}</p>
         <div class="welcome-where">${v.player ? `${IC.pin}<span>${esc(whereText())}</span>` : ''}</div>
         <div class="hero-actions">${tq ? `<a class="btn primary big" href="#/quests/${tq.key}">${IC.play}${t('continue_quest')}</a>` : `<a class="btn primary big" href="#/guide">${IC.guide}${t('open_guide100')}</a>`}
           <a class="btn big glass" href="#/map">${IC.map}${t('open_map')}</a></div>
@@ -538,7 +538,9 @@ function openPhone() {
     ${on && urls.length ? `<div class="qr">${qrSVG(urls[0] + '#/overview')}</div><p class="muted">${t('phone_scan')}</p>
       <div class="urls">${urls.map(u => `<code>${esc(u)}</code>`).join('')}</div><p class="faint small">${t('phone_note')}</p>
       <button class="btn small ghost" id="lanOff">${t('phone_off')}</button>`
-    : `<p class="muted">${t('phone_text')}</p><button class="btn primary" id="lanOn">${IC.phone}${t('phone_on')}</button><p class="faint small">${t('phone_fw')}</p>`}</div>`, 'small');
+    : `<p class="muted">${t('phone_text')}</p><button class="btn primary" id="lanOn">${IC.phone}${t('phone_on')}</button><p class="faint small">${t('phone_fw')}</p>`}
+    <div class="phone-web"><b>${t('site_title')}</b><p class="faint small">${t('phone_web')}</p><code>${WEB_URL}</code><button class="btn small ghost" id="webOpen">${IC.linkOut}${t('phone_web_open')}</button></div></div>`, 'small');
+  $('#webOpen').onclick = () => openExternal(WEB_URL);
   const b = $('#lanOn'); if (b) b.onclick = async () => { await setSetting('lan', true); S.status = await api('/api/status'); openPhone(); };
   const o = $('#lanOff'); if (o) o.onclick = async () => { await setSetting('lan', false); S.status = await api('/api/status'); openPhone(); };
 }
@@ -556,11 +558,15 @@ function pageSettings(main) {
     </section>
     <section class="set-card"><h3>${IC.settings}${t('general')}</h3>
       <div class="form-row"><div class="lbl"><b>${t('language')}</b><small>${t('language_d')}</small></div><select class="select" id="sLoc">${LOCALES.map(([k, n]) => `<option value="${k}" ${k === s.locale ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-      <div class="form-row"><div class="lbl"><b>${t('save_slot')}</b><small>${t('save_slot_d')}</small></div><select class="select" id="sSlot"><option value="auto">${t('auto')}</option>${slots.map(x => `<option value="${esc(x.id)}" ${x.id === s.slot ? 'selected' : ''}>${t('slot')} ${esc(x.slot)} · ${dateTime(x.mtime)}</option>`).join('')}</select></div>
+      ${SITE_MODE ? '' : `<div class="form-row"><div class="lbl"><b>${t('save_slot')}</b><small>${t('save_slot_d')}</small></div><select class="select" id="sSlot"><option value="auto">${t('auto')}</option>${slots.map(x => `<option value="${esc(x.id)}" ${x.id === s.slot ? 'selected' : ''}>${t('slot')} ${esc(x.slot)} · ${dateTime(x.mtime)}</option>`).join('')}</select></div>`}
       <div class="form-row"><div class="lbl"><b>${t('tracked_open')}</b><small>${t('tracked_open_d')}</small></div><input type="checkbox" class="switch" id="sTrk" ${s.trackedOpen !== false ? 'checked' : ''}></div>
-      <div class="form-row"><div class="lbl"><b>${t('radius')}</b><small>${t('radius_d')}</small></div><input class="select" id="sRad" type="number" min="200" max="10000" step="100" value="${s.nearbyRadius}" style="width:110px"></div>
+      ${SITE_MODE ? '' : `<div class="form-row"><div class="lbl"><b>${t('radius')}</b><small>${t('radius_d')}</small></div><input class="select" id="sRad" type="number" min="200" max="10000" step="100" value="${s.nearbyRadius}" style="width:110px"></div>`}
     </section>
-    <section class="set-card"><h3>${IC.phone}${t('phone')}</h3>
+    ${SITE_MODE ? `<section class="set-card"><h3>${IC.phone}${t('site_title')}</h3><p class="muted">${t('site_text')}</p>
+      <div class="form-row"><div class="lbl"><b>${t('site_install')}</b><small>${t('site_install_d')}</small></div></div>
+      <div class="form-row"><div class="lbl"><b>${t('site_backup')}</b><small>${t('site_backup_d')}</small></div><div class="row-btns"><button class="btn small" id="sExp">${IC.download}${t('site_export')}</button><button class="btn small ghost" id="sImp">${t('site_import')}</button></div></div>
+      <div class="form-row"><div class="lbl"><b>${t('mm_quiz')}</b><small>${t('mm_quiz_d')}</small></div><button class="btn small" id="sWiz">${IC.refresh}${t('mm_quiz_btn')}</button></div>
+    </section>` : `<section class="set-card"><h3>${IC.phone}${t('phone')}</h3>
       <div class="form-row"><div class="lbl"><b>${t('phone_on_lbl')}</b><small>${t('phone_text')}</small></div><input type="checkbox" class="switch" id="sLan" ${s.lan ? 'checked' : ''}></div>
       ${s.lan && st.lan?.length ? `<div class="qr-row"><div class="qr small">${qrSVG(st.lan[0] + '#/overview')}</div><div>${st.lan.map(x => `<code>${esc(x)}</code>`).join('<br>')}<p class="faint small">${t('phone_note')}</p></div></div>` : ''}
     </section>
@@ -576,7 +582,7 @@ function pageSettings(main) {
     <section class="set-card"><h3>${IC.save}${t('game_data')}</h3>
       <div class="form-row"><div class="lbl"><b>${t('game_dir')}</b><small>${esc(st?.game?.dir || t('no_game'))}</small></div><input class="select wide" id="sGame" placeholder="${st?.platform === 'linux' ? '~/.local/share/Steam/steamapps/common/Crimson Desert' : 'C:\\…\\steamapps\\common\\Crimson Desert'}" value="${esc(s.gameDir || '')}"></div>
       <div class="form-row"><div class="lbl"><b>${t('rebuild')}</b><small>${t('rebuild_d')}</small></div><button class="btn small" id="sRebuild">${IC.refresh}${t('rebuild')}</button></div>
-    </section>
+    </section>`}
     <section class="set-card about"><h3>${logoSVG('logo sm')}${t('about')}</h3><p>${t('about_text')}</p><p class="faint small">${t('readonly')}</p>
       <p class="faint small">${t('credits')}</p><div class="row-btns"><button class="btn small ghost" id="sGh">${IC.linkOut}GitHub</button>${!S.status?.windowed && !REMOTE ? `<button class="btn small ghost" id="sQuit">${IC.close}${t('quit_app')}</button>` : ''}</div></section>
   </div>`;
@@ -584,6 +590,11 @@ function pageSettings(main) {
   $$('[data-pal]').forEach(b => b.onclick = () => set('palette', b.dataset.pal));
   $$('#modeSeg button').forEach(b => b.onclick = () => set('theme', b.dataset.m));
   $('#sLoc').onchange = e => { setSetting('locale', e.target.value).then(() => { S.cat = null; render(); }); };
+  $('#sGh').onclick = () => openExternal('https://github.com/Nicknrss/pywel-codex');
+  if (SITE_MODE) {
+    $('#sExp').onclick = siteExport; $('#sImp').onclick = siteImport; $('#sWiz').onclick = () => openWizard();
+    return;
+  }
   $('#sSlot').onchange = e => set('slot', e.target.value);
   $('#sTrk').onchange = e => set('trackedOpen', e.target.checked);
   $('#sRad').onchange = e => set('nearbyRadius', Math.max(200, +e.target.value || 1500));
@@ -594,7 +605,6 @@ function pageSettings(main) {
   $('#sWiz').onclick = () => openWizard();
   $('#sGame').onchange = e => api('/api/settings', { gameDir: e.target.value.trim() || null }).then(() => api('/api/rebuild', {})).then(x => { S.status = x; render(); });
   $('#sRebuild').onclick = () => api('/api/rebuild', {}).then(x => { S.status = x; render(); });
-  $('#sGh').onclick = () => openExternal('https://github.com/Nicknrss/pywel-codex');
   const q = $('#sQuit');
   if (q) q.onclick = async () => { await api('/api/quit', {}).catch(() => {}); document.body.innerHTML = `<div class="empty pad"><h2>${t('quit_done')}</h2></div>`; };
 }

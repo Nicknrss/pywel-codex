@@ -3,7 +3,7 @@
 
 async function loadStatus() {
   S.status = await api('/api/status');
-  if (REMOTE) {  // a phone keeps its own look; it cannot change the PC's settings
+  if (REMOTE && !SITE_MODE) {  // a phone keeps its own look; it cannot change the PC's settings
     for (const k of ['palette', 'theme', 'mapLayers']) { try { const v = localStorage.getItem('pywel.' + k); if (v) S.status.settings[k] = JSON.parse(v); } catch {} }
   }
   const qp = new URLSearchParams(location.search);  // ?palette=gold&mode=light previews a theme without saving it
@@ -18,7 +18,7 @@ async function loadCatalog() {
 }
 async function loadMapMeta() {
   if (!S.status?.map) { S.mapMeta = null; return; }
-  try { S.mapMeta = await (await fetch('/map/map.json?t=' + Date.now())).json(); loadRegionsOnce(); } catch { S.mapMeta = null; }
+  try { S.mapMeta = await (await fetch('map/map.json?t=' + Date.now())).json(); loadRegionsOnce(); } catch { S.mapMeta = null; }
 }
 async function loadView() { try { S.view = await api('/api/view'); } catch (e) { console.error(e); S.view = S.view || {}; } }
 
@@ -94,7 +94,7 @@ async function boot() {
   if (S.cat) await loadView();
   route();
   maybeAskManual();
-  if (new URLSearchParams(location.search).has('static')) return;  // screenshots / printing
+  if (new URLSearchParams(location.search).has('static') || SITE_MODE) return;  // screenshots / printing, the web version
   connect();
   setInterval(async () => {
     if (!(S.status?.job?.running || !S.cat || !S.mapMeta)) return;

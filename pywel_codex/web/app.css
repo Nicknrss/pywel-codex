@@ -494,7 +494,8 @@ details.fold.quest > .body { padding-left: 20px; }
 .mc-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; font-size: 11.5px; }
 .mc-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 @media (max-width: 900px) {
-  .map-wrap, .map-wrap.side-off { grid-template-columns: 0 1fr; }
+  .map-wrap, .map-wrap.side-off { grid-template-columns: minmax(0, 1fr); }
+  .map-wrap .map-area { grid-column: 1; grid-row: 1; }  /* the side panel floats: the map takes the whole width */
   .map-wrap .map-side { position: absolute; z-index: 900; left: 0; top: 0; bottom: 0; width: min(330px, 88vw); box-shadow: var(--shadow); transition: transform .2s; }
   .map-wrap.side-off .map-side { transform: translateX(-102%); }
   .map-where { display: none; }
@@ -626,3 +627,8 @@ code { font-family: 'Cascadia Mono', Consolas, monospace; font-size: 12.5px; bac
 [data-mq].qdot:hover { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 body.static *, body.static *::before, body.static *::after { animation: none !important; transition: none !important; }
+
+/* the game's own map icons */
+.mbadge-img { display: inline-block; flex: none; object-fit: contain; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.45)); vertical-align: middle; }
+.phone-web { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.phone-web p { margin: 0; }

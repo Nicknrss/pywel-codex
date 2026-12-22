@@ -44,7 +44,7 @@ def node_kind(name: str) -> str:
             return kind
     return "place"
 
-CATALOG_VERSION = 8
+CATALOG_VERSION = 9
 SENTINEL = 0xEAC5E173
 META_PREFIXES = ("Quest_Node_", "Shop_", "Func_", "ReBlockading_", "Contents_MiniGame_", "Contents_Bounty", "Quest_Faction_")
 

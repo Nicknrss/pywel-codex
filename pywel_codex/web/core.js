@@ -3,7 +3,9 @@
 
 const S = { status: null, view: null, cat: null, guides: null, mapMeta: null, page: 'overview', arg: null, ui: {}, maps: [], follow: true };
 const DONE = 5;
-const REMOTE = !['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
+const SITE_MODE = !!window.PYWEL_SITE;  // the web version (phones, consoles): no PC app behind it
+const WEB_URL = 'https://nicknrss.github.io/pywel-codex/';
+const REMOTE = SITE_MODE || !['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
 const $ = (sel, el = document) => el.querySelector(sel);
 const $$ = (sel, el = document) => Array.from(el.querySelectorAll(sel));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -208,7 +210,7 @@ function closeModal() { $('#modal').classList.add('hidden'); destroyMinis($('#mo
 
 /* ---------------- shell ---------------- */
 function renderNav() {
-  $('#nav').innerHTML = PAGES.filter(p => !(REMOTE && p === 'settings')).map(p =>
+  $('#nav').innerHTML = PAGES.filter(p => !(REMOTE && !SITE_MODE && p === 'settings')).map(p =>
     `<a class="nav-item ${S.page === p ? 'active' : ''}" href="#/${p}" title="${t('nav_' + p)}">${IC[p]}<span class="nav-label">${t('nav_' + p)}</span></a>`).join('');
   document.documentElement.lang = locale();
   $$('[data-i18n]').forEach(e => e.textContent = t(e.dataset.i18n));
@@ -261,7 +263,7 @@ function route() {
   const prev = S.page;
   if (page === 'overlay') { document.body.classList.add('overlay'); S.page = 'overlay'; S.arg = null; }
   else { S.page = PAGES.includes(page) ? page : 'overview'; S.arg = rest.length ? rest.map(decodeURIComponent) : null; }
-  if (REMOTE && S.page === 'settings') S.page = 'overview';
+  if (REMOTE && !SITE_MODE && S.page === 'settings') S.page = 'overview';
   if (prev !== S.page) { $('#main').scrollTop = 0; }
   render();
 }

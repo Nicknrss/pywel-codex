@@ -190,3 +190,46 @@ def test_great_ocean_sector_and_fix():
     E[tv - 30:tv + 30, tu - 30:tu + 30] = True
     out = M._sea_fix(a, W, E)
     assert out[wv, wu] > 100 and out[tv, tu] == 0
+
+
+def test_chest_records():
+    import struct
+    from pywel_codex.data.points import CHEST_OFF, CHEST_SIG, chests
+    pos = (-9180.5, 1835.25, -4423.0)
+    tile = (-10, -5)
+    tiled = (pos[0] - tile[0] * 1000, pos[1], pos[2] - tile[1] * 1000)
+    rec = struct.pack("<20f", 1, 1, 1, 0, 0, 0, 1, *pos, 0, 0, 0, 0, 0, 0, 0, *tiled) + struct.pack("<hh", *tile)
+    blob = b"\0" * 40 + rec + b"\0" * (CHEST_OFF - len(rec)) + CHEST_SIG + b"\0" * 8
+    got = chests(blob)
+    assert len(got) == 1 and all(abs(a - b) < 1e-2 for a, b in zip(got[0], pos))
+    # local (prefab) coordinates near the origin are skipped
+    near = struct.pack("<20f", 1, 1, 1, 0, 0, 0, 1, 10, 0, 20, 0, 0, 0, 0, 0, 0, 0, 10, 0, 20) + struct.pack("<hh", 0, 0)
+    assert chests(near + b"\0" * (CHEST_OFF - len(near)) + CHEST_SIG) == []
+
+
+def test_border_lines_trace_a_square():
+    import numpy as np
+    a = np.full((40, 40), 3, np.int64)  # only borders between two labelled areas count (not coasts)
+    a[10:30, 10:30] = 7
+    lines = mapgen._border_lines([(2, a)], 40)
+    assert lines and all(cls == 2 for cls, _ in lines)
+    pts = [v for _, f in lines for v in f]
+    xs, zs = pts[0::2], pts[1::2]
+    step = mapgen.GRID_UNITS / 40
+    assert mapgen.ORIGIN_X + 9 * step < min(xs) and max(xs) < mapgen.ORIGIN_X + 31 * step
+    assert mapgen.ORIGIN_Z - 31 * step < min(zs) and max(zs) < mapgen.ORIGIN_Z - 9 * step
+
+
+def test_fog_decodes_low_bit_first():
+    import numpy as np
+    from pywel_codex.save.progress import FOG_W, fog_grid
+
+    class Body:
+        def __init__(self, d): self.d = d
+        def first(self, name): return self.d.get(name)
+
+    n = FOG_W * FOG_W // 8
+    fog = {"FogSaveData": {"_fogRLESaveData": {"_codeList": [0, 1, 0], "_lengthList": [5, 1, n - 6]}}}
+    g = fog_grid(Body(fog))
+    assert g.shape == (FOG_W, FOG_W) and g.sum() == 1 and g[0, 40]
+    assert fog_grid(Body({})) is None

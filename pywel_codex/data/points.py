@@ -88,6 +88,53 @@ CATEGORIES = [
     ("_dlc_area", r"^.*dlc.*$", "each", []),
     ("abyss_island", r"^abyssisland_\d+_phase\d+_\d+$", "one", ["AbyssRuins_AbyssIsland"]),
 ]
+# chest categories filled by _chest_points (for the save's discovered list)
+GIMMICK_EXTRA = {"abyss_treasure": ["TreasureBox", "TreasureBox_Sector"], "camp_treasure": ["TreasureBox", "TreasureBox_Sector"]}
+
+
+# A treasure chest's object record holds this field hash; its world transform starts 132 bytes
+# before it (scale3, quat4, pos3 and the tiled copy, then the tile index). Found in every chest
+# the game places: the kingdom chest files, caves, camps and the Abyss.
+CHEST_SIG = bytes.fromhex("60a9fc6dac01")
+CHEST_OFF = 132
+
+
+def chests(d: bytes) -> list[tuple[float, float, float]]:
+    out = []
+    i = d.find(CHEST_SIG)
+    while i >= 0:
+        t = i - CHEST_OFF
+        if t >= 0 and t + 84 <= len(d):
+            f = struct.unpack_from("<20f", d, t)
+            tx, tz = struct.unpack_from("<hh", d, t + 80)
+            if (abs(f[7] - f[17] - tx * 1000) < 0.1 and abs(f[9] - f[19] - tz * 1000) < 0.1
+                    and abs(f[8] - f[18]) < 1e-3 and abs(f[7]) + abs(f[9]) > 500):
+                out.append((f[7], f[8], f[9]))
+        i = d.find(CHEST_SIG, i + 1)
+    return out
+
+
+# chests by where they are: the Abyss, the camps' reward chests ("reminiscence"), everything else
+CHEST_CATS = (("abyss_treasure", lambda n, p: p[1] >= 1500.0),
+              ("camp_treasure", lambda n, p: n.startswith("reminiscence")),
+              ("treasure", lambda n, p: True))
+
+
+def _chest_points(fs: GameFS, entries: dict, log=print) -> dict:
+    out = {c: [] for c, _ in CHEST_CATS}
+    for name in sorted(entries):
+        if name.startswith("treasurebox"):
+            continue  # read by the "treasure" category
+        try:
+            d = fs.read(entries[name])
+        except Exception:
+            continue
+        if CHEST_SIG not in d:
+            continue
+        for p in chests(d):
+            cid = next(c for c, test in CHEST_CATS if test(name, p))
+            out[cid].append({"pos": [round(p[0], 1), round(p[1], 1), round(p[2], 1)], "src": name})
+    return out
 
 
 def extract(fs: GameFS, log=print) -> dict:
@@ -127,8 +174,16 @@ def extract(fs: GameFS, log=print) -> dict:
                 uniq.append(p)
         out[cid] = uniq
         log(f"Pontos: {cid} {len(uniq)}")
+    # chests outside the kingdom chest files: caves, dungeons, camps and the Abyss
+    for cid, pts in _chest_points(fs, entries, log).items():
+        have = out.setdefault(cid, [])
+        n0 = len(have)
+        for p in pts:
+            if all((p["pos"][0] - q["pos"][0]) ** 2 + (p["pos"][2] - q["pos"][2]) ** 2 > 25 for q in have):
+                have.append(p)
+        log(f"Pontos: baús {cid} +{len(have) - n0}")
     return out
 
 
 def gimmick_types() -> dict[str, list[str]]:
-    return {cid: types for cid, _p, _m, types in CATEGORIES}
+    return {**{cid: types for cid, _p, _m, types in CATEGORIES}, **GIMMICK_EXTRA}

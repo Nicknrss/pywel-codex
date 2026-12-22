@@ -20,7 +20,7 @@ async function manualSave(patch) {
 function maybeAskManual() {
   const m = manualData(), qp = new URLSearchParams(location.search);
   if (S.cat && S.view && qp.has('wizard')) { openWizard(); S.wiz.step = +qp.get('wizard') || 0; renderWizard(); return; }  // screenshots
-  if (!S.cat || !S.view || m.asked || m.enabled || S.status?.slot) return;
+  if (!S.cat || !S.view || m.asked || (m.enabled && !SITE_MODE) || S.status?.slot) return;
   if (new URLSearchParams(location.search).has('static')) return;
   if (S.page === 'overlay' || !$('#modal').classList.contains('hidden')) return;
   openWizard();

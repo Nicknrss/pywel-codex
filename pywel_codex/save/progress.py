@@ -127,6 +127,8 @@ def extract(body: SaveBody) -> dict:
                      "found": bool(x.get("_isDiscoverd"))})
     res["discovered"] = disc
 
+    res["fog"] = fog_grid(body)
+
     misc = body.first("ContentsMiscSaveData") or {}
     res["minigames"] = {x.get("_key"): x.get("_record") for x in misc.get("_miniGameRecords", []) if isinstance(x, dict)}
 
@@ -149,6 +151,27 @@ def extract(body: SaveBody) -> dict:
     merc = body.first("MercenaryClanSaveData") or {}
     res["mercenaries"] = [m.get("_characterKey") for m in merc.get("_mercenaryDataList", []) if isinstance(m, dict)]
     return res
+
+
+FOG_W = 3488  # the map fog: one bit per 10 world units, on the grid of the game's region bitmap
+
+
+def fog_grid(body: SaveBody):
+    """Where the player has been, from the save's map fog (a run-length coded bitmap, 8 cells a
+    byte, low bit first): a FOG_W x FOG_W bool array, or None."""
+    import numpy as np
+    f = (body.first("FogSaveData") or {}).get("_fogRLESaveData") or {}
+    codes, lens = f.get("_codeList"), f.get("_lengthList")
+    if not codes or not lens or len(codes) != len(lens):
+        return None
+    try:
+        by = np.repeat(np.asarray(codes, np.uint8), np.asarray(lens, np.int64))
+        bits = np.unpackbits(by, bitorder="little")
+        if bits.size < FOG_W * FOG_W:
+            return None
+        return bits[:FOG_W * FOG_W].reshape(FOG_W, FOG_W).astype(bool)
+    except Exception:
+        return None
 
 
 def read_progress(path: str | Path) -> dict:
