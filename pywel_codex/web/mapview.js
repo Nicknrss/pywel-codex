@@ -79,6 +79,58 @@ function catLabel(c) {
   return t('cat_map_' + c.id);
 }
 
+/* ---------- layers: Pywel (surface) and the Abyss above it ---------- */
+function abyssY() { return S.mapMeta?.abyssY || 1500; }
+function inAbyss(pos) { return (pos?.[1] || 0) >= abyssY(); }
+function layerOf(style) { return style === 'abyss' ? 'abyss' : 'surface'; }
+function onLayer(it, style) { return (layerOf(style) === 'abyss') === inAbyss(it.pos); }
+function surfaceStyle() { const s = mapPrefs().style; return s === 'relief' ? 'relief' : 'game'; }
+
+/* ---------- what the tracked mission is about: the map categories that help with it ---------- */
+const CTX_RULES = [
+  [/wanted|bounty|police|criminal|thief/i, ['wanted']],
+  [/treasure|strongbox/i, ['treasure']],
+  [/sealedartifact|sealed_artifact/i, ['sealed_artifact']],
+  [/abyssruins|abyss_ruins/i, ['abyss_ruins']],
+  [/standstone_adventure|hidden_?place/i, ['hidden_place']],
+  [/standstone_puzzle|standstone/i, ['ancient_ruins']],
+  [/shadowtemple|sanctum/i, ['sanctum']],
+  [/maze/i, ['maze']],
+  [/anamorphic|constellation/i, ['constellation']],
+  [/_bell|bell_/i, ['bell']],
+  [/dungeon_mine|_mine_|mining/i, ['mine']],
+  [/abyssisland|abyss_island|challenge_abyss$/i, ['abyss_island']],
+  [/construction|island/i, ['island']],
+  [/visione/i, ['visione']],
+  [/abyss.?gate|nexus/i, ['gates']],
+];
+function questContext() {
+  const tr = S.view?.tracked; if (!tr || !S.cat) return null;
+  const q = quest(tr.quest), m = mission(tr.mission), st = tr.step && mission(tr.step);
+  const text = [q?.name, m?.name, st?.name].filter(Boolean).join(' ');
+  const cats = new Set();
+  for (const [re, cs] of CTX_RULES) if (re.test(text)) cs.forEach(c => cats.add(c));
+  // a challenge quest that owns map points: its own category
+  for (const c of MAPCATS) if (c.quest && q?.name === c.quest) cats.add(c.id);
+  return cats.size ? { cats: [...cats], quest: q } : null;
+}
+/* the nearest remaining items of the given categories (on the player's layer) */
+function nearestOf(cats, n = 5) {
+  const p = S.view?.player; if (!p || !cats?.length) return [];
+  const want = new Set(cats), ab = inAbyss([p.x, p.y, p.z]);
+  return (S.mapAll || mapItems()).filter(it => want.has(it.cat) && !it.done && inAbyss(it.pos) === ab)
+    .map(it => [it, Math.hypot(it.pos[0] - p.x, it.pos[2] - p.z)]).sort((a, b) => a[1] - b[1]).slice(0, n);
+}
+/* compass direction from the player to a point, in degrees clockwise from north */
+function bearing(pos) {
+  const p = S.view?.player; if (!p) return null;
+  return (Math.atan2(pos[0] - p.x, pos[2] - p.z) * 180 / Math.PI + 360) % 360;
+}
+function arrowHTML(pos) {
+  const b = bearing(pos); if (b == null) return '';
+  return `<span class="dir" style="transform:rotate(${b.toFixed(0)}deg)"><svg viewBox="0 0 24 24"><path d="M12 3l6 16-6-4-6 4z"/></svg></span>`;
+}
+
 /* ---------- items ---------- */
 function mapItems() {
   const out = [];
@@ -201,7 +253,7 @@ function badgeHTML(catId, size = 22) {
 const MarkerCanvas = L.Layer.extend({
   initialize(opts) { this.o = opts; this.items = []; this.drawn = []; this.hover = null; this.hoverReg = 0; },
   onAdd(map) {
-    this._map = map;
+    this._map = map; map._mk = this;
     const c = this.c = L.DomUtil.create('canvas', 'mk-canvas');
     map.getContainer().appendChild(c);
     this._raf = null;
@@ -224,7 +276,8 @@ const MarkerCanvas = L.Layer.extend({
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, size.x, size.y);
     const z = map.getZoom(), o = this.o, pref = o.prefs();
     // hovered region
-    if (this.hoverReg && REG.img && pref.regions !== false) {
+    const surface = map._style !== 'abyss';
+    if (this.hoverReg && REG.img && pref.regions !== false && surface) {
       const B = S.mapMeta.bounds;
       const a = map.latLngToContainerPoint([B[1][0], B[0][1]]), b = map.latLngToContainerPoint([B[0][0], B[1][1]]);
       g.imageSmoothingEnabled = true;
@@ -233,8 +286,14 @@ const MarkerCanvas = L.Layer.extend({
     // markers: higher priority claims space first; crowded ones become small dots
     const sz = z < 1.5 ? 14 : z < 2.5 ? 16 : z < 3.5 ? 19 : z < 4.5 ? 23 : 27;
     const pad = 20, drawn = [], dots = [];
+    // the player is drawn last, on top; markers right under the arrow are faded so it always reads
+    const pl = o.player !== false && S.view?.player ? S.view.player : null;
+    const pp = pl ? map.latLngToContainerPoint([pl.z, pl.x]) : null;
+    const nearPl = (x, y) => pp && Math.abs(x - pp.x) < 22 && Math.abs(y - pp.y) < 22;
     const PRI = { progress: 0, explore: 1, dlc: 1, places: 2 };
-    const list = this.items.slice().sort((a, b) => (a.cat === 'tracked' ? -2 : a.cat === 'active' ? -1 : PRI[CATBY[a.cat].group]) - (b.cat === 'tracked' ? -2 : b.cat === 'active' ? -1 : PRI[CATBY[b.cat].group]) || a.done - b.done);
+    // tracked first; then collectibles and active objectives alike; places last
+    const pri = it => it.cat === 'tracked' ? -1 : it.cat === 'active' ? 1 : PRI[CATBY[it.cat].group];
+    const list = this.items.slice().sort((a, b) => pri(a) - pri(b) || a.done - b.done);
     const cell = Math.max(8, sz * 0.8), grid = new Map(), declutter = z < 5.75;
     const near = (x, y, r) => {
       const cx = Math.floor(x / cell), cy = Math.floor(y / cell);
@@ -247,21 +306,22 @@ const MarkerCanvas = L.Layer.extend({
     for (const it of list) {
       const p = map.latLngToContainerPoint([it.pos[2], it.pos[0]]);
       if (p.x < -pad || p.y < -pad || p.x > size.x + pad || p.y > size.y + pad) continue;
-      const s = it.cat === 'tracked' ? sz + 8 : it.cat === 'active' ? sz + 2 : CATBY[it.cat].group === 'places' && it.cat !== 'castle' && it.cat !== 'city' ? sz - 3 : sz;
-      if (declutter && it.cat !== 'tracked' && near(p.x, p.y, s * 0.72)) { dots.push({ it, x: p.x, y: p.y }); continue; }
+      const s = it.cat === 'tracked' ? sz + 8 : it.cat === 'active' ? sz - 2 : CATBY[it.cat].group === 'places' && it.cat !== 'castle' && it.cat !== 'city' ? sz - 3 : sz;
+      if (declutter && it.cat !== 'tracked' && near(p.x, p.y, s * 0.92)) { dots.push({ it, x: p.x, y: p.y }); continue; }
       const d = { it, x: p.x, y: p.y, r: s / 2 + 3, s };
       drawn.push(d);
       const k = Math.floor(p.x / cell) + ',' + Math.floor(p.y / cell);
       (grid.get(k) || grid.set(k, []).get(k)).push(d);
     }
     for (const d of dots) {
+      if (nearPl(d.x, d.y)) continue;
       g.beginPath(); g.arc(d.x, d.y, z < 2.5 ? 2.6 : 3.4, 0, Math.PI * 2);
       g.fillStyle = d.it.done ? 'rgba(120,120,120,.8)' : CATBY[d.it.cat].color; g.fill();
       g.lineWidth = 1; g.strokeStyle = 'rgba(0,0,0,.6)'; g.stroke();
     }
     for (let i = drawn.length - 1; i >= 0; i--) {
       const d = drawn[i], sp = sprite(d.it.cat, d.it.done, d.s), w = sp.width / dpr;
-      g.globalAlpha = d.it.done ? 0.8 : 1;
+      g.globalAlpha = nearPl(d.x, d.y) && d.it.cat !== 'tracked' ? 0.3 : d.it.done ? 0.8 : 1;
       g.drawImage(sp, d.x - w / 2, d.y - w / 2, w, w);
     }
     g.globalAlpha = 1;
@@ -272,10 +332,27 @@ const MarkerCanvas = L.Layer.extend({
       g.beginPath(); g.arc(p.x, p.y, sz / 2 + 6, 0, Math.PI * 2); g.lineWidth = 2.5; g.strokeStyle = '#fff'; g.stroke();
     }
     // region names above the markers, so the map always reads
-    if (pref.regions !== false && S.mapMeta?.regions) this.drawRegions(g, z, size);
+    this._regionBoxes = [];
+    if (pref.regions !== false && S.mapMeta?.regions && surface) this.drawRegions(g, z, size);
     // names (with collision avoidance)
-    if (pref.names !== false && z >= 4.5) this.drawNames(g, drawn, z, size);
+    if (pref.names !== false && z >= 4.5) this.drawNames(g, drawn, z, size, pp);
+    if (pp && pp.x > -30 && pp.y > -30 && pp.x < size.x + 30 && pp.y < size.y + 30) this.drawPlayer(g, pp, pl.yaw || 0);
     this.drawn = drawn;
+  },
+  drawPlayer(g, p, yaw) {
+    const css = getComputedStyle(document.body);
+    const col = css.getPropertyValue('--player').trim() || '#3fd0ff';
+    g.save();
+    g.beginPath(); g.arc(p.x, p.y, 17, 0, Math.PI * 2);
+    const grd = g.createRadialGradient(p.x, p.y, 4, p.x, p.y, 17);
+    grd.addColorStop(0, col + 'aa'); grd.addColorStop(1, col + '00');
+    g.fillStyle = grd; g.fill();
+    g.beginPath(); g.arc(p.x, p.y, 10.5, 0, Math.PI * 2);
+    g.fillStyle = 'rgba(10,14,20,.85)'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke();
+    g.translate(p.x, p.y); g.rotate(-yaw * Math.PI / 180);
+    g.beginPath(); g.moveTo(0, -8.5); g.lineTo(6, 6); g.lineTo(0, 3); g.lineTo(-6, 6); g.closePath();
+    g.fillStyle = col; g.fill(); g.lineWidth = 1; g.strokeStyle = 'rgba(0,0,0,.6)'; g.stroke();
+    g.restore();
   },
   drawRegions(g, z, size) {
     const map = this._map, R = S.mapMeta.regions, boxes = [];
@@ -298,8 +375,9 @@ const MarkerCanvas = L.Layer.extend({
     if (z >= 3.4 && z < 5.3) for (const s of R.subs) put(s.title, s.at, `600 ${z < 4.2 ? 12 : 13.5}px ${serif}`, '#f2ead6', .6, .95);
     this._regionBoxes = boxes;
   },
-  drawNames(g, drawn, z, size) {
+  drawNames(g, drawn, z, size, pp) {
     const boxes = (this._regionBoxes || []).slice();
+    if (pp) boxes.push([pp.x - 20, pp.y - 20, 40, 40]);
     g.font = '600 11.5px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left';
     const order = drawn.slice().sort((a, b) => (a.it.cat === 'tracked' ? -1 : 0) - (b.it.cat === 'tracked' ? -1 : 0));
     let n = 0;
@@ -338,9 +416,9 @@ const MarkerCanvas = L.Layer.extend({
 /* ---------- map creation ---------- */
 function mapPrefs() {
   const ml = S.status?.settings?.mapLayers || {};
-  return { cats: ml.cats || {}, style: ml.style || 'base', names: ml.names !== false, regions: ml.regions !== false, status: ml.status || 'remaining' };
+  return { cats: ml.cats || {}, style: ml.v4 && ml.style ? ml.style : 'game',  /* v4: the game-drawn map replaced the old styles */ names: ml.names !== false, regions: ml.regions !== false, status: ml.status || 'remaining' };
 }
-function saveMapPrefs(p) { const ml = { ...(S.status?.settings?.mapLayers || {}), ...p }; setSetting('mapLayers', ml); }
+function saveMapPrefs(p) { const ml = { ...(S.status?.settings?.mapLayers || {}), ...p, v4: true }; setSetting('mapLayers', ml); }
 function catOn(id) { const p = mapPrefs().cats; return p[id] ?? CATBY[id].on; }
 
 function makeMap(el, opts = {}) {
@@ -351,12 +429,19 @@ function makeMap(el, opts = {}) {
     attributionControl: false, zoomControl: false, fadeAnimation: false, maxBounds: lim.pad(0.04), maxBoundsViscosity: 1, inertia: true,
     dragging: !opts.mini, scrollWheelZoom: !opts.mini, doubleClickZoom: !opts.mini, touchZoom: !opts.mini, boxZoom: false, keyboard: !opts.mini });
   const style = opts.style || mapPrefs().style;
+  map._style = style;
   map._tiles = L.tileLayer(`/map/${style}/{z}/{x}_{y}.jpg?v=${P.version}`, { tileSize: P.tile, maxNativeZoom: P.maxZoom, maxZoom: P.maxZoom + 2.5, bounds: P.bounds, noWrap: true, keepBuffer: 3, updateWhenZooming: false }).addTo(map);
   map._borders = L.imageOverlay('/map/borders.png?v=' + P.version, P.bounds, { opacity: 0.85, interactive: false, className: 'map-borders' });
-  if (!opts.mini && mapPrefs().regions) map._borders.addTo(map);
-  // never zoom out past the whole world
-  const fitZ = map.getBoundsZoom(lim, true);
-  map.setMinZoom(opts.mini ? 0 : Math.max(0, Math.floor(fitZ * 4) / 4));
+  map._wantBorders = !opts.mini && !opts.noBorders;
+  if (map._wantBorders && mapPrefs().regions && style !== 'abyss') map._borders.addTo(map);
+  if (style === 'abyss') el.classList.add('abyss');
+  // never zoom out past the playable world; the overlay always stays filled with map
+  const setMin = () => {
+    if (opts.mini) return;
+    const z = map.getBoundsZoom(lim, !opts.cover);
+    map.setMinZoom(Math.max(0, Math.floor(z * 4) / 4));
+  };
+  setMin(); map.on('resize', setMin);
   const p = S.view?.player;
   if (opts.center) map.setView([opts.center[2], opts.center[0]], opts.zoom ?? 4);
   else if (p) map.setView([p.z, p.x], opts.zoom ?? 4);
@@ -365,17 +450,25 @@ function makeMap(el, opts = {}) {
   if (window.ResizeObserver) { const ro = new ResizeObserver(() => map.invalidateSize({ pan: false })); ro.observe(el); map.on('unload', () => ro.disconnect()); }
   return map;
 }
-function setMapStyle(map, style) { map._tiles.setUrl(`/map/${style}/{z}/{x}_{y}.jpg?v=${S.mapMeta.version}`); }
-function playerIcon(yaw) {
-  return L.divIcon({ className: 'player-marker', iconSize: [38, 38], iconAnchor: [19, 19],
-    html: `<div class="halo"></div><div class="arrow" style="transform:rotate(${-yaw}deg)"><svg viewBox="0 0 38 38"><path d="M19 4 29 31 19 25 9 31z"/></svg></div>` });
+function setMapStyle(map, style) {
+  if (map._style === style) return;
+  map._style = style;
+  map._tiles.setUrl(`/map/${style}/{z}/{x}_{y}.jpg?v=${S.mapMeta.version}`);
+  map.getContainer().classList.toggle('abyss', style === 'abyss');
+  if (map._borders) { if (style === 'abyss' || !mapPrefs().regions || !map._wantBorders) map.removeLayer(map._borders); else map._borders.addTo(map); }
 }
+/* The player is drawn by the marker canvas (on top of every icon). Following also switches
+   between Pywel and the Abyss when the player flies up or comes back down. */
 function updatePlayer(map, follow) {
   const p = S.view?.player; if (!p || !map) return;
-  const ll = [p.z, p.x];
-  if (!map._player) map._player = L.marker(ll, { icon: playerIcon(p.yaw), zIndexOffset: 1000, interactive: false, keyboard: false }).addTo(map);
-  else { map._player.setLatLng(ll); const a = map._player.getElement()?.querySelector('.arrow'); if (a) a.style.transform = `rotate(${-p.yaw}deg)`; }
-  if (follow) map.panTo(ll, { animate: true, duration: 0.6 });
+  map._mk?.schedule();
+  if (!follow) return;
+  const up = inAbyss([p.x, p.y, p.z]);
+  if (up !== (map._style === 'abyss') && map._autoLayer !== false) {
+    setMapStyle(map, up ? 'abyss' : surfaceStyle());
+    map.fire('layerchange');
+  }
+  map.panTo([p.z, p.x], { animate: true, duration: 0.6 });
 }
 function destroyMap() {
   if (S.map) { try { S.map.remove(); } catch {} }
@@ -394,13 +487,12 @@ function mountMinis(root) {
   $$('[data-mini]', root).forEach(el => {
     const pos = el.dataset.mini.split(',').map(Number);
     const cat = el.dataset.cat || 'active';
-    const map = makeMap(el, { mini: true, center: pos, zoom: +(el.dataset.zoom || 4) });
-    const layer = new MarkerCanvas({ prefs: () => ({ names: true, regions: true }), selected: () => null });
+    const map = makeMap(el, { mini: true, center: pos, zoom: +(el.dataset.zoom || 4), style: inAbyss(pos) ? 'abyss' : surfaceStyle() });
+    const layer = new MarkerCanvas({ prefs: () => ({ names: true, regions: !inAbyss(pos) }), selected: () => null, player: !!S.view?.player && inAbyss([S.view.player.x, S.view.player.y, S.view.player.z]) === inAbyss(pos) });
     layer.addTo(map);
     layer.setItems([{ cat, pos, title: el.dataset.label || '', done: false }]);
     const p = S.view?.player;
-    if (p) {
-      updatePlayer(map, false);
+    if (p && inAbyss([p.x, p.y, p.z]) === inAbyss(pos)) {
       const d = Math.hypot(pos[0] - p.x, pos[2] - p.z);
       if (d > 30 && d < 6000) { map.options.zoomSnap = 1; map.fitBounds(L.latLngBounds([[pos[2], pos[0]], [p.z, p.x]]).pad(0.35), { maxZoom: 5 }); }
     }
@@ -413,7 +505,8 @@ function mountMinis(root) {
 function filteredItems() {
   const pr = mapPrefs();
   const items = S.mapAll || [];
-  return items.filter(it => catOn(it.cat) && (pr.status === 'all' || (pr.status === 'done' ? it.done : !it.done)));
+  const style = S.map?._style || pr.style;
+  return items.filter(it => catOn(it.cat) && onLayer(it, style) && (pr.status === 'all' || (pr.status === 'done' ? it.done : !it.done)));
 }
 function pageMap(main) {
   if (!S.mapMeta) { main.innerHTML = firstRun(); return; }
@@ -426,7 +519,7 @@ function pageMap(main) {
     <div class="map-area"><div id="map"></div>
       <div class="map-top">
         <button class="icon-btn solid" id="sideBtn" title="${t('layers')}">${IC.layers}</button>
-        <div class="seg" id="styleSeg"><button data-s="base" class="${pr.style === 'base' ? 'on' : ''}">${t('style_base')}</button><button data-s="relief" class="${pr.style === 'relief' ? 'on' : ''}">${t('style_relief')}</button></div>
+        <div class="seg" id="styleSeg">${['game', 'relief', 'abyss'].map(s => `<button data-s="${s}" class="${pr.style === s ? 'on' : ''}" title="${t('style_' + s + '_d')}">${t('style_' + s)}</button>`).join('')}</div>
         <div class="map-where" id="mapWhere"></div>
       </div>
       <div class="map-tools">
@@ -454,10 +547,16 @@ function pageMap(main) {
   updatePlayer(map, false);
   map.on('dragstart', () => { if (S.follow) { S.follow = false; $('#tFollow')?.classList.remove('on'); } });
   $('#sideBtn').onclick = () => { S.ui.sideHidden = !S.ui.sideHidden; $('.map-wrap').classList.toggle('side-off', S.ui.sideHidden); setTimeout(() => map.invalidateSize(), 220); };
-  $$('#styleSeg button').forEach(b => b.onclick = () => { $$('#styleSeg button').forEach(x => x.classList.toggle('on', x === b)); setMapStyle(map, b.dataset.s); saveMapPrefs({ style: b.dataset.s }); });
+  const syncSeg = () => $$('#styleSeg button').forEach(x => x.classList.toggle('on', x.dataset.s === map._style));
+  map.on('layerchange', () => { syncSeg(); S.mapLayer.setItems(filteredItems()); renderMapSide(); });
+  $$('#styleSeg button').forEach(b => b.onclick = () => {
+    // picking a layer by hand stops the automatic switch until the player changes layer again
+    const p = S.view?.player; map._autoLayer = !p || (b.dataset.s === 'abyss') === inAbyss([p.x, p.y, p.z]);
+    setMapStyle(map, b.dataset.s); saveMapPrefs({ style: b.dataset.s }); syncSeg(); S.mapLayer.setItems(filteredItems()); renderMapSide();
+  });
   $('#tFollow').onclick = () => { S.follow = !S.follow; $('#tFollow').classList.toggle('on', S.follow); if (S.follow) updatePlayer(map, true); };
   $('#tNames').onclick = () => { const v = !mapPrefs().names; saveMapPrefs({ names: v }); $('#tNames').classList.toggle('on', v); S.mapLayer.schedule(); };
-  $('#tRegions').onclick = () => { const v = !mapPrefs().regions; saveMapPrefs({ regions: v }); $('#tRegions').classList.toggle('on', v); v ? map._borders.addTo(map) : map.removeLayer(map._borders); S.mapLayer.schedule(); };
+  $('#tRegions').onclick = () => { const v = !mapPrefs().regions; saveMapPrefs({ regions: v }); $('#tRegions').classList.toggle('on', v); v && map._style !== 'abyss' ? map._borders.addTo(map) : map.removeLayer(map._borders); S.mapLayer.schedule(); };
   $('#tIn').onclick = () => map.zoomIn(0.5);
   $('#tOut').onclick = () => map.zoomOut(0.5);
   $('#tFit').onclick = () => map.fitBounds(L.latLngBounds(S.mapMeta.limits || S.mapMeta.bounds));
@@ -466,12 +565,21 @@ function pageMap(main) {
   if (S.pendingGoto) { mapGoto(S.pendingGoto); S.pendingGoto = null; }
   setTimeout(() => map.invalidateSize(), 60);
 }
+/* jump to the layer (Pywel or the Abyss) a point is on */
+function showLayerOf(pos) {
+  const want = inAbyss(pos) ? 'abyss' : surfaceStyle();
+  if (!S.map || layerOf(S.map._style) === layerOf(want)) return;
+  S.map._autoLayer = false;
+  setMapStyle(S.map, want);
+  S.map.fire('layerchange');
+}
 let regionsLoadedFor = null;
 function loadRegionsOnce() { if (regionsLoadedFor !== S.mapMeta?.version) { regionsLoadedFor = S.mapMeta?.version; loadRegions(); } }
 function mapGoto(g) {
   if (!S.map) return;
   S.follow = false; $('#tFollow')?.classList.remove('on');
   if (g.cat && !catOn(g.cat)) { const cats = { ...mapPrefs().cats, [g.cat]: true }; saveMapPrefs({ cats }); S.mapLayer.setItems(filteredItems()); renderMapSide(); }
+  showLayerOf(g.pos);
   S.map.setView([g.pos[2], g.pos[0]], Math.max(S.map.getZoom(), 4.75));
   const all = S.mapAll || [];
   let best = null, bd = 40;
@@ -500,7 +608,8 @@ function renderCard() {
 }
 function renderMapSide() {
   const el = $('#side'); if (!el) return;
-  const pr = mapPrefs(), all = S.mapAll || [];
+  const pr = mapPrefs(), style = S.map?._style || pr.style;
+  const all = (S.mapAll || []).filter(it => onLayer(it, style));  // counts follow the layer on screen
   const tab = S.ui.mapTab || 'layers';
   const counts = {};
   for (const it of all) { const k = counts[it.cat] || (counts[it.cat] = [0, 0]); k[1]++; if (it.done) k[0]++; }
@@ -509,15 +618,19 @@ function renderMapSide() {
   const q = (S.ui.mapQ || '').trim().toLowerCase();
   let body = '';
   if (q) {
-    const res = all.filter(it => it.title && it.title.toLowerCase().includes(q)).slice(0, 80);
+    const res = (S.mapAll || []).filter(it => it.title && it.title.toLowerCase().includes(q)).slice(0, 80);  // every layer
     body = `<div class="side-list">${res.map((it, i) => `<button class="side-row" data-res="${i}">${badgeHTML(it.cat, 22)}<span class="grow"><b>${esc(it.title)}</b><small>${esc(catLabel(it.cat))}</small></span>${it.done ? `<span class="ok-dot">${IC.check}</span>` : ''}<span class="dist">${distLabel(distTo(it.pos))}</span></button>`).join('') || `<div class="faint pad">${t('no_results')}</div>`}</div>`;
     S.ui.mapRes = res;
   } else if (tab === 'near') {
     const p = S.view?.player;
-    const near = p ? all.filter(it => catOn(it.cat) && !it.done).map(it => [it, distTo(it.pos)]).filter(x => x[1] != null && x[1] < 4000).sort((a, b) => a[1] - b[1]).slice(0, 60) : [];
-    S.ui.mapRes = near.map(x => x[0]);
-    body = `<div class="side-where"><div class="eyebrow">${t('where')}</div><b>${esc(whereText() || '—')}</b></div>
-      <div class="side-list">${near.map(([it, d], i) => `<button class="side-row" data-res="${i}">${badgeHTML(it.cat, 22)}<span class="grow"><b>${esc(it.title)}</b><small>${esc(it.sub || catLabel(it.cat))}</small></span><span class="dist">${distLabel(d)}</span></button>`).join('') || `<div class="faint pad">${p ? t('none_near') : t('no_save')}</div>`}</div>`;
+    const ab = p && inAbyss([p.x, p.y, p.z]);
+    const ctx = questContext(), cn = ctx ? nearestOf(ctx.cats, 5) : [];
+    const near = p ? all.filter(it => catOn(it.cat) && !it.done && inAbyss(it.pos) === ab).map(it => [it, distTo(it.pos)]).filter(x => x[1] != null && x[1] < 4000).sort((a, b) => a[1] - b[1]).slice(0, 60) : [];
+    S.ui.mapRes = cn.map(x => x[0]).concat(near.map(x => x[0]));
+    const row = ([it, d], i) => `<button class="side-row" data-res="${i}">${badgeHTML(it.cat, 22)}<span class="grow"><b>${esc(it.title)}</b><small>${esc(it.sub || catLabel(it.cat))}</small></span>${arrowHTML(it.pos)}<span class="dist">${distLabel(d)}</span></button>`;
+    body = `<div class="side-where"><div class="eyebrow">${t('where')}${ab ? ' · ' + t('style_abyss') : ''}</div><b>${esc(whereText() || '—')}</b></div>
+      ${cn.length ? `<div class="side-ctx"><div class="eyebrow gold">${IC.target}${t('for_mission')}</div><small>${esc(ctx.quest?.title || '')}</small><div class="side-list">${cn.map((x, i) => row(x, i)).join('')}</div></div>` : ''}
+      <div class="side-list">${near.map((x, i) => row(x, i + cn.length)).join('') || `<div class="faint pad">${p ? t('none_near') : t('no_save')}</div>`}</div>`;
   } else {
     body = MAPGROUPS.map(g => {
       const cats = MAPCATS.filter(c => c.group === g && counts[c.id]?.[1]);
@@ -544,6 +657,7 @@ function renderMapSide() {
   $$('[data-res]', el).forEach(b => b.onclick = () => {
     const it = S.ui.mapRes[+b.dataset.res];
     S.follow = false; $('#tFollow')?.classList.remove('on');
+    showLayerOf(it.pos);
     S.map.setView([it.pos[2], it.pos[0]], Math.max(S.map.getZoom(), 5));
     S.mapSel = it; renderCard(); S.mapLayer.schedule();
     if (innerWidth < 900) { S.ui.sideHidden = true; $('.map-wrap').classList.add('side-off'); }

@@ -72,6 +72,7 @@ DEFAULTS = {
     "overlayOpacity": 0.92,
     "overlayOnTop": True,
     "mapLayers": {},
+    "overlay": {},          # overlay: categories shown, mission suggestions, nearby list
     "firstRun": True,
 }
 

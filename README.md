@@ -22,12 +22,14 @@ Mapa ao vivo que segue o seu personagem, a missão que você está fazendo com o
 |---|---|
 | **Lê o save sozinho** | Acha o save mais recente e relê a cada salvamento do jogo. Nada de marcar item por item. |
 | **Missão acompanhada** | A missão que você segue no jogo aparece no topo. Quando você troca de missão, o guia dela abre sozinho, com a etapa atual destacada e um mapa de onde ir. |
-| **Mapa ao vivo** | O mapa é desenhado das camadas do próprio jogo. Tem pergaminho ou relevo 3D, regiões e reinos, mais de 30 categorias com ícones próprios, e filtros *Tudo / Faltam / Feitos*. |
+| **Mapa do jogo** | Desenhado no seu PC com os mesmos ingredientes do mapa do jogo: pergaminho, curvas de nível, costa em tinta, mar com ondas, névoa sobre o que fica fora dos limites e as **fronteiras oficiais** de reinos, estados e territórios. As ilhas da expansão aparecem inteiras. Mais de 30 categorias com ícones próprios, filtros *Tudo / Faltam / Feitos*, e o seu personagem sempre por cima dos ícones. |
+| **Abismo** | A camada das áreas superiores, na grade hexagonal do jogo, com as Ilhas do Abismo. O mapa troca sozinho quando você sobe ao Abismo e quando volta. |
+| **Sugestões pela missão** | Se a missão acompanhada é de procurados, tesouros, ruínas, labirintos…, o mapa e o overlay mostram primeiro os mais próximos dessa categoria, com seta de direção e distância. |
 | **Guia 100%** | Roteiro, história, facções (ex.: *Jubas Cinzentas → Reunindo-se com companheiros 7/8*), desafios, exploração e diário. Em cada um, o que falta e onde fica. |
 | **Conquistas** | As 41 da Steam, separadas em *Em progresso*, *Faltam fazer* e *Concluídas*, com o ícone, o que fazer, o progresso medido pelo save e avisos de perdíveis. |
 | **Início** | Progresso 100%, últimas conquistas com data e hora, tempo de jogo total e última sessão, além do último save. |
 | **10 temas** | Grafite, Ouro de Pywel, Floresta de Hernand, Deserto Escarlate e Grande Oceano, cada um em escuro e claro (ou acompanhando o sistema). |
-| **Celular e overlay** | Abra no celular pela rede local com um QR code. O overlay compacto fica por cima do jogo. |
+| **Celular e overlay** | Abra no celular pela rede local com um QR code. O overlay compacto fica por cima do jogo, segue o personagem, nunca deixa o mapa encolher demais e você escolhe o que ele exibe. |
 | **Atualiza sozinho** | A cada abertura o app procura uma versão nova no GitHub e instala sozinho. |
 
 ## Telas
@@ -35,7 +37,11 @@ Mapa ao vivo que segue o seu personagem, a missão que você está fazendo com o
 <table>
 <tr>
 <td width="50%"><img src="docs/screenshots/inicio.png" alt="Início"><br><sub><b>Início</b>: sua jornada, a missão acompanhada, o progresso por área e o que está perto.</sub></td>
-<td width="50%"><img src="docs/screenshots/mapa.png" alt="Mapa"><br><sub><b>Mapa</b>: ícones por categoria, regiões, o que falta e o seu personagem ao vivo.</sub></td>
+<td width="50%"><img src="docs/screenshots/mapa.png" alt="Mapa"><br><sub><b>Mapa do jogo</b>: pergaminho com relevo, fronteiras oficiais, o que falta e o seu personagem ao vivo.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/mapa-abismo.png" alt="Abismo"><br><sub><b>Abismo</b>: as áreas superiores, com as Ilhas do Abismo.</sub></td>
+<td><img src="docs/screenshots/overlay.png" alt="Overlay" width="300"><br><sub><b>Overlay</b>: a missão acompanhada e, por ela ser de procurados, os procurados mais perto.</sub></td>
 </tr>
 <tr>
 <td><img src="docs/screenshots/missao-acompanhada.png" alt="Missão"><br><sub><b>Missão acompanhada</b>: passo a passo, com as etapas feitas marcadas pelo save.</sub></td>
@@ -98,6 +104,8 @@ Em **Ajustes → Abrir no celular**, ligue *Acesso pela rede local* e leia o QR 
 
 **Algo não foi marcado como feito.** Algumas categorias (baús, Ruínas do Abismo, Artefatos Selados) o jogo não registra no save. Para elas o app mostra a lista de locais, sem marcar como feitos.
 
+**Funciona para quem joga no PlayStation ou no Xbox?** Ainda não. O mapa, as missões e o progresso vêm dos arquivos e do save da versão de PC, e os consoles não deixam um app de fora ler o save.
+
 **Mudei de idioma no jogo.** Troque em **Ajustes → Idioma**. O app relê os textos no idioma novo (são 15 idiomas).
 
 ## Como funciona
@@ -111,7 +119,7 @@ Em **Ajustes → Abrir no celular**, ligue *Acesso pela rede local* e leia o QR 
 | Progresso do jogador | `pywel_codex/save/progress.py` |
 | Regras de 100% e conquistas | `pywel_codex/compute.py` |
 | Conquistas e estado da Steam | `pywel_codex/steam.py` |
-| Mapa (camadas SDF do jogo → blocos) | `pywel_codex/mapgen.py` |
+| Mapa (camadas SDF, curvas de nível, padrões e bitmap de regiões do jogo → blocos) | `pywel_codex/mapgen.py` |
 | Servidor local + eventos ao vivo | `pywel_codex/server.py` |
 | Atualizações (GitHub Releases) | `pywel_codex/updater.py` |
 | Instalador do Windows | `installer/`, `pywel_codex/winsetup.py` |

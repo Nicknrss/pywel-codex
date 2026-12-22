@@ -86,7 +86,7 @@ function pageOverview(main) {
           <small class="ov-note">${t('ov_auto')}</small></div>
       </a>
       <article class="ov-card"><span class="ov-label">${IC.trophy}${t('latest_ach')}</span>
-        ${latest.length ? `<ul class="ov-latest">${latest.map(a => `<li><img src="${esc(a.icon)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><div><strong>${esc(a.name)}</strong><small>${relTime(a.time)} · ${dateTime(a.time)}</small></div></li>`).join('')}</ul>` : `<p class="faint">${t('no_latest')}</p>`}
+        ${latest.length ? `<ul class="ov-latest">${latest.map(a => `<li><img src="${esc(a.icon)}" alt="" loading="lazy" onerror="achImgErr(this)"><div><strong>${esc(a.name)}</strong><small>${relTime(a.time)} · ${dateTime(a.time)}</small></div></li>`).join('')}</ul>` : `<p class="faint">${t('no_latest')}</p>`}
         <a class="link-btn" href="#/achievements">${t('see_all')} · ${unlocked.length}/${ach.length} →</a></article>
       <article class="ov-card"><span class="ov-label">${IC.clock}${t('playtime')}</span>
         <strong class="ov-big">${play.minutes ? duration(play.minutes) : '—'}</strong>
@@ -162,7 +162,8 @@ function objRow(o) {
 }
 function nearbyRows(n) {
   const p = S.view?.player; if (!p) return '';
-  const items = mapItems().filter(it => !it.done && it.cat !== 'tracked' && CATBY[it.cat].group !== 'places' && it.cat !== 'gates').map(it => [it, distTo(it.pos)]).filter(x => x[1] < (S.status?.settings?.nearbyRadius || 1500) * 2).sort((a, b) => a[1] - b[1]).slice(0, n);
+  const ab = inAbyss([p.x, p.y, p.z]);
+  const items = mapItems().filter(it => !it.done && it.cat !== 'tracked' && CATBY[it.cat].group !== 'places' && it.cat !== 'gates' && inAbyss(it.pos) === ab).map(it => [it, distTo(it.pos)]).filter(x => x[1] < (S.status?.settings?.nearbyRadius || 1500) * 2).sort((a, b) => a[1] - b[1]).slice(0, n);
   return items.map(([it, d]) => `<div class="row click" ${it.quest ? `data-quest="${it.quest}"` : `data-goto="${it.pos.join(',')}" data-label="${esc(it.title)}"`}>${badgeHTML(it.cat, 26)}<div class="grow"><div class="t">${esc(it.title)}</div><div class="d">${esc(it.sub || regionAt(it.pos[0], it.pos[2])?.title || '')}</div></div><span class="dist">${distLabel(d)}</span></div>`).join('');
 }
 
@@ -391,7 +392,7 @@ function pageAchievements(main) {
   const card = a => {
     const g = G[a.id] || {}, p = prog(a), s = state(a);
     return `<article class="ach st-${s}">
-      <div class="ach-img"><img src="${esc(a.unlocked ? a.icon : (a.icon_gray || a.icon))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">${a.unlocked ? `<span class="ach-ok">${IC.check}</span>` : ''}</div>
+      <div class="ach-img"><img src="${esc(a.unlocked ? a.icon : (a.icon_gray || a.icon))}" alt="" loading="lazy" onerror="achImgErr(this)">${a.unlocked ? `<span class="ach-ok">${IC.check}</span>` : ''}</div>
       <div class="ach-body"><div class="ach-title"><h3>${esc(a.name)}</h3>${g.missable && !a.unlocked ? `<span class="badge err">${t('missable')}</span>` : ''}${g.dlc ? `<span class="badge acc">${t('dlc')}</span>` : ''}</div>
         <div class="ach-desc">${esc(a.desc || '')}</div>
         ${g.how ? `<div class="ach-how"><b>${t('what_to_do')}</b><p>${esc(g.how)}</p></div>` : ''}
@@ -407,7 +408,7 @@ function pageAchievements(main) {
     <section class="ach-hero"><div class="ring-box">${ring(pc, 120, 10)}<strong>${pc}%</strong></div>
       <div class="ach-hero-text"><div class="eyebrow">Steam · Crimson Desert</div><h1>${t('achievements')}</h1>
         <div class="ach-stats"><span><b>${counts.done}</b>${t('ach_done')}</span><span><b>${counts.progress}</b>${t('ach_progress')}</span><span><b>${counts.todo}</b>${t('ach_todo')}</span></div></div>
-      ${latest.length ? `<div class="ach-latest"><span class="ov-label">${t('latest_ach')}</span>${latest.map(a => `<div><img src="${esc(a.icon)}" alt=""><span><b>${esc(a.name)}</b><small>${relTime(a.time)}</small></span></div>`).join('')}</div>` : ''}</section>
+      ${latest.length ? `<div class="ach-latest"><span class="ov-label">${t('latest_ach')}</span>${latest.map(a => `<div><img src="${esc(a.icon)}" alt="" onerror="achImgErr(this)"><span><b>${esc(a.name)}</b><small>${relTime(a.time)}</small></span></div>`).join('')}</div>` : ''}</section>
     ${S.view?.steam && !S.view.steam.available ? `<div class="note">${t('steam_off')}</div>` : ''}
     <div class="toolbar"><div class="seg" id="af">${['all', 'progress', 'todo', 'done'].map(x => `<button data-v="${x}" class="${f === x ? 'on' : ''}">${t('af_' + x)}${x !== 'all' ? ` <span class="n">${counts[x]}</span>` : ''}</button>`).join('')}</div>
       <div class="searchbox">${IC.search}<input id="aq" placeholder="${t('search')}" value="${esc(S.ui.aq || '')}"></div></div>
@@ -448,22 +449,76 @@ function pageCollection(main) {
 }
 
 /* ================= overlay ================= */
+/* A small always-on-top window: the map follows the player, filled at every zoom, with the
+   categories the player chose and, when the tracked mission is about something on the map
+   (bounties, treasure, ruins…), the nearest of those first. */
+const OV_DEFAULT = new Set(['tracked', 'hidden_place', 'ancient_ruins', 'sanctum', 'maze', 'constellation', 'treasure', 'bell', 'wanted', 'island', 'abyss_island', 'castle', 'city', 'port']);
+function ovPrefs() { const o = S.status?.settings?.overlay || {}; return { cats: o.cats || {}, smart: o.smart !== false, list: o.list !== false }; }
+function ovCatOn(id) { const v = ovPrefs().cats[id]; return v ?? OV_DEFAULT.has(id); }
+function ovSave(p) { return setSetting('overlay', { ...(S.status?.settings?.overlay || {}), ...p }); }
+function ovCtx() { return ovPrefs().smart ? questContext() : null; }
+function ovItems(ctx) {
+  const style = S.map?._style || surfaceStyle(), want = new Set(ctx?.cats || []);
+  return (S.mapAll || []).filter(i => !i.done && i.cat !== 'active' && i.cat !== 'quests' && onLayer(i, style) && (ovCatOn(i.cat) || want.has(i.cat) || i.cat === 'tracked'));
+}
 function pageOverlay(main) {
   if (!S.mapMeta || !S.cat) { main.innerHTML = firstRun(); return; }
   if (!S.map || !$('#map')) {
-    main.innerHTML = `<div class="ov"><div class="ov-map"><div id="map"></div></div><div class="ov-info" id="ovInfo"></div></div>`;
-    S.map = makeMap($('#map'), { zoom: 4.75 });
+    main.innerHTML = `<div class="ov"><div class="ov-map"><div id="map"></div>
+        <div class="ov-tools"><button class="tool" id="ovZin" title="+"><b>+</b></button><button class="tool" id="ovZout" title="−"><b>−</b></button>
+        <button class="tool ${S.ui.ovSet ? 'on' : ''}" id="ovSetBtn" title="${t('ov_show')}">${IC.layers}</button></div>
+        <div class="ov-paused hidden" id="ovPaused"><button class="btn small primary" id="ovResume">${IC.target}${t('follow')}</button></div>
+      </div><div class="ov-info" id="ovInfo"></div></div>`;
+    const p = S.view?.player;
+    S.map = makeMap($('#map'), { zoom: 4.75, cover: true, style: p && inAbyss([p.x, p.y, p.z]) ? 'abyss' : surfaceStyle() });
     loadRegionsOnce();
     S.mapLayer = new MarkerCanvas({ prefs: () => ({ names: true, regions: true }), selected: () => null }).addTo(S.map);
+    S.map.on('dragstart', () => { S.ovPause = Date.now(); $('#ovPaused')?.classList.remove('hidden'); });
+    S.map.on('layerchange', () => S.mapLayer.setItems(ovItems(ovCtx())));
+    $('#ovResume').onclick = () => { S.ovPause = 0; $('#ovPaused').classList.add('hidden'); updatePlayer(S.map, true); };
+    $('#ovZin').onclick = () => S.map.zoomIn(0.5);
+    $('#ovZout').onclick = () => S.map.zoomOut(0.5);
+    $('#ovSetBtn').onclick = () => { S.ui.ovSet = !S.ui.ovSet; $('#ovSetBtn').classList.toggle('on', S.ui.ovSet); renderOvInfo(); };
   }
   S.mapAll = mapItems();
-  S.mapLayer.setItems(S.mapAll.filter(i => !i.done && i.cat !== 'active' && i.cat !== 'quest' && (CATBY[i.cat].group !== 'places' || ['castle', 'city', 'village'].includes(i.cat)) && catOn(i.cat)));
-  updatePlayer(S.map, true);
-  const tq = trackedQuest(), tr = S.view?.tracked;
+  const ctx = ovCtx();
+  S.mapLayer.setItems(ovItems(ctx));
+  // follow the player; a drag pauses it for a while (or until "follow" is pressed)
+  const paused = S.ovPause && Date.now() - S.ovPause < 15000;
+  if (!paused) { S.ovPause = 0; $('#ovPaused')?.classList.add('hidden'); }
+  updatePlayer(S.map, !paused);
+  renderOvInfo(ctx);
+}
+function renderOvInfo(ctx = ovCtx()) {
+  const el = $('#ovInfo'); if (!el) return;
+  const pr = ovPrefs(), tq = trackedQuest(), tr = S.view?.tracked;
   const m = tr && mission(tr.mission), step = tr?.step && mission(tr.step);
-  $('#ovInfo').innerHTML = `<div class="ov-head">${logoSVG('logo sm')}<b>${esc(whereText())}</b><span class="spacer"></span><span class="badge">${Math.floor(overallPercent())}%</span></div>
-    ${tq ? `<div class="ov-track"><div class="eyebrow gold">${IC.target}${t('tracking')}</div><b>${esc(tq.title)}</b><div>${esc(missionTitle(m))}</div>${step?.title ? `<div class="tc-sub">${IC.chev}${esc(step.title)}</div>` : ''}${tr.pos ? `<small class="dist">${distLabel(distTo(tr.pos))}</small>` : ''}</div>` : ''}
-    <div class="list">${nearbyRows(6)}</div>`;
+  const row = ([it, d]) => `<div class="row click" data-goto="${it.pos.join(',')}">${badgeHTML(it.cat, 24)}<div class="grow"><div class="t">${esc(it.title)}</div><div class="d">${esc(it.sub || regionAt(it.pos[0], it.pos[2])?.title || catLabel(it.cat))}</div></div>${arrowHTML(it.pos)}<span class="dist">${distLabel(d)}</span></div>`;
+  let body = '';
+  if (S.ui.ovSet) {
+    const cats = MAPCATS.filter(c => !['active', 'quests', 'tracked'].includes(c.id) && (S.mapAll || []).some(i => i.cat === c.id));
+    body = `<div class="ov-set"><label class="ov-sw"><input type="checkbox" class="switch" id="ovSmart" ${pr.smart ? 'checked' : ''}><span><b>${t('ov_smart')}</b><small>${t('ov_smart_d')}</small></span></label>
+      <label class="ov-sw"><input type="checkbox" class="switch" id="ovList" ${pr.list ? 'checked' : ''}><span><b>${t('ov_list')}</b></span></label>
+      <div class="eyebrow">${t('ov_show')}</div>
+      <div class="ov-chips">${cats.map(c => `<button class="ov-chip ${ovCatOn(c.id) ? 'on' : ''}" data-ovc="${c.id}">${badgeHTML(c.id, 18)}<span>${esc(catLabel(c))}</span></button>`).join('')}</div>
+      <button class="btn small primary ov-done" id="ovSetDone">${IC.check}${t('ov_done')}</button></div>`;
+  } else {
+    const cn = ctx ? nearestOf(ctx.cats, 4) : [];
+    const p = S.view?.player, ab = p && inAbyss([p.x, p.y, p.z]);
+    const want = new Set(ctx?.cats || []);
+    const near = !pr.list || !p ? [] : (S.mapAll || []).filter(it => !it.done && !['tracked', 'active', 'quests'].includes(it.cat) && !want.has(it.cat) && ovCatOn(it.cat) && CATBY[it.cat].group !== 'places' && inAbyss(it.pos) === ab)
+      .map(it => [it, distTo(it.pos)]).filter(x => x[1] != null && x[1] < (S.status?.settings?.nearbyRadius || 1500) * 2).sort((a, b) => a[1] - b[1]).slice(0, 5);
+    body = `${tq ? `<div class="ov-track"><div class="eyebrow gold">${IC.target}${t('tracking')}</div><b>${esc(tq.title)}</b><div>${esc(missionTitle(m))}</div>${step?.title ? `<div class="tc-sub">${IC.chev}${esc(step.title)}</div>` : ''}${tr.pos ? `<small class="dist">${arrowHTML(tr.pos)}${distLabel(distTo(tr.pos))}</small>` : ''}</div>` : ''}
+      ${cn.length ? `<div class="ov-ctx"><div class="eyebrow gold">${t('for_mission')} · ${esc(ctx.cats.map(c => catLabel(c)).join(', '))}</div><div class="list">${cn.map(row).join('')}</div></div>` : ''}
+      ${near.length ? `<div class="eyebrow ov-near">${t('nearby')}</div><div class="list">${near.map(row).join('')}</div>` : ''}
+      ${!tq && !cn.length && !near.length ? `<p class="faint small">${S.view?.player ? t('none_near') : t('no_save')}</p>` : ''}`;
+  }
+  el.innerHTML = `<div class="ov-head">${logoSVG('logo sm')}<b>${esc(whereText())}</b>${S.map?._style === 'abyss' ? `<span class="badge abyss">${t('style_abyss')}</span>` : ''}<span class="spacer"></span><span class="badge">${Math.floor(overallPercent())}%</span></div>${body}`;
+  $$('[data-ovc]', el).forEach(b => b.onclick = () => { const cats = { ...ovPrefs().cats, [b.dataset.ovc]: !ovCatOn(b.dataset.ovc) }; ovSave({ cats }); b.classList.toggle('on'); S.mapLayer?.setItems(ovItems(ovCtx())); });
+  const sm = $('#ovSmart'); if (sm) sm.onchange = e => { ovSave({ smart: e.target.checked }); S.mapLayer?.setItems(ovItems(e.target.checked ? questContext() : null)); };
+  const li = $('#ovList'); if (li) li.onchange = e => ovSave({ list: e.target.checked });
+  const dn = $('#ovSetDone'); if (dn) dn.onclick = () => { S.ui.ovSet = false; $('#ovSetBtn')?.classList.remove('on'); renderOvInfo(); };
+  $$('[data-goto]', el).forEach(r => r.onclick = () => { const pos = r.dataset.goto.split(',').map(Number); S.ovPause = Date.now(); $('#ovPaused')?.classList.remove('hidden'); S.map.setView([pos[2], pos[0]], Math.max(S.map.getZoom(), 5)); });
 }
 
 /* ================= phone (QR) ================= */

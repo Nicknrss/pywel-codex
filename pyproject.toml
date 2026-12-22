@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pywel-codex"
-version = "0.2.0"
+version = "0.3.0"
 description = "Companion 100% para Crimson Desert: lê o seu save, mapa ao vivo, guia de missões, coletáveis e conquistas."
 readme = "README.md"
 license = { text = "MIT" }

@@ -122,7 +122,7 @@ STEAM_LANG = {
 }
 
 
-ICON_CDN = "https://cdn.akamai.steamstatic.com/steamcommunity/public/images/apps/{app}/{name}"
+ICON_CDN = "https://shared.fastly.steamstatic.com/community_assets/images/apps/{app}/{name}"
 
 
 def _icon_url(app, name: str) -> str:

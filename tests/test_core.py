@@ -122,3 +122,27 @@ def test_frontend_parses():
     web = Path(__file__).resolve().parent.parent / "pywel_codex" / "web"
     for f in ("core.js", "mapview.js", "pages.js", "app.js", "i18n.js"):
         subprocess.run([node, "--check", str(web / f)], check=True)
+
+
+def test_region_bitmap_resample_and_label():
+    import numpy as np
+    bmp = np.zeros((mapgen.BMP_W, mapgen.BMP_W), np.uint16)
+    bmp[1000:2000, 1000:2000] = 7
+    ids, inside = mapgen._resample_bitmap(bmp, 800)
+    assert inside.any() and not inside.all()  # the bitmap covers part of the 51,200-unit grid
+    assert (ids == 7).sum() > 0
+    # world position of the block centre lands inside it
+    ys, xs = np.nonzero(ids == 7)
+    step = mapgen.GRID_UNITS / 800
+    wx = mapgen.ORIGIN_X + (xs.mean() + 0.5) * step
+    wz = mapgen.ORIGIN_Z - (ys.mean() + 0.5) * step
+    assert abs(wx - (mapgen.BMP_X0 + 1500 * mapgen.BMP_UPP)) < 2 * step
+    assert abs(wz - (mapgen.BMP_Z0 - 1500 * mapgen.BMP_UPP)) < 2 * step
+    m = np.zeros((60, 60), bool)
+    m[10:50, 5:25] = True
+    x, y, n = mapgen._label_point(m)
+    assert m[y, x] and n == 800 and 10 <= x <= 20
+
+
+def test_projection_has_abyss_height():
+    assert mapgen.projection()["abyssY"] > 1000

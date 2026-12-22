@@ -295,3 +295,11 @@ function gotoMap(pos, label, cat) { S.pendingGoto = { pos, label, cat }; closeMo
 function mapBtn(pos, label = '', small = true) {
   return pos ? `<button class="btn ${small ? 'small' : ''} ghost" data-goto="${pos.join(',')}" data-label="${esc(label)}" title="${t('show_on_map')}">${IC.pin}<span>${t('show_on_map')}</span></button>` : '';
 }
+
+/* Achievement icons: Steam's fastly CDN has every icon (the expansion's too); fall back to the
+   older akamai mirror once, then hide the image. */
+function achImgErr(img) {
+  const m = img.src.match(/\/images\/apps\/(\d+)\/([^/?#]+)$/);
+  if (m && !img.dataset.alt) { img.dataset.alt = 1; img.src = `https://cdn.akamai.steamstatic.com/steamcommunity/public/images/apps/${m[1]}/${m[2]}`; return; }
+  img.style.visibility = 'hidden';
+}
