@@ -69,7 +69,7 @@ def _name_kind(name: str) -> str:
             return kind
     return "place"
 
-CATALOG_VERSION = 22
+CATALOG_VERSION = 23
 # the story DLC: one chapter for each of the three heroes
 ENDLESS_MISSIONS = {"Mission_GreymaneCamp_Contents_RescueRefugees"}
 DLC_STORY = ("Quest_MapmakerStory_Kliff", "Quest_PoliticianStory_Damian", "Quest_EngineerStory_Oongka")
@@ -508,6 +508,10 @@ class Extractor:
             q["pos"] = pos
             # state holders the game keeps per place/shop/system: no objectives, never "done"
             q["meta"] = not q["missions"] and q["name"].startswith(META_PREFIXES)
+            # the game's own bookkeeping quests (Func_GameplayVariable: "test" flags for the ship chests)
+            # and placeholders titled "???": not quests a player does
+            if q["name"].startswith(("Func_", "Quest_Epilogue_Abyss")) or (q.get("title") or "").strip() in ("???", ".", "?"):
+                q["meta"] = True
             if q["name"] in DLC_STORY:
                 q["dlc"] = True
             elif q["key"] in T.dlc_new.get("questinfo", ()):

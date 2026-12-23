@@ -173,7 +173,8 @@ function missionTitle(m) {
   const s = (m.steps || []).map(mission).find(x => x?.title);
   return s?.title || '';
 }
-const questMissions = q => (q.missions || []).map(mission).filter(m => m && !m.spare && (m.title || m.steps?.some(s => mission(s)?.title)));
+const placeholder = s => /^[.?…\s]+$/.test(s || '') && !!s;  // steps the game titles "." or "???": placeholders, not steps
+const questMissions = q => (q.missions || []).map(mission).filter(m => m && !m.spare && !placeholder(m.title) && (m.title || m.steps?.some(s => mission(s)?.title)));
 function questProgress(q) {
   const ms = questMissions(q).filter(m => !m.endless);
   if (!ms.length) return [qDone(q.key) ? 1 : 0, 1];
@@ -290,7 +291,7 @@ function openExternal(url) {
 /* ---------------- routing ---------------- */
 /* where you have been in the app: going back returns to the same scroll position */
 /* the guide scrolls inside its own panel, every other page in #main */
-function scroller() { return $('#main .guide-body') || $('#main'); }
+function scroller() { return $('#main .guide-body:not(.qbody)') || $('#main'); }
 function trackHistory() {
   const h = location.hash || '#/overview', main = scroller();
   S.hist = S.hist || [];

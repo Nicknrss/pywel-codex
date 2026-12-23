@@ -36,7 +36,7 @@ function gradeDot(g) { return `<span class="gdot" style="--g:${GRADE_C[g] || GRA
 const HEROES = ['kliff', 'damian', 'oongka'];
 function whoOf(it) { return it?.who?.length ? it.who : it?.char ? [it.char] : null; }  // null: anyone
 function charOk(it, ch) { const w = whoOf(it); return !ch || ch === 'all' || !w || w.includes(ch); }
-function heroChips(it) { const w = whoOf(it); return w ? `<span class="hero-chips" title="${esc(t('it_only', { c: w.map(c => t('char_' + c)).join(', ') }))}">${w.map(c => `<span class="hero-chip h-${c}">${esc(t('char_' + c))}</span>`).join('')}</span>` : ''; }
+function heroChips(it) { const w = whoOf(it); return w ? `<span class="hero-chips" title="${esc(t('it_only', { c: w.map(c => t('char_' + c)).join(', ') }))}">${w.map(c => `<span class="hero-chip h-${c}">${esc(t('char_' + c))}</span>`).join('')}</span>` : `<span class="hero-chips"><span class="hero-chip any">${esc(t('it_any_hero'))}</span></span>`; }
 
 /* Where an item comes from: its blueprint (and who gives it), its journal entry's places, quest rewards. */
 function itemWhere(it) {
@@ -74,7 +74,7 @@ function itemDetail(it) {
 }
 function itemRow(it, lv) {
   const pn = primaryName(it), pv = primary(it, lv);
-  const head = `${itemIcon(it)}<div class="grow"><b>${esc(it.title)}</b><div class="fsub"><span>${esc(typeT(it))}</span><span>${esc(gradeT(it.grade))}</span>${it.sockets ? `<span>${t('it_sockets', { n: it.sockets })}</span>` : ''}${it.recipe ? `<span>${t('it_craftable')}</span>` : ''}${oneShot(it) ? `<span class="it-once">${t('it_one_shot')}</span>` : ''}</div>${heroChips(it)}</div>
+  const head = `${itemIcon(it)}<div class="grow it-lines"><b class="it-name" title="${esc(it.title)}">${esc(it.title)}</b><div class="fsub it-sub"><span>${esc(typeT(it))}</span><span>${esc(gradeT(it.grade))}</span>${it.sockets ? `<span>${t('it_sockets', { n: it.sockets })}</span>` : ''}${it.recipe ? `<span>${t('it_craftable')}</span>` : ''}${oneShot(it) ? `<span class="it-once">${t('it_one_shot')}</span>` : ''}</div>${heroChips(it)}</div>
     ${it.lv?.length ? `<span class="it-main">${pn ? esc(statT(itIdx().statKey[pn])) + ' ' : ''}<b>${fmtNum(oneShot(it) ? statOf(it, 'DDD', 0) : pv)}</b><small>+${Math.min(lv, maxLv(it))}</small></span>` : ''}`;
   return `<details class="fold it" data-id="it${it.key}" ${S.ui.itOpen === it.key ? 'open' : ''}><summary>${IC.chev}${head}</summary><div class="body">${itemDetail(it)}</div></details>`;
 }

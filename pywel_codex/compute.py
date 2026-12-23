@@ -58,6 +58,9 @@ ACHIEVEMENT_RULES: dict[str, dict] = {
     "35": {"quests": ["Quest_PoliticianStory_Damian"]},
     "36": {"quests": ["Quest_MapmakerStory_Kliff"]},
     "37": {"quests": ["Quest_EngineerStory_Oongka"]},
+    "38": {"quests": ["Challenge_Beyond_The_Horizon"]},
+    "39": {"quests": ["Challenge_Underwater_Voyager"]},
+    "40": {"quests": ["Challenge_Management"]},
     "41": {"quests": ["Contents_BossRush"]},
 }
 
@@ -114,7 +117,7 @@ class Model:
         if not q:
             return 0, 0
         live = [m for m in q["missions"] if not self.missions[m].get("endless") and not self.missions[m].get("spare")]
-        ms = [m for m in live if self.missions[m]["title"]] or live
+        ms = [m for m in live if self.missions[m]["title"] and self.missions[m]["title"].strip(" .?…")] or live
         if not ms:
             return (1, 1) if self.quest_done(prog, qk) else (0, 1)
         if self.quest_done(prog, qk):

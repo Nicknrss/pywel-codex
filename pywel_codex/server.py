@@ -495,8 +495,8 @@ def make_handler(state: State):
                 if p == "/api/guides":
                     loc = parse_qs(url.query).get("locale", [state.s.get("locale")])[0]
                     f = GUIDES / f"{loc}.json"
-                    if not f.is_file():
-                        f = GUIDES / "pt-BR.json"
+                    if not f.is_file():  # other languages read the English text
+                        f = GUIDES / ("pt-BR.json" if str(loc).startswith("pt") else "en.json")
                     return self._file(f)
                 if p == "/api/events":
                     return self._events()

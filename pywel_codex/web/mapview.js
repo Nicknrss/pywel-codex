@@ -503,7 +503,25 @@ function labelAt(s) {
   if (REG.img && S.cat) { s._anchor = at; s._anchorFor = S.cat; }
   return at;
 }
-function regionAt(x, z) { const i = regionIndex(x, z); return i ? REG.subs[i] : null; }
+const regTitle = b => S.cat?.regions?.[b.key]?.title || b.title;
+/* the map's regions are drawn once; their names follow the catalog's language */
+let REG_LOC = { cat: null, m: {} };
+function regionAt(x, z) {
+  return regionSub(regionIndex(x, z));
+}
+function regionSub(i) {
+  const s = i ? REG.subs[i] : null;
+  if (!s) return null;
+  const R = S.cat?.regions;
+  if (!R || !R[s.key]?.title) return s;
+  if (REG_LOC.cat !== S.cat) REG_LOC = { cat: S.cat, m: {} };
+  if (!REG_LOC.m[i]) {
+    const chain = [];
+    for (let k = s.key, n = 0; R[k] && R[k].level >= 4 && n < 6; k = R[k].parent, n++) if (R[k].title && chain[chain.length - 1] !== R[k].title) chain.push(R[k].title);
+    REG_LOC.m[i] = { ...s, title: R[s.key].title, chain: chain.length ? chain : s.chain };
+  }
+  return REG_LOC.m[i];
+}
 function regionMask(i, color) {
   const key = i + color;
   if (REG.masks[key]) return REG.masks[key];
@@ -746,8 +764,8 @@ const MarkerCanvas = L.Layer.extend({
     };
     const serif = '"Cinzel","Trajan Pro","Palatino Linotype","Book Antiqua",Georgia,serif';
     const ink = game ? ['#6f6e67', '#6f6e67', '#5d5c56'] : ['#f4dc9c', '#efe3c6', '#f2ead6'];
-    if (z < 3.2) for (const b of R.big.filter(b => b.level === 4)) put(b.title.toUpperCase(), b.at, `${game ? 500 : 700} ${z < 2 ? 15 : 18}px ${serif}`, ink[0], game ? 7 : 3, game ? .9 : 1);
-    if (z >= 2.4 && z < 4) for (const b of R.big.filter(b => b.level === 5)) put(game ? b.title.toUpperCase() : b.title, b.at, `600 ${game ? 12 : 14}px ${serif}`, ink[1], game ? 3 : 1, z < 2.8 ? .75 : 1);
+    if (z < 3.2) for (const b of R.big.filter(b => b.level === 4)) put(regTitle(b).toUpperCase(), b.at, `${game ? 500 : 700} ${z < 2 ? 15 : 18}px ${serif}`, ink[0], game ? 7 : 3, game ? .9 : 1);
+    if (z >= 2.4 && z < 4) for (const b of R.big.filter(b => b.level === 5)) put(game ? regTitle(b).toUpperCase() : regTitle(b), b.at, `600 ${game ? 12 : 14}px ${serif}`, ink[1], game ? 3 : 1, z < 2.8 ? .75 : 1);
     if (z >= 3.4 && z < 5.3) for (const s of R.subs) put(s.title, labelAt(s), `600 ${z < 4.2 ? 12 : 13.5}px ${serif}`, ink[2], .6, .95);
     this._regionBoxes = boxes;
   },
@@ -783,7 +801,7 @@ const MarkerCanvas = L.Layer.extend({
     const h = this._pick(e.containerPoint);
     if ((h?.it) !== (this.hover?.it)) { this.hover = h; this._map.getContainer().style.cursor = h ? 'pointer' : ''; this.schedule(); }
     const ri = regionIndex(e.latlng.lng, e.latlng.lat);
-    if (ri !== this.hoverReg) { this.hoverReg = ri; this.o.onHoverRegion?.(ri ? REG.subs[ri] : null); this.schedule(); }
+    if (ri !== this.hoverReg) { this.hoverReg = ri; this.o.onHoverRegion?.(ri ? regionSub(ri) : null); this.schedule(); }
     this.o.onMove?.(e.latlng, h?.it);
   },
   _click(e) { const h = this._pick(e.containerPoint); this.o.onPick?.(h ? h.it : null, e); },
@@ -1007,7 +1025,7 @@ function renderCard() {
     <div class="mc-meta">${it.temp ? '' : it.done ? `<span class="badge ok">${IC.check}${t(c.group === 'places' ? 'known' : 'st_done')}</span>` : c.group === 'places' ? `<span class="badge">${t('unknown')}</span>` : it.trackable === false ? '' : `<span class="badge warn">${t('remaining_one')}</span>`}
       ${d != null ? `<span class="badge">${IC.compass}${distLabel(d)}</span>` : ''}${reg?.chain?.length > 1 ? `<span class="faint">${esc(reg.chain.slice(1).join(' · '))}</span>` : ''}</div>
     <div class="mc-actions">${it.mission ? manualQuestBtn(q) : manualPointBtn(it)}${!it.mission && it.cat === 'quests' ? manualQuestBtn(q) : ''}${q ? `<button class="btn small primary" data-quest="${q.key}">${IC.quests}${t('open_guide')}</button>` : ''}
-      ${pinBtn(it.pos, it.title)}<button class="btn small" id="cardCenter">${IC.target}${t('center')}</button></div>`;
+      ${pinBtn(it.pos, it.title, it.temp && it.cat === 'pin')}<button class="btn small" id="cardCenter">${IC.target}${t('center')}</button></div>`;
   $('#cardClose').onclick = () => { S.mapSel = null; renderCard(); S.mapLayer?.schedule(); };
   const pl = $('#pinLabel'); if (pl) { pl.oninput = () => { const b = el.querySelector('[data-pin]'); if (b) b.dataset.label = pl.value.trim() || t('cat_map_pin'); }; setTimeout(() => pl.focus(), 30); }
   $('#cardCenter').onclick = () => S.map.setView([it.pos[2], it.pos[0]], Math.max(S.map.getZoom(), 5));

@@ -186,6 +186,8 @@ def build(out: Path, game: Path | None = None, locales: list[str] | None = None,
         shutil.copyfile(cats[loc], data / f"catalog_{loc}.json")
         (data / f"achievements_{loc}.json").write_text(json.dumps(_achievements(loc), ensure_ascii=False), "utf-8")
         g = GUIDES / f"{loc}.json"
+        if not g.is_file():  # other languages read the English text
+            g = GUIDES / ("pt-BR.json" if loc.startswith("pt") else "en.json")
         if g.is_file():
             shutil.copyfile(g, data / f"guides_{loc}.json")
     try:  # every language's names, for search
