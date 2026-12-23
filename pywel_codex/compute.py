@@ -131,10 +131,16 @@ class Model:
             out.append({"key": c["key"], "name": c["name"], "title": c["title"], "quests": qs, "done": d, "total": len(qs)})
         return out
 
+    def dlc_story(self, prog: dict | None) -> dict:
+        """The story DLC: one chapter quest per hero, outside the base game's 100%."""
+        qs = [q["key"] for q in self.quests.values() if q.get("dlc") and q["title"]]
+        d = sum(1 for q in qs if prog and self.quest_done(prog, q))
+        return {"key": "dlc", "name": "DLC", "title": "", "dlc": True, "quests": qs, "done": d, "total": len(qs)}
+
     def challenges(self, prog: dict | None) -> list[dict]:
         out = []
         for q in self.quests.values():
-            if not q["name"].startswith("Challenge_") or not q["title"]:
+            if not (q["name"].startswith("Challenge_") or q["name"].startswith("Contents_MiniGame_")) or not q["title"]:
                 continue
             d, t = self.quest_progress(prog, q["key"]) if prog else (0, len(q["missions"]))
             out.append({"key": q["key"], "name": q["name"], "title": q["title"], "subtitle": q["subtitle"],
@@ -149,7 +155,9 @@ class Model:
             if not qs or not f["title"]:
                 continue
             d = sum(1 for q in qs if prog and self.quest_done(prog, q))
-            out.append({"key": f["key"], "title": f["title"], "desc": f["desc"], "quests": qs, "done": d, "total": len(qs)})
+            out.append({"key": f["key"], "title": f["title"], "desc": f["desc"], "quests": qs, "done": d, "total": len(qs),
+                        "kingdom": f.get("kingdom", "other"), "kind": f.get("kind", "house"), "order": f.get("order", 999)})
+        out.sort(key=lambda x: x["order"])
         return out
 
     def knowledge_summary(self, prog: dict | None) -> list[dict]:
@@ -271,6 +279,7 @@ class Model:
         main_t = sum(c["total"] for c in chs)
         chal = self.challenges(prog)
         know = self.knowledge_summary(prog)
+        dlc = self.dlc_story(prog)
         ach_d = sum(1 for a in ach if a["unlocked"])
         parts = [
             (ach_d, len(ach) or 1),
@@ -283,6 +292,8 @@ class Model:
             "percent": round(pct, 1),
             "achievements": [ach_d, len(ach)],
             "main": [main_d, main_t],
+            "dlc": [dlc["done"], dlc["total"]],
+            "dlcStory": dlc,
             "challenges": [sum(c["done"] for c in chal), sum(c["total"] for c in chal)],
             "knowledge": [sum(k["done"] for k in know), sum(k["total"] for k in know)],
             "chapters": chs,

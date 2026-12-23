@@ -92,10 +92,14 @@ class SiteModel {
       return { key: c.key, name: c.name, title: c.title, quests: qs, done: qs.filter(q => this.questDone(p, q)).length, total: qs.length };
     });
   }
+  dlcStory(p) {
+    const qs = Object.values(this.quests).filter(q => q.dlc && q.title).map(q => q.key);
+    return { key: 'dlc', name: 'DLC', title: '', dlc: true, quests: qs, done: qs.filter(q => this.questDone(p, q)).length, total: qs.length };
+  }
   challenges(p) {
     const out = [];
     for (const q of Object.values(this.quests)) {
-      if (!q.name.startsWith('Challenge_') || !q.title) continue;
+      if (!(q.name.startsWith('Challenge_') || q.name.startsWith('Contents_MiniGame_')) || !q.title) continue;
       const [d, t] = this.questProgress(p, q.key);
       out.push({ key: q.key, name: q.name, title: q.title, subtitle: q.subtitle, group: q.group, done: d, total: t });
     }
@@ -106,9 +110,10 @@ class SiteModel {
     for (const f of this.cat.factions || []) {
       const qs = f.quests.filter(q => this.quests[q]?.title && !this.quests[q].meta);
       if (!qs.length || !f.title) continue;
-      out.push({ key: f.key, title: f.title, desc: f.desc, quests: qs, done: qs.filter(q => this.questDone(p, q)).length, total: qs.length });
+      out.push({ key: f.key, title: f.title, desc: f.desc, quests: qs, done: qs.filter(q => this.questDone(p, q)).length, total: qs.length,
+        kingdom: f.kingdom || 'other', kind: f.kind || 'house', order: f.order ?? 999 });
     }
-    return out;
+    return out.sort((a, b) => a.order - b.order);
   }
   knowledgeSummary() {
     const collect = (gk, seen) => {
@@ -126,13 +131,13 @@ class SiteModel {
     return out;
   }
   overview(p, st) {
-    const ach = this.achievements(p, st), chs = this.chapters(p), chal = this.challenges(p), know = this.knowledgeSummary();
+    const ach = this.achievements(p, st), chs = this.chapters(p), chal = this.challenges(p), know = this.knowledgeSummary(), dlc = this.dlcStory(p);
     const sum = (a, k) => a.reduce((s, x) => s + x[k], 0);
     const achD = ach.filter(a => a.unlocked).length, mainD = sum(chs, 'done'), mainT = sum(chs, 'total');
     const parts = [[achD, ach.length || 1], [mainD, mainT || 1], [sum(chal, 'done'), sum(chal, 'total') || 1], [sum(know, 'done'), sum(know, 'total') || 1]];
     const pct = parts.reduce((s, [d, t]) => s + d / t, 0) / parts.length * 100;
     return {
-      percent: Math.round(pct * 10) / 10, achievements: [achD, ach.length], main: [mainD, mainT],
+      percent: Math.round(pct * 10) / 10, achievements: [achD, ach.length], main: [mainD, mainT], dlc: [dlc.done, dlc.total], dlcStory: dlc,
       challenges: [sum(chal, 'done'), sum(chal, 'total')], knowledge: [sum(know, 'done'), sum(know, 'total')],
       chapters: chs, currentChapter: chs.find(c => c.done < c.total) || chs[chs.length - 1] || null,
     };

@@ -96,7 +96,7 @@ const IC = {
   eye: '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
   linkOut: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
 };
-const PAGES = ['overview', 'map', 'guide', 'quests', 'achievements', 'collection', 'settings'];
+const PAGES = ['overview', 'map', 'guide', 'search', 'quests', 'achievements', 'collection', 'settings'];
 
 /* The emblem: a compass seal (gold ring, crimson rose). Colours follow the theme. */
 function logoSVG(cls = 'logo') {
@@ -156,7 +156,8 @@ function chapterLabel(c) {
 const chapterName = g => chapterLabel(S.cat?.chapters?.find(c => c.key === g));
 const faction = k => S.cat?.factions?.find(f => f.key === k);
 function questCategory(q) {
-  if (q.name.startsWith('Challenge_')) return 'challenge';
+  if (q.name.startsWith('Challenge_') || q.name.startsWith('Contents_MiniGame_')) return 'challenge';
+  if (q.dlc) return 'dlc';
   if (q.group >= 1000 && q.group <= 1013) return 'main';
   if (q.faction) return 'faction';
   return 'other';
@@ -299,7 +300,7 @@ function render() {
   const loading = (S.status?.catalog && !S.cat) || (S.cat && !S.view && S.page !== 'settings');
   if (loading) { main.innerHTML = `<div class="loading">${logoSVG('logo xl spin')}<p>${t(SITE_MODE ? 'loading_site' : 'loading')}</p><p class="sig">made by <b>Nicknrss</b></p></div>`; return; }
   if (!S.cat) { main.innerHTML = firstRun(); if (S.page === 'settings' && S.status) pageSettings(main); return; }
-  const fn = { overview: pageOverview, map: pageMap, guide: pageGuide, quests: pageQuests, achievements: pageAchievements, collection: pageCollection, settings: pageSettings, overlay: pageOverlay }[S.page];
+  const fn = { overview: pageOverview, map: pageMap, guide: pageGuide, quests: pageQuests, achievements: pageAchievements, collection: pageCollection, search: pageSearch, settings: pageSettings, overlay: pageOverlay }[S.page];
   const keep = S.keepScroll ? main.scrollTop : null;
   try { fn(main); } catch (e) { console.error(e); main.innerHTML = `<div class="page"><div class="empty"><h2>⚠</h2><p>${esc(e.message)}</p></div></div>`; }
   if (['overview', 'settings', 'achievements', 'collection'].includes(S.page)) {

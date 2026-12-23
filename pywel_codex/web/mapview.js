@@ -3,6 +3,7 @@
 
 /* Glyphs on a 24×24 grid, drawn as white strokes on a coloured badge. */
 const GLYPH = {
+  pin: 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 10h.01',
   tracked: 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z',
   active: 'M12 4a8 8 0 1 0 .01 0M12 9a3 3 0 1 0 .01 0M12 2v3M12 19v3M2 12h3M19 12h3',
   quests: 'M12 5v9M12 18.2v.3',
@@ -41,6 +42,7 @@ const GLYPH = {
 /* Categories: group, colour, glyph and where the items come from. style 'pin' = coloured badge, 'place' = dark badge. */
 const MAPCATS = [
   { id: 'tracked', group: 'progress', color: '#f2c14e', on: true },
+  { id: 'pin', group: 'progress', color: '#ff5fa2', on: true },
   { id: 'active', group: 'progress', color: '#e5484d', on: true },
   { id: 'quests', group: 'progress', color: '#f0a04b', on: true },
   { id: 'hidden_place', group: 'explore', color: '#43b892', quest: 'Challenge_Standstone_Adventure', on: true },
@@ -146,6 +148,7 @@ function mapItems() {
     const q = quest(tr.quest), m = mission(tr.step || tr.mission);
     out.push({ cat: 'tracked', pos: tr.pos, title: q?.title || '', sub: missionTitle(m) || missionTitle(mission(tr.mission)), quest: tr.quest, done: false });
   }
+  for (const p of (S.status?.settings?.pins || [])) out.push({ cat: 'pin', pos: p.pos, title: p.label || t('cat_map_pin'), sub: t('cat_map_pin'), done: false, pin: true });
   for (const [mk, pos] of Object.entries(v.missionPos || {})) {
     if (tr && (+mk === tr.mission || +mk === tr.step)) continue;
     const m = mission(mk); if (!m) continue;
@@ -592,7 +595,7 @@ const MarkerCanvas = L.Layer.extend({
     // cities and castles are landmarks: they keep their icon (never a dot); villages and ports
     // come right after the collectibles, other places last
     const LAND = { city: -0.6, castle: -0.5, village: 1.5, port: 1.6 };
-    const pri = it => it.cat === 'tracked' ? -1 : it.cat === 'active' ? 1 : LAND[it.cat] ?? PRI[CATBY[it.cat].group];
+    const pri = it => it.cat === 'tracked' || it.cat === 'pin' ? -1 : it.cat === 'active' ? 1 : LAND[it.cat] ?? PRI[CATBY[it.cat].group];
     // Which markers get an icon and which become a dot is decided once per zoom level, in world
     // pixels, over every marker: panning never changes it, so icons do not flicker while dragging
     // and each frame only draws what is on screen.
@@ -930,7 +933,7 @@ function renderCard() {
     <div class="mc-meta">${it.done ? `<span class="badge ok">${IC.check}${t(c.group === 'places' ? 'known' : 'st_done')}</span>` : c.group === 'places' ? `<span class="badge">${t('unknown')}</span>` : it.trackable === false ? '' : `<span class="badge warn">${t('remaining_one')}</span>`}
       ${d != null ? `<span class="badge">${IC.compass}${distLabel(d)}</span>` : ''}${reg?.chain?.length > 1 ? `<span class="faint">${esc(reg.chain.slice(1).join(' · '))}</span>` : ''}</div>
     <div class="mc-actions">${it.mission ? manualQuestBtn(q) : manualPointBtn(it)}${!it.mission && it.cat === 'quests' ? manualQuestBtn(q) : ''}${q ? `<button class="btn small primary" data-quest="${q.key}">${IC.quests}${t('open_guide')}</button>` : ''}
-      <button class="btn small" id="cardCenter">${IC.target}${t('center')}</button></div>`;
+      ${pinBtn(it.pos, it.title)}<button class="btn small" id="cardCenter">${IC.target}${t('center')}</button></div>`;
   $('#cardClose').onclick = () => { S.mapSel = null; renderCard(); S.mapLayer?.schedule(); };
   $('#cardCenter').onclick = () => S.map.setView([it.pos[2], it.pos[0]], Math.max(S.map.getZoom(), 5));
   bindRows(el);
@@ -953,7 +956,9 @@ function renderMapSide() {
   } else if (tab === 'near') {
     const p = S.view?.player;
     const ab = p && inAbyss([p.x, p.y, p.z]);
-    const ctx = questContext(), cn = ctx ? nearestOf(ctx.cats, 5) : [];
+    const ctx = questContext(), cn = (ctx ? nearestOf(ctx.cats, 5) : []);
+    const pn = (S.mapAll || []).filter(it => it.cat === 'pin').map(it => [it, distTo(it.pos)]).sort((a, b) => (a[1] ?? 1e9) - (b[1] ?? 1e9));
+    cn.unshift(...pn);
     const near = p ? all.filter(it => catOn(it.cat) && !it.done && inAbyss(it.pos) === ab).map(it => [it, distTo(it.pos)]).filter(x => x[1] != null && x[1] < 4000).sort((a, b) => a[1] - b[1]).slice(0, 60) : [];
     S.ui.mapRes = cn.map(x => x[0]).concat(near.map(x => x[0]));
     const row = ([it, d], i) => `<button class="side-row" data-res="${i}">${badgeHTML(it.cat, 22)}<span class="grow"><b>${esc(it.title)}</b><small>${esc(it.sub || catLabel(it.cat))}</small></span>${arrowHTML(it.pos)}<span class="dist">${distLabel(d)}</span></button>`;

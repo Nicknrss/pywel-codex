@@ -32,7 +32,11 @@ A live map that follows your character, the quest you are tracking with a full w
 | **Chests** | Every chest the game places in the world, read from each area's level files: world and cave chests, Abyss chests and camp reward chests. |
 | **Full map or by progress** | Your choice: the whole map, or only what you have visited, with the rest greyed out as in the game (read from the map fog in your save). |
 | **Suggestions from the quest** | If the tracked quest is about wanted criminals, treasure, ruins, labyrinths…, the map and the overlay list the nearest ones of that category first, with a direction arrow and distance. |
-| **100% guide** | Route, story, factions (e.g. *Greymanes → Gathering companions 7/8*), challenges, exploration and the journal. For each one, what is left and where it is. |
+| **100% guide** | Route, story, factions, challenges, exploration and the journal. For each one, what is left and where it is. The base game's 100% and the overall 100% (with the story DLC) are shown apart. |
+| **Like the game's screens** | Factions grouped by kingdom as in the game (Greymanes, Hernand, Demeniss, Delesyia, Pailune, Crimson Desert), each house with its count. Challenges split into Exploration, Proficiency, Combat, Activities, Minigames and Ongoing. |
+| **Where to get it** | Each journal entry says where it is (the places its character or creature spawns, read from the game's spawn tables) and which quest rewards it, with a link to that quest's guide. |
+| **Search** | Look up anything: an item, blueprint, mount, character, place, quest or shop, with where it is and how to get it. Every kind of shop (taverns, stables, saddleries, blacksmiths…) is listed with the towns that have one, nearest first. |
+| **My destinations** | Mark any point as a destination: it shows on the map and the overlay, with distance and direction. The game itself is never touched. |
 | **Achievements** | All 41 Steam achievements, split into *In progress*, *To do* and *Unlocked*, with the icon, what to do, progress measured from the save and missable warnings. |
 | **Home** | 100% progress, recent achievements with date and time, total play time and last session, plus the last save. |
 | **20 themes** | Graphite, Pywel Gold, Hernand Forest, Scarlet Desert, Great Ocean, The Abyss, Pailune Snows, Delesyia Sunset, Calphade Rose and Parchment, each in dark and light (or following the system). |

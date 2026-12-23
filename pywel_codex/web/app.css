@@ -719,3 +719,19 @@ body.static *, body.static *::before, body.static *::after { animation: none !im
 .app-sign a .gh, .gh-top .gh { width: 16px; height: 16px; }
 .gh-top { color: var(--text-2); }
 .gh-top:hover { color: var(--text); }
+
+/* base game vs DLC, where-to-find lines, destinations, search */
+.pct-split { display: block; margin-top: 4px; color: var(--text-2); }
+.pct-split b { color: inherit; font-weight: 600; }
+.row .d.where { display: flex; gap: 6px; align-items: flex-start; margin-top: 3px; }
+.row .d.where svg { width: 14px; height: 14px; flex: none; margin-top: 2px; opacity: .8; }
+.row .d.where a { color: var(--accent, #e0b25b); text-decoration: none; }
+.row .d.where a:hover { text-decoration: underline; }
+.pin-btn.on { color: #ff5fa2; border-color: rgba(255, 95, 162, .5); }
+.searchbox.big { max-width: 720px; height: 46px; margin: 6px 0 18px; }
+.searchbox.big input { font-size: 1.05rem; }
+.section-title.kd { align-items: center; }
+.section-title.kd .cnt { font-weight: 700; }
+.badge.sm { font-size: .7rem; padding: 1px 6px; }
+.qg-sec .cnt { float: right; opacity: .8; }
+.row .d.full { white-space: normal; overflow: visible; line-height: 1.45; }

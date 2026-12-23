@@ -258,3 +258,27 @@ def test_updater_falls_back_to_release_page(monkeypatch):
     monkeypatch.setattr(U, "latest_from_page", lambda: ("v99.0.0", U.PAGE))
     st = U.Updater().check()
     assert st["available"] and st["latest"] == "99.0.0" and st["hasAsset"] and not st["error"]
+
+
+def test_faction_kingdoms_and_shops():
+    from types import SimpleNamespace as R
+    from pywel_codex.data import sources
+
+    def row(key, name, order):
+        return R(key=key, name=name, data=bytes(4) + bytes([order]) + bytes(40))
+    rows = [row(1, "Faction_Graymane", 1), row(2, "Faction_Celeste_Hernand", 2), row(3, "Faction_Serkis", 3),
+            row(4, "Faction_Hernand_Daily", 31), row(5, "Faction_Thorel_Demeniss", 35), row(6, "Faction_Wells", 42),
+            row(7, "Faction_Empty_Misc", 129)]
+    fac = {r.key: {"key": r.key, "name": r.name} for r in rows}
+    sources.faction_meta(fac, rows)
+    assert [fac[k]["kingdom"] for k in range(1, 8)] == ["graymane", "hernand", "hernand", "hernand", "demeniss", "demeniss", "other"]
+    assert fac[4]["kind"] == "daily" and fac[3]["kind"] == "house"
+
+    class T:
+        def rows(self, name):
+            assert name == "storeinfo"
+            return [R(key=1, name="Store_Her_Tavern"), R(key=2, name="Store_Cal_Tavern"), R(key=3, name="Store_Her_Stable"),
+                    R(key=4, name="Store_Her_Owner_1"), R(key=5, name="Store_Nowhere_Tavern")]
+    nodes = [{"key": 10, "name": "Node_Her_HernandCastle"}, {"key": 11, "name": "Node_Cal_CalphadeCastle"}]
+    got = [(s["type"], s["node"]) for s in sources.shops(T(), nodes)]
+    assert got == [("Tavern", 10), ("Tavern", 11), ("Stable", 10)]

@@ -75,6 +75,7 @@ DEFAULTS = {
     "overlayOnTop": True,
     "mapLayers": {},
     "overlay": {},          # overlay: categories shown, mission suggestions, nearby list
+    "pins": [],             # my destinations on the Codex map: [{id, pos, label, t}]
     "firstRun": True,
 }
 

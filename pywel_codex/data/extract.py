@@ -20,6 +20,7 @@ from pathlib import Path
 from ..gamefs.archive import GameFS, checksum
 from ..gamefs.tables import GAME_LANG, Strings, Tables
 from . import points as points_mod
+from . import sources as sources_mod
 
 # place kind from the node's internal name (first match wins)
 NODE_KINDS = [
@@ -65,7 +66,9 @@ def _name_kind(name: str) -> str:
             return kind
     return "place"
 
-CATALOG_VERSION = 11
+CATALOG_VERSION = 12
+# the story DLC: one chapter for each of the three heroes
+DLC_STORY = ("Quest_MapmakerStory_Kliff", "Quest_PoliticianStory_Damian", "Quest_EngineerStory_Oongka")
 SENTINEL = 0xEAC5E173
 META_PREFIXES = ("Quest_Node_", "Shop_", "Func_", "ReBlockading_", "Contents_MiniGame_", "Contents_Bounty", "Quest_Faction_")
 
@@ -164,7 +167,8 @@ class Extractor:
             chapters.append({"key": r.key, "name": r.name, "title": txt(r.name, NS_QUEST) or txt(r.name, NS_MISSION)})
 
         fac_rows = {}
-        for r in T.rows("faction"):
+        f_rows = T.rows("faction")
+        for r in f_rows:
             ft = txt("Knowledge_" + r.name, NS_KNOW_TITLE) or txt("Knowledge_" + r.name, NS_KNOW_TITLE2)
             fac_rows[r.key] = {"key": r.key, "name": r.name, "title": ft,
                                "desc": txt("Knowledge_" + r.name, NS_KNOW_DESC) or txt("Knowledge_" + r.name, NS_KNOW_DESC2),
@@ -266,6 +270,11 @@ class Extractor:
             if p:
                 nodes.append({"key": r.key, "name": r.name, "title": title, "pos": p, "knowledge": kn, "kind": node_kind(r.name, emap.get((checksum(("Knowledge_" + r.name).encode()) << 32) | NS_KNOW_DESC, "")),
                               "area": r.name.split("_")[1] if r.name.count("_") >= 2 else ""})
+
+        self.log("Lendo origens (recompensas, personagens, lojas)…")
+        sources_mod.faction_meta(fac_rows, f_rows)
+        sources_mod.knowledge_sources(T, knowledge, missions, nodes, log=self.log)
+        shops = sources_mod.shops(T, nodes)
 
         gates = []
         for r in T.rows("gimmickgateinfo"):
@@ -391,6 +400,8 @@ class Extractor:
             q["pos"] = pos
             # state holders the game keeps per place/shop/system: no objectives, never "done"
             q["meta"] = not q["missions"] and q["name"].startswith(META_PREFIXES)
+            if q["name"] in DLC_STORY:
+                q["dlc"] = True
 
         cat = {
             "version": CATALOG_VERSION,
@@ -408,6 +419,7 @@ class Extractor:
             "regions": regions,
             "gimmickTypes": {r.key: r.name for r in T.rows("levelgimmicksceneobjectinfo")},
             "points": pts,
+            "shops": shops,
         }
         self.log(f"Catálogo pronto em {time.time() - t0:.1f}s")
         return cat
