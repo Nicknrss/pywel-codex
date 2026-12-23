@@ -21,6 +21,7 @@ from ..gamefs.archive import GameFS, checksum
 from ..gamefs.tables import GAME_LANG, Strings, Tables
 from . import points as points_mod
 from . import sources as sources_mod
+from . import items as items_mod
 
 # place kind from the node's internal name (first match wins)
 NODE_KINDS = [
@@ -66,7 +67,7 @@ def _name_kind(name: str) -> str:
             return kind
     return "place"
 
-CATALOG_VERSION = 12
+CATALOG_VERSION = 13
 # the story DLC: one chapter for each of the three heroes
 DLC_STORY = ("Quest_MapmakerStory_Kliff", "Quest_PoliticianStory_Damian", "Quest_EngineerStory_Oongka")
 SENTINEL = 0xEAC5E173
@@ -275,6 +276,12 @@ class Extractor:
         sources_mod.faction_meta(fac_rows, f_rows)
         sources_mod.knowledge_sources(T, knowledge, missions, nodes, log=self.log)
         shops = sources_mod.shops(T, nodes)
+        self.log("Lendo itens e equipamentos…")
+        try:
+            itemdb = items_mod.extract(T, smap, clean, missions, knowledge, log=self.log)
+        except Exception as e:  # never block the catalog on the item database
+            self.log(f"Itens indisponíveis: {e}")
+            itemdb = {"items": [], "itemSets": {}, "stats": {}}
 
         gates = []
         for r in T.rows("gimmickgateinfo"):
@@ -420,6 +427,7 @@ class Extractor:
             "gimmickTypes": {r.key: r.name for r in T.rows("levelgimmicksceneobjectinfo")},
             "points": pts,
             "shops": shops,
+            **itemdb,
         }
         self.log(f"Catálogo pronto em {time.time() - t0:.1f}s")
         return cat

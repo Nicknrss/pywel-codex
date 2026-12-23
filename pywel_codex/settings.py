@@ -76,6 +76,7 @@ DEFAULTS = {
     "mapLayers": {},
     "overlay": {},          # overlay: categories shown, mission suggestions, nearby list
     "pins": [],             # my destinations on the Codex map: [{id, pos, label, t}]
+    "build": {},            # set builder: {char, lv, slots: {slot: {k, runes}}}
     "firstRun": True,
 }
 

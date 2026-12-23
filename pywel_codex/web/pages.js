@@ -774,9 +774,11 @@ function pageSearch(main) {
     const qs = Object.values(S.cat.quests).filter(x => x.title && !x.meta && hit(x.title)).slice(0, 30);
     const places = (S.cat.nodes || []).filter(n => n.title && hit(n.title)).slice(0, 30);
     const facs = (S.view?.factions || []).filter(f => hit(f.title)).slice(0, 10);
+    const its = (S.cat.items || []).filter(i => hit(i.title)).sort((a, b) => b.grade - a.grade).slice(0, 40);
     const learned = new Set(S.view?.learned || []);
     const sec = (title, n, html) => n ? `<div class="section-title"><div><h3>${title}</h3><p>${t('n_results', { n })}</p></div></div>${html}` : '';
     body = sec(t('shops_title'), shopHits.length, `<div class="ex-grid">${shopHits.map(([ty, ns]) => shopBlock(ty, hit(shopLabel(ty)) || hit(ty) ? ns : ns.filter(n => hit(n.title)))).join('')}</div>`)
+      + sec(t('nav_items'), its.length, `<div class="list">${its.map(i => `<a class="row" href="#/items/${i.key}">${gradeDot(i.grade)}<div class="grow"><div class="t">${esc(i.title)}</div><div class="d">${esc(typeT(i))} · ${esc(gradeT(i.grade))}${i.recipe ? ' · ' + t('it_craftable') : ''}${i.src?.length ? ' · ' + t('it_from_quest') : ''}</div></div>${i.lv?.length ? `<span class="it-main">${fmtNum(primary(i, 10))}<small>+${maxLv(i)}</small></span>` : ''}</a>`).join('')}</div>`)
       + sec(t('knowledge'), know.length, `<div class="list">${know.map(k => knowRow(k, learned.has(k.key), true).replace('<div class="t">', `<div class="eyebrow">${esc(path(k.group))}</div><div class="t">`)).join('')}</div>`)
       + sec(t('nav_quests'), qs.length, `<div class="list">${qs.map(x => `<a class="row" href="#/quests/${x.key}"><span class="check ${qDone(x.key) ? 'on' : ''}"></span><div class="grow"><div class="t">${esc(x.title)}</div><div class="d">${t('cat_' + questCategory(x))} · ${t('st_' + qStatus(x.key))}</div></div>${x.pos ? `<span class="dist">${distLabel(distTo(x.pos))}</span>` : ''}</a>`).join('')}</div>`)
       + sec(t('places'), places.length, `<div class="list">${places.map(n => `<div class="row">${badgeHTML(CATBY[n.kind] ? n.kind : 'place', 24)}<div class="grow"><div class="t">${esc(n.title)}</div><div class="d">${esc(regionAt(n.pos[0], n.pos[2])?.title || '')}</div></div><span class="dist">${distLabel(distTo(n.pos))}</span>${mapBtn(n.pos, n.title)}${pinBtn(n.pos, n.title)}</div>`).join('')}</div>`)

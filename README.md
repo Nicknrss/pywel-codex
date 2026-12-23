@@ -36,6 +36,8 @@ A live map that follows your character, the quest you are tracking with a full w
 | **Like the game's screens** | Factions grouped by kingdom as in the game (Greymanes, Hernand, Demeniss, Delesyia, Pailune, Crimson Desert), each house with its count. Challenges split into Exploration, Proficiency, Combat, Activities, Minigames and Ongoing. |
 | **Where to get it** | Each journal entry says where it is (the places its character or creature spawns, read from the game's spawn tables) and which quest rewards it, with a link to that quest's guide. |
 | **Search** | Look up anything: an item, blueprint, mount, character, place, quest or shop, with where it is and how to get it. Every kind of shop (taverns, stables, saddleries, blacksmiths…) is listed with the towns that have one, nearest first. |
+| **Items and set builder** | Every weapon, armor, shield, accessory and rune read from the game: stats at each enhancement level, armor sets, best-in-slot sorting, where to get each piece (blueprint, quest reward, location) and a set builder with runes per socket. |
+| **Dyes** | Every dye colour and dye recipe, which dyer applies it, the dye houses on the map and what you have already discovered. |
 | **My destinations** | Mark any point as a destination: it shows on the map and the overlay, with distance and direction. The game itself is never touched. |
 | **Achievements** | All 41 Steam achievements, split into *In progress*, *To do* and *Unlocked*, with the icon, what to do, progress measured from the save and missable warnings. |
 | **Home** | 100% progress, recent achievements with date and time, total play time and last session, plus the last save. |
