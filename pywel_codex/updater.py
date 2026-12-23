@@ -17,6 +17,7 @@ import tarfile
 import tempfile
 import threading
 import time
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -49,6 +50,22 @@ def _get(url: str, accept: str = "application/vnd.github+json", timeout: float =
     return urllib.request.urlopen(req, timeout=timeout)
 
 
+# the release assets with a fixed name (published on every release), for the check without the API
+FIXED_ASSET = "PywelCodex-Setup.exe" if os.name == "nt" else "PywelCodex-linux-x86_64.tar.gz"
+
+
+def latest_from_page() -> tuple[str, str]:
+    """(tag, page url) from github.com's own /releases/latest redirect: unlike the REST API it has
+    no 60-requests-an-hour limit per address, which a shared or busy connection runs out of."""
+    req = urllib.request.Request(PAGE, method="HEAD", headers={"User-Agent": "PywelCodex-updater"})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        url = r.geturl()
+    m = re.search(r"/releases/tag/([^/?#]+)", url)
+    if not m:
+        raise ValueError(f"no release tag in {url}")
+    return urllib.parse.unquote(m.group(1)), url
+
+
 def asset_name_matches(name: str) -> bool:
     n = name.lower()
     if os.name == "nt":
@@ -69,14 +86,20 @@ class Updater:
         with self._lock:
             self.state.update(checking=True, error=None)
         try:
-            with _get(API) as r:
-                rel = json.loads(r.read())
-            tag = rel.get("tag_name") or ""
-            self._asset = next((a for a in rel.get("assets", []) if asset_name_matches(a["name"])), None)
+            try:
+                with _get(API) as r:
+                    rel = json.loads(r.read())
+                tag = rel.get("tag_name") or ""
+                self._asset = next((a for a in rel.get("assets", []) if asset_name_matches(a["name"])), None)
+                notes, url = (rel.get("body") or "")[:4000], rel.get("html_url") or PAGE
+            except Exception:  # the API's hourly limit (403), or it is down: the release page still answers
+                tag, url = latest_from_page()
+                self._asset = {"name": FIXED_ASSET, "size": 0,
+                               "browser_download_url": f"https://github.com/{REPO}/releases/download/{tag}/{FIXED_ASSET}"}
+                notes = ""
             newer = _ver(tag) > _ver(__version__)
-            self.state.update(latest=tag.lstrip("v"), available=newer, notes=(rel.get("body") or "")[:4000],
-                              url=rel.get("html_url") or PAGE, hasAsset=bool(self._asset))
-        except Exception as e:  # offline, rate limit, private repository…
+            self.state.update(latest=tag.lstrip("v"), available=newer, notes=notes, url=url, hasAsset=bool(self._asset))
+        except Exception as e:  # offline, private repository…
             code = getattr(e, "code", None)
             self.state["error"] = "not-found" if code == 404 else "offline"
         finally:

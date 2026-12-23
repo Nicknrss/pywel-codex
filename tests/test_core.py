@@ -247,3 +247,14 @@ def test_live_position_plausibility():
     assert not _plausible((0.0, 0.0, 0.0))
     assert not _plausible((float("nan"), 1.0, 1.0))
     assert not _plausible((969156.0, 0.0, 0.0))
+
+
+def test_updater_falls_back_to_release_page(monkeypatch):
+    from pywel_codex import updater as U
+
+    def boom(*a, **k):
+        raise OSError("HTTP 403 rate limit exceeded")
+    monkeypatch.setattr(U, "_get", boom)
+    monkeypatch.setattr(U, "latest_from_page", lambda: ("v99.0.0", U.PAGE))
+    st = U.Updater().check()
+    assert st["available"] and st["latest"] == "99.0.0" and st["hasAsset"] and not st["error"]
