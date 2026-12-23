@@ -474,9 +474,9 @@ class Extractor:
 
 def build_catalog(game_dir: Path, locale: str, out: Path, log=print) -> dict:
     ex = Extractor(game_dir, locale, log)
+    out.parent.mkdir(parents=True, exist_ok=True)
     ex.scan_cache = out.parent / "levelscan.json"  # chests per level file: only changed files are read again
     cat = ex.build()
-    out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(".tmp")
     tmp.write_text(json.dumps(cat, ensure_ascii=False, separators=(",", ":")), "utf-8")
     tmp.replace(out)
