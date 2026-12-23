@@ -67,7 +67,7 @@ def _name_kind(name: str) -> str:
             return kind
     return "place"
 
-CATALOG_VERSION = 13
+CATALOG_VERSION = 14
 # the story DLC: one chapter for each of the three heroes
 DLC_STORY = ("Quest_MapmakerStory_Kliff", "Quest_PoliticianStory_Damian", "Quest_EngineerStory_Oongka")
 SENTINEL = 0xEAC5E173
@@ -220,6 +220,35 @@ class Extractor:
             missions[mk]["pos"] = plist[0]
             if len(plist) > 1:
                 missions[mk]["area"] = plist[:24]
+        # "Get the sealed abyss artifact" steps name the artifact item (a condition ItemKey(...));
+        # the artifact is a placed object, so the step gets that exact spot.
+        try:
+            art_items = {r.key: r.name for r in T.rows("iteminfo") if r.name.startswith("Sealed_Abyss_Artifact")}
+            art_pos = points_mod.placed_items(self.fs, r"^challenge_sealed_artifact_", set(art_items))
+            by_item = {n: art_pos[k] for k, n in art_items.items() if k in art_pos}
+            cond_item = {}
+            for r in T.rows("conditioninfo"):
+                mm = re.match(r"ItemKey\((Sealed_Abyss_Artifact_\w+)\)", r.name)
+                if mm and mm.group(1) in by_item:
+                    cond_item[r.key] = mm.group(1)
+            n_art = 0
+            for r in m_rows:
+                if r.key not in missions or not r.name.startswith("Challenge_SealedArtifact_"):
+                    continue  # (abyss ruins name the artifact as their reward, not as a place)
+                d = r.data
+                for o in range(0, len(d) - 3):
+                    v = struct.unpack_from("<I", d, o)[0]
+                    if v in cond_item:
+                        ap = [round(c, 1) for c in by_item[cond_item[v]]]
+                        missions[r.key]["pos"] = ap
+                        par = missions[r.key]["parent"]
+                        if par in missions:  # the challenge entry points at its artifact, not at the region
+                            missions[par]["pos"] = ap
+                        n_art += 1
+                        break
+            self.log(f"Artefatos selados: {len(by_item)} no mapa, {n_art} etapas localizadas")
+        except Exception as e:  # never block the catalog on this
+            self.log(f"Artefatos selados: {e}")
         # a mission without its own position inherits its first located step
         for m in missions.values():
             if not m["pos"]:
@@ -279,6 +308,7 @@ class Extractor:
         self.log("Lendo itens e equipamentos…")
         try:
             itemdb = items_mod.extract(T, smap, clean, missions, knowledge, log=self.log)
+            self.item_icons = items_mod.icon_names(self.fs, T, itemdb["items"], log=self.log)
         except Exception as e:  # never block the catalog on the item database
             self.log(f"Itens indisponíveis: {e}")
             itemdb = {"items": [], "itemSets": {}, "stats": {}}
@@ -440,4 +470,8 @@ def build_catalog(game_dir: Path, locale: str, out: Path, log=print) -> dict:
     tmp = out.with_suffix(".tmp")
     tmp.write_text(json.dumps(cat, ensure_ascii=False, separators=(",", ":")), "utf-8")
     tmp.replace(out)
+    try:  # item pictures, shared by every language
+        items_mod.write_icons(ex.fs, getattr(ex, "item_icons", {}) or {}, out.parent / "itemicons")
+    except Exception as e:
+        log(f"Ícones dos itens indisponíveis: {e}")
     return cat

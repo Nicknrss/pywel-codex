@@ -71,7 +71,7 @@ class SiteModel {
     if (this.questDone(p, qk)) return [ms.length, ms.length];
     return [ms.filter(m => this.missionDone(p, m)).length, ms.length];
   }
-  storyQuests(g) { return (this.chapterQuests[g] || []).filter(q => this.quests[q].title && !this.quests[q].meta); }
+  storyQuests(g) { return (this.chapterQuests[g] || []).filter(q => this.quests[q].title && !this.quests[q].meta && this.quests[q].missions?.length); }
   chapterProgress(p, name) { const qs = this.storyQuests(this.groupByName[name]); return [qs.filter(q => this.questDone(p, q)).length, qs.length]; }
   achievements(p, st) {
     return st.items.map(a => {

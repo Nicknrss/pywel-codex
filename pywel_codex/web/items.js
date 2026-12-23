@@ -28,6 +28,7 @@ function primary(it, lv) {
 function fmtStat([k, v]) { return v < 0 ? `${esc(statT(k))} <b>${t('lvl_short')} ${-v}</b>` : `${esc(statT(k))} <b>${fmtNum(v)}</b>`; }
 function fmtNum(v) { return Number.isInteger(v) ? String(v) : v.toFixed(1).replace(/\.0$/, ''); }
 function typeT(it) { return it.type ? t('wt_' + it.type) : t('slot_' + it.slot); }
+function itemIcon(it, cls = '') { return it?.icon ? `<span class="it-ic ${cls}" style="--g:${GRADE_C[it.grade] || GRADE_C[0]}"><img src="itemicons/${it.icon}.webp" alt="" loading="lazy" decoding="async"></span>` : `<span class="it-ic none ${cls}" style="--g:${GRADE_C[it?.grade] || GRADE_C[0]}"></span>`; }
 function gradeDot(g) { return `<span class="gdot" style="--g:${GRADE_C[g] || GRADE_C[0]}" title="${esc(gradeT(g))}"></span>`; }
 function charOk(it, ch) { return !ch || ch === 'all' || !it.char || it.char === ch; }
 
@@ -58,7 +59,7 @@ function itemDetail(it) {
   const table = L.length ? `<div class="it-table-wrap"><table class="it-table"><thead><tr><th>${t('it_level')}</th>${keys.map(k => `<th>${esc(statT(k))}</th>`).join('')}</tr></thead>
     <tbody>${L.map((lv, i) => `<tr><td>+${i}</td>${keys.map(k => { const s = lv.find(x => x[0] === k); return `<td>${s ? (s[1] < 0 ? `${t('lvl_short')} ${-s[1]}` : fmtNum(s[1])) : '—'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>` : '';
   const set = it.set && S.cat.itemSets?.[it.set];
-  return `${it.desc ? `<p class="it-desc">${nl(it.desc)}</p>` : ''}
+  return `${it.icon ? `<div class="it-hero">${itemIcon(it, 'big')}</div>` : ''}${it.desc ? `<p class="it-desc">${nl(it.desc)}</p>` : ''}
     <div class="it-meta">${gradeDot(it.grade)}<span>${esc(gradeT(it.grade))}</span><span>· ${esc(typeT(it))}</span>${it.sockets ? `<span>· ${t('it_sockets', { n: it.sockets })}</span>` : ''}${it.char ? `<span>· ${t('it_only', { c: t('char_' + it.char) })}</span>` : ''}</div>
     ${set ? `<div class="it-set">${IC.layers}<span>${t('it_set')}: <b>${esc(set.title)}</b> — ${set.items.map(itemBy).filter(Boolean).map(p => `<a href="#/items/${p.key}">${esc(t('slot_' + p.slot))}</a>`).join(' · ')}</span></div>` : ''}
     ${table}
@@ -67,7 +68,7 @@ function itemDetail(it) {
 }
 function itemRow(it, lv) {
   const pn = primaryName(it), pv = primary(it, lv);
-  const head = `${gradeDot(it.grade)}<div class="grow"><b>${esc(it.title)}</b><div class="fsub"><span>${esc(typeT(it))}</span><span>${esc(gradeT(it.grade))}</span>${it.sockets ? `<span>${t('it_sockets', { n: it.sockets })}</span>` : ''}${it.recipe ? `<span>${t('it_craftable')}</span>` : ''}</div></div>
+  const head = `${itemIcon(it)}<div class="grow"><b>${esc(it.title)}</b><div class="fsub"><span>${esc(typeT(it))}</span><span>${esc(gradeT(it.grade))}</span>${it.sockets ? `<span>${t('it_sockets', { n: it.sockets })}</span>` : ''}${it.recipe ? `<span>${t('it_craftable')}</span>` : ''}</div></div>
     ${it.lv?.length ? `<span class="it-main">${pn ? esc(statT(itIdx().statKey[pn])) + ' ' : ''}<b>${fmtNum(pv)}</b><small>+${Math.min(lv, maxLv(it))}</small></span>` : ''}`;
   return `<details class="fold it" data-id="it${it.key}" ${S.ui.itOpen === it.key ? 'open' : ''}><summary>${IC.chev}${head}</summary><div class="body">${itemDetail(it)}</div></details>`;
 }
@@ -159,7 +160,7 @@ function abyssView(f) {
     its.sort((a, b) => roman(b.title) - roman(a.title) || b.grade - a.grade);
     const best = its[0], ef = its.map(runeEffect).find(e => e.text || e.stats) || {};
     return `<details class="fold" data-id="ab${best.key}"><summary>${IC.chev}${gradeDot(best.grade)}<div class="grow"><b>${esc(name)}</b><div class="fsub"><span>${t('it_tiers', { n: its.length })}</span>${ef.use ? `<span>${t('it_fits')}: ${esc(ef.use)}</span>` : ''}</div><div class="d">${esc(ef.text || '').slice(0, 220)}</div></div>${runeEffect(best).stats ? `<span class="it-main"><b>${esc(runeEffect(best).stats)}</b></span>` : ''}</summary>
-      <div class="body">${its.map((it, i) => { const e = runeEffect(it); return `<div class="ab-tier"><div class="ab-h">${gradeDot(it.grade)}<b>${esc(it.title)}</b>${e.stats ? `<span class="badge sm">${esc(e.stats)}</span>` : ''}${i === 0 && its.length > 1 ? ` <span class="badge acc sm">${t('it_best_tier')}</span>` : ''}</div>${itemWhere(it)}</div>`; }).join('')}</div></details>`;
+      <div class="body">${its.map((it, i) => { const e = runeEffect(it); return `<div class="ab-tier"><div class="ab-h">${itemIcon(it)}<b>${esc(it.title)}</b>${e.stats ? `<span class="badge sm">${esc(e.stats)}</span>` : ''}${i === 0 && its.length > 1 ? ` <span class="badge acc sm">${t('it_best_tier')}</span>` : ''}</div>${itemWhere(it)}</div>`; }).join('')}</div></details>`;
   }).join('');
   return filters(f, [], { noSort: true }) + `<div class="tipbox">${IC.book}<div><p>${t('abyss_tip')}</p></div></div>` + (rows || `<div class="empty">${t('no_results')}</div>`);
 }
@@ -228,7 +229,7 @@ function buildView() {
     const e = b.slots[slot] || {}, it = e.k && itemBy(e.k);
     const opts = (S.cat.items || []).filter(i => fit(i) && charOk(i, b.char) && i.lv?.length).sort((x, y) => primary(y, b.lv) - primary(x, b.lv));
     const runes = it?.sockets ? Array.from({ length: it.sockets }, (_, i) => `<select class="select sm" data-rune="${slot}:${i}"><option value="">${t('it_rune_empty', { n: i + 1 })}</option>${abyss.map(a => `<option value="${a.key}" ${e.runes?.[i] === a.key ? 'selected' : ''}>${esc(a.title)}</option>`).join('')}</select>`).join('') : '';
-    return `<div class="bd-slot ${it ? 'set' : ''}"><div class="bd-h"><b>${t('bslot_' + slot)}</b>${it ? `<span class="spacer"></span><a class="link" href="#/items/${it.key}">${t('it_details')}</a>` : ''}</div>
+    return `<div class="bd-slot ${it ? 'set' : ''}"><div class="bd-h">${it ? itemIcon(it) : ''}<b>${t('bslot_' + slot)}</b>${it ? `<span class="spacer"></span><a class="link" href="#/items/${it.key}">${t('it_details')}</a>` : ''}</div>
       <select class="select" data-bslot="${slot}"><option value="">${t('it_none_sel')}</option>${opts.map(i => `<option value="${i.key}" ${it?.key === i.key ? 'selected' : ''}>${esc(i.title)} — ${fmtNum(primary(i, b.lv))} (${esc(gradeT(i.grade))})</option>`).join('')}</select>
       ${it ? `<div class="bd-stats">${lvAt(it, b.lv).map(s => `<span>${fmtStat(s)}</span>`).join('')}${it.sockets ? `<span class="faint">${t('it_sockets', { n: it.sockets })}</span>` : ''}</div>${runes ? `<div class="bd-runes">${runes}</div>` : ''}` : ''}</div>`;
   };

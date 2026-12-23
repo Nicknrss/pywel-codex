@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import mimetypes
+mimetypes.add_type("image/webp", ".webp")  # Windows registries may not know it
 import os
 import queue
 import shutil
@@ -481,6 +482,11 @@ def make_handler(state: State):
                     return self._send(200, png, "image/png")
                 if p == "/api/update":
                     return self._json(state.updater.state)
+                if p.startswith("/itemicons/"):
+                    rel = p[len("/itemicons/"):]
+                    if ".." in rel or "/" in rel:
+                        return self._send(400, b"bad path", "text/plain")
+                    return self._file(state.cache_dir() / "itemicons" / rel, cache=86400)
                 if p.startswith("/map/"):
                     rel = p[len("/map/"):]
                     if ".." in rel:

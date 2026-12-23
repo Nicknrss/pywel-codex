@@ -293,3 +293,84 @@ def extract(T, smap: dict, clean, missions: dict, knowledge: dict, log=lambda *_
     stat_names = {k: stats[k] for k in used}
     log(f"Itens: {len(items)} ({len(sets)} conjuntos)")
     return {"items": items, "itemSets": sets, "stats": {k: {"name": stat_names[k], "title": stat_titles[k]} for k in used}}
+
+
+# ---------- icons ----------
+# An item row stores its 3D model (prefab) as a name hash right after three 1.0 floats and a 1.
+# The inventory picture is the UI texture named after that model: itemicon_prefab_<model>.dds
+# (some models only have a picture under a shorter variant of their name).
+_ICON_MARK = bytes.fromhex("0000803f0000803f0000803f01000000")
+_ICON_DIR = "ui/texture/icon"
+
+
+def icon_names(fs, T, items: list[dict], log=lambda *_: None) -> dict:
+    """Set item["icon"] (a texture stem) where the game has a picture; returns {stem: entry}."""
+    from ..gamefs.archive import checksum
+    try:
+        entries = {e.name[:-4].lower(): e for e in fs.group("0012").dirs.get(_ICON_DIR, []) if e.name.lower().endswith(".dds")}
+    except Exception:
+        return {}
+    by_hash = {}
+    for stem in entries:
+        short = stem
+        for pre in ("itemicon_prefab_", "itemicon_", "icon_item_", "icon_"):
+            if short.startswith(pre):
+                short = short[len(pre):]
+                break
+        by_hash.setdefault(checksum(short.encode()), stem)
+        by_hash.setdefault(checksum(stem.encode()), stem)
+    prefab = {}
+    try:
+        for dd, es in fs.group("0009").dirs.items():
+            if dd.startswith("character/bin__/prefab"):
+                for e in es:
+                    if e.name.endswith(".prefab"):
+                        n = e.name[:-7].lower()
+                        prefab.setdefault(checksum(n.encode()), n)
+    except Exception:
+        pass
+    rows = {r.key: r for r in T.rows("iteminfo")}
+    used, n = {}, 0
+    for it in items:
+        r = rows.get(it["key"])
+        if r is None:
+            continue
+        i = r.data.find(_ICON_MARK)
+        if i < 0 or i + 20 > len(r.data):
+            continue
+        h = struct.unpack_from("<I", r.data, i + 16)[0]
+        stem = by_hash.get(h)
+        if not stem and h in prefab:
+            parts = prefab[h].split("_")
+            while len(parts) > 2 and not stem:
+                stem = "itemicon_prefab_" + "_".join(parts)
+                stem = stem if stem in entries else None
+                parts = parts[:-1]
+        if stem:
+            it["icon"] = stem
+            used[stem] = entries[stem]
+            n += 1
+    log(f"Ícones: {n} de {len(items)} itens")
+    return used
+
+
+def write_icons(fs, used: dict, out_dir, size: int = 80) -> int:
+    """Save each picture as a small WebP (only the missing ones)."""
+    import io
+    from pathlib import Path
+    from PIL import Image
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    done = 0
+    for stem, e in used.items():
+        f = out_dir / f"{stem}.webp"
+        if f.is_file():
+            continue
+        try:
+            im = Image.open(io.BytesIO(fs.read(e))).convert("RGBA")
+            im.thumbnail((size, size), Image.LANCZOS)
+            im.save(f, "WEBP", quality=88, method=4)
+            done += 1
+        except Exception:
+            continue
+    return done

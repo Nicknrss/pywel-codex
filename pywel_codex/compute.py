@@ -95,7 +95,7 @@ class Model:
 
     def chapter_progress(self, prog: dict, name: str) -> tuple[int, int]:
         g = self.group_by_name.get(name)
-        qs = [q for q in self.chapter_quests.get(g, []) if self.quests[q]["title"] and not self.quests[q].get("meta")]
+        qs = [q for q in self.chapter_quests.get(g, []) if self.quests[q]["title"] and not self.quests[q].get("meta") and self.quests[q]["missions"]]
         return sum(1 for q in qs if self.quest_done(prog, q)), len(qs)
 
     # -- views ---------------------------------------------------------------
@@ -126,7 +126,7 @@ class Model:
         for c in self.cat["chapters"]:
             if c["name"] not in MAIN_CHAPTERS:
                 continue
-            qs = [q for q in self.chapter_quests.get(c["key"], []) if self.quests[q]["title"] and not self.quests[q].get("meta")]
+            qs = [q for q in self.chapter_quests.get(c["key"], []) if self.quests[q]["title"] and not self.quests[q].get("meta") and self.quests[q]["missions"]]
             d = sum(1 for q in qs if prog and self.quest_done(prog, q))
             out.append({"key": c["key"], "name": c["name"], "title": c["title"], "quests": qs, "done": d, "total": len(qs)})
         return out

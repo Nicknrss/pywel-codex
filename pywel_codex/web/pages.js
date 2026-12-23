@@ -23,10 +23,14 @@ function questGuide(q, opts = {}) {
     const subs = (m.steps || []).map(mission).filter(s => s && s.title);
     let subCur = null;
     if (isCur) subCur = (isTracked && tr.step) || subs.find(s => !missionDone(s.key, false))?.key;
-    const mp = S.view?.missionPos?.[m.key] || m.pos || (isCur && isTracked ? tr.pos : null);
+    let mp = S.view?.missionPos?.[m.key] || m.pos || (isCur && isTracked ? tr.pos : null);
+    // no position in the game data: a place named in the step ("Meet at the Vulpine Trading Post")
+    const wh = !md && !mp ? (whereByTitle(missionTitle(m)) || subs.map(x => whereByTitle(x.title)).find(Boolean)) : null;
+    if (wh?.length) mp = wh[0].pos;
     return `<li class="tl ${md ? 'done' : isCur ? 'cur' : ''}" ${isCur ? 'data-cur' : ''}>
       <div class="tl-dot">${md ? IC.check : i + 1}</div>
-      <div class="tl-body"><div class="tl-title"><b>${esc(missionTitle(m) || '—')}</b>${isCur ? `<span class="badge acc">${isTracked ? t('now_tracking') : t('next_step')}</span>` : ''}<span class="spacer"></span>${!md && mp && !opts.noMap ? mapBtn(mp, missionTitle(m)) : ''}</div>
+      <div class="tl-body"><div class="tl-title"><b>${esc(missionTitle(m) || '—')}</b>${isCur ? `<span class="badge acc">${isTracked ? t('now_tracking') : t('next_step')}</span>` : ''}<span class="spacer"></span>${!md && mp ? `<span class="dist">${distLabel(distTo(mp))}</span>` : ''}${!md && mp && !opts.noMap ? mapBtn(mp, missionTitle(m)) + pinBtn(mp, missionTitle(m)) : ''}</div>
+        ${wh?.length ? `<div class="d where">${IC.pin}<span>${wh.map(n => esc(n.title)).join(' · ')}</span></div>` : ''}
         ${m.desc ? `<p class="tl-desc">${nl(m.desc)}</p>` : ''}
         ${subs.length ? `<ul class="substeps">${subs.map(s => { const sd = missionDone(s.key, md); const sc = !sd && s.key === subCur; return `<li class="${sd ? 'done' : sc ? 'cur' : ''}"><span class="check ${sd ? 'on' : ''}"></span><span>${esc(s.title)}</span>${sc ? `<span class="here">${t('you_are_here')}</span>` : ''}</li>`; }).join('')}</ul>` : ''}
       </div></li>`;
@@ -197,23 +201,35 @@ function questRow(q, sel) {
       ${tot > 1 && st !== 'done' ? `<span class="qbar"><i style="width:${pct(d, tot)}%"></i></span>` : ''}</span>
     <span class="qside">${tot > 1 ? `<small>${d}/${tot}</small>` : ''}${pos && st !== 'done' ? `<small class="dist">${distLabel(distTo(pos))}</small>` : ''}</span></a>`;
 }
+const QCAT_IC = {
+  all: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  main: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg>',
+  dlc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.5 6 .9-4.4 4.2 1 6L12 16.8 6.6 19.6l1-6L3.3 9.4l6-.9z"/></svg>',
+  faction: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4"/><path d="M4 4h13l-2.5 4L17 12H4"/></svg>',
+  challenge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>',
+  other: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>',
+};
 function pageQuests(main) {
   const f = S.ui.qf || (S.ui.qf = { q: '', cat: 'all', sort: 'smart', showDone: false });
   const sel = S.arg ? +S.arg[0] : null, selQ = sel && quest(sel);
-  const all = Object.values(S.cat.quests).filter(q => q.title && !q.meta);
-  const counts = { all: 0, main: 0, dlc: 0, faction: 0, challenge: 0, other: 0 };
-  all.forEach(q => { if (qStatus(q.key) !== 'done') { counts.all++; counts[questCategory(q)]++; } });
+  const all = Object.values(S.cat.quests).filter(q => q.title && !q.meta && q.missions?.length);
+  const counts = { all: 0, main: 0, dlc: 0, faction: 0, challenge: 0, other: 0 }, totals = { ...counts };
+  all.forEach(q => { const c = questCategory(q); totals.all++; totals[c]++; if (qStatus(q.key) !== 'done') { counts.all++; counts[c]++; } });
+  const QCATS = ['all', 'main', 'dlc', 'faction', 'challenge', 'other'];
+  const catLbl = x => x === 'all' ? t('all') : t('cat_' + x);
+  const catPick = `<div class="qcat-grid">${QCATS.map(x => `<button class="qcat-card ${f.cat === x ? 'on' : ''}" data-v="${x}"><span class="qcat-ic">${QCAT_IC[x]}</span><b>${esc(catLbl(x))}</b>
+      <small>${counts[x] ? t('remaining', { n: counts[x] }) : t('all_done_short')}</small>${bar(totals[x] - counts[x], totals[x], 'accent')}</button>`).join('')}</div>`;
   main.innerHTML = `<div class="split ${selQ ? 'has-sel' : ''}">
     <aside class="split-list">
       <div class="split-head">
         <div class="searchbox">${IC.search}<input id="qs" placeholder="${t('search_quests')}" value="${esc(f.q)}"></div>
-        <div class="chips scroll" id="qcat">${['all', 'main', 'dlc', 'faction', 'challenge', 'other'].map(x => `<button class="chip ${f.cat === x ? 'on' : ''}" data-v="${x}">${x === 'all' ? t('all') : t('cat_' + x)}<span class="n">${counts[x]}</span></button>`).join('')}</div>
+        <div class="chips scroll" id="qcat">${QCATS.map(x => `<button class="chip ${f.cat === x ? 'on' : ''}" data-v="${x}">${QCAT_IC[x]}${esc(catLbl(x))}<span class="n">${counts[x]}</span></button>`).join('')}</div>
         <div class="split-tools"><select id="qsort" class="select">${['smart', 'near', 'name'].map(s => `<option value="${s}" ${f.sort === s ? 'selected' : ''}>${t('sort_' + s)}</option>`).join('')}</select>
           <label class="toggle"><input type="checkbox" id="qdone" ${f.showDone ? 'checked' : ''}>${t('show_done')}</label></div>
       </div>
       <div class="split-body" id="qlist"></div>
     </aside>
-    <section class="split-detail" id="qdetail">${selQ ? `<div class="detail-top"><a class="btn small ghost back" href="#/quests">${IC.back}${t('back')}</a></div>${questGuide(selQ)}` : `<div class="empty">${IC.quests}<h3>${t('pick_quest')}</h3><p>${t('pick_quest_text')}</p>${trackedQuest() ? `<a class="btn primary" href="#/quests/${trackedQuest().key}">${IC.target}${t('open_tracked')}</a>` : ''}</div>`}</section>
+    <section class="split-detail" id="qdetail">${selQ ? `<div class="detail-top"><a class="btn small ghost back" href="#/quests">${IC.back}${t('back')}</a></div>${questGuide(selQ)}` : `<div class="qcat-pick"><div class="section-title"><div><h3>${t('pick_category')}</h3><p>${t('pick_quest_text')}</p></div>${trackedQuest() ? `<a class="btn primary small" href="#/quests/${trackedQuest().key}">${IC.target}${t('open_tracked')}</a>` : ''}</div>${catPick}</div>`}</section>
   </div>`;
   const draw = () => {
     const needle = f.q.trim().toLowerCase();
@@ -242,7 +258,8 @@ function pageQuests(main) {
     $$('.qgroup-h', $('#qlist')).forEach(b => b.onclick = () => { S.ui['qg_' + b.dataset.g] = S.ui['qg_' + b.dataset.g] === false; draw(); });
   };
   $('#qs').oninput = e => { f.q = e.target.value; draw(); };
-  $$('#qcat .chip').forEach(b => b.onclick = () => { f.cat = b.dataset.v; $$('#qcat .chip').forEach(x => x.classList.toggle('on', x === b)); draw(); });
+  const pickCat = v => { f.cat = v; $$('#qcat .chip, .qcat-card').forEach(x => x.classList.toggle('on', x.dataset.v === v)); draw(); };
+  $$('#qcat .chip, .qcat-card').forEach(b => b.onclick = () => pickCat(b.dataset.v));
   $('#qsort').onchange = e => { f.sort = e.target.value; draw(); };
   $('#qdone').onchange = e => { f.showDone = e.target.checked; draw(); };
   draw();
@@ -355,9 +372,15 @@ function guideFactions(showDone) {
 /* The Greymanes' screen in game has its own tabs: companions to gather, the camp's lands, the missions. */
 function graymaneTabs(qs) {
   const KN = S.cat.knowledge, card = n => Object.values(KN).find(k => k.name === 'Knowledge_Faction_UICard_Graymane_' + n)?.title;
+  // the game's three cards: Scattered Embers (refugee rescue), Sunrise Lands (camp growth), Greymane missions (daily);
+  // Kliff's story DLC (Beyond the Shores) is listed with them in the game, so it gets its own tab here
+  const extra = Object.values(S.cat.quests).filter(q => q.title && (q.name === 'Quest_GraymaneDay' || q.name === 'Quest_MapmakerStory_Kliff') && !qs.some(x => x.key === q.key) && (S.ui.showDone || !qDone(q.key)));
+  qs = qs.concat(extra);
+  const dlcQ = qs.find(q => q.name === 'Quest_MapmakerStory_Kliff');
   const tabs = [
-    [card(1) || t('gm_scouts'), q => /Scout|FriendStory/.test(q.name)],
-    [card(2) || t('gm_camp'), q => /GreymaneCamp_Contents|Graymane_BaseCamp$|Donation/.test(q.name)],
+    [card(1) || t('gm_scouts'), q => /ScoutFromMarius|PailuneOperation|Graymane_BaseCamp_Pailune$/.test(q.name)],
+    [card(2) || t('gm_camp'), q => /Graymane_Scout$|GreymaneCamp_Contents|Graymane_BaseCamp$|Donation|FriendStory/.test(q.name)],
+    [dlcQ ? `DLC · ${dlcQ.title}` : '', q => q.name === 'Quest_MapmakerStory_Kliff'],
     [card(3) || t('gm_missions'), () => true],
   ];
   const left = new Set(qs.map(q => q.key));
@@ -696,7 +719,20 @@ function whereByTitle(title) {
     TITLE_IDX = { cat: S.cat, m };
   }
   const k = TITLE_IDX.m.get(normQ(title));
-  return k ? k.at.map(nodeBy).filter(n => n && n.pos).sort((a, b) => (distTo(a.pos) ?? 1e9) - (distTo(b.pos) ?? 1e9)).slice(0, 4) : null;
+  if (k) return k.at.map(nodeBy).filter(n => n && n.pos).sort((a, b) => (distTo(a.pos) ?? 1e9) - (distTo(b.pos) ?? 1e9)).slice(0, 4);
+  return placeInTitle(title);
+}
+/* A step like "Meet at the Vulpine Trading Post" names a place of the map: find the longest place name inside it. */
+let PLACE_IDX = null;
+function placeInTitle(title) {
+  if (!PLACE_IDX || PLACE_IDX.cat !== S.cat) {
+    const m = new Map();
+    for (const n of S.cat.nodes || []) if (n.title && n.pos) { const w = normW(n.title).trim(); if (w.length >= 6 && !m.has(w)) m.set(w, n); }
+    PLACE_IDX = { cat: S.cat, list: [...m.entries()].sort((a, b) => b[0].length - a[0].length) };
+  }
+  const tw = normW(title) + ' ';
+  const hit = PLACE_IDX.list.find(([w]) => tw.includes(' ' + w + ' '));
+  return hit ? [hit[1]] : null;
 }
 function knowWhere(x) {
   const nodes = (x.at || []).map(nodeBy).filter(n => n && n.pos).sort((a, b) => (distTo(a.pos) ?? 1e9) - (distTo(b.pos) ?? 1e9));
@@ -778,7 +814,7 @@ function pageSearch(main) {
     const learned = new Set(S.view?.learned || []);
     const sec = (title, n, html) => n ? `<div class="section-title"><div><h3>${title}</h3><p>${t('n_results', { n })}</p></div></div>${html}` : '';
     body = sec(t('shops_title'), shopHits.length, `<div class="ex-grid">${shopHits.map(([ty, ns]) => shopBlock(ty, hit(shopLabel(ty)) || hit(ty) ? ns : ns.filter(n => hit(n.title)))).join('')}</div>`)
-      + sec(t('nav_items'), its.length, `<div class="list">${its.map(i => `<a class="row" href="#/items/${i.key}">${gradeDot(i.grade)}<div class="grow"><div class="t">${esc(i.title)}</div><div class="d">${esc(typeT(i))} · ${esc(gradeT(i.grade))}${i.recipe ? ' · ' + t('it_craftable') : ''}${i.src?.length ? ' · ' + t('it_from_quest') : ''}</div></div>${i.lv?.length ? `<span class="it-main">${fmtNum(primary(i, 10))}<small>+${maxLv(i)}</small></span>` : ''}</a>`).join('')}</div>`)
+      + sec(t('nav_items'), its.length, `<div class="list">${its.map(i => `<a class="row" href="#/items/${i.key}">${itemIcon(i)}<div class="grow"><div class="t">${esc(i.title)}</div><div class="d">${esc(typeT(i))} · ${esc(gradeT(i.grade))}${i.recipe ? ' · ' + t('it_craftable') : ''}${i.src?.length ? ' · ' + t('it_from_quest') : ''}</div></div>${i.lv?.length ? `<span class="it-main">${fmtNum(primary(i, 10))}<small>+${maxLv(i)}</small></span>` : ''}</a>`).join('')}</div>`)
       + sec(t('knowledge'), know.length, `<div class="list">${know.map(k => knowRow(k, learned.has(k.key), true).replace('<div class="t">', `<div class="eyebrow">${esc(path(k.group))}</div><div class="t">`)).join('')}</div>`)
       + sec(t('nav_quests'), qs.length, `<div class="list">${qs.map(x => `<a class="row" href="#/quests/${x.key}"><span class="check ${qDone(x.key) ? 'on' : ''}"></span><div class="grow"><div class="t">${esc(x.title)}</div><div class="d">${t('cat_' + questCategory(x))} · ${t('st_' + qStatus(x.key))}</div></div>${x.pos ? `<span class="dist">${distLabel(distTo(x.pos))}</span>` : ''}</a>`).join('')}</div>`)
       + sec(t('places'), places.length, `<div class="list">${places.map(n => `<div class="row">${badgeHTML(CATBY[n.kind] ? n.kind : 'place', 24)}<div class="grow"><div class="t">${esc(n.title)}</div><div class="d">${esc(regionAt(n.pos[0], n.pos[2])?.title || '')}</div></div><span class="dist">${distLabel(distTo(n.pos))}</span>${mapBtn(n.pos, n.title)}${pinBtn(n.pos, n.title)}</div>`).join('')}</div>`)

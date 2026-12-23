@@ -249,3 +249,38 @@ def wanted(fs: GameFS, stage_rows, missions: dict) -> list[dict]:
         out.append({"pos": [round(float(c[0]), 1), round(float(c[1]), 1), round(float(c[2]), 1)],
                     "mission": m["key"], "quest": m["quest"], "title": m["title"], "src": sq.group().decode()})
     return out
+
+
+def placed_items(fs: GameFS, level_re: str, item_keys: set[int]) -> dict[int, tuple[float, float, float]]:
+    """item key -> world position for objects that carry an item (sealed abyss artifacts…).
+    In these level files each object's transform is followed by its components, so an item
+    key belongs to the closest transform before it."""
+    out: dict[int, tuple[float, float, float]] = {}
+    rx = re.compile(level_re)
+    for gname in fs.group_names():
+        try:
+            g = fs.group(gname)
+        except Exception:
+            continue
+        for dd, es in g.dirs.items():
+            if not dd.startswith(LEVEL_DIR):
+                continue
+            for e in es:
+                if not rx.match(e.name.rsplit(".", 1)[0]):
+                    continue
+                try:
+                    d = fs.read(e)
+                except Exception:
+                    continue
+                tf = sorted((d.find(struct.pack("<fff", *p)), p) for p in positions(d))
+                tf = [x for x in tf if x[0] >= 0]
+                if not tf:
+                    continue
+                for align in range(4):
+                    a = np.frombuffer(d[align: align + (len(d) - align) // 4 * 4], np.uint32)
+                    for i in np.nonzero(np.isin(a, list(item_keys)))[0]:
+                        off = align + int(i) * 4
+                        prev = [p for o, p in tf if o < off]
+                        if prev and int(a[i]) not in out:
+                            out[int(a[i])] = prev[-1]
+    return out

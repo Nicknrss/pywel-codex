@@ -173,6 +173,11 @@ def build(out: Path, game: Path | None = None, locales: list[str] | None = None,
     meta.pop("fogFrame", None)
     (out / "map" / "map.json").write_text(json.dumps(meta, ensure_ascii=False), "utf-8")
 
+    ic = app_dir() / "cache" / "itemicons"
+    if ic.is_dir():
+        log("copiando ícones dos itens…")
+        shutil.copytree(ic, out / "itemicons")
+
     log("copiando o app…")
     shutil.copytree(WEB, out, dirs_exist_ok=True, ignore=lambda d, names: [n for n in names if n in ("index.html", "icon.ico")])
     (out / "index.html").write_text(_index(build_id, locales), "utf-8")
