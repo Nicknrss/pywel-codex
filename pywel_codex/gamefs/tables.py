@@ -76,13 +76,40 @@ class Tables:
         if not self.layout:
             raise FileNotFoundError("game data tables not found (unknown game version layout)")
         self._cache: dict[str, list[Row]] = {}
+        self.dlc_keys: dict[str, set[int]] = {}  # table -> keys added or replaced by a DLC pack
+        self.dlc_new: dict[str, set[int]] = {}   # table -> keys only a DLC pack has
 
     def rows(self, table: str) -> list[Row]:
+        """Rows of a table, with every installed DLC's rows merged in (a DLC row replaces the base row
+        with the same key, new keys are appended)."""
         if table in self._cache:
             return self._cache[table]
         d, be, he = self.layout
-        body = self.fs.read_path(f"{d}/{table}{be}")
-        hdr = self.fs.read_path(f"{d}/{table}{he}")
+        out = self._parse(self.fs.read_path(f"{d}/{table}{be}"), self.fs.read_path(f"{d}/{table}{he}"))
+        for pack in getattr(self.fs, "dlc_packs", lambda: [])():
+            groups = [n for n in self.fs.group_names() if n.startswith(f"dlc/{pack}/")]
+            eb = self.fs.find(f"{d}/{table}.{pack}{be}", groups)
+            eh = self.fs.find(f"{d}/{table}.{pack}{he}", groups)
+            if not (eb and eh):
+                continue
+            try:
+                extra = self._parse(self.fs.read(eb), self.fs.read(eh))
+            except Exception:
+                continue
+            if extra:
+                self.dlc_keys.setdefault(table, set()).update(r.key for r in extra)
+                pos = {r.key: i for i, r in enumerate(out)}
+                self.dlc_new.setdefault(table, set()).update(r.key for r in extra if r.key not in pos)
+                for r in extra:
+                    if r.key in pos:
+                        out[pos[r.key]] = r
+                    else:
+                        out.append(r)
+        self._cache[table] = out
+        return out
+
+    @staticmethod
+    def _parse(body: bytes, hdr: bytes) -> list[Row]:
         out: list[Row] = []
         for cw, kw in _WIDTHS:
             rows = _parse_header(hdr, cw, kw)
@@ -101,7 +128,6 @@ class Tables:
                 continue
             out = [Row(k, n, body[o:o + s]) for k, n, o, s in rows]
             break
-        self._cache[table] = out
         return out
 
 

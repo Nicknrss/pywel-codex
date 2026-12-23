@@ -79,6 +79,22 @@ class Model:
     def quest_done(self, prog: dict, qk: int) -> bool:
         return prog["quests"].get(qk) == DONE
 
+    def normalize(self, prog: dict | None) -> dict | None:
+        """A quest whose remaining missions never end (refugee rescue) counts as done once the rest is."""
+        if not prog:
+            return prog
+        qs = None
+        for q in self.quests.values():
+            ms = q["missions"]
+            if not any(self.missions[m].get("endless") for m in ms) or prog["quests"].get(q["key"]) == DONE:
+                continue
+            need = [m for m in ms if not self.missions[m].get("endless") and self.missions[m]["title"]
+                    and not self.missions[m]["name"].endswith("_Start")]
+            if all(prog["missions"].get(m) == DONE for m in need):
+                qs = qs or dict(prog["quests"])
+                qs[q["key"]] = DONE
+        return {**prog, "quests": qs} if qs else prog
+
     def mission_done(self, prog: dict, mk: int) -> bool:
         return prog["missions"].get(mk) == DONE
 
@@ -86,7 +102,8 @@ class Model:
         q = self.quests.get(qk)
         if not q:
             return 0, 0
-        ms = [m for m in q["missions"] if self.missions[m]["title"]] or q["missions"]
+        ms = [m for m in q["missions"] if self.missions[m]["title"] and not self.missions[m].get("endless")] \
+            or [m for m in q["missions"] if not self.missions[m].get("endless")]
         if not ms:
             return (1, 1) if self.quest_done(prog, qk) else (0, 1)
         if self.quest_done(prog, qk):
@@ -140,7 +157,7 @@ class Model:
     def challenges(self, prog: dict | None) -> list[dict]:
         out = []
         for q in self.quests.values():
-            if not (q["name"].startswith("Challenge_") or q["name"].startswith("Contents_MiniGame_")) or not q["title"]:
+            if not (q["name"].startswith("Challenge_") or (q["name"].startswith("Contents_MiniGame_") and q["name"].endswith("_Mission"))) or not q["title"]:
                 continue
             d, t = self.quest_progress(prog, q["key"]) if prog else (0, len(q["missions"]))
             out.append({"key": q["key"], "name": q["name"], "title": q["title"], "subtitle": q["subtitle"],

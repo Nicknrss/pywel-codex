@@ -363,6 +363,7 @@ class State:
         if manual:  # PlayStation / Xbox (or no save): the questionnaire and quick marks
             prog = self.manual.progress(model)
             st = self.manual.steam(st)
+        prog = model.normalize(prog)
         out = {
             "ready": True,
             "slot": self.progress_slot,

@@ -172,7 +172,7 @@ function missionTitle(m) {
 }
 const questMissions = q => (q.missions || []).map(mission).filter(m => m && (m.title || m.steps?.some(s => mission(s)?.title)));
 function questProgress(q) {
-  const ms = questMissions(q);
+  const ms = questMissions(q).filter(m => !m.endless);
   if (!ms.length) return [qDone(q.key) ? 1 : 0, 1];
   if (qDone(q.key)) return [ms.length, ms.length];
   return [ms.filter(m => mState(m.key) === DONE).length, ms.length];

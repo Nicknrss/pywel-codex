@@ -51,6 +51,44 @@ SHOP_TYPES = ["Tavern", "Stable", "Harness", "General", "Grocery", "Equipment", 
 _SHOP_ALIAS = {"Dye_00": "Dye", "1_Fishing": "Fishing"}
 
 
+_EMPTY_STR = 0xEAC5E173  # hash of the empty string: the tab's (unused) second title
+
+
+def faction_tabs(fac_rows: dict, rows, quests: dict, knowledge: dict, dlc_cards: set) -> None:
+    """The tabs the game shows inside a faction (the Greymanes: Scattered Embers, Sunrise Lands,
+    Greymane missions and the DLC's Charting the Unknown). A faction row stores them as
+    count, then per tab: title knowledge key, empty string hash, quest count, quest keys.
+    A faction with tabs lists exactly those quests, as the game does."""
+    for r in rows:
+        f = fac_rows.get(r.key)
+        if f is None:
+            continue
+        d = r.data
+        for o in range(0, min(len(d) - 4, 400)):
+            n = struct.unpack_from("<I", d, o)[0]
+            if not 1 <= n <= 40:
+                continue
+            p, tabs = o + 4, []
+            for _ in range(n):
+                if p + 12 > len(d):
+                    break
+                tk, mk, cnt = struct.unpack_from("<III", d, p)
+                if mk != _EMPTY_STR or cnt > 300 or p + 12 + 4 * cnt > len(d):
+                    break
+                qs = list(struct.unpack_from(f"<{cnt}I", d, p + 12))
+                if any(q not in quests for q in qs):
+                    break
+                kn = knowledge.get(tk) or {}
+                tabs.append({"key": tk, "title": kn.get("title") or "", "desc": kn.get("desc") or "",
+                             "quests": qs, "dlc": tk in dlc_cards})
+                p += 12 + 4 * cnt
+            else:
+                if tabs and any(t["quests"] for t in tabs):
+                    f["tabs"] = tabs
+                    f["quests"] = [q for t in tabs for q in t["quests"]]
+                    break
+
+
 def faction_meta(fac_rows: dict, rows) -> None:
     """Add order, kingdom and kind to each faction (in place)."""
     ordered = sorted((r for r in rows if r.key in fac_rows and len(r.data) > 4), key=lambda r: r.data[4])

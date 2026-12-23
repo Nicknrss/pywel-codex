@@ -66,7 +66,7 @@ class SiteModel {
   missionDone(p, mk) { return p.missions[mk] === DONE_STATE; }
   questProgress(p, qk) {
     const q = this.quests[qk]; if (!q) return [0, 0];
-    let ms = q.missions.filter(m => this.missions[m]?.title); if (!ms.length) ms = q.missions;
+    let ms = q.missions.filter(m => this.missions[m]?.title && !this.missions[m]?.endless); if (!ms.length) ms = q.missions.filter(m => !this.missions[m]?.endless);
     if (!ms.length) return this.questDone(p, qk) ? [1, 1] : [0, 1];
     if (this.questDone(p, qk)) return [ms.length, ms.length];
     return [ms.filter(m => this.missionDone(p, m)).length, ms.length];
@@ -99,7 +99,7 @@ class SiteModel {
   challenges(p) {
     const out = [];
     for (const q of Object.values(this.quests)) {
-      if (!(q.name.startsWith('Challenge_') || q.name.startsWith('Contents_MiniGame_')) || !q.title) continue;
+      if (!(q.name.startsWith('Challenge_') || (q.name.startsWith('Contents_MiniGame_') && q.name.endsWith('_Mission'))) || !q.title) continue;
       const [d, t] = this.questProgress(p, q.key);
       out.push({ key: q.key, name: q.name, title: q.title, subtitle: q.subtitle, group: q.group, done: d, total: t });
     }

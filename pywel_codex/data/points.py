@@ -10,9 +10,13 @@ which gives us the category for free.
 
 from __future__ import annotations
 
+import json
 import math
+import os
 import re
 import struct
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
 
 import numpy as np
 
@@ -121,24 +125,80 @@ CHEST_CATS = (("abyss_treasure", lambda n, p: p[1] >= 1500.0),
               ("treasure", lambda n, p: True))
 
 
-def _chest_points(fs: GameFS, entries: dict, log=print) -> dict:
-    out = {c: [] for c, _ in CHEST_CATS}
-    for name in sorted(entries):
-        if name.startswith("treasurebox"):
-            continue  # read by the "treasure" category
+_WFS = None
+
+
+def _scan_init(root: str) -> None:
+    global _WFS
+    _WFS = GameFS(root)
+
+
+def _scan_one(name: str, e) -> tuple[str, list]:
+    """Chests in one level file (runs in a worker process: decoding is the slow part)."""
+    try:
+        d = _WFS.read(e)
+    except Exception:
+        return name, []
+    if CHEST_SIG not in d:
+        return name, []
+    return name, [[round(p[0], 1), round(p[1], 1), round(p[2], 1)] for p in chests(d)]
+
+
+def _sig(e) -> str:
+    return f"{e.group}:{e.chunk_id}:{e.offset}:{e.csize}:{e.usize}"
+
+
+def _chest_points(fs: GameFS, entries: dict, log=print, cache: Path | None = None) -> dict:
+    """Chests in every level file. Thousands of files must be decompressed, so the result per
+    file is cached (keyed by where the file sits in the archive: a game update only re-reads
+    what changed) and the rest is decoded on every core."""
+    old = {}
+    if cache:
         try:
-            d = fs.read(entries[name])
+            old = json.loads(Path(cache).read_text("utf-8"))
         except Exception:
-            continue
-        if CHEST_SIG not in d:
-            continue
-        for p in chests(d):
+            old = {}
+    names = [n for n in sorted(entries) if not n.startswith("treasurebox")]  # treasurebox: the "treasure" category
+    found: dict[str, list] = {}
+    todo = []
+    for n in names:
+        hit = old.get(n)
+        if hit and hit[0] == _sig(entries[n]):
+            found[n] = hit[1]
+        else:
+            todo.append(n)
+    if todo:
+        done = False
+        workers = max(1, min(8, (os.cpu_count() or 2) - 1))
+        if len(todo) > 50 and workers > 1:
+            try:
+                with ProcessPoolExecutor(workers, initializer=_scan_init, initargs=(str(fs.root),)) as ex:
+                    for n, pts in ex.map(_scan_one, todo, [entries[n] for n in todo], chunksize=32):
+                        found[n] = pts
+                done = True
+            except Exception as e:
+                log(f"Leitura paralela indisponível ({e}); lendo em sequência")
+        if not done:
+            global _WFS
+            _WFS = fs
+            for n in todo:
+                found[n] = _scan_one(n, entries[n])[1]
+        if cache:
+            try:
+                tmp = Path(cache).with_suffix(".tmp")
+                tmp.write_text(json.dumps({n: [_sig(entries[n]), found[n]] for n in names}, separators=(",", ":")), "utf-8")
+                tmp.replace(cache)
+            except OSError:
+                pass
+    out = {c: [] for c, _ in CHEST_CATS}
+    for name in names:
+        for p in found.get(name, ()):
             cid = next(c for c, test in CHEST_CATS if test(name, p))
-            out[cid].append({"pos": [round(p[0], 1), round(p[1], 1), round(p[2], 1)], "src": name})
+            out[cid].append({"pos": list(p), "src": name})
     return out
 
 
-def extract(fs: GameFS, log=print) -> dict:
+def extract(fs: GameFS, log=print, cache: Path | None = None) -> dict:
     g = fs.group("0015")
     entries = {e.name[:-len(".palevel")]: e for e in g.dirs.get(LEVEL_DIR, []) if e.name.endswith(".palevel")}
     out = {}
@@ -176,7 +236,7 @@ def extract(fs: GameFS, log=print) -> dict:
         out[cid] = uniq
         log(f"Pontos: {cid} {len(uniq)}")
     # chests outside the kingdom chest files: caves, dungeons, camps and the Abyss
-    for cid, pts in _chest_points(fs, entries, log).items():
+    for cid, pts in _chest_points(fs, entries, log, cache).items():
         have = out.setdefault(cid, [])
         n0 = len(have)
         for p in pts:

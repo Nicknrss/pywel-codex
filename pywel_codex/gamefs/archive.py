@@ -179,7 +179,8 @@ class PackGroup:
     dirs: dict[str, list[Entry]] = field(default_factory=dict)
 
 
-def read_pamt(group_dir: Path) -> PackGroup:
+def read_pamt(group_dir: Path, name: str | None = None) -> PackGroup:
+    name = name or group_dir.name
     data = (group_dir / "0.pamt").read_bytes()
     _crc, count, unk0, _u8, enc = struct.unpack_from("<IHHB3s", data, 0)
     off = 12
@@ -206,13 +207,13 @@ def read_pamt(group_dir: Path) -> PackGroup:
         relative = True
     dtrie = _Trie(dir_buf, relative)
     ftrie = _Trie(file_buf, relative)
-    group = PackGroup(group_dir.name, group_dir, enc)
+    group = PackGroup(name, group_dir, enc)
     for _ck, name_off, start, n in raw_dirs:
         dpath = dtrie.get(name_off)
         lst = []
         for name_o, coff, cs, us, cid, flags, ext_i in raw_files[start:start + n]:
             name = ftrie.get(name_o) + (exts[ext_i] if ext_i < len(exts) else "")
-            e = Entry(group_dir.name, dpath, name, cid, coff, cs, us, flags)
+            e = Entry(group.name, dpath, name, cid, coff, cs, us, flags)
             lst.append(e)
             group.entries.append(e)
         group.dirs.setdefault(dpath, []).extend(lst)
@@ -321,13 +322,25 @@ class GameFS:
         self._groups: dict[str, PackGroup] = {}
 
     def group_names(self) -> list[str]:
-        return sorted(p.name for p in self.root.iterdir()
-                      if p.is_dir() and (p / "0.pamt").is_file())
+        """Base pack groups ("0008"), then DLC packs ("dlc/dlc_01/0008"), so DLC content wins in find()."""
+        if getattr(self, "_names", None) is None:
+            base = sorted(p.name for p in self.root.iterdir() if p.is_dir() and (p / "0.pamt").is_file())
+            dlc = []
+            droot = self.root / "dlc"
+            if droot.is_dir():
+                for pack in sorted(x for x in droot.iterdir() if x.is_dir()):
+                    dlc += [f"dlc/{pack.name}/{p.name}" for p in sorted(pack.iterdir()) if p.is_dir() and (p / "0.pamt").is_file()]
+            self._names = base + dlc
+        return self._names
+
+    def dlc_packs(self) -> list[str]:
+        """Installed DLC pack names, e.g. ["dlc_01"]."""
+        return sorted({n.split("/")[1] for n in self.group_names() if n.startswith("dlc/")})
 
     def group(self, name: str) -> PackGroup:
         g = self._groups.get(name)
         if g is None:
-            g = read_pamt(self.root / name)
+            g = read_pamt(self.root / name, name)
             self._groups[name] = g
         return g
 

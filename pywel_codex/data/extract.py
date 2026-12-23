@@ -67,8 +67,9 @@ def _name_kind(name: str) -> str:
             return kind
     return "place"
 
-CATALOG_VERSION = 14
+CATALOG_VERSION = 15
 # the story DLC: one chapter for each of the three heroes
+ENDLESS_MISSIONS = {"Mission_GreymaneCamp_Contents_RescueRefugees"}
 DLC_STORY = ("Quest_MapmakerStory_Kliff", "Quest_PoliticianStory_Damian", "Quest_EngineerStory_Oongka")
 SENTINEL = 0xEAC5E173
 META_PREFIXES = ("Quest_Node_", "Shop_", "Func_", "ReBlockading_", "Contents_MiniGame_", "Contents_Bounty", "Quest_Faction_")
@@ -123,6 +124,7 @@ def _key_list(d: bytes, keys: set[int], min_off: int = 0):
 
 
 class Extractor:
+    scan_cache = None
     def __init__(self, game_dir: str | Path, locale: str = "pt-BR", log=print):
         self.game_dir = Path(game_dir)
         self.locale = locale
@@ -249,6 +251,10 @@ class Extractor:
             self.log(f"Artefatos selados: {len(by_item)} no mapa, {n_art} etapas localizadas")
         except Exception as e:  # never block the catalog on this
             self.log(f"Artefatos selados: {e}")
+        # missions the game never closes (refugees keep coming): shown as endless, not counted
+        for m in missions.values():
+            if m["name"] in ENDLESS_MISSIONS:
+                m["endless"] = True
         # a mission without its own position inherits its first located step
         for m in missions.values():
             if not m["pos"]:
@@ -303,6 +309,7 @@ class Extractor:
 
         self.log("Lendo origens (recompensas, personagens, lojas)…")
         sources_mod.faction_meta(fac_rows, f_rows)
+        sources_mod.faction_tabs(fac_rows, f_rows, quests, knowledge, T.dlc_new.get("knowledgeinfo", set()))
         sources_mod.knowledge_sources(T, knowledge, missions, nodes, log=self.log)
         shops = sources_mod.shops(T, nodes)
         self.log("Lendo itens e equipamentos…")
@@ -340,7 +347,7 @@ class Extractor:
 
         self.log("Lendo pontos do mapa…")
         try:
-            pts = points_mod.extract(self.fs, log=lambda *_: None)
+            pts = points_mod.extract(self.fs, log=lambda *_: None, cache=self.scan_cache)
         except Exception as e:  # never block the catalog on map extras
             self.log(f"Pontos indisponíveis: {e}")
             pts = {}
@@ -439,6 +446,8 @@ class Extractor:
             q["meta"] = not q["missions"] and q["name"].startswith(META_PREFIXES)
             if q["name"] in DLC_STORY:
                 q["dlc"] = True
+            elif q["key"] in T.dlc_new.get("questinfo", ()):
+                q["dlcPack"] = True  # added by the installed DLC (Charting the Unknown)
 
         cat = {
             "version": CATALOG_VERSION,
@@ -465,6 +474,7 @@ class Extractor:
 
 def build_catalog(game_dir: Path, locale: str, out: Path, log=print) -> dict:
     ex = Extractor(game_dir, locale, log)
+    ex.scan_cache = out.parent / "levelscan.json"  # chests per level file: only changed files are read again
     cat = ex.build()
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(".tmp")

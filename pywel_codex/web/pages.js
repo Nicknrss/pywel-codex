@@ -19,7 +19,7 @@ function questGuide(q, opts = {}) {
   const G = fac && S.guides?.factions?.[fac.key];
   const steps = ms.map((m, i) => {
     const md = missionDone(m.key, done);
-    const isCur = !md && m.key === cur;
+    const isCur = !md && !m.endless && m.key === cur;
     const subs = (m.steps || []).map(mission).filter(s => s && s.title);
     let subCur = null;
     if (isCur) subCur = (isTracked && tr.step) || subs.find(s => !missionDone(s.key, false))?.key;
@@ -28,8 +28,8 @@ function questGuide(q, opts = {}) {
     const wh = !md && !mp ? (whereByTitle(missionTitle(m)) || subs.map(x => whereByTitle(x.title)).find(Boolean)) : null;
     if (wh?.length) mp = wh[0].pos;
     return `<li class="tl ${md ? 'done' : isCur ? 'cur' : ''}" ${isCur ? 'data-cur' : ''}>
-      <div class="tl-dot">${md ? IC.check : i + 1}</div>
-      <div class="tl-body"><div class="tl-title"><b>${esc(missionTitle(m) || '—')}</b>${isCur ? `<span class="badge acc">${isTracked ? t('now_tracking') : t('next_step')}</span>` : ''}<span class="spacer"></span>${!md && mp ? `<span class="dist">${distLabel(distTo(mp))}</span>` : ''}${!md && mp && !opts.noMap ? mapBtn(mp, missionTitle(m)) + pinBtn(mp, missionTitle(m)) : ''}</div>
+      <div class="tl-dot">${m.endless ? '∞' : md ? IC.check : i + 1}</div>
+      <div class="tl-body"><div class="tl-title"><b>${esc(missionTitle(m) || '—')}</b>${m.endless ? `<span class="badge endless" title="${t('endless_text')}">∞ ${t('endless')}</span>` : ''}${isCur ? `<span class="badge acc">${isTracked ? t('now_tracking') : t('next_step')}</span>` : ''}<span class="spacer"></span>${!md && mp ? `<span class="dist">${distLabel(distTo(mp))}</span>` : ''}${!md && mp && !opts.noMap ? mapBtn(mp, missionTitle(m)) + pinBtn(mp, missionTitle(m)) : ''}</div>
         ${wh?.length ? `<div class="d where">${IC.pin}<span>${wh.map(n => esc(n.title)).join(' · ')}</span></div>` : ''}
         ${m.desc ? `<p class="tl-desc">${nl(m.desc)}</p>` : ''}
         ${subs.length ? `<ul class="substeps">${subs.map(s => { const sd = missionDone(s.key, md); const sc = !sd && s.key === subCur; return `<li class="${sd ? 'done' : sc ? 'cur' : ''}"><span class="check ${sd ? 'on' : ''}"></span><span>${esc(s.title)}</span>${sc ? `<span class="here">${t('you_are_here')}</span>` : ''}</li>`; }).join('')}</ul>` : ''}
@@ -211,7 +211,8 @@ const QCAT_IC = {
 };
 function pageQuests(main) {
   const f = S.ui.qf || (S.ui.qf = { q: '', cat: 'all', sort: 'smart', showDone: false });
-  const sel = S.arg ? +S.arg[0] : null, selQ = sel && quest(sel);
+  if (S.arg?.[0] && isNaN(+S.arg[0]) && ['all', 'main', 'dlc', 'faction', 'challenge', 'other'].includes(S.arg[0])) f.cat = S.arg[0];  // #/quests/faction
+  const sel = S.arg && !isNaN(+S.arg[0]) ? +S.arg[0] : null, selQ = sel && quest(sel);
   const all = Object.values(S.cat.quests).filter(q => q.title && !q.meta && q.missions?.length);
   const counts = { all: 0, main: 0, dlc: 0, faction: 0, challenge: 0, other: 0 }, totals = { ...counts };
   all.forEach(q => { const c = questCategory(q); totals.all++; totals[c]++; if (qStatus(q.key) !== 'done') { counts.all++; counts[c]++; } });
@@ -229,11 +230,12 @@ function pageQuests(main) {
       </div>
       <div class="split-body" id="qlist"></div>
     </aside>
-    <section class="split-detail" id="qdetail">${selQ ? `<div class="detail-top"><a class="btn small ghost back" href="#/quests">${IC.back}${t('back')}</a></div>${questGuide(selQ)}` : `<div class="qcat-pick"><div class="section-title"><div><h3>${t('pick_category')}</h3><p>${t('pick_quest_text')}</p></div>${trackedQuest() ? `<a class="btn primary small" href="#/quests/${trackedQuest().key}">${IC.target}${t('open_tracked')}</a>` : ''}</div>${catPick}</div>`}</section>
+    <section class="split-detail" id="qdetail">${!selQ && f.cat === 'faction' ? questsFactionCards(f) : selQ ? `<div class="detail-top"><a class="btn small ghost back" href="#/quests">${IC.back}${t('back')}</a></div>${questGuide(selQ)}` : `<div class="qcat-pick"><div class="section-title"><div><h3>${t('pick_category')}</h3><p>${t('pick_quest_text')}</p></div>${trackedQuest() ? `<a class="btn primary small" href="#/quests/${trackedQuest().key}">${IC.target}${t('open_tracked')}</a>` : ''}</div>${catPick}</div>`}</section>
   </div>`;
   const draw = () => {
     const needle = f.q.trim().toLowerCase();
     let qs = all.filter(q => (f.cat === 'all' || questCategory(q) === f.cat) && (!needle || (q.title + ' ' + (q.subtitle || '') + ' ' + (faction(q.faction)?.title || '')).toLowerCase().includes(needle)));
+    if (f.cat === 'faction' && !needle) { $('#qlist').innerHTML = questsByCard(f, sel); bindCardList(); return; }
     const groups = [['tracking', []], ['st_active', []], ['st_locked', []], ['st_done', []]];
     const trk = S.view?.tracked?.quest;
     for (const q of qs) {
@@ -257,8 +259,12 @@ function pageQuests(main) {
     $('#qlist').innerHTML = html || `<div class="empty small">${t('no_results')}</div>`;
     $$('.qgroup-h', $('#qlist')).forEach(b => b.onclick = () => { S.ui['qg_' + b.dataset.g] = S.ui['qg_' + b.dataset.g] === false; draw(); });
   };
+  function bindCardList() {
+    $$('.qgroup-h', $('#qlist')).forEach(b => b.onclick = () => { S.ui['qg_' + b.dataset.g] = !(S.ui['qg_' + b.dataset.g] ?? (b.dataset.g === f.fcard)); draw(); });
+  }
+  $$('[data-fcard]', main).forEach(a => a.onclick = e => { e.preventDefault(); f.fcard = a.dataset.fcard; S.ui['qg_' + f.fcard] = true; draw(); $(`.qgroup-h[data-g="${f.fcard}"]`)?.scrollIntoView({ block: 'start' }); });
   $('#qs').oninput = e => { f.q = e.target.value; draw(); };
-  const pickCat = v => { f.cat = v; $$('#qcat .chip, .qcat-card').forEach(x => x.classList.toggle('on', x.dataset.v === v)); draw(); };
+  const pickCat = v => { f.cat = v; if (!selQ) { S.keepScroll = true; render(); return; } $$('#qcat .chip, .qcat-card').forEach(x => x.classList.toggle('on', x.dataset.v === v)); draw(); };
   $$('#qcat .chip, .qcat-card').forEach(b => b.onclick = () => pickCat(b.dataset.v));
   $('#qsort').onchange = e => { f.sort = e.target.value; draw(); };
   $('#qdone').onchange = e => { f.showDone = e.target.checked; draw(); };
@@ -285,7 +291,7 @@ function pageGuide(main) {
   let body = '';
   if (tab === 'roadmap') body = guideRoadmap(tot);
   else if (tab === 'story') body = guideStory(showDone);
-  else if (tab === 'factions') body = S.arg?.[1] ? guideFaction(+S.arg[1], showDone) : guideFactions(showDone);
+  else if (tab === 'factions') body = S.arg?.[1] ? guideFaction(S.arg[1], showDone) : guideFactions(showDone);
   else if (tab === 'challenges') body = guideChallenges(showDone);
   else if (tab === 'explore') body = guideExplore(showDone);
   else body = guideKnowledge(showDone);
@@ -351,60 +357,108 @@ function guideStory(showDone) {
 }
 function heroOf(q) { return /_Kliff$/.test(q.name) ? 'Kliff' : /_Damian$/.test(q.name) ? 'Damiane' : /_Oongka$/.test(q.name) ? 'Oongka' : ''; }
 const KINGDOMS = ['graymane', 'hernand', 'demeniss', 'delesyia', 'pailune', 'crimson', 'ocean', 'other'];
+/* ---------- factions, laid out like the game's journal ----------
+   One row per kingdom (the Greymanes first), one card per faction; a faction the game splits
+   into tabs (the Greymanes: Scattered Embers, Sunrise Lands, Greymane missions, Charting the
+   Unknown) shows one card per tab. Cards count steps (titled missions), as the game does. */
+const DLC_PACK_NAME = 'Charting the Unknown';
+function questsFactionCards(f) {
+  return `<div class="qcat-pick"><div class="section-title"><div><h3>${t('cat_faction')}</h3><p>${t('fac_steps_note')}</p></div><button class="btn small ghost" data-v="all" onclick="S.ui.qf.cat='all';render()">${IC.back}${t('all')}</button></div>
+    ${factionCards().map(({ k, cards }) => cardRow(t('kd_' + k), cards.reduce((a, c) => a + c.d, 0), cards.reduce((a, c) => a + c.t, 0),
+      cards.map(c => facCard(c, k).replace('<a class="gcard', `<a data-fcard="${c.id}" class="gcard`)).join(''), KD_COLOR[k] || KD_COLOR.other)).join('')}</div>`;
+}
+function questsByCard(f, sel) {
+  return factionCards().map(({ k, cards }) => `<div class="qg-kd">${esc(t('kd_' + k))}</div>` + cards.map(c => {
+    const qs = c.quests.filter(q => f.showDone || !qDone(q.key) || q.key === sel);
+    const open = S.ui['qg_' + c.id] ?? (c.id === f.fcard);
+    return `<div class="qgroup"><button class="qgroup-h" data-g="${c.id}">${IC.chev.replace('class="chev"', `class="chev ${open ? 'open' : ''}"`)}<span>${c.dlc ? '<span class="badge acc sm">DLC</span> ' : ''}${esc(c.title)}</span><span class="n">${c.d}/${c.t}</span></button>
+      ${open ? qs.map(q => questRow(q, q.key === sel)).join('') || `<div class="empty small">${t('all_done')}</div>` : ''}</div>`;
+  }).join('')).join('');
+}  // the DLC's name is not translated in the game
+function stepList(q) { return (q.missions || []).map(mission).filter(m => m && m.title && !m.endless); }
+function stepsOf(q) { const ms = stepList(q), all = qDone(q.key); return [all ? ms.length : ms.filter(m => mState(m.key) === DONE).length, ms.length]; }
+function cardStats(qs) {
+  let d = 0, tt = 0, act = 0;
+  for (const q of qs) { const [a, b] = stepsOf(q); d += a; tt += b; if (qStatus(q.key) === 'active' && a < b) act++; }
+  return { d, t: tt, act };
+}
+function factionCards() {
+  const all = S.view?.factions || [], cat = S.cat.factions || [];
+  return KINGDOMS.map(k => {
+    const cards = [];
+    for (const f of all.filter(x => (x.kingdom || 'other') === k)) {
+      const cf = cat.find(x => x.key === f.key);
+      if (cf?.tabs?.length) cf.tabs.forEach((tb, i) => cards.push({ id: `${f.key}-${i}`, fac: f, title: tb.dlc ? DLC_PACK_NAME : tb.title, desc: tb.desc, dlc: tb.dlc, quests: tb.quests.map(quest).filter(q => q && q.title && !q.meta) }));
+      else cards.push({ id: String(f.key), fac: f, title: f.title, desc: f.desc, quests: f.quests.map(quest).filter(q => q && q.title && !q.meta) });
+    }
+    cards.forEach(c => Object.assign(c, cardStats(c.quests)));
+    return { k, cards: cards.filter(c => c.t > 0 || c.quests.length) };
+  }).filter(r => r.cards.length);
+}
+const KD_COLOR = { graymane: '#b9c2cc', hernand: '#4ea6e6', demeniss: '#c9a227', delesyia: '#e07a3a', pailune: '#7fc4d8', crimson: '#d0473f', ocean: '#3a8fb7', other: '#8b8b8b' };
+function cardRow(label, d, tt, cardsHTML, color) {
+  return `<div class="kd-row" style="--kd:${color}"><div class="kd-card"><b>${esc(label)}</b><small>${d}/${tt}</small>${bar(d, tt, 'accent')}</div>
+    <div class="gcard-grid">${cardsHTML || `<p class="faint">${t('all_done')}</p>`}</div></div>`;
+}
+function plainCard({ href, title, d, t: tt, act, flag, badge, attrs }) {
+  const ok = tt > 0 && d >= tt;
+  return `<a class="gcard ${ok ? 'ok' : ''}" ${href ? `href="${href}"` : ''} ${attrs || ''}>${badge || `<span class="gc-flag">${esc(flag || (title || '?').slice(0, 1))}</span>`}
+    <b class="gc-title">${esc(title)}</b>
+    <div class="gc-foot">${ok ? `<span class="gc-ok">${IC.check}</span>` : act ? `<span class="gc-act">${IC.quests}${act}</span>` : '<span></span>'}<span class="gc-n">${d}/${tt}</span></div></a>`;
+}
+function facCard(c, k) {
+  const ok = c.t > 0 && c.d >= c.t;
+  return `<a class="gcard ${ok ? 'ok' : ''} ${c.dlc ? 'dlc' : ''}" href="#/guide/factions/${c.id}" style="--kd:${KD_COLOR[k] || KD_COLOR.other}">
+    <span class="gc-flag">${c.dlc ? 'DLC' : esc((c.title || '?').replace(/^(Família|Family|Guilda d[eo]s?|Guild of)\s+/i, '').slice(0, 1))}</span>
+    <b class="gc-title">${esc(c.title)}</b>
+    <div class="gc-foot">${ok ? `<span class="gc-ok">${IC.check}</span>` : c.act ? `<span class="gc-act" title="${t('n_active', { n: c.act })}">${IC.quests}${c.act}</span>` : '<span></span>'}<span class="gc-n">${c.d}/${c.t}</span></div></a>`;
+}
 function guideFactions(showDone) {
-  const all = S.view?.factions || [];
-  const card = f => {
-    const active = f.quests.filter(k => qStatus(k) === 'active').length;
-    return `<a class="fac-card" href="#/guide/factions/${f.key}"><div class="fc-top"><span class="metric-ic">${IC.flag}</span><b>${esc(f.title)}</b><span class="spacer"></span><span class="cnt">${f.done}/${f.total}</span></div>
-      <p>${esc((f.desc || '').split('\n')[0]).slice(0, 160)}</p>${bar(f.done, f.total, 'accent')}
-      <small>${active ? t('n_active', { n: active }) + ' · ' : ''}${t('remaining', { n: f.total - f.done })}</small></a>`;
-  };
-  const html = KINGDOMS.map(k => {
-    const fs = all.filter(f => (f.kingdom || 'other') === k);
-    if (!fs.length) return '';
-    const d = fs.reduce((a, f) => a + f.done, 0), tt = fs.reduce((a, f) => a + f.total, 0);
-    const shown = fs.filter(f => showDone || f.done < f.total);
-    return `<div class="section-title kd"><div><h3>${t('kd_' + k)}</h3><p>${t('kd_count', { n: fs.length, d, t: tt })}</p></div><span class="cnt">${pctI(d, tt)}%</span></div>
-      ${shown.length ? `<div class="fac-grid">${shown.map(card).join('')}</div>` : `<p class="faint">${t('all_done')}</p>`}`;
-  }).join('');
-  return html || `<div class="empty">${t('all_done')}</div>`;
+  const rows = factionCards();
+  return rows.map(({ k, cards }) => {
+    const d = cards.reduce((a, c) => a + c.d, 0), tt = cards.reduce((a, c) => a + c.t, 0);
+    const shown = cards;  // like the game: finished cards stay, with their check mark
+    return `<div class="kd-row" style="--kd:${KD_COLOR[k] || KD_COLOR.other}"><div class="kd-card"><b>${esc(t('kd_' + k))}</b><small>${d}/${tt}</small>${bar(d, tt, 'accent')}</div>
+      <div class="gcard-grid">${(shown.length ? shown : []).map(c => facCard(c, k)).join('') || `<p class="faint">${t('all_done')}</p>`}</div></div>`;
+  }).join('') + `<p class="faint small">${t('fac_steps_note')}</p>` || `<div class="empty">${t('all_done')}</div>`;
 }
-/* The Greymanes' screen in game has its own tabs: companions to gather, the camp's lands, the missions. */
-function graymaneTabs(qs) {
-  const KN = S.cat.knowledge, card = n => Object.values(KN).find(k => k.name === 'Knowledge_Faction_UICard_Graymane_' + n)?.title;
-  // the game's three cards: Scattered Embers (refugee rescue), Sunrise Lands (camp growth), Greymane missions (daily);
-  // Kliff's story DLC (Beyond the Shores) is listed with them in the game, so it gets its own tab here
-  const extra = Object.values(S.cat.quests).filter(q => q.title && (q.name === 'Quest_GraymaneDay' || q.name === 'Quest_MapmakerStory_Kliff') && !qs.some(x => x.key === q.key) && (S.ui.showDone || !qDone(q.key)));
-  qs = qs.concat(extra);
-  const dlcQ = qs.find(q => q.name === 'Quest_MapmakerStory_Kliff');
-  const tabs = [
-    [card(1) || t('gm_scouts'), q => /ScoutFromMarius|PailuneOperation|Graymane_BaseCamp_Pailune$/.test(q.name)],
-    [card(2) || t('gm_camp'), q => /Graymane_Scout$|GreymaneCamp_Contents|Graymane_BaseCamp$|Donation|FriendStory/.test(q.name)],
-    [dlcQ ? `DLC · ${dlcQ.title}` : '', q => q.name === 'Quest_MapmakerStory_Kliff'],
-    [card(3) || t('gm_missions'), () => true],
-  ];
-  const left = new Set(qs.map(q => q.key));
-  return tabs.map(([title, f]) => {
-    const part = qs.filter(q => left.has(q.key) && f(q)); part.forEach(q => left.delete(q.key));
-    if (!part.length) return '';
-    const d = part.filter(q => qDone(q.key)).length;
-    return `<div class="qg-sec">${esc(title)} <span class="cnt">${d}/${part.length}</span></div>${part.map(questFold).join('')}`;
-  }).join('');
+function stepRowHTML(m, qd, label) {
+  const md = qd || mState(m.key) === DONE;
+  let pos = S.view?.missionPos?.[m.key] || m.pos;
+  const wh = !md && !pos ? (whereByTitle(missionTitle(m)) || (m.steps || []).map(mission).filter(Boolean).map(x => whereByTitle(x.title)).find(Boolean)) : null;
+  if (wh?.length) pos = wh[0].pos;
+  const subs = (m.steps || []).map(mission).filter(x => x && x.title);
+  const cur = !md && subs.find(x => mState(x.key) !== DONE);
+  return `<div class="row step ${md ? 'done' : ''} ${m.endless ? 'endless' : ''}">${m.endless ? '<span class="inf">∞</span>' : `<span class="check ${md ? 'on' : ''}"></span>`}
+    <div class="grow"><div class="t">${esc(missionTitle(m))}${m.endless ? ` <span class="badge endless" title="${t('endless_text')}">∞ ${t('endless')}</span>` : ''}</div>
+      ${cur ? `<div class="d">${t('next')}: ${esc(cur.title)}</div>` : ''}${wh?.length ? `<div class="d where">${IC.pin}<span>${wh.map(n => esc(n.title)).join(' · ')}</span></div>` : ''}</div>
+    ${!md && pos ? `<span class="dist">${distLabel(distTo(pos))}</span>${mapBtn(pos, label || missionTitle(m))}${pinBtn(pos, missionTitle(m))}` : ''}</div>`;
 }
-function guideFaction(key, showDone) {
-  const f = (S.view?.factions || []).find(x => x.key === key);
-  if (!f) return `<div class="empty">—</div>`;
-  const G = S.guides?.factions?.[f.key];
-  const qs = f.quests.map(quest).filter(q => q && !q.meta && (showDone || !qDone(q.key)));
-  const rank = { active: 0, locked: 1, done: 2 };
-  qs.sort((a, b) => rank[qStatus(a.key)] - rank[qStatus(b.key)]);
-  autoOpen(qs.map(q => q.key));
+function questSection(q) {
+  const [d, tt] = stepsOf(q), qd = qDone(q.key);
+  const ms = (q.missions || []).map(mission).filter(m => m && m.title);
+  const open = S.ui.open?.['fq' + q.key] ?? (!qd || ms.some(m => m.endless));
+  return `<details class="fold qsec ${qd ? 'done' : ''}" data-id="fq${q.key}" ${open ? 'open' : ''}><summary>${IC.chev}<div class="grow"><b>${esc(q.title)}</b><div class="fsub">${statusBadge(q.key)}</div></div>
+      <a class="link small" href="#/quests/${q.key}">${t('open_quest')}</a><span class="cnt">${d}/${tt}</span></summary>
+    <div class="body"><div class="list">${ms.map(m => stepRowHTML(m, qd, q.title)).join('') || `<p class="faint">${t('no_steps')}</p>`}</div></div></details>`;
+}
+function guideFaction(id, showDone) {
+  let c = null, kd = 'other';
+  for (const r of factionCards()) { const x = r.cards.find(cc => cc.id === String(id)); if (x) { c = x; kd = r.k; break; } }
+  if (!c) return `<a class="btn small ghost" href="#/guide/factions">${IC.back}${t('all_factions')}</a><div class="empty">—</div>`;
+  const G = S.guides?.factions?.[c.fac.key];
+  const qs = c.quests.filter(q => showDone || c.d >= c.t || !qDone(q.key) || q.missions?.some(m => mission(m)?.endless));  // in the game's order
   return `<a class="btn small ghost" href="#/guide/factions">${IC.back}${t('all_factions')}</a>
-    <div class="fac-head"><h2>${esc(f.title)}</h2><p class="muted">${nl(f.desc || '')}</p>${bar(f.done, f.total, 'accent')}<small>${f.done}/${f.total} · ${t('remaining', { n: f.total - f.done })}</small></div>
-    ${G ? `<div class="tipbox">${IC.book}<div><p>${esc(G.intro)}</p>${G.order ? `<ol>${G.order.map(o => `<li>${esc(o)}</li>`).join('')}</ol>` : ''}${G.tip ? `<p><b>${t('reward_hint')}:</b> ${esc(G.tip)}</p>` : ''}</div></div>` : ''}
-    ${f.kingdom === 'graymane' ? graymaneTabs(qs) : `<div class="qg-sec">${t('faction_quests')}</div>${qs.map(questFold).join('')}`}
-    ${qs.length ? '' : `<p class="faint">${t('all_done')}</p>`}`;
+    <div class="fac-head"><div class="eyebrow">${esc(t('kd_' + kd))}${c.title !== c.fac.title && c.fac.title !== t('kd_' + kd) ? ' · ' + esc(c.fac.title) : ''}${c.dlc ? ' · DLC' : ''}</div><h2>${esc(c.title)}</h2>
+      ${c.desc && c.desc !== c.title ? `<p class="muted">${nl(c.desc)}</p>` : c.fac.desc && c.title === c.fac.title ? `<p class="muted">${nl(c.fac.desc)}</p>` : ''}
+      ${bar(c.d, c.t, 'accent')}<small>${t('steps_count', { d: c.d, t: c.t })} · ${t('remaining', { n: c.t - c.d })}</small></div>
+    ${G ? `<div class="tipbox">${IC.book}<div><p>${esc(G.intro)}</p>${G.tip ? `<p><b>${t('reward_hint')}:</b> ${esc(G.tip)}</p>` : ''}</div></div>` : ''}
+    ${qs.map(questSection).join('') || `<p class="faint">${t('all_done')}</p>`}`;
 }
+document.addEventListener('toggle', e => {
+  const d = e.target;
+  if (d?.matches?.('details.qsec')) { S.ui.open = S.ui.open || {}; S.ui.open[d.dataset.id] = d.open; }
+}, true);
 function autoOpen(keys) {
   S.ui.open = S.ui.open || {};
   if (keys.some(k => S.ui.open['q' + k] != null)) return;
@@ -412,17 +466,32 @@ function autoOpen(keys) {
   if (first != null) S.ui.open['q' + first] = true;
 }
 const CH_CATS = [[6002, 'exploration'], [6005, 'proficiency'], [6006, 'combat'], [7700, 'activities'], [6007, 'minigames'], [6008, 'ongoing']];
+const CH_COLOR = { exploration: '#4ea6e6', proficiency: '#c9a227', combat: '#d0473f', activities: '#62c36f', minigames: '#b07ad8', ongoing: '#8b8b8b' };
 function guideChallenges(showDone) {
   const all = S.view?.challenges || [];
   const known = new Set(CH_CATS.map(c => c[0]));
   // anything outside the game's challenge groups (the Abyss nexus run) belongs with exploration
-  const grp = c => known.has(c.group) ? c.group : 6002;
+  const grp = c => known.has(c.group) ? c.group : c.group === 5200 ? 6007 : 6002;
+  const one = S.arg?.[1] ? all.find(c => String(c.key) === S.arg[1]) : null;
+  if (one) {
+    const id = (CH_CATS.find(x => x[0] === grp(one)) || [])[1];
+    S.ui.open = S.ui.open || {}; if (S.ui.open['c' + one.key] == null) S.ui.open['c' + one.key] = true;
+    return `<a class="btn small ghost" href="#/guide/challenges">${IC.back}${t('all_challenges')}</a>
+      <div class="fac-head"><div class="eyebrow">${esc(t('chc_' + id))}</div><h2>${esc(one.title)}</h2>${bar(one.done, one.total, 'accent')}<small>${one.done}/${one.total} · ${t('remaining', { n: one.total - one.done })}</small></div>
+      ${guideChallengeList([one], true)}`;
+  }
   const html = CH_CATS.map(([g, id]) => {
-    const cs = all.filter(c => grp(c) === g);
+    const seen = new Map();
+    for (const c of all.filter(c => grp(c) === g)) { const o = seen.get(c.title); if (!o || c.done > o.done || (c.done === o.done && c.total > o.total)) seen.set(c.title, c); }
+    const cs = [...seen.values()];
     if (!cs.length) return '';
     const d = cs.reduce((a, c) => a + c.done, 0), tt = cs.reduce((a, c) => a + c.total, 0);
-    const body = guideChallengeList(cs, showDone);
-    return `<div class="section-title kd"><div><h3>${t('chc_' + id)}</h3><p>${t('chcd_' + id)}</p></div><span class="cnt">${d}/${tt}</span></div>${body || `<p class="faint">${t('all_done')}</p>`}`;
+    const cards = cs.map(c => {
+      const mc = MAPCATS.find(x => x.quest === quest(c.key)?.name);
+      return plainCard({ href: `#/guide/challenges/${c.key}`, title: c.title, d: c.done, t: c.total, act: qStatus(c.key) === 'active' && c.done < c.total ? 1 : 0,
+        badge: mc ? `<span class="gc-badge">${badgeHTML(mc.id, 26)}</span>` : '' });
+    }).join('');
+    return cardRow(t('chc_' + id), d, tt, cards, CH_COLOR[id] || '#8b8b8b');
   }).join('');
   return html || `<div class="empty">${t('all_done')}</div>`;
 }
@@ -463,8 +532,20 @@ function guideExplore(showDone) {
   return html + `<p class="faint small">${t('explore_note')}</p>`;
 }
 function guideKnowledge(showDone) {
-  return `<div class="ex-grid">${(S.view?.knowledge || []).filter(k => showDone || k.done < k.total).map(k =>
-    `<a class="ex-card click" href="#/collection/${k.key}"><div class="rc-top"><span class="metric-ic">${IC.collection}</span><b>${esc(k.title)}</b><span class="spacer"></span><span class="cnt">${k.done}/${k.total}</span></div>${bar(k.done, k.total, 'accent')}<small>${t('remaining', { n: k.total - k.done })}</small></a>`).join('')}</div>`;
+  const ks = S.view?.knowledge || [];
+  if (!ks.length) return `<div class="empty">—</div>`;
+  const d = ks.reduce((a, k) => a + k.done, 0), tt = ks.reduce((a, k) => a + k.total, 0);
+  const K = S.cat.knowledgeGroups || {};
+  // each category's sub-groups become its cards, as in the game's journal; a category without sub-groups is one card
+  return ks.map(k => {
+    const subs = (K[k.key]?.children || []).map(g => K[g]).filter(g => g && g.title && !/ShowUI_False|_Faction_Pywel$/.test(g.name || ''));
+    const learned = new Set(S.view?.learned || []);
+    const byTitle = new Map(); subs.forEach(g => { if (!byTitle.has(g.title)) byTitle.set(g.title, []); byTitle.get(g.title).push(g); });
+    const count = gs => { const all = new Set(); const walk = (x, n = 0) => { if (!x || n > 6) return; (x.items || []).forEach(i => all.add(i)); (x.children || []).forEach(c => walk(K[c], n + 1)); }; gs.forEach(g => walk(g)); let dd = 0; all.forEach(i => learned.has(i) && dd++); return [dd, all.size]; };
+    const cards = subs.length ? [...byTitle.values()].map(gs => { const [a, b] = count(gs); return b ? plainCard({ href: `#/collection/${gs[0].key}`, title: gs[0].title, d: a, t: b }) : ''; }).join('')
+      : plainCard({ href: `#/collection/${k.key}`, title: k.title, d: k.done, t: k.total });
+    return cardRow(k.title, k.done, k.total, cards, '#c9a227');
+  }).join('') + `<p class="faint small">${t('kn_total', { d, t: tt })}</p>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-mapcat]'); if (!b) return;
@@ -584,6 +665,31 @@ function pageOverlay(main) {
   updatePlayer(S.map, !paused);
   renderOvInfo(ctx);
 }
+/* The tracked quest, made the overlay's centre of attention: the quest and its progress, the
+   step being done with its objectives, where to go, and what comes after. */
+function ovTrackHTML(tq, tr, m, step) {
+  const [qd, qt] = questProgress(tq);
+  const ms = questMissions(tq).filter(x => !x.endless);
+  const idx = m ? ms.findIndex(x => x.key === m.key || (x.steps || []).includes(m.key)) : -1;
+  const top = idx >= 0 ? ms[idx] : m;
+  const subs = (top?.steps || []).map(mission).filter(x => x && x.title);
+  const curSub = step || subs.find(x => mState(x.key) !== DONE);
+  let pos = tr?.pos || S.view?.missionPos?.[top?.key] || top?.pos;
+  const wh = whereByTitle(missionTitle(curSub || top) || '') || (!pos && subs.map(x => whereByTitle(x.title)).find(Boolean));
+  if (!pos && wh?.length) pos = wh[0].pos;
+  const next = idx >= 0 ? ms.slice(idx + 1).filter(x => mState(x.key) !== DONE).slice(0, 2) : [];
+  const desc = (curSub?.desc || top?.desc || '').split('\n')[0];
+  return `<div class="ov-track big">
+    <div class="ovt-head"><span class="eyebrow gold">${IC.target}${t('tracking')}</span><span class="spacer"></span><span class="cnt">${qd}/${qt}</span></div>
+    <b class="ovt-quest">${esc(tq.title)}</b>${bar(qd, qt, 'accent')}
+    ${top ? `<div class="ovt-step"><div class="ovt-label">${t('ov_now')}</div><div class="ovt-title">${esc(missionTitle(top))}</div>
+      ${desc ? `<p class="ovt-desc">${esc(desc)}</p>` : ''}
+      ${subs.length ? `<ol class="ovt-subs">${subs.map(x => { const d = mState(x.key) === DONE, c = curSub && x.key === curSub.key; return `<li class="${d ? 'done' : ''} ${c ? 'cur' : ''}">${d ? IC.check : c ? IC.target : '<i></i>'}<span>${esc(x.title)}</span></li>`; }).join('')}</ol>` : curSub?.title ? `<div class="tc-sub">${IC.chev}${esc(curSub.title)}</div>` : ''}
+      ${pos || wh?.length ? `<div class="ovt-where" ${pos ? `data-goto="${pos.join(',')}"` : ''}>${IC.pin}<span>${wh?.length ? esc(wh.map(n => n.title).join(' · ')) : esc(regionAt(pos[0], pos[2])?.title || t('ov_marked'))}</span><span class="spacer"></span>${pos ? `${arrowHTML(pos)}<b class="dist">${distLabel(distTo(pos))}</b>` : ''}</div>` : `<div class="ovt-where faint">${t('ov_no_pos')}</div>`}
+    </div>` : ''}
+    ${next.length ? `<div class="ovt-next"><span>${t('ov_then')}</span>${next.map(x => `<div>${IC.chev}${esc(missionTitle(x))}</div>`).join('')}</div>` : ''}
+  </div>`;
+}
 function renderOvInfo(ctx = ovCtx()) {
   const el = $('#ovInfo'); if (!el) return;
   const pr = ovPrefs(), tq = trackedQuest(), tr = S.view?.tracked;
@@ -602,10 +708,14 @@ function renderOvInfo(ctx = ovCtx()) {
     const p = S.view?.player, ab = p && inAbyss([p.x, p.y, p.z]);
     const want = new Set(ctx?.cats || []);
     const near = !pr.list || !p ? [] : (S.mapAll || []).filter(it => !it.done && !['tracked', 'active', 'quests'].includes(it.cat) && !want.has(it.cat) && ovCatOn(it.cat) && CATBY[it.cat].group !== 'places' && inAbyss(it.pos) === ab)
-      .map(it => [it, distTo(it.pos)]).filter(x => x[1] != null && x[1] < (S.status?.settings?.nearbyRadius || 1500) * 2).sort((a, b) => a[1] - b[1]).slice(0, 5);
-    body = `${tq ? `<div class="ov-track"><div class="eyebrow gold">${IC.target}${t('tracking')}</div><b>${esc(tq.title)}</b><div>${esc(missionTitle(m))}</div>${step?.title ? `<div class="tc-sub">${IC.chev}${esc(step.title)}</div>` : ''}${tr.pos ? `<small class="dist">${arrowHTML(tr.pos)}${distLabel(distTo(tr.pos))}</small>` : ''}</div>` : ''}
+      .map(it => [it, distTo(it.pos)]).filter(x => x[1] != null && x[1] < (S.status?.settings?.nearbyRadius || 1500) * 2).sort((a, b) => a[1] - b[1]).slice(0, 8);
+    // useful places around (shops, stables, inns, waypoints): significant even when not for the quest
+    const places = !pr.list || !p ? [] : (S.mapAll || []).filter(it => CATBY[it.cat]?.group === 'places' && ovCatOn(it.cat) && inAbyss(it.pos) === ab)
+      .map(it => [it, distTo(it.pos)]).filter(x => x[1] != null && x[1] < 900).sort((a, b) => a[1] - b[1]).slice(0, 4);
+    body = `${tq ? ovTrackHTML(tq, tr, m, step) : ''}
       ${cn.length ? `<div class="ov-ctx"><div class="eyebrow gold">${t('for_mission')} · ${esc(ctx.cats.map(c => catLabel(c)).join(', '))}</div><div class="list">${cn.map(row).join('')}</div></div>` : ''}
       ${near.length ? `<div class="eyebrow ov-near">${t('nearby')}</div><div class="list">${near.map(row).join('')}</div>` : ''}
+      ${places.length ? `<div class="eyebrow ov-near">${t('ov_places')}</div><div class="list compact">${places.map(row).join('')}</div>` : ''}
       ${!tq && !cn.length && !near.length ? `<p class="faint small">${S.view?.player ? t('none_near') : t(isManual() ? 'mm_no_near' : 'no_save')}</p>` : ''}`;
   }
   el.innerHTML = `<div class="ov-head">${logoSVG('logo sm')}<b>${esc(whereText())}</b>${S.map?._style === 'abyss' ? `<span class="badge abyss">${t('style_abyss')}</span>` : ''}<span class="spacer"></span><span class="badge">${Math.floor(overallPercent())}%</span></div>${body}`;
