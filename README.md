@@ -5,7 +5,10 @@
 # Pywel Codex
 
 **The Crimson Desert 100% companion that reads your save.**
-A live map that follows your character, the quest you are tracking with a full walkthrough, factions, challenges, the journal, wanted posters and all 41 Steam achievements. Everything is checked off on its own, and you only see what is left.
+A live map that follows your character, the quest you are tracking with a full walkthrough, factions, challenges, the journal, wanted posters and all 41 Steam achievements. Progress is checked off from your save, and you only see what is left.
+
+**No PC? Use the [web version](https://nicknrss.github.io/pywel-codex/)** on any phone, for PS5, Xbox and PC players.<br>
+**Game text in 15 languages**, menus in English and Portuguese.
 
 [![Download for Windows](https://img.shields.io/badge/Windows-Download%20setup.exe-c8402f?style=for-the-badge&logo=windows)](../../releases/latest)
 [![Linux / Steam Deck](https://img.shields.io/badge/Linux-tar.gz-d4a64a?style=for-the-badge&logo=linux&logoColor=white)](../../releases/latest)
@@ -19,11 +22,85 @@ A live map that follows your character, the quest you are tracking with a full w
 
 > A fan project, inspired by [Hyrule Tracker](https://github.com/jv-prado/hyrule-tracker). Not affiliated with Pearl Abyss.
 
-## Highlights
+## What you can do
+
+- **See what is left on the map**: chests, ruins, wanted criminals, quests and more in 30+ categories, with your character on it.
+- **Follow any quest step by step**: who to talk to, what to do, where to go and what unlocks it.
+- **Plan your 100%**: story, factions, challenges, exploration and the journal, with the base game and the DLC counted apart.
+- **Get all 41 achievements**: the missable ones come first, each with the steps you still need.
+- **Look up anything**: items, characters, places, quests and shops, by their name in any of the game's languages.
+- **Build a set**: compare weapons, armor and runes, let the app pick the best pieces and see where to get each one.
+- **Play with the overlay**: the tracked quest and what is near you, on top of the game.
+- **Mark progress by hand**: on PS5 and Xbox, a short questionnaire sets you up and you tap what you finish.
+
+## Three ways to use it
+
+| | Windows / Linux app | Web version | Phone connected to the PC app |
+|---|---|---|---|
+| **Best for** | PC players | PS5, Xbox, or no PC nearby | A second screen while you play on PC |
+| **Progress** | Read from your save | Marked by you, kept on the device | Comes from the PC |
+| **Map, 100% guide, items, achievements** | Yes | Yes | Yes |
+| **Overlay on the game** | Windows (a separate browser window on Linux) | No | No |
+| **Get it** | [Download](../../releases/latest) | [Open the site](https://nicknrss.github.io/pywel-codex/) | *Settings → Open on your phone* |
+
+<div align="center">
+<a href="https://nicknrss.github.io/pywel-codex/"><img src="docs/screenshots/web-phone.png" width="760" alt="Web version on a phone: home, map and factions"></a>
+<br><sub>The <a href="https://nicknrss.github.io/pywel-codex/">web version</a> on a phone. Nothing to install, and you can add it to your home screen.</sub>
+</div>
+
+## Languages
+
+Quests, items, places, characters and map names appear in the game's own words, in **15 languages**, in the app and on the site:
+
+English · Português (Brasil) · Español (España) · Español (México) · Français · Deutsch · Italiano · Polski · Русский · Türkçe · 日本語 · 한국어 · 简体中文 · 繁體中文 · العربية
+
+The menus and the written tips are in **English and Brazilian Portuguese**; the other languages show those parts in English. Change it in **Settings → Language**. Search accepts names in all 15 languages, whichever one you use.
+
+## Screens
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/home.png" alt="Home"><br><sub><b>Home</b>: your progress, latest achievements, play time and last save.</sub></td>
+<td width="50%"><img src="docs/screenshots/map.png" alt="The game's map"><br><sub><b>The game's map</b>: the in-game look, with only what you have left.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/quest.png" alt="Quests"><br><sub><b>Quests</b>: step by step, with finished steps checked and the next one highlighted.</sub></td>
+<td width="50%"><img src="docs/screenshots/board-quests.png" alt="Board quests"><br><sub><b>Board quests</b>: what your region still has for you to pick up.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/roadmap.png" alt="100% roadmap"><br><sub><b>100% roadmap</b>: how far you are in each area and an efficient order.</sub></td>
+<td width="50%"><img src="docs/screenshots/factions.png" alt="Factions"><br><sub><b>Factions</b>: one card per kingdom, as in the game's journal.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/challenges.png" alt="Challenges"><br><sub><b>Challenges</b>: grouped by type, with a trophy on those that count toward an achievement.</sub></td>
+<td width="50%"><img src="docs/screenshots/achievements.png" alt="Achievements"><br><sub><b>Achievements</b>: missable ones first, with what is left for each.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/items.png" alt="Items"><br><sub><b>Items</b>: every piece of gear, its stats and who can use it.</sub></td>
+<td width="50%"><img src="docs/screenshots/set-builder.png" alt="Set builder"><br><sub><b>Set builder</b>: the best pieces for a character, with the totals.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/search.png" alt="Search in any language"><br><sub><b>Search in any language</b>: typed in Japanese, answered in English.</sub></td>
+<td width="50%"><img src="docs/screenshots/themes-and-language.png" alt="Themes and language"><br><sub><b>Themes and language</b>: ten palettes, each in dark and light.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/map-abyss.png" alt="The Abyss"><br><sub><b>The Abyss</b>: its own map layer, with chests, gates and islands.</sub></td>
+<td width="50%"><img src="docs/screenshots/map-islands.png" alt="Great Ocean"><br><sub><b>Great Ocean</b>: the expansion's islands and ports.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/overlay.png" alt="Overlay" width="300"><br><sub><b>Overlay</b>: a small map and what is near you, on top of the game.</sub></td>
+<td width="50%"><img src="docs/screenshots/questionnaire.png" alt="PlayStation and Xbox"><br><sub><b>PlayStation and Xbox</b>: a short questionnaire builds your progress without a save.</sub></td>
+</tr>
+</table>
+
+## Every feature in detail
+
+<details>
+<summary><b>Open the full list</b></summary>
 
 | | |
 |---|---|
-| **Reads your save** | Finds your most recent save and re-reads it every time the game saves. You never check items off by hand. |
+| **Reads your save** | Finds your most recent save and re-reads it every time the game saves. The few categories the game does not record are listed in the [FAQ](#faq). |
 | **Tracked quest** | The quest you follow in the game sits at the top. When you switch quests, its guide opens on its own, with the current step highlighted and a map of where to go. |
 | **The game's map** | Looks like the in-game map: pale land, blue rivers and lakes, a teal sea, grey off-limits land, and thin outlines of kingdoms, territories and sea areas. It is drawn on your PC from the game's own textures and region bitmap, in high resolution (2 world units per pixel at full zoom), with vector borders that stay sharp. The expansion's islands sit where the game draws them, each with its points. 30+ categories with the game's own icons, *All / Left / Done* filters, and your character always on top. |
 | **Smooth map** | Icons are laid out once per zoom level, so they no longer flicker while you pan. Tiles for the next zoom level are fetched in the background. |
@@ -51,40 +128,7 @@ A live map that follows your character, the quest you are tracking with a full w
 | **Phone and overlay** | Open it on your phone over the local network with a QR code. The compact overlay sits on top of the game and follows your character. It puts the tracked quest first: the current step, its objectives, where to go and what comes next, then everything nearby. It never lets the map get too small, and you choose what it shows. |
 | **Updates itself** | Each time it starts, the app checks GitHub for a new version and installs it on its own. |
 
-## Screens
-
-<table>
-<tr>
-<td width="50%"><img src="docs/screenshots/inicio.png" alt="Home"><br><sub><b>Home</b>: your journey, the tracked quest, progress per area and what is nearby.</sub></td>
-<td width="50%"><img src="docs/screenshots/mapa.png" alt="Map"><br><sub><b>The game's map</b>: the in-game look, the official borders, what is left and your character, live.</sub></td>
-</tr>
-<tr>
-<td><img src="docs/screenshots/mapa-procurados.png" alt="Board quests"><br><sub><b>Board quests</b>: what your region still has for you and the hunts in progress.</sub></td>
-<td><img src="docs/screenshots/temas.png" alt="Themes"><br><sub><b>20 themes</b>: ten palettes, in dark and light.</sub></td>
-</tr>
-<tr>
-<td><img src="docs/screenshots/mapa-abismo.png" alt="The Abyss"><br><sub><b>The Abyss</b>: the mist with hexagons, the trails, the islands and the Abyss chests.</sub></td>
-<td><img src="docs/screenshots/overlay.png" alt="Overlay" width="300"><br><sub><b>Overlay</b>: the tracked quest and, since it is a wanted quest, the nearest wanted criminals.</sub></td>
-</tr>
-<tr>
-<td><img src="docs/screenshots/mapa-ilhas.png" alt="Expansion islands"><br><sub><b>Great Ocean</b>: the expansion's islands, each with its points in the right place.</sub></td>
-<td><img src="docs/screenshots/questionario.png" alt="Questionnaire"><br><sub><b>PlayStation and Xbox</b>: a short questionnaire builds your progress without a save.</sub></td>
-</tr>
-<tr>
-<td><img src="docs/screenshots/mapa-progresso.png" alt="Map by progress"><br><sub><b>Map by progress</b>: places you have not visited are greyed out, as in the game.</sub></td>
-<td><img src="docs/screenshots/web-celular.png" alt="Web version on a phone"><br><sub><b>Web version</b>: on your phone, no PC needed, installable on the home screen.</sub></td>
-</tr>
-<tr>
-<td><img src="docs/screenshots/missao-acompanhada.png" alt="Quest"><br><sub><b>Tracked quest</b>: step by step, with finished steps checked from the save.</sub></td>
-<td><img src="docs/screenshots/guia-faccao.png" alt="Faction"><br><sub><b>Factions</b>: every quest with its next step already open.</sub></td>
-</tr>
-<tr>
-<td><img src="docs/screenshots/conquistas.png" alt="Achievements"><br><sub><b>Achievements</b>: what to do for each one and how much is left.</sub></td>
-<td><img src="docs/screenshots/roteiro-100.png" alt="Route"><br><sub><b>100% route</b>: an efficient order that misses nothing.</sub></td>
-</tr>
-</table>
-
-<sub>Screenshots show the app in Brazilian Portuguese. It speaks the game's 15 languages.</sub>
+</details>
 
 ## Install
 
@@ -125,13 +169,14 @@ Each time it starts, the app checks the latest GitHub *release*. If there is a n
 ## Privacy and safety
 
 - **Read-only.** Pywel Codex never changes the game or your saves.
+- **Live position (Windows).** To move your character on the map in real time, the app reads its position from the running game's memory. It opens the game with read-only access and never writes to it. You can turn this off in **Settings → Follow the character in real time**; the map then uses the position from your last save.
 - **The PC app downloads nothing from the game.** Texts, quests and the map are extracted from your own install, on your machine, and cached in `%LOCALAPPDATA%\PywelCodex` (Windows) or `~/.local/share/pywel-codex` (Linux). Only the web version, made for players without the game on a PC, publishes the ready-made catalog and map (`python -m pywel_codex.site`). No game files and no saves go into it.
 - The built-in server only answers your own computer, and only accepts changes from the app's own pages. Network access is optional, read-only, and can be turned off at any time.
 - Play time and library art come from Steam's local files. Achievement icons come from Steam's public CDN.
 
 ## FAQ
 
-**Does the map show armor and random events?** Not yet. That data does not exist in the game files as fixed points. If you know a reliable source for those locations, open an *issue*.
+**Does the map show gear and random events?** Gear, yes: turn on the optional gear layers. Random events, not yet: the game files have no fixed points for them. If you know a reliable source, open an *issue*.
 
 **Only a few wanted criminals showed up before.** Older versions only read three of them. Wanted posters and the other quests of that kind are now read from the game files, whether or not you have picked them up. Posters hang on the notice boards of each region's towns and villages: take one, and the hunt shows up as in progress.
 
@@ -139,7 +184,7 @@ Each time it starts, the app checks the latest GitHub *release*. If there is a n
 
 **Does it work for PlayStation or Xbox players?** Yes, with manual tracking. Consoles do not let an outside app read the save, so when the app finds no save on the PC it runs a short questionnaire: which chapter you are on (or whether you finished the story), which factions and challenges you completed and which trophies you have. From then on the 100% guide shows only what is left, and you check off the rest by tapping quests, map points and achievements. You can also open it on your phone on the same network and check things off there. Without a PC, use the [web version](https://nicknrss.github.io/pywel-codex/) right on your phone. To switch between save and manual tracking, go to **Settings → PlayStation and Xbox**.
 
-**I changed the game's language.** Change it in **Settings → Language**. The app re-reads the texts in the new language (15 languages).
+**I changed the game's language.** Change it in **Settings → Language**. The app re-reads the game's texts in the new language. See [Languages](#languages) for what is translated.
 
 ## How it works
 
