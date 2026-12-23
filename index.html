@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121212">
+<title>Pywel Codex: Crimson Desert 100% tracker, interactive map and guide</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="app.css?v=202612231129">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Free Crimson Desert 100% companion by Nicknrss: an interactive map with every chest, wanted poster, Abyss ruin and collectible, quest walkthroughs, all 41 achievements and progress tracking. Works in the browser on phones, for PC, PS5 and Xbox players.">
+<meta name="author" content="Nicknrss">
+<meta name="keywords" content="Crimson Desert, Crimson Desert map, Crimson Desert interactive map, Crimson Desert 100%, Crimson Desert tracker, Crimson Desert achievements, Crimson Desert trophies, Crimson Desert chests, Crimson Desert wanted posters, Pywel, Pywel Codex, mapa Crimson Desert, guia Crimson Desert">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://nicknrss.github.io/pywel-codex/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pywel Codex">
+<meta property="og:title" content="Pywel Codex: Crimson Desert 100% tracker, interactive map and guide">
+<meta property="og:description" content="Free Crimson Desert 100% companion by Nicknrss: an interactive map with every chest, wanted poster, Abyss ruin and collectible, quest walkthroughs, all 41 achievements and progress tracking. Works in the browser on phones, for PC, PS5 and Xbox players.">
+<meta property="og:url" content="https://nicknrss.github.io/pywel-codex/">
+<meta property="og:image" content="https://nicknrss.github.io/pywel-codex/og.png">
+<meta property="og:image:width" content="1440">
+<meta property="og:image:height" content="900">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pywel Codex: Crimson Desert 100% tracker, interactive map and guide">
+<meta name="twitter:description" content="Free Crimson Desert 100% companion by Nicknrss: an interactive map with every chest, wanted poster, Abyss ruin and collectible, quest walkthroughs, all 41 achievements and progress tracking. Works in the browser on phones, for PC, PS5 and Xbox players.">
+<meta name="twitter:image" content="https://nicknrss.github.io/pywel-codex/og.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Pywel Codex", "url": "https://nicknrss.github.io/pywel-codex/", "description": "Free Crimson Desert 100% companion by Nicknrss: an interactive map with every chest, wanted poster, Abyss ruin and collectible, quest walkthroughs, all 41 achievements and progress tracking. Works in the browser on phones, for PC, PS5 and Xbox players.", "applicationCategory": "GameApplication", "operatingSystem": "Windows, Linux, iOS, Android, Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "inLanguage": ["en", "pt-BR"], "author": {"@type": "Person", "name": "Nicknrss", "url": "https://github.com/Nicknrss"}, "image": "https://nicknrss.github.io/pywel-codex/og.png", "sameAs": ["https://github.com/Nicknrss/pywel-codex"]}</script>
+<meta name="google-site-verification" content="HE1cOtlr7EZ00gfC6PZLwz2MVtFUTRsa6ruWdXT6QgU">
+</head>
+<body data-palette="graphite" data-mode="dark">
+<a class="skip-link" href="#main" id="skipLink">Skip to content</a>
+<header class="topbar" id="topbar">
+  <a class="brand" id="brand" href="#/overview"><span class="brand-word"><strong>Pywel Codex</strong><small><span data-i18n="tagline">guia 100% · Crimson Desert</span> · <span class="sig">made by <b>Nicknrss</b></span></small></span></a>
+  <nav class="top-nav" id="nav"></nav>
+  <div class="top-right">
+    <button class="track-pill hidden" id="trackPill"></button>
+    <div class="live" id="live"><span class="dot"></span><span id="liveText">—</span></div>
+    <button class="icon-btn" id="phoneBtn" data-i18n-title="phone"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg></button>
+    <button class="icon-btn" id="overlayBtn" data-i18n-title="overlay"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><rect x="12" y="10" width="7" height="6" rx="1"/></svg></button>
+    <button class="icon-btn" id="paletteBtn" data-i18n-title="theme"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 2-2 0-1.5-1.2-1.6-1.2-3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/></svg></button>
+    <button class="icon-btn" id="modeBtn" data-i18n-title="mode"></button>
+  </div>
+</header>
+<div class="update-bar hidden" id="updateBar"></div>
+<div class="job hidden" id="job"><div class="spinner"></div><span id="jobText"></span><div class="bar"><i id="jobBar"></i></div></div>
+<main id="main" tabindex="-1"></main>
+<div class="modal-backdrop hidden" id="modal"><div class="modal" role="dialog" aria-modal="true"><button class="icon-btn close" id="modalClose" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div id="modalBody"></div></div></div>
+<div class="toasts" id="toasts"></div>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/qrcode/qrcode.js"></script>
+<script src="i18n.js?v=202612231129"></script>
+<script>window.PYWEL_SITE = {"version": "1.6.0", "build": "202612231129", "locales": ["pt-BR", "en", "es", "es-MX", "fr", "de", "it", "pl", "ru", "tr", "ja", "ko", "zh-CN", "zh-TW", "ar"], "art": {"hero": true, "logo": true, "capsule": true}};</script>
+<script src="core.js?v=202612231129"></script>
+<script src="static.js?v=202612231129"></script>
+<script src="mapview.js?v=202612231129"></script>
+<script src="pages.js?v=202612231129"></script>
+<script src="items.js?v=202612231129"></script>
+<script src="manual.js?v=202612231129"></script>
+<script src="app.js?v=202612231129"></script>
+</body>
+</html>
