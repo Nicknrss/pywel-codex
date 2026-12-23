@@ -51,11 +51,32 @@ function scheduleView() {
     checkTracked(prev);
   }, 250);
 }
+/* The running game streams where the character is (several times a second): move the arrow
+   and follow it right away; lists that depend on the position refresh at a calmer pace. */
+let liveSide = 0, liveView = 0;
+function onLive(p) {
+  const was = !!S.livePos;
+  S.livePos = !!p;
+  if (!p) { if (was) scheduleView(); renderLive(); return; }
+  if (!S.view?.ready) return;
+  S.view.player = { ...(S.view.player || {}), ...p };
+  if (!was) renderLive();
+  const now = Date.now();
+  if (S.page === 'map' && S.map) {
+    updatePlayer(S.map, S.follow, true);
+    if (now - liveSide > 1500) { liveSide = now; if (S.ui.mapTab === 'near' && document.activeElement !== $('#mapQ')) renderMapSide(); }
+  } else if (S.page === 'overlay' && S.map) {
+    const paused = S.ovPause && Date.now() - S.ovPause < 15000;
+    updatePlayer(S.map, !paused, true);
+    if (now - liveSide > 1500) { liveSide = now; renderOvInfo(); }
+  } else if (S.page === 'overview' && now - liveView > 5000) { liveView = now; scheduleView(); }
+}
 const isTyping = () => { const a = document.activeElement; return a && (a.tagName === 'INPUT' || a.tagName === 'SELECT' || a.tagName === 'TEXTAREA'); };
 
 function connect() {
   const es = new EventSource('/api/events');
   es.addEventListener('progress', scheduleView);
+  es.addEventListener('live', e => { try { onLive(JSON.parse(e.data).player); } catch (err) { console.error(err); } });
   es.addEventListener('status', e => { try { S.status = { ...S.status, job: JSON.parse(e.data).job }; } catch {} renderJob(); if (!S.cat) render(); });
   es.addEventListener('catalog', async () => { await loadStatus(); await loadCatalog(); await loadView(); render(); maybeAskManual(); });
   es.addEventListener('map', async () => { await loadStatus(); await loadMapMeta(); destroyMap(); render(); });

@@ -37,14 +37,35 @@ NODE_KINDS = [
 ]
 
 
-def node_kind(name: str) -> str:
+# what the game's own (English) description calls a place, first sentence: "The city that serves
+# as the capital…", "A fortress in the capital of…". It wins over the internal name, which for
+# the big settlements is just the place's name (Node_Kwe_Pailune).
+_DESC_KIND = re.compile(r"^(?:A|An|The)\s+(?:[\w'\u2019-]+\s+){0,3}?(city|capital|village|fortress|fort|citadel|stronghold)\b", re.I)
+_DESC_KINDS = {"city": "city", "capital": "city", "village": "village",
+               "fortress": "castle", "fort": "castle", "citadel": "castle", "stronghold": "castle"}
+
+
+def node_kind(name: str, desc: str = "") -> str:
+    by_name = _name_kind(name)
+    m = _DESC_KIND.match(desc or "")
+    if m and by_name not in ("castle", "ruins"):
+        k = _DESC_KINDS[m.group(1).lower()]
+        if k == "castle" and "bandit" in desc.lower()[:120]:
+            return "camp"
+        return k
+    if by_name == "city" and "ruin" in name.lower():
+        return "ruins"
+    return by_name
+
+
+def _name_kind(name: str) -> str:
     words = re.findall(r"[A-Z][a-z]+", name.split("_", 2)[-1] if name.count("_") >= 2 else name)
     for kind, keys in NODE_KINDS:
         if any(w in keys for w in words):
             return kind
     return "place"
 
-CATALOG_VERSION = 10
+CATALOG_VERSION = 11
 SENTINEL = 0xEAC5E173
 META_PREFIXES = ("Quest_Node_", "Shop_", "Func_", "ReBlockading_", "Contents_MiniGame_", "Contents_Bounty", "Quest_Faction_")
 
@@ -125,6 +146,8 @@ class Extractor:
         if not S.map and lang != "eng":
             S = Strings(self.fs, "eng")
         smap = S.map
+        # place kinds are read from the English descriptions, whatever the UI language
+        emap = smap if lang == "eng" else (Strings(self.fs, "eng").map or smap)
 
         def txt(name: str, ns: int) -> str:
             return clean(smap.get((checksum(name.encode()) << 32) | ns, ""))
@@ -241,7 +264,7 @@ class Extractor:
             title = txt("Knowledge_" + r.name, NS_KNOW_TITLE)
             kn = know_by_name.get("Knowledge_" + r.name) if title else None
             if p:
-                nodes.append({"key": r.key, "name": r.name, "title": title, "pos": p, "knowledge": kn, "kind": node_kind(r.name),
+                nodes.append({"key": r.key, "name": r.name, "title": title, "pos": p, "knowledge": kn, "kind": node_kind(r.name, emap.get((checksum(("Knowledge_" + r.name).encode()) << 32) | NS_KNOW_DESC, "")),
                               "area": r.name.split("_")[1] if r.name.count("_") >= 2 else ""})
 
         gates = []

@@ -68,6 +68,8 @@ DEFAULTS = {
     "lan": False,
     "nearbyRadius": 1500,
     "followPlayer": True,
+    "livePosition": True,   # follow the character in real time by reading the running game (read-only)
+    "liveOffsets": {},      # game build -> where its position global was found
     "spoilers": False,
     "overlayOpacity": 0.92,
     "overlayOnTop": True,

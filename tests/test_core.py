@@ -170,26 +170,25 @@ def test_manual_progress(tmp_path):
     assert [i["unlocked"] for i in m.steam({"items": [{"id": "A"}, {"id": "B"}]})["items"]] == [False, True]
 
 
-def test_great_ocean_sector_and_fix():
+def test_great_ocean_sector_and_world_warp():
     import numpy as np
     from pywel_codex import mapgen as M
     x, z = -3000.0, -9000.0
     assert np.allclose(M.sea_to_world(*M.sea_to_map(x, z)), (x, z))
     v = np.array([0, 4, 13, 260, 23044, 13060 + 1], np.uint16)  # only (area << 8) | 4 is the sea
     assert M._sea_sector(v).tolist() == [False, False, False, True, True, False]
-    # a texture with one "island" pixel where the texture draws a sea point; after the fix it is
-    # found at the point's real (world) place, and the enlarged copy is gone
-    a = np.zeros((M.FULL, M.FULL), np.uint8)
-    tu = int((M.sea_to_map(x, z)[0] - M.ORIGIN_X) / M.UPP)
-    tv = int((M.ORIGIN_Z - M.sea_to_map(x, z)[1]) / M.UPP)
-    a[tv - 2:tv + 3, tu - 2:tu + 3] = 255
-    W = np.zeros_like(a, bool)
-    E = np.zeros_like(a, bool)
-    wu, wv = int((x - M.ORIGIN_X) / M.UPP), int((M.ORIGIN_Z - z) / M.UPP)
-    W[wv - 20:wv + 20, wu - 20:wu + 20] = True
-    E[tv - 30:tv + 30, tu - 30:tu + 30] = True
-    out = M._sea_fix(a, W, E)
-    assert out[wv, wu] > 100 and out[tv, tu] == 0
+    # the textures draw every world point enlarged: a texture pixel where the texture draws a
+    # point is found, after the warp, at the point's real (world) place, on the mainland too
+    for x, z in ((-3000.0, -9000.0), (-9860.0, 200.0), (-5000.0, 3600.0)):
+        a = np.zeros((M.FULL, M.FULL), np.uint8)
+        tu = int((M.sea_to_map(x, z)[0] - M.ORIGIN_X) / M.UPP)
+        tv = int((M.ORIGIN_Z - M.sea_to_map(x, z)[1]) / M.UPP)
+        a[tv - 3:tv + 4, tu - 3:tu + 4] = 255
+        out = M._to_world(a)
+        wu, wv = int((x - M.ORIGIN_X) / M.UPP), int((M.ORIGIN_Z - z) / M.UPP)
+        assert out[wv, wu] > 100
+        if abs(tu - wu) + abs(tv - wv) > 20:
+            assert out[tv, tu] == 0
 
 
 def test_chest_records():
@@ -239,3 +238,12 @@ def test_versions_order_betas_before_finals():
     from pywel_codex.updater import _ver
     assert _ver("v0.5.0") < _ver("v1.0.0-beta") < _ver("v1.0.0-beta.2") < _ver("v1.0.0") < _ver("v1.0.1")
     assert _ver("1.0.0-beta") == _ver("v1.0.0-beta")
+
+
+def test_live_position_plausibility():
+    from pywel_codex.live import _plausible
+    assert _plausible((-9536.9, 651.8, 572.0))
+    assert not _plausible(None)
+    assert not _plausible((0.0, 0.0, 0.0))
+    assert not _plausible((float("nan"), 1.0, 1.0))
+    assert not _plausible((969156.0, 0.0, 0.0))

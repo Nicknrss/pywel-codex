@@ -2,16 +2,16 @@
 
 The in-game world map is drawn at runtime from signed-distance-field tiles
 (`ui/texture/image/worldmap/cd_worldmap_<layer>_sdf_51200x51200_<x>_<y>.dds`,
-25 x 25 tiles of 2048 world units), topographic contour tiles, paper / sea /
+25 x 25 tiles of 2048 texture units), topographic contour tiles, paper / sea /
 cloud patterns and region bitmaps. We composite the same ingredients into tile
 pyramids, so the tracker's map looks like the game's: parchment, contour lines,
 ink coastlines, dashed sea, fog over the land you can never reach, and the
 game's own region borders. A second pyramid draws the Abyss (the sky realm
 above Pywel) on its hexagonal grid, the way the game does.
 
-World -> map projection (fitted against 1,100 location coordinates; error is a
-few world units): the 51,200-unit grid's top-left corner sits at world
-x = -26,368, z = +15,808; +x is east and +z is north.
+The web map's grid: 51,200 world units, top-left corner at world x = -26,368,
+z = +15,808; +x is east and +z is north. The game's textures draw the world
+enlarged 1.67x (see SEA_S): every layer is sampled back into world space.
 
 Region bitmap (`worldmapfog/bitmap_region.dds`, 3488 x 3488, uint16 ids, one
 pixel = 10 world units, top-left at x = -23,579, z = +16,410; fitted against
@@ -45,7 +45,7 @@ HI_UPP = 2           # world units per pixel at the deepest zoom
 MAX_ZOOM = 7
 TILE_PX = 256
 SRC_PX = 512         # the game's SDF tiles: 512 px per 2,048 units (4 units per pixel)
-MAP_VERSION = 6
+MAP_VERSION = 7
 STYLES = ("game", "relief", "abyss")
 ABYSS_Y = 1500.0     # points above this height are in the Abyss (the sky realm)
 
@@ -58,13 +58,15 @@ BMP_UPP = 10.0
 BMP_X0 = -23579.0
 BMP_Z0 = 16410.0
 
-# The land texture stores the Great Ocean (the DLC sea) enlarged: a world point inside that sector
-# of the region bitmap is drawn in the texture at world * SEA_S + SEA_B. Fitted on the game's own
-# data (the centres of the sea's island regions against the islands in the texture, and the DLC
-# points against those islands); the enlarged sector's coast then meets the mainland coast.
-# The map is drawn in world space, like the game's: the sea is sampled back from the texture.
+# Every world-map texture (land, roads, mountains, height, the Abyss) is drawn enlarged: a world
+# point (x, z) lies in the textures at world * SEA_S + SEA_B. Fitted on the game's own data (the
+# Great Ocean's island regions against the islands in the texture) and checked on the mainland
+# against the game's own map screen (water overlap 95%). The fixed point is near (-8990, -3335),
+# so the error of drawing the textures unscaled grows with distance from Hernand-Demeniss.
+# The map is drawn in world space, like the game's: every layer is sampled back from the texture.
 SEA_S = (1.6715157, 1.6707586)
-SEA_B = (ORIGIN_X * (1 - SEA_S[0]) + 32 * -364.65606, ORIGIN_Z * (1 - SEA_S[1]) - 32 * -401.24493)
+SEA_B = (ORIGIN_X * (1 - SEA_S[0]) + 32 * -364.65606,
+         ORIGIN_Z * (1 - SEA_S[1]) - 32 * -401.24493 - 92.0)  # -92: the mainland coasts on the game's map screen
 SEA_REGION = 4     # low byte of the bitmap value: the Great Ocean (region 9's bitmap id)
 
 
@@ -490,7 +492,13 @@ def _regions(R: _Regions, catalog: dict | None, land: np.ndarray, out_dir: Path)
     rgb[..., 1] = grid >> 8
     Image.fromarray(rgb, "RGB").save(out_dir / "regions.png", optimize=True)
     # the game's own region bitmap (the save's map fog uses its grid): the reveal-as-you-go veil
-    leaf = np.where(R.offlimits_lut()[R.bmp], 0, R.bmp).astype(np.uint16)
+    # (land only: the game's map never veils the sea)
+    bw = BMP_X0 + (np.arange(R.bmp.shape[1]) + 0.5) * BMP_UPP
+    bz = BMP_Z0 - (np.arange(R.bmp.shape[0]) + 0.5) * BMP_UPP
+    ci = np.clip(((bw - ORIGIN_X) / UPP).astype(np.int64), 0, land.shape[1] - 1)
+    ri = np.clip(((ORIGIN_Z - bz) / UPP).astype(np.int64), 0, land.shape[0] - 1)
+    on_land = land[np.ix_(ri, ci)] > 118
+    leaf = np.where(R.offlimits_lut()[R.bmp] | ~on_land, 0, R.bmp).astype(np.uint16)
     lrgb = np.zeros(leaf.shape + (3,), np.uint8)
     lrgb[..., 0] = leaf & 0xFF
     lrgb[..., 1] = leaf >> 8
@@ -545,33 +553,90 @@ def _regions(R: _Regions, catalog: dict | None, land: np.ndarray, out_dir: Path)
     return {"px": REG_PX, "subs": subs, "big": big}
 
 
+# ---------------------------------------------------------------- the game's place titles
+
+TITLE_DIR = "ui/texture/image/worldmapregiontitle/"
+TITLE_SCALE = 4 * 1.32  # world units per pixel of a title's GetRect (fitted on the game's map screen)
+TITLE_INK = (58, 82, 87)       # dark slate on land
+TITLE_INK_SEA = (214, 222, 222)  # pale on the open sea (EAST SEA, SOUTH SEA)
+
+
+def _titles(fs: GameFS, out_dir: Path, log=print) -> list:
+    """The names the game paints on its world map (PAILUNE, HERNAND, EAST SEA, ...): its own
+    signed-distance-field images, placed where its `uimaptextureinfo` table puts them."""
+    import re
+    from .gamefs.archive import checksum
+    from .gamefs.tables import Tables
+    tex = {}
+    for g in fs.group_names():
+        for e in fs.group(g).dirs.get("ui/xml/texture", ()):
+            if not e.name.endswith(".xml") or "regiontitle" not in e.name:
+                continue
+            x = fs.read(e).decode("utf-8", "replace")
+            for m in re.finditer(r'<Texture\s+Name="([^"]+)"\s+Filename="([^"]+)"[^>]*?GetRect="([^"]+)"', x):
+                tex.setdefault(checksum(m.group(1).encode()), (m.group(1), m.group(2), m.group(3)))
+    files = {e.name.lower(): e for g in fs.group_names() for e in fs.group(g).dirs.get(TITLE_DIR.rstrip("/"), ())}
+    if not tex or not files:
+        return []
+    od = out_dir / "titles"
+    shutil.rmtree(od, ignore_errors=True)
+    od.mkdir(parents=True, exist_ok=True)
+    out, seen = [], set()
+    for r in Tables(fs).rows("uimaptextureinfo"):
+        d = r.data
+        if len(d) < 147:
+            continue
+        t = tex.get(struct.unpack_from("<I", d, 51)[0])
+        if not t or t[0] in seen:
+            continue
+        x, _, z = struct.unpack_from("<3f", d, 135)
+        if not (np.isfinite(x) and np.isfinite(z)) or abs(x) > 60000 or abs(z) > 60000:
+            continue
+        e = files.get(t[1].replace("\\", "/").rsplit("/", 1)[-1].lower())
+        if not e:
+            continue
+        b = fs.read(e)
+        h, w = struct.unpack_from("<II", b, 12)
+        if struct.unpack_from("<I", b, 88)[0] != 8 or len(b) < 128 + w * h:
+            continue  # only the plain 8-bit distance fields the map uses
+        try:
+            rw, rh = [float(v) for v in t[2].split(",")[2:4]]
+        except ValueError:
+            rw, rh = w / 4, h / 4
+        seen.add(t[0])
+        sdf = Image.fromarray(np.frombuffer(b, np.uint8, w * h, 128).reshape(h, w))
+        sdf = np.asarray(sdf.resize((w * 2, h * 2), Image.BILINEAR), np.float32)
+        a = _u8(_smooth(sdf, 121.5, 126.5))
+        ys, xs = np.nonzero(a > 8)
+        if not len(xs):
+            continue
+        rgba = np.zeros(a.shape + (4,), np.uint8)
+        rgba[..., :3] = TITLE_INK_SEA if re.search(r"sea_sdf$", t[0].lower()) else TITLE_INK
+        rgba[..., 3] = a
+        i = len(out)
+        Image.fromarray(rgba, "RGBA").save(od / f"{i}.png", optimize=True)
+        m = re.search(r"regiontitle_(\d+)_", t[0])
+        num = int(m.group(1)) if m else 0
+        low = t[0].lower()
+        # 1: kingdoms, domains and seas (seen zoomed out); 2: the land's features; 3: the Abyss
+        tier = 3 if "abyss" in r.name.lower() else 1 if (0 < num < 10000 or "sea" in low or "trench" in low) else 2
+        out.append({"i": i, "at": [round(x, 1), round(z, 1)], "w": round(rw * TITLE_SCALE, 1),
+                    "h": round(rh * TITLE_SCALE, 1), "tier": tier, "name": r.name})
+    log(f"Mapa: {len(out)} nomes do jogo")
+    return out
+
+
 # ---------------------------------------------------------------- the Great Ocean
 
-def _sea_masks(R: _Regions):
-    """At full size: W, the sector where it really is (the map draws it there), and E, where the
-    land texture draws it enlarged (whatever the texture holds there is replaced)."""
-    if R.bmp is None:
-        return None, None
-    px = FULL // 2
-    w, _ = _resample_bitmap(R.bmp, px)
-    e, _ = _resample_bitmap(R.bmp, px, sea_in_texture=True)
-
-    def up(m):
-        return np.asarray(Image.fromarray(m.astype(np.uint8) * 255).resize((FULL, FULL), Image.NEAREST)) > 0
-    return up(_sea_sector(w)), up(_sea_sector(e))
-
-
-def _sea_fix(a: np.ndarray, W, E, fill: int = 0) -> np.ndarray:
-    """A texture layer with its enlarged sea moved back to world scale."""
-    if W is None:
-        return a
-    # full-size pixel (u, v) of the world shows texture pixel (sx * u + cu, sy * v + cv)
+def _to_world(a: np.ndarray) -> np.ndarray:
+    """A whole-grid texture raster (FULL x FULL) resampled into world space."""
+    # world pixel (u, v) shows texture pixel (sx * u + cu, sy * v + cv)
     cu = (SEA_S[0] * ORIGIN_X + SEA_B[0] - ORIGIN_X) / UPP
     cv = (ORIGIN_Z - SEA_S[1] * ORIGIN_Z - SEA_B[1]) / UPP
-    warped = np.asarray(Image.fromarray(a).transform((FULL, FULL), Image.AFFINE,
-                                                     (SEA_S[0], 0, cu, 0, SEA_S[1], cv),
-                                                     resample=Image.BILINEAR))
-    return np.where(W, warped, np.where(E, np.uint8(fill), a))
+    f = a.dtype == np.float32
+    im = Image.fromarray(a if f else a.astype(np.uint8), "F" if f else "L")
+    out = im.transform((FULL, FULL), Image.AFFINE, (SEA_S[0], 0, cu, 0, SEA_S[1], cv), resample=Image.BILINEAR)
+    return np.asarray(out, np.float32 if f else np.uint8).copy()
 
 
 # ---------------------------------------------------------------- tiles
@@ -675,19 +740,25 @@ G_LAND = np.array([204, 203, 199], np.float32)      # playable land
 G_WATER = np.array([63, 105, 119], np.float32)      # playable sea, lakes and rivers
 G_OFF_LAND = np.array([173, 174, 169], np.float32)  # land out of bounds
 G_OFF_WATER = np.array([147, 156, 155], np.float32)  # water out of bounds
-G_DETAIL = np.array([150, 150, 144], np.float32)    # mountains, roads
+G_DETAIL = np.array([150, 150, 144], np.float32)    # mountains
+G_ROAD = np.array([170, 150, 122], np.float32)      # the thin tan roads
+G_TOWN = np.array([160, 160, 153], np.float32)      # the grey blocks of towns and cities
+G_STREET = np.array([206, 204, 196], np.float32)    # streets inside them
 
 
-def _game(landa, shade, roads, mnt, play, grain):
-    """The game's world map: flat pale land, a deep teal sea, grey beyond the playable world."""
+def _game(landa, shade, roads, mnt, play, grain, town):
+    """The game's world map: flat pale land, a deep teal sea, grey beyond the playable world,
+    tan roads and grey towns."""
     L = landa[..., None]
     p = play[..., None]
     sh = shade[..., None]
     land = G_LAND * (0.955 + 0.07 * sh)
     m = (mnt * 0.10)[..., None]
     land = land * (1 - m) + G_DETAIL * m
-    r = (roads * 0.22)[..., None]
-    land = land * (1 - r) + G_DETAIL * r
+    t = (town * play)[..., None]
+    land = land * (1 - 0.85 * t) + G_TOWN * (0.85 * t)
+    r = (roads * 0.6)[..., None]
+    land = land * (1 - r) + (G_ROAD * (1 - t) + G_STREET * t) * r
     off_land = G_OFF_LAND * (0.975 + 0.04 * sh)
     ground = land * p + off_land * (1 - p)
     water = G_WATER * p + G_OFF_WATER * (1 - p)
@@ -741,6 +812,14 @@ def _abyss(landa, shade, field, clear, hexa, road, road_edge, cloud, grain):
     return (img * (1 - r) + A_ROAD * r) * grain[..., None]
 
 
+def _towns(road: np.ndarray) -> np.ndarray:
+    """Where the streets are dense (towns and cities, which the game draws as grey blocks): 0..1."""
+    lines = Image.fromarray(_u8(_smooth(road, 118, 130)))
+    den = np.asarray(lines.filter(ImageFilter.BoxBlur(4)), np.float32) / 255.0
+    m = Image.fromarray(_u8(_smooth(den, 0.26, 0.40))).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1.2))
+    return np.asarray(m, np.float32) / 255.0
+
+
 def _abyss_field(hexa: np.ndarray, play: np.ndarray, landa: np.ndarray):
     """`clear`: where the hex texture leaves its cells out (the Abyss itself); `field`: the misty
     area around it and over the playable world, where the cells are drawn."""
@@ -765,26 +844,13 @@ class _Ctx:
 def _chunk(cx: int, cy: int, out: int, C: _Ctx) -> dict:
     """One 2,048-unit square of the world (one SDF tile) in every style, out x out pixels."""
     box = (cx * SRC_PX, cy * SRC_PX, (cx + 1) * SRC_PX, (cy + 1) * SRC_PX)
-    W = E = None
-    if C.bmp is not None:
-        step = TILE_UNITS / out
-        wx = ORIGIN_X + cx * TILE_UNITS + (np.arange(out) + 0.5) * step
-        wz = ORIGIN_Z - cy * TILE_UNITS - (np.arange(out) + 0.5) * step
-        W = _sea_sector(_resample_at(C.bmp, wx, wz)[0])
-        sx, sz = sea_to_world(wx, wz)
-        E = _sea_sector(_resample_at(C.bmp, sx, sz)[0]) & ~W
-    # where the world is in the Great Ocean, read the texture where it draws that place (enlarged)
+    # the textures draw the world enlarged: read each layer where it draws this chunk
     cu = (SEA_S[0] * ORIGIN_X + SEA_B[0] - ORIGIN_X) / (TILE_UNITS / SRC_PX)
     cv = (ORIGIN_Z - SEA_S[1] * ORIGIN_Z - SEA_B[1]) / (TILE_UNITS / SRC_PX)
     wbox = (box[0] * SEA_S[0] + cu, box[1] * SEA_S[1] + cv, box[2] * SEA_S[0] + cu, box[3] * SEA_S[1] + cv)
 
     def layer(src):
-        v = src.sample(box, out)
-        if W is not None and W.any():
-            v = np.where(W, src.sample(wbox, out), v)
-        if E is not None and E.any():
-            v[E] = 0
-        return v
+        return src.sample(wbox, out)
 
     upp = TILE_UNITS / out
     hw = max(1.4, 3.2 * upp / 4)  # SDF levels per output pixel: a 1-2 pixel edge at any zoom
@@ -800,7 +866,7 @@ def _chunk(cx: int, cy: int, out: int, C: _Ctx) -> dict:
         play = _smooth(play, 0.4, 0.6)  # a crisp edge, smooth at any zoom
     roads *= play
     grain = 0.975 + 0.05 * _lr(C.grain, cx, cy, out) / C.grain_mean - 0.05
-    res = {"game": _game(landa, shade, roads, mnt, play, grain)}
+    res = {"game": _game(landa, shade, roads, mnt, play, grain, _lr(C.town, cx, cy, out))}
     coast = np.exp(-((land - 128.0) / (0.8 * hw)) ** 2)
     res["relief"] = _relief(landa, _lr(C.elev, cx, cy, out), shade, coast, roads, _lr(C.cont, cx, cy, out), play)
     hexa = layer(C.src["abyss_hex"])
@@ -859,9 +925,10 @@ def render(game_dir: Path, out_dir: Path, log=print, progress=None, catalog: dic
     log("Mapa: regiões do jogo…")
     R = _Regions(fs, catalog)
     play = _playable(R)
-    W, E = _sea_masks(R)
-    land = _sea_fix(land, W, E)
-    del W, E
+    land = _to_world(land)
+    height = _to_world(height)
+    if contour is not None:
+        contour = _to_world(contour)
     landa = _smooth(land, 118, 138)
     hl = height[landa > 0.5]
     top = float(np.percentile(hl, 99.5)) if hl.size else 255.0
@@ -872,11 +939,12 @@ def render(game_dir: Path, out_dir: Path, log=print, progress=None, catalog: dic
     C.cont = _u8(_smooth(contour, 120, 210)) if contour is not None else np.zeros((FULL, FULL), np.uint8)
     del contour
     C.play = _u8(play)
-    hexa = _layer(fs, "abyss_hex", tp)
+    hexa = _to_world(_layer(fs, "abyss_hex", tp))
     field, clear = _abyss_field(hexa, play, landa)
     C.field, C.clear = _u8(field), _u8(clear)
     del hexa, field, clear
     C.bmp = R.bmp
+    C.town = _u8(_towns(_to_world(_layer(fs, "road", tp))))
     C.src = {n: _Src(fs, n) for n in ("land", "mountain", "road", "road_wagon", "abyss_hex", "abyss_road")}
     step(0.14)
 
@@ -939,6 +1007,10 @@ def render(game_dir: Path, out_dir: Path, log=print, progress=None, catalog: dic
         meta["limits"] = limits
     meta["styles"] = list(STYLES)
     meta["regions"] = regions
+    try:
+        meta["titles"] = _titles(fs, out_dir, log)
+    except Exception as e:  # the app's own labels stay
+        log(f"Mapa: nomes do jogo indisponíveis ({e})")
     meta["icons"] = (out_dir / "icons" / "icons.json").is_file()
     if (out_dir / "leaf.png").is_file():  # the save's map fog lies on this grid: [x0, z0, x1, z1]
         meta["fogFrame"] = [BMP_X0, BMP_Z0, BMP_X0 + BMP_W * BMP_UPP, BMP_Z0 - BMP_W * BMP_UPP]

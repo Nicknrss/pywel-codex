@@ -237,7 +237,8 @@ function renderNav() {
 function renderLive() {
   const el = $('#live'), sl = S.status?.slot;
   el.classList.toggle('on', !!(sl && S.view?.player));
-  $('#liveText').textContent = sl ? t('live_on') : t('live_off');
+  $('#liveText').textContent = S.livePos ? t('live_game') : sl ? t('live_on') : t('live_off');
+  el.classList.toggle('game', !!S.livePos);
   el.title = sl ? `${t('slot')} ${sl.slot} · ${t('updated')} ${relTime(sl.mtime)}` : t('no_save');
   const tq = trackedQuest(), tp = $('#trackPill');
   if (tq && S.page !== 'overlay') {

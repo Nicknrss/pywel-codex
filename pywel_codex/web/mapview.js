@@ -323,6 +323,33 @@ function loadRegions() {
   };
   im.src = 'map/regions.png?v=' + S.mapMeta.version;
 }
+/* the game's place titles: map/titles/<i>.png, w x h world units centred on `at` (world x, z).
+   Tier 1 (kingdoms, domains, seas) reads zoomed out, tier 2 (forests, rivers, hills) zoomed in,
+   tier 3 is the Abyss's. */
+const TIT = {};
+function titleAlpha(tier, z) {
+  if (tier === 1) return Math.max(0, Math.min(1, (6.5 - z) / 0.7));
+  if (tier === 2) return 0.7 * Math.max(0, Math.min(1, (z - 5.6) / 0.5, (7.2 - z) / 0.5));
+  return 1;
+}
+function drawTitles(g, map, z, surface, size, redraw) {
+  const T = S.mapMeta.titles, v = S.mapMeta.version;
+  const o = map.latLngToContainerPoint([0, 0]), k = (map.latLngToContainerPoint([0, 1000]).x - o.x) / 1000;
+  g.imageSmoothingEnabled = true;
+  for (const t of T) {
+    if ((t.tier === 3) === surface) continue;
+    const f = t.tier === 2 ? 0.55 : 1;  // the land's feature names are written small
+    const a = titleAlpha(t.tier, z), w = t.w * k * f, h = t.h * k * f;
+    if (a <= 0.02 || w < 28 || w > 1400) continue;
+    const p = map.latLngToContainerPoint([t.at[1], t.at[0]]);
+    if (p.x + w / 2 < 0 || p.y + h / 2 < 0 || p.x - w / 2 > size.x || p.y - h / 2 > size.y) continue;
+    let im = TIT[t.i];
+    if (!im) { im = TIT[t.i] = new Image(); im.decoding = 'async'; im.onload = redraw; im.src = `map/titles/${t.i}.png?v=${v}`; }
+    if (!im.complete || !im.naturalWidth) continue;
+    g.globalAlpha = a; g.drawImage(im, p.x - w / 2, p.y - h / 2, w, h);
+  }
+  g.globalAlpha = 1;
+}
 /* region borders: world-space polylines (map/borders.json), stroked with the map's own transform */
 const BORD = { paths: null };
 function loadBorders() {
@@ -363,7 +390,7 @@ function veilCanvas(style) {
     const c = document.createElement('canvas'); c.width = VEIL.img.width; c.height = VEIL.img.height;
     const g = c.getContext('2d'); g.drawImage(VEIL.img, 0, 0);
     g.globalCompositeOperation = 'source-in';
-    g.fillStyle = style === 'relief' ? 'rgba(20,22,24,.62)' : 'rgba(150,152,148,.82)';
+    g.fillStyle = style === 'relief' ? 'rgba(20,22,24,.5)' : 'rgba(118,122,122,.34)';  // the game: unexplored land a shade darker
     g.fillRect(0, 0, c.width, c.height);
     VEIL.tinted[style] = c;
   }
@@ -397,6 +424,25 @@ function regionIndex(x, z) {
   if (px < 0 || py < 0 || px >= REG.w || py >= REG.w) return 0;
   const o = (py * REG.w + px) * 4;
   return REG.img[o] + REG.img[o + 1] * 256;
+}
+/* Where a region's name is written. A region named after its settlement (Pailune, Beighen,
+   Odeck…) gets its name on the settlement itself, like the game's map, not in the middle of
+   the region's area, which can lie far from the town. */
+function labelAt(s) {
+  if (s._anchor !== undefined && s._anchorFor === S.cat) return s._anchor;
+  let at = s.at;
+  const want = (s.title || '').toLowerCase();
+  if (S.cat?.nodes && REG.img && want) {
+    let best = null, bd = 4000;
+    for (const n of S.cat.nodes) {
+      if (!n.pos || (n.title || '').toLowerCase() !== want) continue;
+      const d = Math.hypot(n.pos[0] - s.at[0], n.pos[2] - s.at[1]);
+      if (d < bd && regionIndex(n.pos[0], n.pos[2]) === s.i) { bd = d; best = n; }
+    }
+    if (best) at = [best.pos[0], best.pos[2]];
+  }
+  if (REG.img && S.cat) { s._anchor = at; s._anchorFor = S.cat; }
+  return at;
 }
 function regionAt(x, z) { const i = regionIndex(x, z); return i ? REG.subs[i] : null; }
 function regionMask(i, color) {
@@ -532,6 +578,8 @@ const MarkerCanvas = L.Layer.extend({
       g.drawImage(regionMask(this.hoverReg, getComputedStyle(document.body).getPropertyValue('--map-hl').trim() || '#f2c14e'), a.x, a.y, b.x - a.x, b.y - a.y);
     }
     if (pref.regions !== false && surface && map._wantBorders !== false && !this.o.noBorders) drawBorders(g, map, dpr);
+    // the game's own place titles (its images, where its map puts them), under the markers
+    if (pref.regions !== false && S.mapMeta?.titles?.length) drawTitles(g, map, z, surface, size, () => this.schedule());
     // markers: higher priority claims space first; crowded ones become small dots
     const sz = z < 1.5 ? 14 : z < 2.5 ? 16 : z < 3.5 ? 19 : z < 4.5 ? 23 : 27;
     const pad = 20, drawn = [], dots = [];
@@ -541,7 +589,10 @@ const MarkerCanvas = L.Layer.extend({
     const nearPl = (x, y) => pp && Math.abs(x - pp.x) < 22 && Math.abs(y - pp.y) < 22;
     const PRI = { progress: 0, explore: 1, dlc: 1, places: 2 };
     // tracked first; then collectibles and active objectives alike; places last
-    const pri = it => it.cat === 'tracked' ? -1 : it.cat === 'active' ? 1 : PRI[CATBY[it.cat].group];
+    // cities and castles are landmarks: they keep their icon (never a dot); villages and ports
+    // come right after the collectibles, other places last
+    const LAND = { city: -0.6, castle: -0.5, village: 1.5, port: 1.6 };
+    const pri = it => it.cat === 'tracked' ? -1 : it.cat === 'active' ? 1 : LAND[it.cat] ?? PRI[CATBY[it.cat].group];
     // Which markers get an icon and which become a dot is decided once per zoom level, in world
     // pixels, over every marker: panning never changes it, so icons do not flicker while dragging
     // and each frame only draws what is on screen.
@@ -560,7 +611,7 @@ const MarkerCanvas = L.Layer.extend({
       for (const it of list) {
         const P = map.project([it.pos[2], it.pos[0]], z);
         const s = it.cat === 'tracked' ? sz + 8 : it.cat === 'active' ? sz - 2 : CATBY[it.cat].group === 'places' && it.cat !== 'castle' && it.cat !== 'city' ? sz - 3 : sz;
-        if (declutter && it.cat !== 'tracked' && near(P.x, P.y, s * 0.92)) { all.push({ it, X: P.x, Y: P.y, dot: true }); continue; }
+        if (declutter && it.cat !== 'tracked' && it.cat !== 'city' && it.cat !== 'castle' && near(P.x, P.y, s * 0.92)) { all.push({ it, X: P.x, Y: P.y, dot: true }); continue; }
         const d = { it, X: P.x, Y: P.y, r: s / 2 + 3, s };
         all.push(d);
         const k = Math.floor(P.x / cell) * 65536 + Math.floor(P.y / cell);
@@ -611,13 +662,14 @@ const MarkerCanvas = L.Layer.extend({
     g.fillStyle = grd; g.fill();
     g.beginPath(); g.arc(p.x, p.y, 10.5, 0, Math.PI * 2);
     g.fillStyle = 'rgba(10,14,20,.85)'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke();
-    g.translate(p.x, p.y); g.rotate(-yaw * Math.PI / 180);
+    g.translate(p.x, p.y); g.rotate(yaw * Math.PI / 180);  // yaw: compass heading, clockwise from north (+z), 90 = east (+x)
     g.beginPath(); g.moveTo(0, -8.5); g.lineTo(6, 6); g.lineTo(0, 3); g.lineTo(-6, 6); g.closePath();
     g.fillStyle = col; g.fill(); g.lineWidth = 1; g.strokeStyle = 'rgba(0,0,0,.6)'; g.stroke();
     g.restore();
   },
   drawRegions(g, z, size) {
     const map = this._map, R = S.mapMeta.regions, boxes = [];
+    if (S.mapMeta.titles?.length) { this._regionBoxes = boxes; return; }  // the game's titles name the map
     const game = map._style === 'game';  // the game's map: spaced grey capitals, no outline
     const put = (txt, at, font, color, spacing, alpha) => {
       const p = map.latLngToContainerPoint([at[1], at[0]]);
@@ -637,7 +689,7 @@ const MarkerCanvas = L.Layer.extend({
     const ink = game ? ['#6f6e67', '#6f6e67', '#5d5c56'] : ['#f4dc9c', '#efe3c6', '#f2ead6'];
     if (z < 3.2) for (const b of R.big.filter(b => b.level === 4)) put(b.title.toUpperCase(), b.at, `${game ? 500 : 700} ${z < 2 ? 15 : 18}px ${serif}`, ink[0], game ? 7 : 3, game ? .9 : 1);
     if (z >= 2.4 && z < 4) for (const b of R.big.filter(b => b.level === 5)) put(game ? b.title.toUpperCase() : b.title, b.at, `600 ${game ? 12 : 14}px ${serif}`, ink[1], game ? 3 : 1, z < 2.8 ? .75 : 1);
-    if (z >= 3.4 && z < 5.3) for (const s of R.subs) put(s.title, s.at, `600 ${z < 4.2 ? 12 : 13.5}px ${serif}`, ink[2], .6, .95);
+    if (z >= 3.4 && z < 5.3) for (const s of R.subs) put(s.title, labelAt(s), `600 ${z < 4.2 ? 12 : 13.5}px ${serif}`, ink[2], .6, .95);
     this._regionBoxes = boxes;
   },
   drawNames(g, drawn, z, size, pp) {
@@ -681,7 +733,7 @@ const MarkerCanvas = L.Layer.extend({
 /* ---------- map creation ---------- */
 function mapPrefs() {
   const ml = S.status?.settings?.mapLayers || {};
-  return { cats: ml.cats || {}, style: ml.v4 && ml.style ? ml.style : 'game',  /* v4: the game-drawn map replaced the old styles */ names: ml.names !== false, regions: ml.regions !== false, status: ml.status || 'remaining', reveal: ml.reveal === 'progress' ? 'progress' : 'all' };
+  return { cats: ml.cats || {}, style: ml.v4 && ml.style ? ml.style : 'game',  /* v4: the game-drawn map replaced the old styles */ names: ml.names !== false, regions: ml.regions !== false, status: ml.status || 'remaining', reveal: ml.reveal === 'all' ? 'all' : 'progress' };  /* like the game: what you have walked is lit */
 }
 function saveMapPrefs(p) { const ml = { ...(S.status?.settings?.mapLayers || {}), ...p, v4: true }; setSetting('mapLayers', ml); }
 function catOn(id) { const p = mapPrefs().cats; return p[id] ?? CATBY[id].on; }
@@ -723,7 +775,7 @@ function setMapStyle(map, style) {
 }
 /* The player is drawn by the marker canvas (on top of every icon). Following also switches
    between Pywel and the Abyss when the player flies up or comes back down. */
-function updatePlayer(map, follow) {
+function updatePlayer(map, follow, live) {
   const p = S.view?.player; if (!p || !map) return;
   map._mk?.schedule();
   if (!follow) return;
@@ -732,7 +784,8 @@ function updatePlayer(map, follow) {
     setMapStyle(map, up ? 'abyss' : surfaceStyle());
     map.fire('layerchange');
   }
-  map.panTo([p.z, p.x], { animate: true, duration: 0.6 });
+  // live updates come every ~0.2 s: short linear pans read as a smooth glide
+  map.panTo([p.z, p.x], live ? { animate: true, duration: 0.22, easeLinearity: 1, noMoveStart: true } : { animate: true, duration: 0.6 });
 }
 function destroyMap() {
   if (S.map) { try { S.map.remove(); } catch {} }
@@ -836,6 +889,8 @@ function pageMap(main) {
   if (innerWidth < 900 && S.ui.sideHidden == null) { S.ui.sideHidden = true; $('.map-wrap').classList.add('side-off'); }
   renderMapSide();
   if (S.pendingGoto) { mapGoto(S.pendingGoto); S.pendingGoto = null; }
+  const at = new URLSearchParams(location.search).get('at');  // deep link: ?at=x,z[,zoom]
+  if (at && !S.atDone) { S.atDone = true; const [x, z, zm] = at.split(',').map(Number); if (isFinite(x) && isFinite(z)) { S.follow = false; map.setView([z, x], isFinite(zm) ? zm : 5.5); } }
   else { const at = new URLSearchParams(location.search).get('at'); if (at) { const [x, z, zz] = at.split(',').map(Number); map.setView([z, x], zz || 5, { animate: false }); } }  // screenshots / shared links
   setTimeout(() => map.invalidateSize(), 60);
 }

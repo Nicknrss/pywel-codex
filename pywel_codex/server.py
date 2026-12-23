@@ -16,6 +16,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import __version__, steam
 from .compute import Model
+from .live import LiveReader, supported as live_supported
 from .manual import Manual
 from .data.extract import CATALOG_VERSION, Extractor, build_catalog
 from .mapgen import MAP_VERSION, render
@@ -26,6 +27,30 @@ from .updater import Updater
 
 WEB = resource("web")
 GUIDES = resource("guides")
+
+
+REVEAL_UNITS = 100  # the game's map clears this far around the walked trail (fitted on its map screen)
+
+
+def veil_png(fog, leaf_png) -> bytes | None:
+    import io
+    import numpy as np
+    from PIL import Image, ImageFilter
+    rgb = np.asarray(Image.open(leaf_png).convert("RGB"))
+    leaf = rgb[..., 0].astype(np.int32) + rgb[..., 1].astype(np.int32) * 256
+    if leaf.shape != fog.shape or leaf.shape[0] % 2:
+        return None
+    n = leaf.shape[0] // 2
+    walked = fog.reshape(n, 2, n, 2).any(axis=(1, 3))
+    play = (leaf > 0).reshape(n, 2, n, 2).any(axis=(1, 3))  # off-limits and unmapped: never veiled
+    r = max(1, REVEAL_UNITS // 20)
+    near = Image.fromarray(walked.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(2 * r + 1))
+    veil = (play & ~(np.asarray(near) > 0)).astype(np.uint8) * 255
+    a = Image.fromarray(veil, "L").filter(ImageFilter.GaussianBlur(1.6))
+    im = Image.merge("RGBA", (Image.new("L", (n, n), 255),) * 3 + (a,))
+    buf = io.BytesIO()
+    im.save(buf, "PNG", optimize=True)
+    return buf.getvalue()
 
 
 class State:
@@ -54,6 +79,16 @@ class State:
         self.on_quit = lambda: os._exit(0)
         self.on_show = None  # bring the UI to the front when a second copy is started
         self.windowed = False
+        self.live = LiveReader(settings, self._on_live) if live_supported() else None
+
+    def _on_live(self, pos: dict | None) -> None:
+        self.emit("live", {"player": pos})
+
+    def live_player(self) -> dict | None:
+        """Where the character is right now (the running game), else None."""
+        if self.live and self.live.state == "live" and not self.manual.data.get("enabled"):
+            return self.live.pos
+        return None
 
     # -- events ----------------------------------------------------------------
     def emit(self, kind: str, data: dict | None = None) -> None:
@@ -190,6 +225,8 @@ class State:
             try:
                 if self.refresh_progress():
                     self.emit("progress", {"slot": self.progress_slot, "mtime": self.progress_mtime})
+                    if self.live and self.progress:
+                        self.live.saw_save(self.progress.get("player"), self.progress_mtime)
             except Exception:
                 traceback.print_exc()
             time.sleep(1.5)
@@ -208,8 +245,9 @@ class State:
         return data
 
     def fog_png(self) -> bytes | None:
-        """The "reveal as you go" veil: a PNG whose alpha covers every area of the game's region
-        bitmap the save's map fog has not touched yet (None without a fog or a map)."""
+        """The "reveal as you go" veil, like the game's map: a PNG (the game's region-bitmap grid,
+        20 world units per pixel) whose alpha covers the playable land farther than ~100 units
+        from anywhere the save's map fog marks as walked (None without a fog or a map)."""
         with self.lock:
             prog, mtime = self.progress, self.progress_mtime
         fog = (prog or {}).get("fog")
@@ -220,23 +258,7 @@ class State:
         if self.reveal_cache and self.reveal_cache[0] == key:
             return self.reveal_cache[1]
         try:
-            import io
-            import numpy as np
-            from PIL import Image, ImageFilter
-            rgb = np.asarray(Image.open(lf).convert("RGB"))
-            leaf = rgb[..., 0].astype(np.int32) + rgb[..., 1].astype(np.int32) * 256
-            if leaf.shape != fog.shape:
-                return None
-            seen = np.zeros(int(leaf.max()) + 1, bool)
-            seen[np.unique(leaf[fog])] = True
-            seen[0] = True  # off-limits and unmapped: never veiled
-            veil = (~seen[leaf]).astype(np.uint8) * 255
-            n = leaf.shape[0] // 2
-            a = Image.fromarray(veil, "L").resize((n, n), Image.BILINEAR).filter(ImageFilter.GaussianBlur(1.2))
-            im = Image.merge("RGBA", (Image.new("L", (n, n), 255),) * 3 + (a,))
-            buf = io.BytesIO()
-            im.save(buf, "PNG", optimize=True)
-            out = buf.getvalue()
+            out = veil_png(fog, lf)
         except Exception:
             out = None
         self.reveal_cache = (key, out)
@@ -292,6 +314,7 @@ class State:
             "update": self.updater.state,
             "platform": "windows" if os.name == "nt" else "linux",
             "windowed": self.windowed,
+            "live": self.live.state if self.live else "unsupported",
             "art": {k: bool(steam.art_file(k)) for k in ("hero", "capsule", "logo")} if self._art_ok() else {},
         }
 
@@ -325,6 +348,9 @@ class State:
             "manual": manual,
             "play": self.play_data(),
         }
+        lp = self.live_player()
+        if prog and lp:
+            prog = {**prog, "player": {**(prog.get("player") or {}), **lp}}
         if prog:
             out["player"] = prog.get("player")
             out["character"] = prog.get("character")
@@ -556,6 +582,9 @@ def start(settings: Settings) -> tuple[ThreadingHTTPServer, State]:
     settings.data["port"] = httpd.server_address[1]
     threading.Thread(target=httpd.serve_forever, daemon=True, name="http").start()
     threading.Thread(target=state.watch, daemon=True, name="watch").start()
+    if state.live:
+        seed = lambda: ((state.progress or {}).get("player") or {}).get("yaw")
+        threading.Thread(target=state.live.run, args=(seed,), daemon=True, name="live").start()
     state.ensure_data()
     if settings.get("lan"):
         state.set_lan(True)

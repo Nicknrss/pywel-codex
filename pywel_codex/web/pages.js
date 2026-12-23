@@ -561,6 +561,7 @@ function pageSettings(main) {
     <section class="set-card"><h3>${IC.settings}${t('general')}</h3>
       <div class="form-row"><div class="lbl"><b>${t('language')}</b><small>${t('language_d')}</small></div><select class="select" id="sLoc">${LOCALES.map(([k, n]) => `<option value="${k}" ${k === s.locale ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
       ${SITE_MODE ? '' : `<div class="form-row"><div class="lbl"><b>${t('save_slot')}</b><small>${t('save_slot_d')}</small></div><select class="select" id="sSlot"><option value="auto">${t('auto')}</option>${slots.map(x => `<option value="${esc(x.id)}" ${x.id === s.slot ? 'selected' : ''}>${t('slot')} ${esc(x.slot)} · ${dateTime(x.mtime)}</option>`).join('')}</select></div>`}
+      ${S.status?.platform === 'windows' && !SITE_MODE ? `<div class="form-row"><div class="lbl"><b>${t('live_pos')}</b><small>${t('live_pos_d')}${S.status.live && S.status.live !== 'off' ? ` <span class="badge ${S.status.live === 'live' ? 'acc' : ''}">${t('live_st_' + S.status.live)}</span>` : ''}</small></div><input type="checkbox" class="switch" id="sLive" ${s.livePosition !== false ? 'checked' : ''}></div>` : ''}
       <div class="form-row"><div class="lbl"><b>${t('tracked_open')}</b><small>${t('tracked_open_d')}</small></div><input type="checkbox" class="switch" id="sTrk" ${s.trackedOpen !== false ? 'checked' : ''}></div>
       ${SITE_MODE ? '' : `<div class="form-row"><div class="lbl"><b>${t('radius')}</b><small>${t('radius_d')}</small></div><input class="select" id="sRad" type="number" min="200" max="10000" step="100" value="${s.nearbyRadius}" style="width:110px"></div>`}
     </section>
@@ -599,6 +600,7 @@ function pageSettings(main) {
   }
   $('#sSlot').onchange = e => set('slot', e.target.value);
   $('#sTrk').onchange = e => set('trackedOpen', e.target.checked);
+  const sl = $('#sLive'); if (sl) sl.onchange = e => set('livePosition', e.target.checked);
   $('#sRad').onchange = e => set('nearbyRadius', Math.max(200, +e.target.value || 1500));
   $('#sLan').onchange = async e => { await setSetting('lan', e.target.checked); S.status = await api('/api/status'); render(); };
   $('#sUpd').onclick = async () => { $('#sUpd').disabled = true; const r = await api('/api/update/check', {}); S.status.update = r; S.ui.updDismissed = false; render(); };
