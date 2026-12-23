@@ -6,6 +6,7 @@ import json
 import mimetypes
 import os
 import queue
+import shutil
 import socket
 import threading
 import time
@@ -119,6 +120,26 @@ class State:
     def map_dir(self) -> Path:
         return self.cache_dir() / "map"
 
+    def map_usable(self) -> bool:
+        """A map is there to show (maybe an older version while the new one is drawn)."""
+        return (self.map_dir() / "map.json").is_file()
+
+    def swap_map(self, new: Path) -> None:
+        """Put a freshly drawn map in place of the old one (which kept being served meanwhile)."""
+        cur, old = self.map_dir(), self.map_dir().with_name("map.old")
+        shutil.rmtree(old, ignore_errors=True)
+        for i in range(20):  # a tile being served right now can hold the folder for a moment
+            try:
+                if cur.exists():
+                    cur.rename(old)
+                new.rename(cur)
+                break
+            except OSError:
+                time.sleep(0.25)
+        else:
+            raise OSError("could not replace the map folder")
+        shutil.rmtree(old, ignore_errors=True)
+
     def map_ready(self) -> bool:
         mj = self.map_dir() / "map.json"
         if not mj.is_file():
@@ -179,7 +200,12 @@ class State:
                         self.emit("status", self.status())
                     def log(msg):
                         self.job["step"] = msg
-                    render(self.game_dir, self.map_dir(), log=log, progress=prog, catalog=self.catalog)
+                    # drawn aside: the old map stays on screen until the new one is complete
+                    tmp = self.map_dir().with_name("map.new")
+                    shutil.rmtree(tmp, ignore_errors=True)
+                    render(self.game_dir, tmp, log=log, progress=prog, catalog=self.catalog)
+                    self.swap_map(tmp)
+                    self.reveal_cache = None
                     self.emit("map", {})
             except Exception as e:  # surfaced in the UI
                 traceback.print_exc()
@@ -303,7 +329,8 @@ class State:
             "version": __version__,
             "game": {"dir": str(self.game_dir) if self.game_dir else None, "found": bool(self.game_dir)},
             "catalog": bool(self.catalog),
-            "map": self.map_ready(),
+            "map": self.map_usable(),
+            "mapStale": not self.map_ready(),
             "job": dict(self.job),
             "slot": sl,
             "slots": list_slots(Path(self.s.get("saveDir")) if self.s.get("saveDir") else None),

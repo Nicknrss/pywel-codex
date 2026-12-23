@@ -265,15 +265,25 @@ def _dds_info(d: bytes):
     return width, height, mips, data_off, mip_size
 
 
-def _partial(dec: bytes, usize: int) -> bytes:
+def _partial(dec: bytes, usize: int, max_px: int | None = None) -> bytes:
     if len(dec) == usize:
         return dec
+    if max_px:  # only the mip levels up to max_px wide are wanted: the larger ones stay zero
+        try:
+            return _partial_mips(dec, usize, max_px)
+        except (ValueError, lz4.LZ4Error):
+            pass
     # Header kept verbatim + one LZ4 block that may reference it.
     try:
         body = lz4.decompress(dec[128:], usize - 128, dict_prefix=dec[:128])
         return dec[:128] + body
     except lz4.LZ4Error:
         pass
+    return _partial_mips(dec, usize)
+
+
+def _partial_mips(dec: bytes, usize: int, max_px: int | None = None) -> bytes:
+    """A DDS whose mip levels are stored one by one, each raw or as its own LZ4 block."""
     info = _dds_info(dec)
     if not info:
         raise ValueError("unrecognised partial entry")
@@ -292,7 +302,12 @@ def _partial(dec: bytes, usize: int) -> bytes:
             break
         chunk = body[pos:pos + on_disk]
         pos += on_disk
-        out += chunk if on_disk == raw[lvl] else lz4.decompress(chunk, raw[lvl])
+        if on_disk == raw[lvl]:
+            out += chunk
+        elif max_px and max(w >> lvl, h >> lvl) > max_px:
+            out += bytes(raw[lvl])
+        else:
+            out += lz4.decompress(chunk, raw[lvl])
     if len(out) != usize:
         raise ValueError("partial DDS size mismatch")
     return bytes(out)
@@ -329,7 +344,9 @@ class GameFS:
                     hit = e
         return hit
 
-    def read(self, entry: Entry) -> bytes:
+    def read(self, entry: Entry, max_px: int | None = None) -> bytes:
+        """The entry's bytes. For a DDS, max_px skips decoding the mip levels wider than that
+        (they come back as zeros): for callers that only read a smaller level."""
         g = self.group(entry.group)
         with open(g.path / f"{entry.chunk_id}.paz", "rb") as fh:
             fh.seek(entry.offset)
@@ -342,7 +359,7 @@ class GameFS:
         if comp == COMP_NONE:
             return raw
         if comp == COMP_PARTIAL:
-            return _partial(raw, entry.usize)
+            return _partial(raw, entry.usize, max_px)
         if comp == COMP_LZ4:
             return lz4.decompress(raw, entry.usize)
         if comp == COMP_ZLIB:

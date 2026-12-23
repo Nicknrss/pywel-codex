@@ -24,8 +24,11 @@ from __future__ import annotations
 import io
 import json
 import shutil
+import os
 import struct
+import threading
 from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -45,7 +48,8 @@ HI_UPP = 2           # world units per pixel at the deepest zoom
 MAX_ZOOM = 7
 TILE_PX = 256
 SRC_PX = 512         # the game's SDF tiles: 512 px per 2,048 units (4 units per pixel)
-MAP_VERSION = 7
+MAP_VERSION = 8
+WORKERS = max(1, min(8, (os.cpu_count() or 2) - 1))  # chunks rendered at once
 STYLES = ("game", "relief", "abyss")
 ABYSS_Y = 1500.0     # points above this height are in the Abyss (the sky realm)
 
@@ -65,8 +69,10 @@ BMP_Z0 = 16410.0
 # so the error of drawing the textures unscaled grows with distance from Hernand-Demeniss.
 # The map is drawn in world space, like the game's: every layer is sampled back from the texture.
 SEA_S = (1.6715157, 1.6707586)
-SEA_B = (ORIGIN_X * (1 - SEA_S[0]) + 32 * -364.65606,
-         ORIGIN_Z * (1 - SEA_S[1]) - 32 * -401.24493 - 92.0)  # -92: the mainland coasts on the game's map screen
+# the last terms: fitted on the game's own map screen, zoomed in on Pailune with the live player position
+# (roads and the river against the arrow; residual about 2 units)
+SEA_B = (ORIGIN_X * (1 - SEA_S[0]) + 32 * -364.65606 + 40.0 * SEA_S[0],
+         ORIGIN_Z * (1 - SEA_S[1]) - 32 * -401.24493 - 92.0 + 5.0 * SEA_S[1])
 SEA_REGION = 4     # low byte of the bitmap value: the Great Ocean (region 9's bitmap id)
 
 
@@ -115,12 +121,13 @@ def _r8_mip(d: bytes, px: int) -> np.ndarray:
 
 def _layer(fs: GameFS, name: str, tile_px: int) -> np.ndarray:
     out = np.zeros((TILES * tile_px, TILES * tile_px), np.uint8)
-    for x in range(TILES):
-        for y in range(TILES):
-            e = fs.find(f"{D}cd_worldmap_{name}_sdf_51200x51200_{x}_{y}.dds", ["0012"])
-            if not e:
-                continue
-            out[y * tile_px:(y + 1) * tile_px, x * tile_px:(x + 1) * tile_px] = _r8_mip(fs.read(e), tile_px)
+
+    def one(x, y):
+        e = fs.find(f"{D}cd_worldmap_{name}_sdf_51200x51200_{x}_{y}.dds", ["0012"])
+        if e:
+            out[y * tile_px:(y + 1) * tile_px, x * tile_px:(x + 1) * tile_px] = _r8_mip(fs.read(e, max_px=tile_px), tile_px)
+    with ThreadPoolExecutor(max_workers=WORKERS) as ex:
+        list(ex.map(lambda xy: one(*xy), [(x, y) for x in range(TILES) for y in range(TILES)]))
     return out
 
 
@@ -128,15 +135,16 @@ def _core_tiles(fs: GameFS, pattern: str, n: int = 16) -> np.ndarray | None:
     """A 16 x 16 tiled texture over the centre 32,768 units, placed on the full grid."""
     tp = CORE // UPP // n  # 256
     out = np.zeros((FULL, FULL), np.uint8)
-    found = False
-    for x in range(n):
-        for y in range(n):
-            e = fs.find(D + pattern.format(x=x, y=y), ["0012"])
-            if not e:
-                continue
-            found = True
+    found = []
+
+    def one(x, y):
+        e = fs.find(D + pattern.format(x=x, y=y), ["0012"])
+        if e:
+            found.append(1)
             y0, x0 = CORE_OFF + y * tp, CORE_OFF + x * tp
-            out[y0:y0 + tp, x0:x0 + tp] = _r8_mip(fs.read(e), tp)
+            out[y0:y0 + tp, x0:x0 + tp] = _r8_mip(fs.read(e, max_px=tp), tp)
+    with ThreadPoolExecutor(max_workers=WORKERS) as ex:
+        list(ex.map(lambda xy: one(*xy), [(x, y) for x in range(n) for y in range(n)]))
     return out if found else None
 
 
@@ -568,14 +576,15 @@ def _titles(fs: GameFS, out_dir: Path, log=print) -> list:
     from .gamefs.archive import checksum
     from .gamefs.tables import Tables
     tex = {}
-    for g in fs.group_names():
+    ui = [g for g in ("0012",) if g in fs.group_names()]  # the UI's group (reading every index costs ~15 s)
+    for g in ui:
         for e in fs.group(g).dirs.get("ui/xml/texture", ()):
             if not e.name.endswith(".xml") or "regiontitle" not in e.name:
                 continue
             x = fs.read(e).decode("utf-8", "replace")
             for m in re.finditer(r'<Texture\s+Name="([^"]+)"\s+Filename="([^"]+)"[^>]*?GetRect="([^"]+)"', x):
                 tex.setdefault(checksum(m.group(1).encode()), (m.group(1), m.group(2), m.group(3)))
-    files = {e.name.lower(): e for g in fs.group_names() for e in fs.group(g).dirs.get(TITLE_DIR.rstrip("/"), ())}
+    files = {e.name.lower(): e for g in ui for e in fs.group(g).dirs.get(TITLE_DIR.rstrip("/"), ())}
     if not tex or not files:
         return []
     od = out_dir / "titles"
@@ -648,15 +657,17 @@ class _Src:
     def __init__(self, fs: GameFS, name: str, cap: int = 96):
         self.fs, self.name, self.cap = fs, name, cap
         self.cache: OrderedDict = OrderedDict()
+        self.lock = threading.Lock()
 
     def tile(self, x: int, y: int):
         """A SRC_PX x SRC_PX uint8 array, a constant (a flat tile) or None (no tile)."""
         if not (0 <= x < TILES and 0 <= y < TILES):
             return None
         k = (x, y)
-        if k in self.cache:
-            self.cache.move_to_end(k)
-            return self.cache[k]
+        with self.lock:
+            if k in self.cache:
+                self.cache.move_to_end(k)
+                return self.cache[k]
         t = None
         e = self.fs.find(f"{D}cd_worldmap_{self.name}_sdf_51200x51200_{x}_{y}.dds", ["0012"])
         if e:
@@ -667,9 +678,10 @@ class _Src:
             else:
                 a = np.frombuffer(d, np.uint8, w * w, 128)
                 t = float(a[0]) if a.min() == a.max() else _r8_mip(d, SRC_PX)
-        self.cache[k] = t
-        if len(self.cache) > self.cap:
-            self.cache.popitem(last=False)
+        with self.lock:
+            self.cache[k] = t
+            while len(self.cache) > self.cap:
+                self.cache.popitem(last=False)
         return t
 
     def sample(self, box, out: int) -> np.ndarray:
@@ -907,7 +919,7 @@ def render(game_dir: Path, out_dir: Path, log=print, progress=None, catalog: dic
     e = fs.find(D + "cd_worldmap_blur_height.dds", ["0012"])
     if e:
         n = CORE // UPP  # 4096
-        hm = _r8_mip(fs.read(e), n).astype(np.float32)
+        hm = _r8_mip(fs.read(e, max_px=n), n).astype(np.float32)
         r = np.minimum(np.arange(n), np.arange(n)[::-1]).astype(np.float32)
         taper = np.clip(r / 160.0, 0, 1)
         hm *= taper[:, None] * taper[None, :]
@@ -973,26 +985,33 @@ def render(game_dir: Path, out_dir: Path, log=print, progress=None, catalog: dic
     log("Mapa: desenhando em alta resolução…")
     z4 = {s: np.zeros((FULL // 2, FULL // 2, 3), np.uint8) for s in STYLES}
     q = tp // 2
-    total, done = TILES * TILES, 0
-    for cy in range(TILES):
-        for cx in range(TILES):
-            if hi[cy, cx]:
-                img = _chunk(cx, cy, SRC_PX * 2, C)  # 2 units per pixel: zoom 7
-                for s in STYLES:
-                    a = img[s]
-                    _save_tiles(a, MAX_ZOOM, cx * 4, cy * 4, out_dir / s, empty[s])
-                    a6 = np.asarray(Image.fromarray(a).resize((SRC_PX, SRC_PX), Image.LANCZOS))
-                    _save_tiles(a6, MAX_ZOOM - 1, cx * 2, cy * 2, out_dir / s, empty[s])
-                    a5 = np.asarray(Image.fromarray(a6).resize((tp, tp), Image.LANCZOS))
-                    _save_tiles(a5, LO_ZOOM, cx, cy, out_dir / s, empty[s])
-                    z4[s][cy * q:(cy + 1) * q, cx * q:(cx + 1) * q] = np.asarray(Image.fromarray(a5).resize((q, q), Image.LANCZOS))
-            else:
-                img = _chunk(cx, cy, tp, C)
-                for s in STYLES:
-                    _save_tiles(img[s], LO_ZOOM, cx, cy, out_dir / s, empty[s])
-                    z4[s][cy * q:(cy + 1) * q, cx * q:(cx + 1) * q] = np.asarray(Image.fromarray(img[s]).resize((q, q), Image.LANCZOS))
-            done += 1
-            step(0.14 + 0.78 * done / total)
+    total, done = TILES * TILES, [0]
+    lock = threading.Lock()
+
+    def one(cx, cy):
+        if hi[cy, cx]:
+            img = _chunk(cx, cy, SRC_PX * 2, C)  # 2 units per pixel: zoom 7
+            for s in STYLES:
+                a = img[s]
+                _save_tiles(a, MAX_ZOOM, cx * 4, cy * 4, out_dir / s, empty[s])
+                a6 = np.asarray(Image.fromarray(a).resize((SRC_PX, SRC_PX), Image.LANCZOS))
+                _save_tiles(a6, MAX_ZOOM - 1, cx * 2, cy * 2, out_dir / s, empty[s])
+                a5 = np.asarray(Image.fromarray(a6).resize((tp, tp), Image.LANCZOS))
+                _save_tiles(a5, LO_ZOOM, cx, cy, out_dir / s, empty[s])
+                z4[s][cy * q:(cy + 1) * q, cx * q:(cx + 1) * q] = np.asarray(Image.fromarray(a5).resize((q, q), Image.LANCZOS))
+        else:
+            img = _chunk(cx, cy, tp, C)
+            for s in STYLES:
+                _save_tiles(img[s], LO_ZOOM, cx, cy, out_dir / s, empty[s])
+                z4[s][cy * q:(cy + 1) * q, cx * q:(cx + 1) * q] = np.asarray(Image.fromarray(img[s]).resize((q, q), Image.LANCZOS))
+        with lock:
+            done[0] += 1
+            step(0.14 + 0.78 * done[0] / total)
+
+    # numpy and PIL release the GIL on big arrays: chunks render side by side (about 150 MB each)
+    with ThreadPoolExecutor(max_workers=WORKERS) as ex:
+        for f in [ex.submit(one, cx, cy) for cy in range(TILES) for cx in range(TILES)]:
+            f.result()
     for s in STYLES:
         _pyramid(z4[s], LO_ZOOM - 1, out_dir / s, empty[s])
     Image.fromarray(z4["game"]).resize((1600, 1600), Image.LANCZOS).save(out_dir / "overview.jpg", quality=85)

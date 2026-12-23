@@ -92,7 +92,7 @@ window.I18N = {
     credits: 'Crimson Desert © Pearl Abyss. Textos, mapa e arte vêm da sua própria instalação do jogo e da Steam. Mapa: Leaflet (BSD-2). QR Code: qrcode-generator (MIT). Engenharia reversa: comunidade de modding de Crimson Desert.',
     readonly: 'O Pywel Codex só lê arquivos: nunca altera o jogo nem os saves.', save_err: 'Não consegui ler o save: {e}',
     no_game: 'Não encontrei o Crimson Desert. Informe a pasta do jogo em Ajustes.', no_save: 'Nenhum save encontrado ainda. Jogue e salve uma vez; o tracker atualiza sozinho.',
-    building: 'Preparando dados do jogo…', first_title: 'Preparando o Pywel Codex', first_err: 'Algo deu errado',
+    building: 'Preparando dados do jogo…', map_wait_old: 'pode levar alguns minutos; o mapa anterior continua disponível até o novo ficar pronto', map_wait_new: 'pode levar alguns minutos na primeira vez', first_title: 'Preparando o Pywel Codex', first_err: 'Algo deu errado',
     first_text: 'Na primeira execução o app lê os arquivos do seu jogo (missões, locais, textos) e desenha o mapa. Leva cerca de um minuto e só se repete quando o jogo atualizar.'
   },
   en: {
@@ -186,7 +186,7 @@ window.I18N = {
     credits: 'Crimson Desert © Pearl Abyss. Texts, map and art come from your own game install and Steam. Map: Leaflet (BSD-2). QR code: qrcode-generator (MIT). Reverse engineering: the Crimson Desert modding community.',
     readonly: 'Pywel Codex only reads files: it never changes the game or the saves.', save_err: 'Could not read the save: {e}',
     no_game: 'Crimson Desert was not found. Set the game folder in Settings.', no_save: 'No save found yet. Play and save once; the tracker updates by itself.',
-    building: 'Preparing game data…', first_title: 'Preparing Pywel Codex', first_err: 'Something went wrong',
+    building: 'Preparing game data…', map_wait_old: 'this can take a few minutes; the previous map stays available until the new one is ready', map_wait_new: 'this can take a few minutes the first time', first_title: 'Preparing Pywel Codex', first_err: 'Something went wrong',
     first_text: 'On first start the app reads your game files (quests, places, texts) and draws the map. It takes about a minute and only happens again after a game update.'
   }
 };

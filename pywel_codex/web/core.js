@@ -251,7 +251,11 @@ function renderLive() {
 function renderJob() {
   const j = S.status?.job, on = j && j.running;
   $('#job').classList.toggle('hidden', !on && !j?.error);
-  if (on) { $('#jobText').textContent = j.step || t('building'); $('#jobBar').style.width = Math.round((j.pct || 0) * 100) + '%'; }
+  if (on) {
+    const mapping = /^(Mapa|Map)\b/.test(j.step || '');  // drawing the map: say it takes a while
+    $('#jobText').textContent = (j.step || t('building')) + (mapping ? ' — ' + t(S.mapMeta ? 'map_wait_old' : 'map_wait_new') : '');
+    $('#jobBar').style.width = Math.round((j.pct || 0) * 100) + '%';
+  }
   else if (j?.error) { $('#jobText').textContent = j.error === 'game-not-found' ? t('no_game') : j.error; $('#jobBar').style.width = '0'; }
 }
 function renderUpdate() {
