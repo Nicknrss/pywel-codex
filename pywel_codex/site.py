@@ -105,9 +105,34 @@ def _seo_head() -> str:
             f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n')
 
 
-def _index(build: str, locales: list[str]) -> str:
+def _art(out: Path, log) -> dict:
+    """The game's library artwork (the same pictures the app's home screen shows), as small WebP files."""
+    try:
+        from PIL import Image
+        from . import steam
+    except Exception:
+        return {}
+    got = {}
+    (out / "art").mkdir(exist_ok=True)
+    for kind, width in (("hero", 1920), ("logo", 640), ("capsule", 600)):
+        try:
+            f = steam.art_file(kind)
+            if not f:
+                continue
+            im = Image.open(f)
+            im = im.convert("RGBA" if "A" in im.getbands() else "RGB")
+            if im.width > width:
+                im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+            im.save(out / "art" / f"{kind}.webp", "WEBP", quality=82, method=6)
+            got[kind] = True
+        except Exception as e:
+            log(f"arte {kind}: {e}")
+    return got
+
+
+def _index(build: str, locales: list[str], art: dict | None = None) -> str:
     html = (WEB / "index.html").read_text("utf-8")
-    cfg = json.dumps({"version": __version__, "build": build, "locales": locales})
+    cfg = json.dumps({"version": __version__, "build": build, "locales": locales, "art": art or {}})
     head = ('<link rel="manifest" href="manifest.webmanifest">\n'
             '<link rel="apple-touch-icon" href="icon-192.png">\n'
             '<meta name="apple-mobile-web-app-capable" content="yes">\n'
@@ -173,14 +198,16 @@ def build(out: Path, game: Path | None = None, locales: list[str] | None = None,
     meta.pop("fogFrame", None)
     (out / "map" / "map.json").write_text(json.dumps(meta, ensure_ascii=False), "utf-8")
 
-    ic = app_dir() / "cache" / "itemicons"
-    if ic.is_dir():
-        log("copiando ícones dos itens…")
-        shutil.copytree(ic, out / "itemicons")
+    for pre in ("itemicons", "images"):
+        ic = app_dir() / "cache" / pre
+        if ic.is_dir():
+            log(f"copiando {pre}…")
+            shutil.copytree(ic, out / pre)
 
+    art = _art(out, log)
     log("copiando o app…")
     shutil.copytree(WEB, out, dirs_exist_ok=True, ignore=lambda d, names: [n for n in names if n in ("index.html", "icon.ico")])
-    (out / "index.html").write_text(_index(build_id, locales), "utf-8")
+    (out / "index.html").write_text(_index(build_id, locales, art), "utf-8")
     (out / "sw.js").write_text(SW % build_id, "utf-8")
     try:
         from PIL import Image

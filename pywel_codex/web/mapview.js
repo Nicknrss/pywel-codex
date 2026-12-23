@@ -37,6 +37,12 @@ const GLYPH = {
   outpost: 'M6 21V4M6 4h11l-3 4 3 4H6',
   trade: 'M7.5 8h9l2.5 12h-14zM9 8a3 3 0 0 1 6 0',
   place: 'M12 20s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10zM12 10h.01',
+  gear_weapon: 'M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2',
+  gear_armor: 'M12 3 5 6v5c0 4.4 3 8 7 10 4-2 7-5.6 7-10V6zM9 11l2 2 4-4',
+  gear_shield: 'M12 3 4 6v6c0 4.5 3.4 7.7 8 9 4.6-1.3 8-4.5 8-9V6zM12 3v18M4 11h16',
+  gear_accessory: 'M12 21a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM9 9 7 3h10l-2 6M12 12v6M9 15h6',
+  gear_abyss: 'M12 2.5l5 6-5 13-5-13zM7 8.5h10',
+  gear_other: 'M5 8h14v12H5zM9 8V5h6v3M5 13h14',
 };
 
 /* Categories: group, colour, glyph and where the items come from. style 'pin' = coloured badge, 'place' = dark badge. */
@@ -63,6 +69,12 @@ const MAPCATS = [
   { id: 'wanted', group: 'explore', color: '#c0392b', on: true },
   { id: 'island', group: 'dlc', color: '#22a8b5', on: true },
   { id: 'abyss_island', group: 'dlc', color: '#7b54c0', on: true },
+  { id: 'gear_weapon', group: 'gear', color: '#d9534f', on: false },
+  { id: 'gear_armor', group: 'gear', color: '#5b8def', on: false },
+  { id: 'gear_shield', group: 'gear', color: '#7d9bb8', on: false },
+  { id: 'gear_accessory', group: 'gear', color: '#e0b84a', on: false },
+  { id: 'gear_abyss', group: 'gear', color: '#9b6ee0', on: false },
+  { id: 'gear_other', group: 'gear', color: '#8fae6b', on: false },
   { id: 'castle', group: 'places', color: '#e9e1cf', kind: 'castle', on: true },
   { id: 'city', group: 'places', color: '#f4efe4', kind: 'city', on: true },
   { id: 'village', group: 'places', color: '#d9cfb8', kind: 'village', on: true },
@@ -77,7 +89,7 @@ const MAPCATS = [
   { id: 'place', group: 'places', color: '#b5b5b5', kind: 'place', on: false },
 ];
 const CATBY = Object.fromEntries(MAPCATS.map(c => [c.id, c]));
-const MAPGROUPS = ['progress', 'explore', 'dlc', 'places'];
+const MAPGROUPS = ['progress', 'explore', 'dlc', 'gear', 'places'];
 function catLabel(c) {
   if (typeof c === 'string') c = CATBY[c];
   if (!c) return '';
@@ -166,21 +178,65 @@ function mapItems() {
   for (const c of MAPCATS) {
     const src = c.src || c.id;
     if (c.group === 'explore' || c.group === 'dlc') {
-      if (c.id === 'gates') { cat.gates.forEach(g => out.push({ cat: 'gates', pos: g.pos, title: t('cat_map_gates'), done: false })); continue; }
+      if (c.id === 'gates') { cat.gates.forEach(g => out.push({ cat: 'gates', pos: g.pos, title: t('cat_map_gates'), done: false, generic: true })); continue; }
       const doneSet = new Set(pd[src] || []);
       (cat.points?.[src] || []).forEach((p, i) => {
         const m = p.mission && mission(p.mission);
         const sub = c.id === 'wanted' ? wantedSub(p) : p.title ? catLabel(c) : '';
-        out.push({ cat: c.id, pos: p.pos, title: p.title || catLabel(c), sub, desc: m?.desc || '', quest: p.quest, mission: p.mission, done: doneSet.has(i), trackable: !!p.mission || (pd[src] != null) || isManual(), src, idx: i });
+        out.push({ cat: c.id, pos: p.pos, title: p.title || catLabel(c), sub, generic: !p.title, desc: m?.desc || '', quest: p.quest, mission: p.mission, done: doneSet.has(i), trackable: !!p.mission || (pd[src] != null) || isManual(), src, idx: i });
       });
     }
   }
+  out.push(...gearPoints());  // cached per catalog; hidden until its layer is on
   for (const n of cat.nodes) {
     if (!n.title || !CATBY[n.kind]) continue;
     const known = n.knowledge ? learned.has(n.knowledge) : false;
     out.push({ cat: n.kind, pos: n.pos, title: n.title, sub: known ? t('known') : t('unknown'), done: known, knowledge: n.knowledge });
   }
   return out;
+}
+
+/* a point's name in lists: generic points (a chest, a gate…) are named after the place they are at */
+const PLACE_CACHE = new Map();
+function placeName(pos) {
+  const k = Math.round(pos[0]) + ',' + Math.round(pos[2]);
+  if (!PLACE_CACHE.has(k)) PLACE_CACHE.set(k, nearestNode(pos, 2500)?.title || regionAt(pos[0], pos[2])?.title || '');
+  return PLACE_CACHE.get(k);
+}
+function rowText(it) {
+  if (it.generic) return [placeName(it.pos) || it.title, catLabel(it.cat)];
+  return [it.title, it.sub && it.sub !== it.title ? it.sub : (placeName(it.pos) || catLabel(it.cat))];
+}
+
+/* gear: a point where each weapon / armour / accessory comes from (quest reward, found at, recipe) */
+let GEAR = null, GEAR_FOR = null;
+function gearCat(it) {
+  if (it.cat === 'weapon') return 'gear_weapon';
+  if (it.cat === 'armor') return 'gear_armor';
+  if (it.cat === 'shield') return 'gear_shield';
+  if (it.cat === 'accessory') return 'gear_accessory';
+  if (it.cat === 'abyss') return 'gear_abyss';
+  return 'gear_other';
+}
+function gearPoints() {
+  if (GEAR && GEAR_FOR === S.cat) return GEAR;
+  GEAR_FOR = S.cat; GEAR = [];
+  const seen = new Set();
+  for (const it of S.cat.items || []) {
+    let pos = null, how = '', q = null;
+    for (const mk of it.src || []) {
+      const m = mission(mk), top = m && (topMission(mk) || m), qq = top && quest(top.quest);
+      const p = m?.pos || top?.pos || qq?.pos;
+      if (p) { pos = p; q = qq; how = t('reward_of') + ': ' + (qq?.title || missionTitle(m) || ''); break; }
+    }
+    if (!pos && it.know) { const kn = S.cat.knowledge[it.know]; const n = kn && (kn.at || []).map(nodeBy).find(x => x?.pos); if (n) { pos = n.pos; how = t('found_at') + ': ' + n.title; } }
+    if (!pos && it.recipe) { const kn = S.cat.knowledge[it.recipe]; const n = kn && (kn.at || []).map(nodeBy).find(x => x?.pos); if (n) { pos = n.pos; how = t('it_craft') + ': ' + (kn.title || '') + ' · ' + n.title; } }
+    if (!pos) continue;
+    const k = it.title + '|' + pos.join(',');
+    if (seen.has(k)) continue; seen.add(k);
+    GEAR.push({ cat: gearCat(it), pos, title: it.title, sub: how, item: it.key, quest: q?.key, done: false, trackable: false });
+  }
+  return GEAR;
 }
 
 /* Tiles drawn 1px larger so neighbours overlap: no hairline seams at fractional zoom. */
@@ -480,7 +536,7 @@ function loadIcons() {
     }
   }).catch(() => {});
 }
-function iconURL(catId) { return S.mapMeta?.icons ? `map/icons/${catId}.png?v=${S.mapMeta.version}` : null; }
+function iconURL(catId) { return S.mapMeta?.icons && !CATBY[catId]?.group?.startsWith('gear') && catId !== 'pin' ? `map/icons/${catId}.png?v=${S.mapMeta.version}` : null; }
 
 /* ---------- sprites ---------- */
 const SPR = {};
@@ -703,7 +759,7 @@ const MarkerCanvas = L.Layer.extend({
     let n = 0;
     for (const d of order) {
       if (n > 220) break;
-      const txt = d.it.title; if (!txt) continue;
+      const txt = d.it.generic ? '' : d.it.title; if (!txt) continue;  // a chest is a chest: its icon says it
       const w = g.measureText(txt).width;
       const cands = [[d.x + d.r + 3, d.y], [d.x - d.r - 3 - w, d.y], [d.x - w / 2, d.y + d.r + 8], [d.x - w / 2, d.y - d.r - 8]];
       for (const [x, y] of cands) {
@@ -868,6 +924,12 @@ function pageMap(main) {
   S.mapLayer.setItems(filteredItems());
   updatePlayer(map, false);
   map.on('moveend', wantedHint); wantedHint();
+  map.on('contextmenu', e => {  // right click / long press: mark a point of interest here
+    const y = layerOf(map._style) === 'abyss' ? abyssY() + 200 : 0;
+    const pos = [Math.round(e.latlng.lng), y, Math.round(e.latlng.lat)];
+    S.mapSel = { cat: 'pin', pos, title: t('pin_new'), sub: t('pin_new_d'), done: false, temp: true };
+    renderCard(); S.mapLayer.schedule();
+  });
   map.on('dragstart', () => { if (S.follow) { S.follow = false; $('#tFollow')?.classList.remove('on'); } });
   $('#sideBtn').onclick = () => { S.ui.sideHidden = !S.ui.sideHidden; $('.map-wrap').classList.toggle('side-off', S.ui.sideHidden); setTimeout(() => map.invalidateSize(), 220); };
   const syncSeg = () => $$('#styleSeg button').forEach(x => x.classList.toggle('on', x.dataset.s === map._style));
@@ -926,15 +988,28 @@ function renderCard() {
   const c = CATBY[it.cat], reg = regionAt(it.pos[0], it.pos[2]), d = distTo(it.pos);
   const q = it.quest && quest(it.quest);
   const desc = it.desc || (q && it.cat !== 'active' && it.cat !== 'tracked' ? (q.desc || '').split('\n')[0] : '');
+  const gi = it.item && itemBy(it.item);
+  // gear that comes from this very spot (a quest reward sits on the quest's own marker)
+  const gearHere = it.temp ? [] : gearPoints().filter(g => g.item !== it.item && Math.hypot(g.pos[0] - it.pos[0], g.pos[2] - it.pos[2]) < 30).map(g => itemBy(g.item)).filter(Boolean).slice(0, 8);
+  const why = c && (t('cx_' + it.cat) !== 'cx_' + it.cat ? t('cx_' + it.cat) : t('exd_' + it.cat) !== 'exd_' + it.cat ? t('exd_' + it.cat) : '');
+  // no quest of its own: the quests that happen right here
+  const near = !q && !it.temp ? Object.values(S.cat.quests).filter(x => x.title && !x.meta && x.pos && questCategory(x) !== 'challenge' && Math.hypot(x.pos[0] - it.pos[0], x.pos[2] - it.pos[2]) < 260)
+    .sort((a, b) => Math.hypot(a.pos[0] - it.pos[0], a.pos[2] - it.pos[2]) - Math.hypot(b.pos[0] - it.pos[0], b.pos[2] - it.pos[2])).slice(0, 3) : [];
   el.classList.remove('hidden');
   el.innerHTML = `<button class="icon-btn small close" id="cardClose">${IC.close}</button>
-    <div class="mc-head">${badgeHTML(it.cat, 34)}<div><div class="eyebrow">${esc(catLabel(c))}${reg ? ' · ' + esc(reg.title) : ''}</div><h3>${esc(it.title || catLabel(c))}</h3>${it.sub ? `<div class="muted">${esc(it.sub)}</div>` : ''}</div></div>
+    <div class="mc-head">${badgeHTML(it.cat, 34)}<div><div class="eyebrow">${esc(catLabel(c))}${reg ? ' · ' + esc(reg.title) : ''}</div><h3>${esc(it.generic ? (placeName(it.pos) || catLabel(c)) : (it.title || catLabel(c)))}</h3>${it.sub && it.sub !== it.title && it.sub !== catLabel(c) ? `<div class="muted">${esc(it.sub)}</div>` : ''}</div></div>
+    ${gi ? `<a class="mc-item" href="#/items/${gi.key}">${itemIcon(gi)}<span><b>${esc(gi.title)}</b><small>${esc(typeT(gi))} · ${esc(gradeT(gi.grade))}</small></span>${IC.chev}</a>` : ''}
     ${desc ? `<p class="mc-desc">${esc(desc).slice(0, 320)}</p>` : ''}
-    <div class="mc-meta">${it.done ? `<span class="badge ok">${IC.check}${t(c.group === 'places' ? 'known' : 'st_done')}</span>` : c.group === 'places' ? `<span class="badge">${t('unknown')}</span>` : it.trackable === false ? '' : `<span class="badge warn">${t('remaining_one')}</span>`}
+    ${it.temp && it.cat === 'pin' ? `<label class="mc-pinlabel"><span>${t('pin_name')}</span><input id="pinLabel" maxlength="60" placeholder="${t('pin_name_ph')}"></label>` : ''}
+    ${why && !it.temp ? `<details class="mc-why"><summary>${IC.book}${t('what_is_this')}</summary><p>${esc(why)}</p></details>` : ''}
+    ${gearHere.length ? `<div class="mc-near"><div class="eyebrow">${t('gear_here')}</div><div class="mc-gear">${gearHere.map(x => `<a href="#/items/${x.key}" title="${esc(x.title)}" aria-label="${esc(x.title)}">${itemIcon(x)}<span>${esc(x.title)}</span></a>`).join('')}</div></div>` : ''}
+    ${near.length ? `<div class="mc-near"><div class="eyebrow">${t('quests_here')}</div>${near.map(x => `<button class="mc-q" data-quest="${x.key}">${IC.quests}<span class="grow">${esc(x.title)}<small>${esc(t('cat_' + questCategory(x)))} · ${esc(t('st_' + qStatus(x.key)))}</small></span>${IC.chev}</button>`).join('')}</div>` : ''}
+    <div class="mc-meta">${it.temp ? '' : it.done ? `<span class="badge ok">${IC.check}${t(c.group === 'places' ? 'known' : 'st_done')}</span>` : c.group === 'places' ? `<span class="badge">${t('unknown')}</span>` : it.trackable === false ? '' : `<span class="badge warn">${t('remaining_one')}</span>`}
       ${d != null ? `<span class="badge">${IC.compass}${distLabel(d)}</span>` : ''}${reg?.chain?.length > 1 ? `<span class="faint">${esc(reg.chain.slice(1).join(' · '))}</span>` : ''}</div>
     <div class="mc-actions">${it.mission ? manualQuestBtn(q) : manualPointBtn(it)}${!it.mission && it.cat === 'quests' ? manualQuestBtn(q) : ''}${q ? `<button class="btn small primary" data-quest="${q.key}">${IC.quests}${t('open_guide')}</button>` : ''}
       ${pinBtn(it.pos, it.title)}<button class="btn small" id="cardCenter">${IC.target}${t('center')}</button></div>`;
   $('#cardClose').onclick = () => { S.mapSel = null; renderCard(); S.mapLayer?.schedule(); };
+  const pl = $('#pinLabel'); if (pl) { pl.oninput = () => { const b = el.querySelector('[data-pin]'); if (b) b.dataset.label = pl.value.trim() || t('cat_map_pin'); }; setTimeout(() => pl.focus(), 30); }
   $('#cardCenter').onclick = () => S.map.setView([it.pos[2], it.pos[0]], Math.max(S.map.getZoom(), 5));
   bindRows(el);
 }
@@ -961,7 +1036,7 @@ function renderMapSide() {
     cn.unshift(...pn);
     const near = p ? all.filter(it => catOn(it.cat) && !it.done && inAbyss(it.pos) === ab).map(it => [it, distTo(it.pos)]).filter(x => x[1] != null && x[1] < 4000).sort((a, b) => a[1] - b[1]).slice(0, 60) : [];
     S.ui.mapRes = cn.map(x => x[0]).concat(near.map(x => x[0]));
-    const row = ([it, d], i) => `<button class="side-row" data-res="${i}">${badgeHTML(it.cat, 22)}<span class="grow"><b>${esc(it.title)}</b><small>${esc(it.sub || catLabel(it.cat))}</small></span>${arrowHTML(it.pos)}<span class="dist">${distLabel(d)}</span></button>`;
+    const row = ([it, d], i) => `<button class="side-row" data-res="${i}">${badgeHTML(it.cat, 22)}<span class="grow"><b>${esc(rowText(it)[0])}</b><small>${esc(rowText(it)[1])}</small></span>${arrowHTML(it.pos)}<span class="dist">${distLabel(d)}</span></button>`;
     body = `<div class="side-where"><div class="eyebrow">${t('where')}${ab ? ' · ' + t('style_abyss') : ''}</div><b>${esc(whereText() || '—')}</b></div>
       ${cn.length ? `<div class="side-ctx"><div class="eyebrow gold">${IC.target}${t('for_mission')}</div><small>${esc(ctx.quest?.title || '')}</small><div class="side-list">${cn.map((x, i) => row(x, i)).join('')}</div></div>` : ''}
       <div class="side-list">${near.map((x, i) => row(x, i + cn.length)).join('') || `<div class="faint pad">${p ? t('none_near') : t('no_save')}</div>`}</div>`;
@@ -978,7 +1053,7 @@ function renderMapSide() {
     <div class="searchbox">${IC.search}<input id="mapQ" placeholder="${t('map_search')}" value="${esc(S.ui.mapQ || '')}"></div>
     <div class="seg full" id="statusSeg">${['all', 'remaining', 'done_f'].map(s => `<button data-st="${s}" class="${(pr.status === s || (s === 'done_f' && pr.status === 'done') || (s === 'remaining' && pr.status === 'remaining')) ? 'on' : ''}">${t('mf_' + s)}</button>`).join('')}</div>
     ${q ? '' : `<div class="tabs mini"><button class="tab ${tab === 'layers' ? 'on' : ''}" data-tab="layers">${IC.layers}${t('layers')}</button><button class="tab ${tab === 'near' ? 'on' : ''}" data-tab="near">${IC.compass}${t('nearby')}</button></div>`}</div>
-    <div class="side-body">${body}</div>
+    <div class="side-body">${body}${!q && tab === 'layers' ? `<p class="faint small pad">${t('map_rclick')}</p>` : ''}</div>
     ${!q && tab === 'layers' ? `<div class="side-foot"><button class="btn small ghost" id="allOn">${t('show_all')}</button><button class="btn small ghost" id="allOff">${t('hide_all')}</button></div>` : ''}`;
   const inp = $('#mapQ');
   inp.oninput = e => { S.ui.mapQ = e.target.value; const pos = e.target.selectionStart; renderMapSide(); const n = $('#mapQ'); n.focus(); n.setSelectionRange(pos, pos); };

@@ -189,3 +189,32 @@ def shops(T, nodes: list) -> list[dict]:
         out.append({"key": r.key, "name": r.name, "type": typ, "node": nd["key"]})
     out.sort(key=lambda s: (SHOP_TYPES.index(s["type"]), s["node"]))
     return out
+
+
+def dye_colors(T, knowledge: dict, log=lambda *_: None) -> None:
+    """The real colour of each dye (k["sw"]: a few hex swatches, dark to light as the game shows them).
+    dyecolorgroupinfo lists every shade as BGRA bytes followed by 01 01 03 24 00 and the key of the
+    journal entry that unlocks it."""
+    import struct
+    from collections import defaultdict
+    by = defaultdict(list)
+    try:
+        rows = T.rows("dyecolorgroupinfo")
+    except Exception:
+        return
+    for r in rows:
+        d = r.data
+        for o in range(9, len(d) - 3):
+            if d[o - 5:o - 1] != b"\x01\x01\x03\x24":
+                continue
+            v = struct.unpack_from("<I", d, o)[0]
+            k = knowledge.get(v)
+            if k is not None:
+                b, g, rr = d[o - 9], d[o - 8], d[o - 7]
+                by[v].append(f"#{rr:02x}{g:02x}{b:02x}")
+    for v, cs in by.items():
+        n = len(cs)
+        pick = [cs[0], cs[n // 2], cs[-1]] if n >= 3 else cs
+        knowledge[v]["sw"] = list(dict.fromkeys(pick))
+        knowledge[v]["color"] = cs[n // 2]
+    log(f"Cores das tintas: {len(by)}")

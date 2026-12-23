@@ -220,6 +220,9 @@ def extract(T, smap: dict, clean, missions: dict, knowledge: dict, log=lambda *_
                 it["lv"] = [st_]
         if k in type_of:
             it["type"] = type_of[k]
+        # test rows and summoned (skill-made) weapons are not something a player can own
+        if r.name.startswith(("Test_", "Dev_", "QA_")) or it.get("type") == "Summon":
+            continue
         if cat in ("armor",):
             sk = _set_key(r.name)
             if sk:
@@ -303,12 +306,18 @@ _ICON_MARK = bytes.fromhex("0000803f0000803f0000803f01000000")
 _ICON_DIR = "ui/texture/icon"
 
 
-def icon_names(fs, T, items: list[dict], log=lambda *_: None) -> dict:
+def icon_names(fs, T, items: list[dict], log=lambda *_: None, img_index: dict | None = None) -> dict:
     """Set item["icon"] (a texture stem) where the game has a picture; returns {stem: entry}."""
     from ..gamefs.archive import checksum
-    try:
-        entries = {e.name[:-4].lower(): e for e in fs.group("0012").dirs.get(_ICON_DIR, []) if e.name.lower().endswith(".dds")}
-    except Exception:
+    entries = {}
+    for gname in fs.group_names():  # base game and DLC packs (DLC items keep their icons in the pack)
+        try:
+            for e in fs.group(gname).dirs.get(_ICON_DIR, []):
+                if e.name.lower().endswith(".dds"):
+                    entries[e.name[:-4].lower()] = e
+        except Exception:
+            continue
+    if not entries:
         return {}
     by_hash = {}
     for stem in entries:
@@ -320,25 +329,26 @@ def icon_names(fs, T, items: list[dict], log=lambda *_: None) -> dict:
         by_hash.setdefault(checksum(short.encode()), stem)
         by_hash.setdefault(checksum(stem.encode()), stem)
     prefab = {}
-    try:
-        for dd, es in fs.group("0009").dirs.items():
-            if dd.startswith("character/bin__/prefab"):
-                for e in es:
-                    if e.name.endswith(".prefab"):
-                        n = e.name[:-7].lower()
-                        prefab.setdefault(checksum(n.encode()), n)
-    except Exception:
-        pass
+    for gname in fs.group_names():
+        try:
+            for dd, es in fs.group(gname).dirs.items():
+                if dd.startswith("character/bin__/prefab"):
+                    for e in es:
+                        if e.name.endswith(".prefab"):
+                            n = e.name[:-7].lower()
+                            prefab.setdefault(checksum(n.encode()), n)
+        except Exception:
+            continue
     rows = {r.key: r for r in T.rows("iteminfo")}
     used, n = {}, 0
+    recipe_keys = sorted(k for k in (img_index or {}) if k.startswith("cd_knowledgeimage_knowledge_recipe_"))
+    recipe_pre: dict = {}
     for it in items:
         r = rows.get(it["key"])
         if r is None:
             continue
         i = r.data.find(_ICON_MARK)
-        if i < 0 or i + 20 > len(r.data):
-            continue
-        h = struct.unpack_from("<I", r.data, i + 16)[0]
+        h = struct.unpack_from("<I", r.data, i + 16)[0] if 0 <= i and i + 20 <= len(r.data) else None
         stem = by_hash.get(h)
         if not stem and h in prefab:
             parts = prefab[h].split("_")
@@ -346,9 +356,72 @@ def icon_names(fs, T, items: list[dict], log=lambda *_: None) -> dict:
                 stem = "itemicon_prefab_" + "_".join(parts)
                 stem = stem if stem in entries else None
                 parts = parts[:-1]
+        if not stem:  # the picture's hash further in the row (equipment prefab), skipping the type icon at 81
+            d = r.data
+            for o in range(0, len(d) - 3):
+                if o == 81:
+                    continue
+                v = struct.unpack_from("<I", d, o)[0]
+                if v in by_hash:
+                    stem = by_hash[v]
+                    break
+                if v in prefab:
+                    parts = prefab[v].split("_")
+                    while len(parts) > 2 and not stem:
+                        cand = "itemicon_prefab_" + "_".join(parts)
+                        stem = cand if cand in entries else None
+                        parts = parts[:-1]
+                    if stem:
+                        break
         if stem:
             it["icon"] = stem
             used[stem] = entries[stem]
+            n += 1
+            continue
+        # no inventory icon: the picture of its recipe / journal entry (abyss gear, some outfits)
+        if img_index:
+            nm = r.name.lower()
+            base = re.sub(r"_lv\d+$", "", nm)
+            for c in (f"cd_knowledgeimage_knowledge_recipe_{nm}", f"cd_knowledgeimage_knowledge_recipe_{base}_lv1",
+                      f"cd_knowledgeimage_knowledge_recipe_{base}", f"cd_knowledgeimage_{nm}", f"cd_knowledgeimage_knowledge_{nm}"):
+                if c in img_index:
+                    it["icon"] = c
+                    used[c] = img_index[c]
+                    n += 1
+                    break
+            else:  # a sibling of the same family (…_Special, other levels)
+                fam = re.sub(r"_(lv\d+|special|[ivx]+)$", "", nm)
+                pre = f"cd_knowledgeimage_knowledge_recipe_{fam}"
+                c = recipe_pre.get(pre)
+                if c is None:
+                    c = recipe_pre[pre] = next((k for k in recipe_keys if k.startswith(pre)), "")
+                if c:
+                    it["icon"] = c
+                    used[c] = img_index[c]
+                    n += 1
+        if not it.get("icon") and it.get("cat") == "abyss" and "itemicon_abyssgear_socket_normal_001" in entries:
+            it["icon"] = "itemicon_abyssgear_socket_normal_001"  # the gem every abyss gear is shown as
+            used[it["icon"]] = entries[it["icon"]]
+            n += 1
+        if not it.get("icon") and len(r.data) > 85:  # last resort: the game's icon for its kind (backpack…)
+            v = struct.unpack_from("<I", r.data, 81)[0]
+            if v in by_hash:
+                it["icon"] = by_hash[v]
+                used[by_hash[v]] = entries[by_hash[v]]
+                n += 1
+    # siblings: "…_Cloak_II" looks like "…_Cloak", a helm like the rest of its set
+    fam = {}
+    for it in items:
+        if it.get("icon"):
+            nm = it.get("name", "").lower()
+            fam.setdefault(re.sub(r"_([ivx]+|\d+)$", "", nm), it["icon"])
+    for it in items:
+        if it.get("icon"):
+            continue
+        nm = it.get("name", "").lower()
+        ic = fam.get(re.sub(r"_([ivx]+|\d+)$", "", nm))
+        if ic:
+            it["icon"] = ic
             n += 1
     log(f"Ícones: {n} de {len(items)} itens")
     return used

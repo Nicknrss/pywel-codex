@@ -82,6 +82,7 @@ const IC = {
   search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>',
   close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   check: '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
   clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   save: '<svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg>',
   trophy: '<svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/></svg>',
@@ -98,6 +99,8 @@ const IC = {
   linkOut: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
 };
 const PAGES = ['overview', 'map', 'guide', 'search', 'items', 'quests', 'achievements', 'collection', 'settings'];
+const NAV_PAGES = ['overview', 'map', 'guide', 'items', 'achievements', 'search', 'settings'];  // quests and the journal live inside the guide
+const navOf = p => (p === 'quests' || p === 'collection') ? 'guide' : p;
 
 /* The emblem: a compass seal (gold ring, crimson rose). Colours follow the theme. */
 function logoSVG(cls = 'logo') {
@@ -230,9 +233,12 @@ function closeModal() { $('#modal').classList.add('hidden'); destroyMinis($('#mo
 
 /* ---------------- shell ---------------- */
 function renderNav() {
-  $('#nav').innerHTML = PAGES.filter(p => !(REMOTE && !SITE_MODE && p === 'settings')).map(p =>
-    `<a class="nav-item ${S.page === p ? 'active' : ''}" href="#/${p}" title="${t('nav_' + p)}">${IC[p]}<span class="nav-label">${t('nav_' + p)}</span></a>`).join('');
+  $('#nav').innerHTML = NAV_PAGES.filter(p => !(REMOTE && !SITE_MODE && p === 'settings')).map(p => {
+    const on = navOf(S.page) === p;
+    return `<a class="nav-item ${on ? 'active' : ''}" href="#/${p}" title="${t('nav_' + p)}" ${on ? 'aria-current="page"' : ''}>${IC[p]}<span class="nav-label">${t('nav_' + p)}</span></a>`;
+  }).join('');
   document.documentElement.lang = locale();
+  const sk = document.getElementById('skipLink'); if (sk) sk.textContent = t('skip_main');
   $$('[data-i18n]').forEach(e => e.textContent = t(e.dataset.i18n));
   $$('[data-i18n-title]').forEach(e => { e.title = t(e.dataset.i18nTitle); e.setAttribute('aria-label', e.title); });
 }

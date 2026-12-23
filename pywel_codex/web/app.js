@@ -42,7 +42,7 @@ let viewTimer = null;
 function scheduleView() {
   clearTimeout(viewTimer);
   viewTimer = setTimeout(async () => {
-    const prev = S.view ? (S.view.tracked || null) : undefined;
+    const prev = S.view && !S.status?.loadingSave ? (S.view.tracked || null) : undefined;  // the save's first reading is not a change
     try { await loadView(); await loadStatus(); } catch { return; }
     if (S.page === 'map' && S.map) { refreshMap(); renderLive(); }
     else if (S.page === 'overlay') pageOverlay($('#main'));
@@ -114,6 +114,7 @@ async function boot() {
   }
   matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme);
   window.addEventListener('hashchange', route);
+  document.getElementById('skipLink')?.addEventListener('click', e => { e.preventDefault(); $('#main').focus(); });
   await loadStatus();
   route();
   await Promise.all([loadCatalog(), loadMapMeta()]);

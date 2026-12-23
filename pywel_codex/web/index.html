@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body data-palette="graphite" data-mode="dark">
+<a class="skip-link" href="#main" id="skipLink">Skip to content</a>
 <header class="topbar" id="topbar">
   <a class="brand" id="brand" href="#/overview"><span class="brand-word"><strong>Pywel Codex</strong><small><span data-i18n="tagline">guia 100% · Crimson Desert</span> · <span class="sig">made by <b>Nicknrss</b></span></small></span></a>
   <nav class="top-nav" id="nav"></nav>
@@ -24,7 +25,7 @@
 </header>
 <div class="update-bar hidden" id="updateBar"></div>
 <div class="job hidden" id="job"><div class="spinner"></div><span id="jobText"></span><div class="bar"><i id="jobBar"></i></div></div>
-<main id="main"></main>
+<main id="main" tabindex="-1"></main>
 <div class="modal-backdrop hidden" id="modal"><div class="modal" role="dialog" aria-modal="true"><button class="icon-btn close" id="modalClose" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div id="modalBody"></div></div></div>
 <div class="toasts" id="toasts"></div>
 <script src="vendor/leaflet/leaflet.js"></script>

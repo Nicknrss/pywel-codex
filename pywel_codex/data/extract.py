@@ -20,6 +20,8 @@ from pathlib import Path
 from ..gamefs.archive import GameFS, checksum
 from ..gamefs.tables import GAME_LANG, Strings, Tables
 from . import points as points_mod
+from . import steploc as steploc_mod
+from . import images as images_mod
 from . import sources as sources_mod
 from . import items as items_mod
 
@@ -67,7 +69,7 @@ def _name_kind(name: str) -> str:
             return kind
     return "place"
 
-CATALOG_VERSION = 15
+CATALOG_VERSION = 20
 # the story DLC: one chapter for each of the three heroes
 ENDLESS_MISSIONS = {"Mission_GreymaneCamp_Contents_RescueRefugees"}
 DLC_STORY = ("Quest_MapmakerStory_Kliff", "Quest_PoliticianStory_Damian", "Quest_EngineerStory_Oongka")
@@ -311,11 +313,36 @@ class Extractor:
         sources_mod.faction_meta(fac_rows, f_rows)
         sources_mod.faction_tabs(fac_rows, f_rows, quests, knowledge, T.dlc_new.get("knowledgeinfo", set()))
         sources_mod.knowledge_sources(T, knowledge, missions, nodes, log=self.log)
+        sources_mod.dye_colors(T, knowledge, log=self.log)
+        # where each step happens, from its objectives (stage, level, journal entry, minigame venue, node)
+        try:
+            items_by_name = {r.name: (r.key, txt(r.name, 0x70)) for r in T.rows("iteminfo")}
+            steploc_mod.resolve(self.fs, T, missions, quests, nodes, knowledge, items_by_name, s_rows, _f3, log=self.log)
+            for m in missions.values():
+                if not m["pos"]:
+                    for st in m["steps"]:
+                        if missions[st]["pos"]:
+                            m["pos"] = missions[st]["pos"]
+                            break
+        except Exception as e:  # never block the catalog on hints
+            self.log(f"Locais das etapas indisponíveis: {e}")
+        try:  # what must be done first
+            steploc_mod.prerequisites(T, quests, missions, log=self.log)
+        except Exception as e:
+            self.log(f"Pré-requisitos indisponíveis: {e}")
+        try:  # where the mini-games are played
+            steploc_mod.minigame_where(quests, missions, nodes, log=self.log)
+        except Exception as e:
+            self.log(f"Locais dos minijogos indisponíveis: {e}")
         shops = sources_mod.shops(T, nodes)
         self.log("Lendo itens e equipamentos…")
         try:
             itemdb = items_mod.extract(T, smap, clean, missions, knowledge, log=self.log)
-            self.item_icons = items_mod.icon_names(self.fs, T, itemdb["items"], log=self.log)
+            try:
+                self.img_index = images_mod.index(self.fs)
+            except Exception:
+                self.img_index = {}
+            self.item_icons = items_mod.icon_names(self.fs, T, itemdb["items"], log=self.log, img_index=self.img_index)
         except Exception as e:  # never block the catalog on the item database
             self.log(f"Itens indisponíveis: {e}")
             itemdb = {"items": [], "itemSets": {}, "stats": {}}
@@ -468,6 +495,12 @@ class Extractor:
             "shops": shops,
             **itemdb,
         }
+        try:  # the game's pictures for cards (factions, tabs, quests, challenges, journal)
+            self.img_index = getattr(self, "img_index", None) or images_mod.index(self.fs)
+            self.images_used = images_mod.assign(self.img_index, cat)
+            self.log(f"Imagens: {len(self.images_used)}")
+        except Exception as e:
+            self.log(f"Imagens indisponíveis: {e}")
         self.log(f"Catálogo pronto em {time.time() - t0:.1f}s")
         return cat
 
@@ -484,4 +517,9 @@ def build_catalog(game_dir: Path, locale: str, out: Path, log=print) -> dict:
         items_mod.write_icons(ex.fs, getattr(ex, "item_icons", {}) or {}, out.parent / "itemicons")
     except Exception as e:
         log(f"Ícones dos itens indisponíveis: {e}")
+    try:  # card pictures, shared by every language
+        if getattr(ex, "images_used", None):
+            images_mod.write(ex.fs, ex.img_index, ex.images_used, out.parent / "images")
+    except Exception as e:
+        log(f"Imagens indisponíveis: {e}")
     return cat

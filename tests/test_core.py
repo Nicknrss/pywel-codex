@@ -282,3 +282,56 @@ def test_faction_kingdoms_and_shops():
     nodes = [{"key": 10, "name": "Node_Her_HernandCastle"}, {"key": 11, "name": "Node_Cal_CalphadeCastle"}]
     got = [(s["type"], s["node"]) for s in sources.shops(T(), nodes)]
     assert got == [("Tavern", 10), ("Tavern", 11), ("Stable", 10)]
+
+
+def test_step_marks_and_save_corrections(tmp_path):
+    from pywel_codex.manual import Manual
+    model = Model(_catalog())
+    m = Manual(tmp_path / "manual.json")
+    m.update({"enabled": True, "missions": {"10": True}})
+    prog = m.progress(model)
+    assert prog["missions"].get(10) == DONE and 11 not in prog["missions"] and 1 not in prog["quests"]
+    # PC: the save says quest 1 is done; the player corrects one of its steps to "not done"
+    save = {"quests": {1: DONE}, "missions": {10: DONE, 11: DONE}}
+    m2 = Manual(tmp_path / "pc.json")
+    assert m2.corrected(save, model) is save  # nothing corrected: the save as it is
+    m2.update({"overM": {"11": False}})
+    fixed = m2.corrected(save, model)
+    assert 11 not in fixed["missions"] and 1 not in fixed["quests"] and fixed["missions"][10] == DONE
+    assert save["quests"] == {1: DONE}  # the save's own data is never changed
+    m2.update({"overM": {"11": None}, "overQ": {"2": True}})
+    fixed = m2.corrected(save, model)
+    assert fixed["quests"].get(1) == DONE and fixed["quests"].get(2) == DONE and fixed["missions"].get(20) == DONE
+
+
+def test_dye_colors_read_bgra():
+    import struct
+    from pywel_codex.data.sources import dye_colors
+
+    class Row:
+        def __init__(self, data):
+            self.data = data
+
+    class T:
+        def rows(self, name):
+            rec = bytes([0x10, 0x20, 0xf0, 0xff]) + b"\x01\x01\x03\x24\x00" + struct.pack("<I", 1001287)
+            return [Row(b"\x00" * 17 + rec * 3)]
+
+    kn = {1001287: {"name": "Knowledge_Her_DyeColor_1"}}
+    dye_colors(T(), kn)
+    assert kn[1001287]["color"] == "#f02010" and kn[1001287]["sw"] == ["#f02010"]
+
+
+def test_minigame_where_links_tracks_and_teachers():
+    from pywel_codex.data import steploc
+    quests = {1: {"name": "Contents_MiniGame_Race", "missions": [10]},
+              2: {"name": "Quest_Node_X_HorseRace_Normal", "missions": [20]},
+              3: {"name": "Quest_Other", "missions": [30]}}
+    missions = {10: {"name": "Minigame_HorseRace", "steps": []},
+                20: {"name": "Mission_X_HorseRace_Start", "quest": 2, "pos": [1, 2, 3]},
+                30: {"name": "Mission_Unrelated", "quest": 3, "pos": [4, 5, 6]}}
+    nodes = [{"key": 7, "name": "Node_Dem_GoldenHoofHorseRace", "pos": [0, 0, 0]},
+             {"key": 8, "name": "Node_Elsewhere", "pos": [9, 9, 9]}]
+    steploc.minigame_where(quests, missions, nodes)
+    assert quests[1]["where"] == [{"node": 7}, {"mission": 20}]
+    assert "where" not in quests[3]

@@ -21,7 +21,7 @@ function siteLocale() {
 const SITE_DEFAULTS = { theme: 'dark', palette: 'graphite', trackedOpen: true, spoilers: false, mapLayers: {}, overlay: {}, followPlayer: false, nearbyRadius: 1500 };
 function siteSettings() { return { ...SITE_DEFAULTS, ...lsGet('settings', {}), locale: siteLocale() }; }
 
-const MANUAL_EMPTY = { enabled: true, asked: false, platform: null, chapter: null, factions: [], challenges: [], quests: {}, points: {}, achievements: [], updated: 0 };
+const MANUAL_EMPTY = { enabled: true, asked: false, platform: null, chapter: null, factions: [], challenges: [], quests: {}, missions: {}, points: {}, achievements: [], updated: 0 };
 function siteManual() { return { ...MANUAL_EMPTY, ...lsGet('manual', {}), enabled: true }; }
 
 /* ---------- compute.py ---------- */
@@ -160,16 +160,21 @@ function manualProgress(model, d) {
     quests[qk] = DONE_STATE;
     for (const mk of q.missions) { missions[mk] = DONE_STATE; for (const sk of model.missions[mk]?.steps || []) missions[sk] = DONE_STATE; }
   }
+  for (const [mk, on] of Object.entries(d.missions || {})) {
+    const m = model.missions[mk]; if (!m) continue;
+    for (const k of [m.key, ...(m.steps || [])]) { if (on) missions[k] = DONE_STATE; else delete missions[k]; }
+    if (!on) { delete quests[m.quest]; if (m.parent) delete missions[m.parent]; }
+  }
   return { quests, missions };
 }
 function manualUpdate(patch) {
   const d = siteManual();
   for (const [k, v] of Object.entries(patch || {})) {
     if (!(k in MANUAL_EMPTY) || k === 'updated') continue;
-    if (k === 'quests' && v && typeof v === 'object') {
-      const q = { ...d.quests };
+    if ((k === 'quests' || k === 'missions') && v && typeof v === 'object') {
+      const q = { ...(d[k] || {}) };
       for (const [qk, on] of Object.entries(v)) { if (on == null) delete q[qk]; else q[qk] = on ? 1 : 0; }
-      d.quests = q;
+      d[k] = q;
     } else if (k === 'points' && v && typeof v === 'object') {
       const p = { ...d.points };
       for (const [cid, idx] of Object.entries(v)) p[cid] = [...new Set((idx || []).map(Number))].sort((a, b) => a - b);
@@ -194,7 +199,7 @@ function siteStatus() {
   return {
     version: SITE.version || '', site: true, game: { dir: null, found: true }, catalog: true, map: true,
     job: { running: false, step: '', pct: 1, error: null }, slot: null, slots: [], settings: siteSettings(),
-    saveError: null, manual: siteManual(), lan: [], update: {}, platform: 'web', windowed: false, art: {},
+    saveError: null, manual: siteManual(), lan: [], update: {}, platform: 'web', windowed: false, art: window.PYWEL_SITE?.art || {},
   };
 }
 async function siteView() {

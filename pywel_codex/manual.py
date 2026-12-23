@@ -21,10 +21,46 @@ EMPTY = {
     "factions": [],        # faction keys whose quests are all done
     "challenges": [],      # challenge quest keys fully done
     "quests": {},          # quest key -> 1 done / 0 not done (quick marks override the answers)
+    "missions": {},        # mission / step key -> 1 done / 0 not done
+    "overQ": {},           # PC with a save: quest corrections the player confirmed over the save
+    "overM": {},           # PC with a save: mission / step corrections
     "points": {},          # map category -> point indexes done
     "achievements": [],    # achievement ids unlocked
     "updated": 0,
 }
+
+
+def apply_marks(model: Model, quests: dict, missions: dict, qmarks: dict, mmarks: dict) -> None:
+    """Quest and step marks: done marks the step (and its own steps), not done clears it and its quest."""
+    def steps_of(mk):
+        return (model.missions.get(mk) or {}).get("steps") or []
+    for qk, on in qmarks.items():
+        q = model.quests.get(int(qk))
+        if not q:
+            continue
+        if on:
+            quests[q["key"]] = DONE
+        else:
+            quests.pop(q["key"], None)
+        for mk in q["missions"]:
+            for k in [mk, *steps_of(mk)]:
+                if on:
+                    missions[k] = DONE
+                else:
+                    missions.pop(k, None)
+    for mk, on in mmarks.items():
+        m = model.missions.get(int(mk))
+        if not m:
+            continue
+        for k in [m["key"], *steps_of(m["key"])]:
+            if on:
+                missions[k] = DONE
+            else:
+                missions.pop(k, None)
+        if not on:
+            quests.pop(m["quest"], None)
+            if m.get("parent"):
+                missions.pop(m["parent"], None)
 
 
 class Manual:
@@ -46,14 +82,14 @@ class Manual:
             for k, v in (patch or {}).items():
                 if k not in EMPTY or k == "updated":
                     continue
-                if k == "quests" and isinstance(v, dict):
-                    q = dict(self.data.get("quests") or {})
+                if k in ("quests", "missions", "overQ", "overM") and isinstance(v, dict):
+                    q = dict(self.data.get(k) or {})
                     for qk, on in v.items():
                         if on is None:
                             q.pop(str(qk), None)
                         else:
                             q[str(qk)] = 1 if on else 0
-                    self.data["quests"] = q
+                    self.data[k] = q
                 elif k == "points" and isinstance(v, dict):
                     p = dict(self.data.get("points") or {})
                     for cid, idx in v.items():
@@ -102,9 +138,19 @@ class Manual:
                 missions[mk] = DONE
                 for sk in (model.missions.get(mk) or {}).get("steps") or []:
                     missions[sk] = DONE
+        apply_marks(model, quests, missions, {}, d.get("missions") or {})
         return {"manual": True, "quests": quests, "missions": missions, "missionPos": {}, "knowledge": [],
                 "discovered": [], "tracked": None, "player": None, "character": None,
                 "stagesDone": 0, "minigames": {}, "pins": [], "items": [], "mercenaries": []}
+
+    def corrected(self, prog: dict | None, model: Model) -> dict | None:
+        """The save's progress with the corrections the player confirmed (PC)."""
+        oq, om = self.data.get("overQ") or {}, self.data.get("overM") or {}
+        if not prog or not (oq or om):
+            return prog
+        quests, missions = dict(prog["quests"]), dict(prog["missions"])
+        apply_marks(model, quests, missions, oq, om)
+        return {**prog, "quests": quests, "missions": missions}
 
     def points_done(self) -> dict:
         return {k: list(v) for k, v in (self.data.get("points") or {}).items() if v}

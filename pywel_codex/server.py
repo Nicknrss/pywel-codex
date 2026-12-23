@@ -337,6 +337,7 @@ class State:
             "slots": list_slots(Path(self.s.get("saveDir")) if self.s.get("saveDir") else None),
             "settings": self.s.data,
             "saveError": self.progress_error,
+            "loadingSave": bool(sl) and self.progress is None and not self.progress_error,
             "manual": self.manual.data,
             "lan": lan_urls(self.lan_httpd.server_address[1]) if self.lan_httpd else [],
             "update": self.updater.state,
@@ -363,6 +364,8 @@ class State:
         if manual:  # PlayStation / Xbox (or no save): the questionnaire and quick marks
             prog = self.manual.progress(model)
             st = self.manual.steam(st)
+        else:
+            prog = self.manual.corrected(prog, model)
         prog = model.normalize(prog)
         out = {
             "ready": True,
@@ -483,11 +486,12 @@ def make_handler(state: State):
                     return self._send(200, png, "image/png")
                 if p == "/api/update":
                     return self._json(state.updater.state)
-                if p.startswith("/itemicons/"):
-                    rel = p[len("/itemicons/"):]
-                    if ".." in rel or "/" in rel:
-                        return self._send(400, b"bad path", "text/plain")
-                    return self._file(state.cache_dir() / "itemicons" / rel, cache=86400)
+                for pre in ("itemicons", "images"):
+                    if p.startswith(f"/{pre}/"):
+                        rel = p[len(pre) + 2:]
+                        if ".." in rel or "/" in rel or "\\" in rel:
+                            return self._send(400, b"bad path", "text/plain")
+                        return self._file(state.cache_dir() / pre / rel, cache=86400)
                 if p.startswith("/map/"):
                     rel = p[len("/map/"):]
                     if ".." in rel:
@@ -604,7 +608,7 @@ def start(settings: Settings) -> tuple[ThreadingHTTPServer, State]:
     state = State(settings)
     state.resolve_game()
     state.load_catalog()
-    state.refresh_progress(force=True)
+    # the save is read by the watch thread (about a second): the window opens at once and fills in
     host = "127.0.0.1"
     port = int(settings.get("port") or 0)
     state.handler = make_handler(state)

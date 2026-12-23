@@ -19,8 +19,11 @@ function lvAt(it, lv) { const L = it.lv || []; return L.length ? L[Math.min(lv ?
 function maxLv(it) { return Math.max(0, (it.lv || []).length - 1); }
 function statOf(it, name, lv) { const k = itIdx().statKey[name]; const s = lvAt(it, lv).find(x => x[0] === k); return s ? s[1] : 0; }
 /* The number that ranks an item in its slot: attack for weapons, defence for armour and shields. */
-function primaryName(it) { return it.cat === 'weapon' ? 'DDD' : (it.cat === 'armor' || it.cat === 'shield') ? 'DPV' : null; }
+function primaryName(it) { return it.cat === 'weapon' || (it.cat === 'tool' && statOf(it, 'DDD', 0)) ? 'DDD' : (it.cat === 'armor' || it.cat === 'shield') ? 'DPV' : null; }
+// a one-strike item (e.g. the Apocalypse Axe: 99999 attack, shatters on use) is not a real "best weapon"
+const oneShot = it => it.cat === 'weapon' && statOf(it, 'DDD', 0) >= 9999;
 function primary(it, lv) {
+  if (oneShot(it)) return 0;
   const n = primaryName(it);
   if (n) return statOf(it, n, lv);
   return lvAt(it, lv).filter(s => s[1] > 0).reduce((a, s) => a + s[1], 0);
@@ -68,8 +71,8 @@ function itemDetail(it) {
 }
 function itemRow(it, lv) {
   const pn = primaryName(it), pv = primary(it, lv);
-  const head = `${itemIcon(it)}<div class="grow"><b>${esc(it.title)}</b><div class="fsub"><span>${esc(typeT(it))}</span><span>${esc(gradeT(it.grade))}</span>${it.sockets ? `<span>${t('it_sockets', { n: it.sockets })}</span>` : ''}${it.recipe ? `<span>${t('it_craftable')}</span>` : ''}</div></div>
-    ${it.lv?.length ? `<span class="it-main">${pn ? esc(statT(itIdx().statKey[pn])) + ' ' : ''}<b>${fmtNum(pv)}</b><small>+${Math.min(lv, maxLv(it))}</small></span>` : ''}`;
+  const head = `${itemIcon(it)}<div class="grow"><b>${esc(it.title)}</b><div class="fsub"><span>${esc(typeT(it))}</span><span>${esc(gradeT(it.grade))}</span>${it.sockets ? `<span>${t('it_sockets', { n: it.sockets })}</span>` : ''}${it.recipe ? `<span>${t('it_craftable')}</span>` : ''}${oneShot(it) ? `<span class="it-once">${t('it_one_shot')}</span>` : ''}</div></div>
+    ${it.lv?.length ? `<span class="it-main">${pn ? esc(statT(itIdx().statKey[pn])) + ' ' : ''}<b>${fmtNum(oneShot(it) ? statOf(it, 'DDD', 0) : pv)}</b><small>+${Math.min(lv, maxLv(it))}</small></span>` : ''}`;
   return `<details class="fold it" data-id="it${it.key}" ${S.ui.itOpen === it.key ? 'open' : ''}><summary>${IC.chev}${head}</summary><div class="body">${itemDetail(it)}</div></details>`;
 }
 
@@ -109,11 +112,11 @@ function filters(f, list, opts = {}) {
   const tl = v => v.startsWith('t:') ? t('wt_' + v.slice(2)) : t('slot_' + v.slice(2));
   return `<div class="it-filters">
     <div class="searchbox">${IC.search}<input id="itq" placeholder="${t('it_search')}" value="${esc(f.q)}"></div>
-    ${types.length > 1 ? `<select id="ittype" class="select"><option value="all">${t('it_all_types')}</option>${types.sort((a, b) => tl(a).localeCompare(tl(b))).map(v => `<option value="${v}" ${f.type === v ? 'selected' : ''}>${esc(tl(v))}</option>`).join('')}</select>` : ''}
-    <select id="itgrade" class="select"><option value="0">${t('it_all_grades')}</option>${[5, 4, 3, 2, 1].map(g => `<option value="${g}" ${f.grade === g ? 'selected' : ''}>${esc(gradeT(g))}</option>`).join('')}</select>
-    <select id="itchar" class="select">${['all', 'kliff', 'damian', 'oongka'].map(c => `<option value="${c}" ${f.char === c ? 'selected' : ''}>${c === 'all' ? t('it_all_chars') : t('char_' + c)}</option>`).join('')}</select>
-    ${opts.noSort ? '' : `<select id="itsort" class="select">${['best', 'grade', 'name'].map(s => `<option value="${s}" ${f.sort === s ? 'selected' : ''}>${t('it_sort_' + s)}</option>`).join('')}</select>
-    <select id="itlv" class="select" title="${t('it_level')}">${Array.from({ length: 11 }, (_, i) => `<option value="${i}" ${f.lv === i ? 'selected' : ''}>+${i}</option>`).join('')}</select>`}
+    ${types.length > 1 ? `<select id="ittype" class="select" aria-label="${t('it_type_l')}"><option value="all">${t('it_all_types')}</option>${types.sort((a, b) => tl(a).localeCompare(tl(b))).map(v => `<option value="${v}" ${f.type === v ? 'selected' : ''}>${esc(tl(v))}</option>`).join('')}</select>` : ''}
+    <select id="itgrade" class="select" aria-label="${t('it_grade_l')}"><option value="0">${t('it_all_grades')}</option>${[5, 4, 3, 2, 1].map(g => `<option value="${g}" ${f.grade === g ? 'selected' : ''}>${esc(gradeT(g))}</option>`).join('')}</select>
+    <select id="itchar" class="select" aria-label="${t('it_char_l')}">${['all', 'kliff', 'damian', 'oongka'].map(c => `<option value="${c}" ${f.char === c ? 'selected' : ''}>${c === 'all' ? t('it_all_chars') : t('char_' + c)}</option>`).join('')}</select>
+    ${opts.noSort ? '' : `<select id="itsort" class="select" aria-label="${t('it_sort_l')}">${['best', 'grade', 'name'].map(s => `<option value="${s}" ${f.sort === s ? 'selected' : ''}>${t('it_sort_' + s)}</option>`).join('')}</select>
+    <select id="itlv" class="select" title="${t('it_level')}" aria-label="${t('it_level')}">${Array.from({ length: 11 }, (_, i) => `<option value="${i}" ${f.lv === i ? 'selected' : ''}>+${i}</option>`).join('')}</select>`}
     ${opts.sets ? `<label class="toggle"><input type="checkbox" id="itset" ${f.bySet ? 'checked' : ''}>${t('it_by_set')}</label>` : ''}</div>`;
 }
 function applyFilters(f, list) {
@@ -134,7 +137,7 @@ function listView(f, all) {
     sets.sort((a, b) => b.its.reduce((x, i) => x + primary(i, f.lv), 0) - a.its.reduce((x, i) => x + primary(i, f.lv), 0));
     out = sets.map(s => {
       const def = s.its.reduce((x, i) => x + primary(i, f.lv), 0), g = Math.max(...s.its.map(i => i.grade));
-      return `<details class="fold" data-id="set${s.key}"><summary>${IC.chev}${gradeDot(g)}<div class="grow"><b>${esc(s.title)}</b><div class="fsub"><span>${t('it_pieces', { n: s.its.length })}</span><span>${s.its.map(i => esc(t('slot_' + i.slot))).join(', ')}</span></div></div>
+      return `<details class="fold" data-id="set${s.key}"><summary>${IC.chev}${s.its.find(i => i.icon) ? itemIcon(s.its.find(i => i.slot === 'armor' && i.icon) || s.its.find(i => i.icon)) : gradeDot(g)}<div class="grow"><b>${esc(s.title)}</b><div class="fsub"><span>${t('it_pieces', { n: s.its.length })}</span><span>${s.its.map(i => esc(t('slot_' + i.slot))).join(', ')}</span></div></div>
         <span class="it-main">${esc(statT(itIdx().statKey.DPV))} <b>${fmtNum(def)}</b><small>+${f.lv}</small></span><button class="btn small ghost" data-build-set="${s.key}">${t('it_use_set')}</button></summary>
         <div class="body">${s.its.map(i => itemRow(i, f.lv)).join('')}</div></details>`;
     }).join('');
@@ -159,7 +162,7 @@ function abyssView(f) {
   const rows = Object.entries(fam).sort((a, b) => a[0].localeCompare(b[0])).map(([name, its]) => {
     its.sort((a, b) => roman(b.title) - roman(a.title) || b.grade - a.grade);
     const best = its[0], ef = its.map(runeEffect).find(e => e.text || e.stats) || {};
-    return `<details class="fold" data-id="ab${best.key}"><summary>${IC.chev}${gradeDot(best.grade)}<div class="grow"><b>${esc(name)}</b><div class="fsub"><span>${t('it_tiers', { n: its.length })}</span>${ef.use ? `<span>${t('it_fits')}: ${esc(ef.use)}</span>` : ''}</div><div class="d">${esc(ef.text || '').slice(0, 220)}</div></div>${runeEffect(best).stats ? `<span class="it-main"><b>${esc(runeEffect(best).stats)}</b></span>` : ''}</summary>
+    return `<details class="fold" data-id="ab${best.key}"><summary>${IC.chev}${itemIcon(its.find(i => i.icon) || best)}<div class="grow"><b>${esc(name)}</b><div class="fsub"><span>${t('it_tiers', { n: its.length })}</span>${ef.use ? `<span>${t('it_fits')}: ${esc(ef.use)}</span>` : ''}</div><div class="d">${esc(ef.text || '').slice(0, 220)}</div></div>${runeEffect(best).stats ? `<span class="it-main"><b>${esc(runeEffect(best).stats)}</b></span>` : ''}</summary>
       <div class="body">${its.map((it, i) => { const e = runeEffect(it); return `<div class="ab-tier"><div class="ab-h">${itemIcon(it)}<b>${esc(it.title)}</b>${e.stats ? `<span class="badge sm">${esc(e.stats)}</span>` : ''}${i === 0 && its.length > 1 ? ` <span class="badge acc sm">${t('it_best_tier')}</span>` : ''}</div>${itemWhere(it)}</div>`; }).join('')}</div></details>`;
   }).join('');
   return filters(f, [], { noSort: true }) + `<div class="tipbox">${IC.book}<div><p>${t('abyss_tip')}</p></div></div>` + (rows || `<div class="empty">${t('no_results')}</div>`);
@@ -175,6 +178,15 @@ function dyerShops(desc) {
   return { region, nodes: region ? nodes.filter(n => normQ(n.title).includes(normQ(region))) : [] };
 }
 function oliver() { const k = Object.values(S.cat.knowledge).find(x => /^Oliver$/.test(x.title)); return k ? knowWhere(k).nodes : []; }
+/* a dye's swatch: the game's own shades (dark, middle, light) */
+function dyeSwatch(x, big) {
+  const sw = x?.sw || (x?.color ? [x.color] : null) || inkColor(x?.title);
+  if (!sw) return '';
+  return `<span class="dye-sw ${big ? 'big' : ''}" role="img" aria-label="${esc(t('dye_color_of', { c: x.title }))}" style="--c:${sw[Math.floor(sw.length / 2)]};background:linear-gradient(135deg,${sw.join(',')})"></span>`;
+}
+const INK_C = [[/vermelh|red/i, '#c0392b'], [/violet/i, '#8e44ad'], [/roxa|púrpura|purple/i, '#6c3483'], [/petróleo|teal/i, '#117a65'], [/azul-c|azul-clara|sky|light blue/i, '#5dade2'],
+  [/azul|blue/i, '#2e5fa8'], [/limão|lime/i, '#9acd32'], [/verde|green/i, '#2e8b57'], [/amarel|yellow/i, '#e2b82f'], [/laranja|orange/i, '#e67e22'], [/pret|black/i, '#111'], [/branc|white/i, '#eee']];
+function inkColor(title) { const m = INK_C.find(([re]) => re.test(title || '')); return m ? [m[1]] : null; }
 function dyeView(f) {
   const learned = new Set(S.view?.learned || []), qw = normW(f.q);
   const hit = x => !f.q.trim() || normW(x.title).includes(qw) || normW(x.desc).includes(qw);
@@ -182,7 +194,7 @@ function dyeView(f) {
   const olLinks = ol.map(n => `<a href="#" data-goto="${n.pos.join(',')}" data-label="Oliver">${esc(n.title || '—')}</a>`).join(' · ');
   const colorRow = x => {
     const on = learned.has(x.key), w = dyerShops(x.desc), n0 = w.nodes[0];
-    return `<div class="row ${on ? 'done' : ''}"><span class="check ${on ? 'on' : ''}"></span><div class="grow"><div class="t">${esc(x.title)}</div><div class="d">${esc((x.desc || '').split('\n')[0])}</div>
+    return `<div class="row ${on ? 'done' : ''}" id="dye-${x.key}"><span class="check ${on ? 'on' : ''}"></span>${dyeSwatch(x, true)}<div class="grow"><div class="t">${esc(x.title)}${x.color ? ` <code class="hex">${x.color}</code>` : ''}</div><div class="d">${esc((x.desc || '').split('\n')[0])}</div>
       <div class="d where">${IC.pin}<span>${t('dye_where')}: ${w.nodes.length ? w.nodes.map(n => `<a href="#" data-goto="${n.pos.join(',')}" data-label="${esc(t('shop_Dye') + ' · ' + n.title)}">${esc(t('shop_Dye'))} · ${esc(n.title)}</a>`).join(' · ') : esc(w.region ? t('dye_region', { r: w.region }) : '—')}${olLinks ? ` · Oliver (${olLinks})` : ''}</span></div></div>
       ${n0 ? `<span class="dist">${distLabel(distTo(n0.pos))}</span>${mapBtn(n0.pos, x.title)}${pinBtn(n0.pos, x.title)}` : ''}</div>`;
   };
@@ -190,14 +202,20 @@ function dyeView(f) {
     const xs = g.items.map(k => S.cat.knowledge[k]).filter(x => x && hit(x));
     if (!xs.length) return '';
     const got = xs.filter(x => learned.has(x.key)).length;
-    return `<details class="fold" data-id="dye${g.key}" ${f.q.trim() ? 'open' : ''}><summary>${IC.chev}<div class="grow"><b>${esc(g.title)}</b>${g.desc && g.desc !== g.title ? `<div class="fsub"><span>${esc(g.desc.split('\n')[0]).slice(0, 120)}</span></div>` : ''}</div><span class="cnt">${got}/${xs.length}</span></summary>
+    return `<details class="fold" data-id="dye${g.key}" ${f.q.trim() ? 'open' : ''}><summary>${IC.chev}<span class="dye-strip">${xs.map(x => dyeSwatch(x)).join('')}</span><div class="grow"><b>${esc(g.title)}</b>${g.desc && g.desc !== g.title ? `<div class="fsub"><span>${esc(g.desc.split('\n')[0]).slice(0, 120)}</span></div>` : ''}</div><span class="cnt">${got}/${xs.length}</span></summary>
       <div class="body"><div class="list">${xs.map(rowFn).join('')}</div></div></details>`;
   };
   const colors = dyeGroups('92').map(g => sec(g, colorRow)).join('');
-  const inks = dyeGroups('147').map(g => sec(g, x => knowRow(x, learned.has(x.key), true))).join('');
+  const inks = dyeGroups('147').map(g => sec(g, x => knowRow(x, learned.has(x.key), true).replace('<div class="grow">', dyeSwatch(x, true) + '<div class="grow">'))).join('');
+  // the whole palette at a glance; a click jumps to the colour
+  const all = dyeGroups('92').flatMap(g => g.items.map(k => S.cat.knowledge[k]).filter(x => x?.sw));
+  const black = all.find(x => /^Knowledge_Grey_DyeColor_10$/.test(x.name));
+  const palette = all.length ? `<div class="dye-palette" role="list">${all.map(x => `<a href="#" role="listitem" class="${learned.has(x.key) ? 'on' : ''}" title="${esc(x.title)}" data-dyejump="${x.key}">${dyeSwatch(x)}</a>`).join('')}</div>` : '';
+  const bw = black ? dyerShops(black.desc) : null;
+  const blackBox = black ? `<div class="tipbox dye-black">${dyeSwatch(black, true)}<div><b>${t('dye_black_t', { c: black.title })}</b><p>${esc((black.desc || '').split('\n').slice(-1)[0])}${bw?.nodes?.length ? ' ' + bw.nodes.map(n => `<a href="#" data-goto="${n.pos.join(',')}" data-label="${esc(t('shop_Dye') + ' · ' + n.title)}">${esc(t('shop_Dye'))} · ${esc(n.title)}</a>`).join(' · ') : ''}</p></div></div>` : '';
   const by = shopsByType();
   return `<div class="it-filters"><div class="searchbox">${IC.search}<input id="itq" placeholder="${t('dye_search')}" value="${esc(f.q)}"></div></div>
-    <div class="tipbox">${IC.book}<div><p>${t('dye_tip')}</p></div></div>
+    <div class="tipbox">${IC.book}<div><p>${t('dye_tip')}</p></div></div>${blackBox}${palette}
     <div class="section-title"><div><h3>${t('dye_colors')}</h3><p>${t('dye_colors_text')}</p></div></div>${colors || `<div class="empty">${t('no_results')}</div>`}
     <div class="section-title"><div><h3>${t('dye_inks')}</h3><p>${t('dye_inks_text')}</p></div></div>${inks || `<div class="empty">${t('no_results')}</div>`}
     ${by.Dye?.length ? `<div class="section-title"><div><h3>${t('dye_shops')}</h3></div></div><div class="ex-grid">${shopBlock('Dye', by.Dye)}</div>` : ''}`;
@@ -272,3 +290,12 @@ document.addEventListener('click', e => {
   S.ui.itf = { ...(S.ui.itf || {}), tab: 'build' };
   location.hash = '#/items/build';
 }, true);
+
+document.addEventListener('click', e => {  // palette: open the colour's family and scroll to it
+  const a = e.target.closest('[data-dyejump]'); if (!a) return;
+  e.preventDefault();
+  const row = document.getElementById('dye-' + a.dataset.dyejump); if (!row) return;
+  const d = row.closest('details'); if (d) d.open = true;
+  row.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+  row.classList.add('flash'); setTimeout(() => row.classList.remove('flash'), 1600);
+});

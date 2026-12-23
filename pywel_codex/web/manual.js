@@ -35,6 +35,8 @@ function openWizard() {
     factions: new Set(m.factions || []),
     challenges: new Set(m.challenges || []),
     achievements: new Set(m.achievements || []),
+    quests: Object.fromEntries(Object.entries(m.quests || {}).map(([k, v]) => [k, !!v])),
+    openFac: null,
   };
   renderWizard();
 }
@@ -55,9 +57,14 @@ function renderWizard() {
       ${!w.finished ? `<div class="eyebrow" style="margin-top:14px">${t('wz_which_ch')}</div><div class="wz-chs">${MAIN_CH.map(n => { const c = S.cat.chapters.find(x => x.name === n); return c ? `<button class="chip ${w.chapter === n ? 'on' : ''}" data-ch="${n}">${esc(chapterLabel(c))}</button>` : ''; }).join('')}</div>` : ''}`;
   } else if (step === 'factions') {
     const fs = (S.view?.factions || []).filter(f => f.total);
-    body = `<h2>${t('wz_factions')}</h2><p class="muted">${t('wz_factions_d')}</p>
-      <div class="wz-tools"><button class="link" data-all="factions">${t('show_all')}</button><button class="link" data-none="factions">${t('wz_none')}</button></div>
-      <div class="wz-list">${fs.map(f => `<label class="wz-row"><input type="checkbox" data-fac="${f.key}" ${w.factions.has(f.key) ? 'checked' : ''}><span class="grow"><b>${esc(f.title)}</b><small>${t('wz_n_quests', { n: f.total })}</small></span></label>`).join('')}</div>`;
+    const qs = f => (faction(f.key)?.quests || []).map(quest).filter(q => q && q.title && !q.meta && stepList(q).length > 0);
+    const isOn = (f, q) => w.quests[q.key] ?? w.factions.has(f.key);
+    body = `<h2>${t('wz_factions')}</h2><p class="muted">${t('wz_factions_d2')}</p>
+      <div class="wz-tools"><button class="link" data-all="factions">${t('wz_all')}</button><button class="link" data-none="factions">${t('wz_none')}</button></div>
+      <div class="wz-list">${fs.map(f => { const list = qs(f), n = list.filter(q => isOn(f, q)).length; const open = w.openFac === f.key;
+        return `<div class="wz-fac ${open ? 'open' : ''}"><div class="wz-row"><input type="checkbox" data-fac="${f.key}" ${n === list.length && n ? 'checked' : ''} aria-label="${esc(f.title)}: ${t('wz_all')}" ${n && n < list.length ? 'data-mixed="1"' : ''}>
+          <button class="grow wz-facbtn" data-facopen="${f.key}" aria-expanded="${open}"><b>${esc(f.title)}</b><small>${t('wz_fac_count', { d: n, t: list.length })}</small></button><span class="wz-chev" aria-hidden="true">${IC.chev}</span></div>
+          ${open ? `<div class="wz-qs">${list.map(q => `<label class="wz-q"><input type="checkbox" data-wq="${q.key}" data-wf="${f.key}" ${isOn(f, q) ? 'checked' : ''}><span>${esc(q.title)}</span></label>`).join('')}</div>` : ''}</div>`; }).join('')}</div>`;
   } else if (step === 'challenges') {
     const cs = (S.view?.challenges || []).filter(c => c.total);
     body = `<h2>${t('wz_challenges')}</h2><p class="muted">${t('wz_challenges_d')}</p>
@@ -78,7 +85,9 @@ function renderWizard() {
   $$('[data-plat]', box).forEach(b => b.onclick = () => { w.platform = b.dataset.plat; renderWizard(); });
   $$('[data-fin]', box).forEach(b => b.onclick = () => { w.finished = b.dataset.fin === '1'; if (w.finished) w.chapter = 'done'; else if (w.chapter === 'done') w.chapter = null; renderWizard(); });
   $$('[data-ch]', box).forEach(b => b.onclick = () => { w.chapter = b.dataset.ch; renderWizard(); });
-  $$('[data-fac]', box).forEach(c => c.onchange = () => { c.checked ? w.factions.add(+c.dataset.fac) : w.factions.delete(+c.dataset.fac); });
+  $$('[data-fac]', box).forEach(c => { if (c.dataset.mixed) c.indeterminate = true; c.onchange = () => { const fk = +c.dataset.fac; c.checked ? w.factions.add(fk) : w.factions.delete(fk); (faction(fk)?.quests || []).forEach(q => delete w.quests[q]); renderWizard(); }; });
+  $$('[data-facopen]', box).forEach(b => b.onclick = () => { w.openFac = w.openFac === +b.dataset.facopen ? null : +b.dataset.facopen; renderWizard(); });
+  $$('[data-wq]', box).forEach(c => c.onchange = () => { w.quests[+c.dataset.wq] = c.checked; renderWizard(); });
   $$('[data-chal]', box).forEach(c => c.onchange = () => { c.checked ? w.challenges.add(+c.dataset.chal) : w.challenges.delete(+c.dataset.chal); });
   $$('[data-ach]', box).forEach(b => b.onclick = () => { const id = b.dataset.ach; w.achievements.has(id) ? w.achievements.delete(id) : w.achievements.add(id); renderWizard(); });
   $$('[data-all]', box).forEach(b => b.onclick = () => { const k = b.dataset.all; (k === 'factions' ? (S.view.factions || []) : (S.view.challenges || [])).forEach(x => w[k].add(x.key)); renderWizard(); });
@@ -89,7 +98,8 @@ function renderWizard() {
   $('#wzNext').onclick = async () => {
     if (!last) { w.step++; renderWizard(); $('#modalBody')?.scrollTo?.(0, 0); return; }
     await manualSave({ enabled: true, asked: true, platform: w.platform, chapter: w.finished ? 'done' : w.chapter,
-      factions: [...w.factions], challenges: [...w.challenges], achievements: [...w.achievements] });
+      factions: [...w.factions], challenges: [...w.challenges], achievements: [...w.achievements],
+      quests: Object.fromEntries(Object.entries(w.quests).map(([k, v]) => [k, v ? 1 : 0])) });
     closeModal();
     toast(`${IC.check}<div><b>${t('wz_saved')}</b><span>${t('wz_saved_d')}</span></div>`, { ms: 6000 });
     location.hash = '#/overview';
@@ -112,11 +122,33 @@ function manualNext() {
   return out.slice(0, 7);
 }
 
-/* ---------- quick marks ---------- */
+/* ---------- quick marks (everyone: consoles mark by hand, PC corrects its save) ---------- */
+const corrected = (kind, k) => (manualData()[kind === 'q' ? 'overQ' : 'overM'] || {})[k] != null;
 function manualQuestBtn(q) {
-  if (!isManual() || !q) return '';
+  if (!q) return '';
   const d = qDone(q.key);
-  return `<button class="btn small ${d ? 'ghost' : 'primary'}" data-mq="${q.key}">${IC.check}${t(d ? 'mm_unmark' : 'mm_mark')}</button>`;
+  const fix = !isManual() && corrected('q', q.key);
+  return `<button class="btn small ${d ? 'ghost' : 'primary'}" data-mq="${q.key}" aria-pressed="${d}">${IC.check}${t(d ? 'mm_unmark' : 'mm_mark')}</button>${fix ? `<button class="btn small ghost" data-mqreset="${q.key}" title="${t('fix_reset_d')}">${IC.refresh}${t('fix_reset')}</button>` : ''}`;
+}
+/* a step's check: a button that marks it done / not done */
+function stepCheck(m, done) {
+  const fix = !isManual() && corrected('m', m.key);
+  return `<button class="check btnlike ${done ? 'on' : ''} ${fix ? 'fixed' : ''}" data-mm="${m.key}" aria-pressed="${done}" title="${t(done ? 'mm_unmark' : 'mm_mark')}${fix ? ' · ' + t('fix_badge') : ''}" aria-label="${esc((m.title || '') + ': ' + t(done ? 'mm_unmark' : 'mm_mark'))}"></button>`;
+}
+function confirmBox(title, text, yes) {
+  return new Promise(res => {
+    openModal(`<div class="confirm"><h3>${esc(title)}</h3><p>${esc(text)}</p><div class="wz-foot"><button class="btn ghost" id="cfNo">${t('cancel')}</button><span class="spacer"></span><button class="btn primary" id="cfYes">${esc(yes)}</button></div></div>`, 'confirm-modal');
+    $('#cfNo').onclick = () => { closeModal(); res(false); };
+    $('#cfYes').onclick = () => { closeModal(); res(true); };
+    setTimeout(() => $('#cfYes')?.focus(), 30);
+  });
+}
+async function toggleMark(kind, k) {
+  const done = kind === 'q' ? qDone(k) : mState(k) === DONE || qDone(mission(k)?.quest);
+  if (isManual()) return manualSave(kind === 'q' ? { quests: { [k]: !done } } : { missions: { [k]: !done } });
+  // PC with a save: the save is the truth, so a change is a correction the player confirms
+  const ok = await confirmBox(t('fix_title'), t(done ? 'fix_undone' : 'fix_done'), t(done ? 'fix_yes_undone' : 'fix_yes_done'));
+  if (ok) manualSave(kind === 'q' ? { overQ: { [k]: !done } } : { overM: { [k]: !done } });
 }
 function manualPointBtn(it) {
   if (!isManual() || it.idx == null || !it.src) return '';
@@ -134,7 +166,11 @@ function manualBanner() {
 }
 document.addEventListener('click', e => {
   const q = e.target.closest('[data-mq]');
-  if (q) { e.preventDefault(); e.stopPropagation(); const k = +q.dataset.mq; manualSave({ quests: { [k]: !qDone(k) } }); return; }
+  if (q) { e.preventDefault(); e.stopPropagation(); toggleMark('q', +q.dataset.mq); return; }
+  const mm = e.target.closest('[data-mm]');
+  if (mm) { e.preventDefault(); e.stopPropagation(); toggleMark('m', +mm.dataset.mm); return; }
+  const rs = e.target.closest('[data-mqreset]');
+  if (rs) { e.preventDefault(); e.stopPropagation(); const k = +rs.dataset.mqreset, q2 = quest(k); const om = {}; (q2?.missions || []).forEach(m => { om[m] = null; (mission(m)?.steps || []).forEach(s => om[s] = null); }); manualSave({ overQ: { [k]: null }, overM: om }); return; }
   const p = e.target.closest('[data-mp]');
   if (p) {
     e.preventDefault(); e.stopPropagation();
