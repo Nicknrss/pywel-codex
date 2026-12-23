@@ -225,6 +225,7 @@ api = async function (path, body) {
   if (p === '/api/status') return siteStatus();
   if (p === '/api/view') return siteView();
   if (p === '/api/catalog') return siteJSON(`data/catalog_${siteLocale()}.json`);
+  if (p === '/api/names') return siteJSON('data/search_names.json');
   if (p === '/api/guides') return siteJSON(`data/guides_${url.searchParams.get('locale') || siteLocale()}.json`).catch(() => siteJSON('data/guides_pt-BR.json'));
   if (p === '/api/manual') { manualUpdate(body); return siteStatus(); }
   if (p === '/api/settings') {

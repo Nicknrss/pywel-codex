@@ -147,6 +147,9 @@ def extract(body: SaveBody) -> dict:
             if isinstance(it, dict) and it.get("_itemKey"):
                 items[it["_itemKey"]] = items.get(it["_itemKey"], 0) + int(it.get("_stackCount", 1) or 1)
     res["items"] = items
+    eq = body.first("EquipmentSaveData") or {}
+    res["equipped"] = [e["_item"]["_itemKey"] for e in eq.get("_list", []) or []
+                       if isinstance(e, dict) and isinstance(e.get("_item"), dict) and e["_item"].get("_itemKey")]
 
     merc = body.first("MercenaryClanSaveData") or {}
     res["mercenaries"] = [m.get("_characterKey") for m in merc.get("_mercenaryDataList", []) if isinstance(m, dict)]

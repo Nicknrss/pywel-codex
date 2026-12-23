@@ -183,7 +183,7 @@ function mapItems() {
       (cat.points?.[src] || []).forEach((p, i) => {
         const m = p.mission && mission(p.mission);
         const sub = c.id === 'wanted' ? wantedSub(p) : p.title ? catLabel(c) : '';
-        out.push({ cat: c.id, pos: p.pos, title: p.title || catLabel(c), sub, generic: !p.title, desc: m?.desc || '', quest: p.quest, mission: p.mission, done: doneSet.has(i), trackable: !!p.mission || (pd[src] != null) || isManual(), src, idx: i });
+        out.push({ cat: c.id, pos: p.pos, title: p.title || catLabel(c), sub, generic: !p.title, desc: m?.desc || '', quest: p.quest, mission: p.mission, done: doneSet.has(i) || (!!p.mission && missionDone(p.mission, qDone(p.quest))), trackable: !!p.mission || (pd[src] != null) || isManual(), src, idx: i });
       });
     }
   }

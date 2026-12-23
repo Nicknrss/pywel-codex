@@ -77,7 +77,7 @@ def _centroid(pts):
 CATEGORIES = [
     ("sealed_artifact", r"^challenge_sealed_artifact_(del|dem|dessert|her|kwe)$", "each", ["Challenge_Sealed_Artifact", "Challenge_Sealed_Artifact_DLC01"]),
     ("treasure", r"^treasurebox(crimsondesert|delesyia|demeniss|hernand|kweiden)$", "each", ["TreasureBox", "TreasureBox_Sector"]),
-    ("abyss_ruins", r"^abyssruins_(cd|del|dem|her|kwe)_\d+$", "one", ["AbyssRuins_Field", "AbyssRuins_Field_DLC01"]),
+    ("abyss_ruins", r"^abyssruins_(cd|del|dem|her|kwe|ocean)_\d+(_dlc\d+)?$", "one", ["AbyssRuins_Field", "AbyssRuins_Field_DLC01"]),
     ("hidden_place", r"^challenge_standstone_adventure_\d+$", "one", ["Adventure_StandStone", "Adventure_StandStone_DLC01"]),
     ("ancient_ruins", r"^puzzle_[a-z]+_\d+_standstone$", "one", ["Puzzle_StandStone", "Puzzle_StandStone_DLC01"]),
     ("maze", r"^puzzle_maze_\d+$", "one", []),
@@ -199,8 +199,14 @@ def _chest_points(fs: GameFS, entries: dict, log=print, cache: Path | None = Non
 
 
 def extract(fs: GameFS, log=print, cache: Path | None = None) -> dict:
-    g = fs.group("0015")
-    entries = {e.name[:-len(".palevel")]: e for e in g.dirs.get(LEVEL_DIR, []) if e.name.endswith(".palevel")}
+    # the base level pack, then each installed DLC's copy of it (a DLC file replaces the base one)
+    entries = {}
+    for gname in ["0015"] + [n for n in fs.group_names() if n.startswith("dlc/") and n.endswith("/0015")]:
+        try:
+            g = fs.group(gname)
+        except Exception:
+            continue
+        entries.update({e.name[:-len(".palevel")]: e for e in g.dirs.get(LEVEL_DIR, []) if e.name.endswith(".palevel")})
     out = {}
     for cid, pat, mode, _types in CATEGORIES:
         rx = re.compile(pat)

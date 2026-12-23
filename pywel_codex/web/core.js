@@ -173,7 +173,7 @@ function missionTitle(m) {
   const s = (m.steps || []).map(mission).find(x => x?.title);
   return s?.title || '';
 }
-const questMissions = q => (q.missions || []).map(mission).filter(m => m && (m.title || m.steps?.some(s => mission(s)?.title)));
+const questMissions = q => (q.missions || []).map(mission).filter(m => m && !m.spare && (m.title || m.steps?.some(s => mission(s)?.title)));
 function questProgress(q) {
   const ms = questMissions(q).filter(m => !m.endless);
   if (!ms.length) return [qDone(q.key) ? 1 : 0, 1];
@@ -288,15 +288,32 @@ function openExternal(url) {
 }
 
 /* ---------------- routing ---------------- */
+/* where you have been in the app: going back returns to the same scroll position */
+/* the guide scrolls inside its own panel, every other page in #main */
+function scroller() { return $('#main .guide-body') || $('#main'); }
+function trackHistory() {
+  const h = location.hash || '#/overview', main = scroller();
+  S.hist = S.hist || [];
+  const top = S.hist[S.hist.length - 1];
+  if (top && top.hash === h) return null;
+  if (top) top.scroll = main.scrollTop;
+  if (S.hist.length > 1 && S.hist[S.hist.length - 2].hash === h) { S.hist.pop(); return S.hist[S.hist.length - 1].scroll || 0; }
+  S.hist.push({ hash: h, scroll: 0 });
+  if (S.hist.length > 80) S.hist.shift();
+  return 0;
+}
 function route() {
+  const restore = trackHistory();
   const h = location.hash.replace(/^#\/?/, '');
   const [page, ...rest] = h.split('/');
   const prev = S.page;
   if (page === 'overlay') { document.body.classList.add('overlay'); S.page = 'overlay'; S.arg = null; }
   else { S.page = PAGES.includes(page) ? page : 'overview'; S.arg = rest.length ? rest.map(decodeURIComponent) : null; }
   if (REMOTE && !SITE_MODE && S.page === 'settings') S.page = 'overview';
-  if (prev !== S.page) { $('#main').scrollTop = 0; }
+  if (restore === null) { if (prev !== S.page) $('#main').scrollTop = 0; render(); return; }
+  $('#main').scrollTop = 0;
   render();
+  if (restore) { const m = scroller(); m.scrollTop = restore; requestAnimationFrame(() => { scroller().scrollTop = restore; }); }
 }
 function render() {
   renderNav(); renderLive(); renderJob(); renderUpdate();
@@ -308,13 +325,13 @@ function render() {
   if (loading) { main.innerHTML = `<div class="loading">${logoSVG('logo xl spin')}<p>${t(SITE_MODE ? 'loading_site' : 'loading')}</p><p class="sig">made by <b>Nicknrss</b></p></div>`; return; }
   if (!S.cat) { main.innerHTML = firstRun(); if (S.page === 'settings' && S.status) pageSettings(main); return; }
   const fn = { overview: pageOverview, map: pageMap, guide: pageGuide, quests: pageQuests, achievements: pageAchievements, collection: pageCollection, search: pageSearch, items: pageItems, settings: pageSettings, overlay: pageOverlay }[S.page];
-  const keep = S.keepScroll ? main.scrollTop : null;
+  const keep = S.keepScroll ? scroller().scrollTop : null;
   try { fn(main); } catch (e) { console.error(e); main.innerHTML = `<div class="page"><div class="empty"><h2>⚠</h2><p>${esc(e.message)}</p></div></div>`; }
   if (['overview', 'settings', 'achievements', 'collection'].includes(S.page)) {
     const pg = main.querySelector(':scope > .page'); if (pg) pg.insertAdjacentHTML('beforeend', signHTML());
   }
   const au = main.querySelector('[data-author]'); if (au) au.onclick = e => { e.preventDefault(); openExternal(AUTHOR_URL); };
-  if (keep != null) main.scrollTop = keep;
+  if (keep != null) scroller().scrollTop = keep;
   S.keepScroll = false;
 }
 function firstRun() {

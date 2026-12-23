@@ -106,6 +106,8 @@ def faction_meta(fac_rows: dict, rows) -> None:
             f["kingdom"] = "ocean" if any(h in name for h in OCEAN_HINTS) else "other"
         else:
             f["kingdom"] = "ocean" if any(h in name for h in OCEAN_HINTS) else (kingdom or "other")
+        if "Crimson_Desert" in name or name.startswith("Faction_Crim_"):  # listed after the free factions in the game's order
+            f["kingdom"] = "crimson"
         f["kind"] = next((k.lower() for k in ("Daily", "Request", "Situation") if name.endswith("_" + k)), "house")
     for k, f in fac_rows.items():
         f.setdefault("order", 999)

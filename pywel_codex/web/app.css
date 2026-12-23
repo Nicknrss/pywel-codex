@@ -999,3 +999,54 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
   .startbox .row > .grow { flex: 1 1 100%; min-width: 0; }
   .startbox .row .dist { margin-right: auto; }
 }
+
+/* ---------- 1.6: going back, a glimpse on hover, compact items and achievements ---------- */
+.backbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; }
+.backbar .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; font-size: 12.5px; }
+.backbar .crumbs .sep { color: var(--text-3); }
+.backbar .crumbs [aria-current] { color: var(--text); font-weight: 600; }
+.detail-top.from-away { display: block; }
+.gcard-grid.wide { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.gcard-grid.wide .gcard { min-height: 170px; }
+.fac-head .row-actions { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+.fac-head h2 .badge { vertical-align: middle; }
+.peek { position: fixed; z-index: 3000; max-width: 320px; min-width: 220px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border-strong);
+  background: var(--bg-2); color: var(--text); box-shadow: var(--shadow); pointer-events: none; font-size: 12.5px; animation: peekIn .12s ease-out; }
+@keyframes peekIn { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .peek { animation: none; } }
+.peek > b { display: block; font-size: 13.5px; margin-bottom: 2px; }
+.peek > small { display: block; color: var(--text-3); margin: 2px 0 6px; }
+.peek ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.peek li { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--text-2); }
+.peek li > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.peek li em { font-style: normal; color: var(--text-3); white-space: nowrap; }
+.peek li svg { width: 13px; height: 13px; flex: none; }
+.peek li > i { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--text-3); flex: none; margin: 0 3px; }
+.peek li.ok { color: var(--ok); } .peek li.ok > span { color: var(--text-3); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--text-3) 50%, transparent); }
+.peek li.act { color: var(--accent); } .peek li.act > span { color: var(--text); }
+/* items: a grid of compact cards; an opened card spans the row */
+.it-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 8px; align-items: start; }
+.it-grid > details.fold { margin: 0; }
+.it-grid > details.fold[open] { grid-column: 1 / -1; }
+.it-grid.sets { grid-template-columns: 1fr; }
+@media (max-width: 520px) { .it-grid { grid-template-columns: 1fr; } }
+.hero-chips { display: inline-flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+.hero-chip { font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 999px; border: 1px solid currentColor; line-height: 1.5; }
+.hero-chip.h-kliff { color: #d9a441; } .hero-chip.h-damian { color: #c77dde; } .hero-chip.h-oongka { color: #6fbf73; }
+body[data-mode='light'] .hero-chip.h-kliff { color: #8a5d0c; } body[data-mode='light'] .hero-chip.h-damian { color: #7b3596; } body[data-mode='light'] .hero-chip.h-oongka { color: #2f7d3a; }
+.hero-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; align-items: start; }
+.hero-col { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); padding: 10px; min-width: 0; }
+.hero-col > header { display: flex; align-items: baseline; gap: 8px; padding: 2px 4px 8px; border-bottom: 1px solid var(--border); margin-bottom: 6px; position: sticky; top: 0; background: var(--bg-2); z-index: 1; border-radius: 8px 8px 0 0; }
+.hero-col > header b { font-size: 15px; } .hero-col > header small { color: var(--text-3); }
+.hero-col.h-kliff > header b { color: #d9a441; } .hero-col.h-damian > header b { color: #c77dde; } .hero-col.h-oongka > header b { color: #6fbf73; }
+.hero-col details.fold { margin: 4px 0; }
+.hero-col .hero-chips { display: none; }
+/* missable achievements: two compact cards a row, the details a click away */
+.miss-grid .ach { padding: 12px; gap: 12px; }
+.miss-grid .ach-img img { width: 56px; height: 56px; }
+.ach-more { margin-top: 8px; }
+.ach-more > summary { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--accent); font-weight: 600; font-size: 13px; list-style: none; padding: 4px 0; }
+.ach-more > summary::-webkit-details-marker { display: none; }
+.ach-more > summary .chev { width: 14px; height: 14px; transition: transform .15s; }
+.ach-more[open] > summary .chev { transform: rotate(90deg); }
+.ach-more > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }

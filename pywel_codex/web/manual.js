@@ -36,7 +36,8 @@ function openWizard() {
     challenges: new Set(m.challenges || []),
     achievements: new Set(m.achievements || []),
     quests: Object.fromEntries(Object.entries(m.quests || {}).map(([k, v]) => [k, !!v])),
-    openFac: null,
+    missions: Object.fromEntries(Object.entries(m.missions || {}).filter(([, v]) => v != null).map(([k, v]) => [k, !!v])),
+    openFac: null, openCh: null,
   };
   renderWizard();
 }
@@ -66,10 +67,18 @@ function renderWizard() {
           <button class="grow wz-facbtn" data-facopen="${f.key}" aria-expanded="${open}"><b>${esc(f.title)}</b><small>${t('wz_fac_count', { d: n, t: list.length })}</small></button><span class="wz-chev" aria-hidden="true">${IC.chev}</span></div>
           ${open ? `<div class="wz-qs">${list.map(q => `<label class="wz-q"><input type="checkbox" data-wq="${q.key}" data-wf="${f.key}" ${isOn(f, q) ? 'checked' : ''}><span>${esc(q.title)}</span></label>`).join('')}</div>` : ''}</div>`; }).join('')}</div>`;
   } else if (step === 'challenges') {
+    // each challenge opens on its parts (every maze, every constellation…): done ones are ticked one by one
     const cs = (S.view?.challenges || []).filter(c => c.total);
+    const parts = c => { const q = quest(c.key); return q ? questMissions(q).filter(m => !m.endless) : []; };
+    const isOn = (c, m) => w.missions[m.key] ?? w.challenges.has(c.key);
+    const label = (c, m) => { const p = m.pos; return missionTitle(m) === c.title && p ? (placeName(p) || missionTitle(m)) : missionTitle(m) || '—'; };
     body = `<h2>${t('wz_challenges')}</h2><p class="muted">${t('wz_challenges_d')}</p>
-      <div class="wz-tools"><button class="link" data-all="challenges">${t('show_all')}</button><button class="link" data-none="challenges">${t('wz_none')}</button></div>
-      <div class="wz-list">${cs.map(c => `<label class="wz-row"><input type="checkbox" data-chal="${c.key}" ${w.challenges.has(c.key) ? 'checked' : ''}><span class="grow"><b>${esc(c.title)}</b><small>${esc(c.subtitle || t('wz_n_parts', { n: c.total }))}</small></span></label>`).join('')}</div>`;
+      <div class="note">${t('wz_ch_recommend')}</div>
+      <div class="wz-tools"><button class="link" data-all="challenges">${t('wz_all')}</button><button class="link" data-none="challenges">${t('wz_none')}</button></div>
+      <div class="wz-list">${cs.map(c => { const list = parts(c), n = list.filter(m => isOn(c, m)).length, open = w.openCh === c.key;
+        return `<div class="wz-fac ${open ? 'open' : ''}"><div class="wz-row"><input type="checkbox" data-chal="${c.key}" ${list.length && n === list.length ? 'checked' : ''} ${n && n < list.length ? 'data-mixed="1"' : ''} aria-label="${esc(c.title)}: ${t('wz_all')}">
+          <button class="grow wz-facbtn" data-chopen="${c.key}" aria-expanded="${open}"><b>${esc(c.title)}</b><small>${t('wz_fac_count', { d: n, t: list.length })}</small></button><span class="wz-chev" aria-hidden="true">${IC.chev}</span></div>
+          ${open ? `<div class="wz-qs">${list.map(m => `<label class="wz-q"><input type="checkbox" data-wm="${m.key}" data-wc="${c.key}" ${isOn(c, m) ? 'checked' : ''}><span>${esc(label(c, m))}</span></label>`).join('')}</div>` : ''}</div>`; }).join('')}</div>`;
   } else {
     const as = S.view?.achievements || [];
     body = `<h2>${t('wz_ach')}</h2><p class="muted">${t('wz_ach_d')}</p>
@@ -88,10 +97,12 @@ function renderWizard() {
   $$('[data-fac]', box).forEach(c => { if (c.dataset.mixed) c.indeterminate = true; c.onchange = () => { const fk = +c.dataset.fac; c.checked ? w.factions.add(fk) : w.factions.delete(fk); (faction(fk)?.quests || []).forEach(q => delete w.quests[q]); renderWizard(); }; });
   $$('[data-facopen]', box).forEach(b => b.onclick = () => { w.openFac = w.openFac === +b.dataset.facopen ? null : +b.dataset.facopen; renderWizard(); });
   $$('[data-wq]', box).forEach(c => c.onchange = () => { w.quests[+c.dataset.wq] = c.checked; renderWizard(); });
-  $$('[data-chal]', box).forEach(c => c.onchange = () => { c.checked ? w.challenges.add(+c.dataset.chal) : w.challenges.delete(+c.dataset.chal); });
+  $$('[data-chal]', box).forEach(c => { if (c.dataset.mixed) c.indeterminate = true; c.onchange = () => { const ck = +c.dataset.chal; c.checked ? w.challenges.add(ck) : w.challenges.delete(ck); const q = quest(ck); (q?.missions || []).forEach(m => delete w.missions[m]); renderWizard(); }; });
+  $$('[data-chopen]', box).forEach(b => b.onclick = () => { w.openCh = w.openCh === +b.dataset.chopen ? null : +b.dataset.chopen; renderWizard(); });
+  $$('[data-wm]', box).forEach(c => c.onchange = () => { w.missions[+c.dataset.wm] = c.checked; renderWizard(); });
   $$('[data-ach]', box).forEach(b => b.onclick = () => { const id = b.dataset.ach; w.achievements.has(id) ? w.achievements.delete(id) : w.achievements.add(id); renderWizard(); });
   $$('[data-all]', box).forEach(b => b.onclick = () => { const k = b.dataset.all; (k === 'factions' ? (S.view.factions || []) : (S.view.challenges || [])).forEach(x => w[k].add(x.key)); renderWizard(); });
-  $$('[data-none]', box).forEach(b => b.onclick = () => { w[b.dataset.none].clear(); renderWizard(); });
+  $$('[data-none]', box).forEach(b => b.onclick = () => { const k = b.dataset.none; w[k].clear(); if (k === 'challenges') w.missions = {}; else w.quests = {}; renderWizard(); });
   const sk = $('#wzSkip'); if (sk) sk.onclick = () => { manualSave({ asked: true }); closeModal(); };
   const bk = $('#wzBack'); if (bk) bk.onclick = () => { w.step--; renderWizard(); };
   const pc = $('#wzPc'); if (pc) pc.onclick = () => { manualSave({ asked: true }); closeModal(); location.hash = '#/settings'; };
@@ -99,11 +110,20 @@ function renderWizard() {
     if (!last) { w.step++; renderWizard(); $('#modalBody')?.scrollTo?.(0, 0); return; }
     await manualSave({ enabled: true, asked: true, platform: w.platform, chapter: w.finished ? 'done' : w.chapter,
       factions: [...w.factions], challenges: [...w.challenges], achievements: [...w.achievements],
-      quests: Object.fromEntries(Object.entries(w.quests).map(([k, v]) => [k, v ? 1 : 0])) });
+      quests: marksPatch(manualData().quests, w.quests), missions: marksPatch(manualData().missions, w.missions) });
     closeModal();
     toast(`${IC.check}<div><b>${t('wz_saved')}</b><span>${t('wz_saved_d')}</span></div>`, { ms: 6000 });
     location.hash = '#/overview';
   };
+}
+
+/* the questionnaire's per-quest / per-part ticks; a tick taken back (the whole faction or challenge
+   re-ticked) is cleared on the PC too */
+function marksPatch(before, now) {
+  const out = {};
+  for (const k of Object.keys(before || {})) if (!(k in now)) out[k] = null;
+  for (const [k, v] of Object.entries(now)) out[k] = v ? 1 : 0;
+  return out;
 }
 
 /* ---------- what to do next, without a save ---------- */

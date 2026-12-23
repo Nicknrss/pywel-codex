@@ -178,6 +178,26 @@ def extract(T, smap: dict, clean, missions: dict, knowledge: dict, log=lambda *_
             for k in members:
                 type_of.setdefault(k, m.group(1))
 
+    # who can hold it: each hero's equip slots list the equip types it takes (Equip_Kliff…);
+    # an item names its equip type at a fixed place in its row
+    who_of = {}
+    try:
+        et_name = {r.key: r.name for r in T.rows("equiptypeinfo")}
+        heroes = {"Equip_Kliff": "kliff", "Equip_Damiane": "damian", "Equip_Oongka": "oongka"}
+        takes = {}
+        for r in T.rows("equipslotinfo"):
+            if r.name in heroes:
+                dd = r.data
+                takes[heroes[r.name]] = {et_name[v] for v in (struct.unpack_from("<I", dd, o)[0] for o in range(len(dd) - 3)) if v in et_name}
+        if len(takes) == 3:
+            for k, r in rows.items():
+                if len(r.data) >= 85:
+                    et = et_name.get(struct.unpack_from("<I", r.data, 81)[0])
+                    if et:
+                        who_of[k] = sorted(h for h, ts in takes.items() if et in ts)
+    except Exception as e:
+        log(f"Quem equipa: indisponível ({e})")
+
     know_by_name = {v["name"]: k for k, v in knowledge.items()}
     # rewards: dropsets that hand out an item
     rx = re.compile(r"^Item\((\d+),")
@@ -236,12 +256,15 @@ def extract(T, smap: dict, clean, missions: dict, knowledge: dict, log=lambda *_
             it["know"] = kk
         if src.get(k):
             it["src"] = src[k][:6]
+        # a hero's own pieces carry the hero's name; otherwise the equip type says who can hold it
         if "DamianOnly" in r.name or r.name.startswith("Damian_"):
-            it["char"] = "damian"
+            it["who"] = ["damian"]
         elif r.name.startswith("Kliff_"):
-            it["char"] = "kliff"
+            it["who"] = ["kliff"]
         elif r.name.startswith("Oongka_"):
-            it["char"] = "oongka"
+            it["who"] = ["oongka"]
+        elif cat != "abyss" and 0 < len(who_of.get(k) or []) < 3:
+            it["who"] = who_of[k]
         items.append(it)
 
     # sets: armour whose shown names share the same core once the piece word ("Elmo", "Luvas"…)

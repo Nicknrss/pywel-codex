@@ -33,7 +33,10 @@ function fmtNum(v) { return Number.isInteger(v) ? String(v) : v.toFixed(1).repla
 function typeT(it) { return it.type ? t('wt_' + it.type) : t('slot_' + it.slot); }
 function itemIcon(it, cls = '') { return it?.icon ? `<span class="it-ic ${cls}" style="--g:${GRADE_C[it.grade] || GRADE_C[0]}"><img src="itemicons/${it.icon}.webp" alt="" loading="lazy" decoding="async"></span>` : `<span class="it-ic none ${cls}" style="--g:${GRADE_C[it?.grade] || GRADE_C[0]}"></span>`; }
 function gradeDot(g) { return `<span class="gdot" style="--g:${GRADE_C[g] || GRADE_C[0]}" title="${esc(gradeT(g))}"></span>`; }
-function charOk(it, ch) { return !ch || ch === 'all' || !it.char || it.char === ch; }
+const HEROES = ['kliff', 'damian', 'oongka'];
+function whoOf(it) { return it?.who?.length ? it.who : it?.char ? [it.char] : null; }  // null: anyone
+function charOk(it, ch) { const w = whoOf(it); return !ch || ch === 'all' || !w || w.includes(ch); }
+function heroChips(it) { const w = whoOf(it); return w ? `<span class="hero-chips" title="${esc(t('it_only', { c: w.map(c => t('char_' + c)).join(', ') }))}">${w.map(c => `<span class="hero-chip h-${c}">${esc(t('char_' + c))}</span>`).join('')}</span>` : ''; }
 
 /* Where an item comes from: its blueprint (and who gives it), its journal entry's places, quest rewards. */
 function itemWhere(it) {
@@ -63,7 +66,7 @@ function itemDetail(it) {
     <tbody>${L.map((lv, i) => `<tr><td>+${i}</td>${keys.map(k => { const s = lv.find(x => x[0] === k); return `<td>${s ? (s[1] < 0 ? `${t('lvl_short')} ${-s[1]}` : fmtNum(s[1])) : '—'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>` : '';
   const set = it.set && S.cat.itemSets?.[it.set];
   return `${it.icon ? `<div class="it-hero">${itemIcon(it, 'big')}</div>` : ''}${it.desc ? `<p class="it-desc">${nl(it.desc)}</p>` : ''}
-    <div class="it-meta">${gradeDot(it.grade)}<span>${esc(gradeT(it.grade))}</span><span>· ${esc(typeT(it))}</span>${it.sockets ? `<span>· ${t('it_sockets', { n: it.sockets })}</span>` : ''}${it.char ? `<span>· ${t('it_only', { c: t('char_' + it.char) })}</span>` : ''}</div>
+    <div class="it-meta">${gradeDot(it.grade)}<span>${esc(gradeT(it.grade))}</span><span>· ${esc(typeT(it))}</span>${it.sockets ? `<span>· ${t('it_sockets', { n: it.sockets })}</span>` : ''}${whoOf(it) ? `<span>· ${t('it_only', { c: whoOf(it).map(c => t('char_' + c)).join(', ') })}</span>` : `<span>· ${t('it_any_hero')}</span>`}</div>
     ${set ? `<div class="it-set">${IC.layers}<span>${t('it_set')}: <b>${esc(set.title)}</b> — ${set.items.map(itemBy).filter(Boolean).map(p => `<a href="#/items/${p.key}">${esc(t('slot_' + p.slot))}</a>`).join(' · ')}</span></div>` : ''}
     ${table}
     <div class="qg-sec">${t('it_how')}</div>${itemWhere(it)}
@@ -71,7 +74,7 @@ function itemDetail(it) {
 }
 function itemRow(it, lv) {
   const pn = primaryName(it), pv = primary(it, lv);
-  const head = `${itemIcon(it)}<div class="grow"><b>${esc(it.title)}</b><div class="fsub"><span>${esc(typeT(it))}</span><span>${esc(gradeT(it.grade))}</span>${it.sockets ? `<span>${t('it_sockets', { n: it.sockets })}</span>` : ''}${it.recipe ? `<span>${t('it_craftable')}</span>` : ''}${oneShot(it) ? `<span class="it-once">${t('it_one_shot')}</span>` : ''}</div></div>
+  const head = `${itemIcon(it)}<div class="grow"><b>${esc(it.title)}</b><div class="fsub"><span>${esc(typeT(it))}</span><span>${esc(gradeT(it.grade))}</span>${it.sockets ? `<span>${t('it_sockets', { n: it.sockets })}</span>` : ''}${it.recipe ? `<span>${t('it_craftable')}</span>` : ''}${oneShot(it) ? `<span class="it-once">${t('it_one_shot')}</span>` : ''}</div>${heroChips(it)}</div>
     ${it.lv?.length ? `<span class="it-main">${pn ? esc(statT(itIdx().statKey[pn])) + ' ' : ''}<b>${fmtNum(oneShot(it) ? statOf(it, 'DDD', 0) : pv)}</b><small>+${Math.min(lv, maxLv(it))}</small></span>` : ''}`;
   return `<details class="fold it" data-id="it${it.key}" ${S.ui.itOpen === it.key ? 'open' : ''}><summary>${IC.chev}${head}</summary><div class="body">${itemDetail(it)}</div></details>`;
 }
@@ -79,7 +82,7 @@ function itemRow(it, lv) {
 function pageItems(main) {
   const items = S.cat.items || [];
   if (!items.length) { main.innerHTML = `<div class="page"><div class="empty">${t('it_none')}</div></div>`; return; }
-  const f = S.ui.itf || (S.ui.itf = { tab: 'weapon', q: '', type: 'all', grade: 0, char: 'all', sort: 'best', lv: 10, bySet: false });
+  const f = S.ui.itf || (S.ui.itf = { tab: 'weapon', q: '', type: 'all', grade: 0, char: 'all', sort: 'best', lv: 10, bySet: false, view: 'grid' });
   const sel = S.arg?.[0] && /^\d+$/.test(S.arg[0]) ? itemBy(S.arg[0]) : null;
   if (S.arg?.[0] && IT_TABS.includes(S.arg[0])) { f.tab = S.arg[0]; if (S.arg[1] && S.ui.itArg !== S.arg.join('/')) { S.ui.itArg = S.arg.join('/'); f.q = decodeURIComponent(S.arg[1]); } }
   if (sel && S.ui.itSel !== sel.key) { S.ui.itSel = sel.key; f.tab = sel.cat; f.q = ''; f.type = 'all'; f.grade = 0; S.ui.itOpen = sel.key; }
@@ -104,6 +107,7 @@ function pageItems(main) {
   on('itsort', 'onchange', e => { f.sort = e.target.value; re(); });
   on('itlv', 'onchange', e => { f.lv = +e.target.value; re(); });
   on('itset', 'onchange', e => { f.bySet = e.target.checked; re(); });
+  $$('#itview button', main).forEach(b => b.onclick = () => { f.view = b.dataset.v; re(); });
   if (f.tab === 'build') bindBuild(main);
   if (sel) { const d = $(`details[data-id="it${sel.key}"]`, main); if (d) setTimeout(() => d.scrollIntoView({ block: 'center' }), 30); }
 }
@@ -117,12 +121,14 @@ function filters(f, list, opts = {}) {
     <select id="itchar" class="select" aria-label="${t('it_char_l')}">${['all', 'kliff', 'damian', 'oongka'].map(c => `<option value="${c}" ${f.char === c ? 'selected' : ''}>${c === 'all' ? t('it_all_chars') : t('char_' + c)}</option>`).join('')}</select>
     ${opts.noSort ? '' : `<select id="itsort" class="select" aria-label="${t('it_sort_l')}">${['best', 'grade', 'name'].map(s => `<option value="${s}" ${f.sort === s ? 'selected' : ''}>${t('it_sort_' + s)}</option>`).join('')}</select>
     <select id="itlv" class="select" title="${t('it_level')}" aria-label="${t('it_level')}">${Array.from({ length: 11 }, (_, i) => `<option value="${i}" ${f.lv === i ? 'selected' : ''}>+${i}</option>`).join('')}</select>`}
-    ${opts.sets ? `<label class="toggle"><input type="checkbox" id="itset" ${f.bySet ? 'checked' : ''}>${t('it_by_set')}</label>` : ''}</div>`;
+    ${opts.sets ? `<label class="toggle"><input type="checkbox" id="itset" ${f.bySet ? 'checked' : ''}>${t('it_by_set')}</label>` : ''}
+    ${opts.views ? `<div class="seg" id="itview" role="group" aria-label="${t('it_view_l')}">${['grid', 'heroes'].map(v => `<button data-v="${v}" class="${(f.view || 'grid') === v ? 'on' : ''}" aria-pressed="${(f.view || 'grid') === v}">${t('it_view_' + v)}</button>`).join('')}</div>` : ''}</div>`;
 }
 function applyFilters(f, list) {
-  const qw = normW(f.q);
+  const qw = normW(f.q), qu = normU(f.q);
+  if (qu) loadNames();
   return list.filter(i => (f.type === 'all' || (i.type ? 't:' + i.type : 's:' + i.slot) === f.type) && (!f.grade || i.grade === f.grade) && charOk(i, f.char)
-    && (!f.q.trim() || normW(i.title).includes(qw) || normW(i.desc).includes(qw)));
+    && (!qu || nameHit('i', i.key, i.title, qu) || (qw.trim() && normW(i.desc).includes(qw)) || normU(i.desc).includes(qu)));
 }
 function levelSum(it, lv) { return lvAt(it, lv).filter(s => s[1] < 0).reduce((a, s) => a - s[1], 0); }
 function sortItems(f, list) {
@@ -141,8 +147,16 @@ function listView(f, all) {
         <span class="it-main">${esc(statT(itIdx().statKey.DPV))} <b>${fmtNum(def)}</b><small>+${f.lv}</small></span><button class="btn small ghost" data-build-set="${s.key}">${t('it_use_set')}</button></summary>
         <div class="body">${s.its.map(i => itemRow(i, f.lv)).join('')}</div></details>`;
     }).join('');
-  } else out = list.slice(0, 300).map(i => itemRow(i, f.lv)).join('') + (list.length > 300 ? `<p class="faint">${t('it_more', { n: list.length - 300 })}</p>` : '');
-  return filters(f, all, { sets: f.tab === 'armor' }) + `<p class="faint small">${t('it_count', { n: list.length })}${f.sort === 'best' ? ' · ' + t('it_best_note', { lv: f.lv }) : ''}</p>` + (out || `<div class="empty">${t('no_results')}</div>`);
+    out = `<div class="it-grid sets">${out}</div>`;
+  } else if (f.view === 'heroes') {
+    // one column per hero, side by side: what each of them can hold, best first
+    out = `<div class="hero-cols">${HEROES.filter(h => f.char === 'all' || f.char === h).map(h => {
+      const xs = list.filter(i => charOk(i, h)), own = xs.filter(i => whoOf(i)?.length === 1).length;
+      return `<section class="hero-col h-${h}" aria-label="${esc(t('char_' + h))}"><header><b>${esc(t('char_' + h))}</b><small>${t('it_hero_count', { n: xs.length, o: own })}</small></header>
+        ${xs.slice(0, 120).map(i => itemRow(i, f.lv)).join('') || `<div class="empty small">${t('no_results')}</div>`}${xs.length > 120 ? `<p class="faint small">${t('it_more', { n: xs.length - 120 })}</p>` : ''}</section>`;
+    }).join('')}</div>`;
+  } else out = `<div class="it-grid">${list.slice(0, 300).map(i => itemRow(i, f.lv)).join('')}</div>` + (list.length > 300 ? `<p class="faint">${t('it_more', { n: list.length - 300 })}</p>` : '');
+  return filters(f, all, { sets: f.tab === 'armor', views: !(f.tab === 'armor' && f.bySet) }) + `<p class="faint small">${t('it_count', { n: list.length })}${f.sort === 'best' ? ' · ' + t('it_best_note', { lv: f.lv }) : ''}</p>` + (out || `<div class="empty">${t('no_results')}</div>`);
 }
 /* Abyss gear (runes): the same effect comes in tiers I, II, III…; the highest tier is the best of its kind. */
 /* A rune's effect, as its blueprint explains it: the last paragraph of the blueprint text. */
@@ -189,7 +203,7 @@ const INK_C = [[/vermelh|red/i, '#c0392b'], [/violet/i, '#8e44ad'], [/roxa|púrp
 function inkColor(title) { const m = INK_C.find(([re]) => re.test(title || '')); return m ? [m[1]] : null; }
 function dyeView(f) {
   const learned = new Set(S.view?.learned || []), qw = normW(f.q);
-  const hit = x => !f.q.trim() || normW(x.title).includes(qw) || normW(x.desc).includes(qw);
+  const qu = normU(f.q), hit = x => !qu || normU(x.title).includes(qu) || normU(x.desc).includes(qu) || (qw.trim() && (normW(x.title).includes(qw) || normW(x.desc).includes(qw)));
   const ol = oliver();
   const olLinks = ol.map(n => `<a href="#" data-goto="${n.pos.join(',')}" data-label="Oliver">${esc(n.title || '—')}</a>`).join(' · ');
   const colorRow = x => {

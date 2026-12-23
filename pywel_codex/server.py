@@ -20,6 +20,7 @@ from . import __version__, steam
 from .compute import Model
 from .live import LiveReader, supported as live_supported
 from .manual import Manual
+from .data import aliases as aliases_mod
 from .data.extract import CATALOG_VERSION, Extractor, build_catalog
 from .mapgen import MAP_VERSION, render
 from .save.progress import list_slots, read_progress
@@ -167,7 +168,27 @@ class State:
             self.catalog = cat
             self.catalog_raw = raw
             self.model = Model(cat)
+        self.ensure_names(cat)
         return True
+
+    def names_path(self) -> Path:
+        return self.cache_dir() / "search_names.json"
+
+    def ensure_names(self, cat: dict) -> None:
+        """Every language's names for search: built once per game version, in the background."""
+        if not self.game_dir or getattr(self, "_names_job", False) or aliases_mod.fresh(self.names_path(), cat.get("fingerprint")):
+            return
+        self._names_job = True
+
+        def run():
+            try:
+                aliases_mod.build(Extractor(self.game_dir, cat.get("locale", "pt-BR"), log=lambda *a: None).fs, cat, self.names_path())
+                self.emit("names", {})
+            except Exception:
+                traceback.print_exc()
+            finally:
+                self._names_job = False
+        threading.Thread(target=run, daemon=True, name="names").start()
 
     def ensure_data(self, force: bool = False) -> None:
         """Build the catalog and map in the background when missing or stale."""
@@ -466,6 +487,11 @@ def make_handler(state: State):
                     if state.catalog_raw is None:
                         return self._json({"error": "not-ready"}, 503)
                     return self._send(200, state.catalog_raw, "application/json; charset=utf-8")
+                if p == "/api/names":
+                    f = state.names_path()
+                    if not f.is_file():
+                        return self._json({"error": "not-ready"}, 503)
+                    return self._file(f)
                 if p == "/api/guides":
                     loc = parse_qs(url.query).get("locale", [state.s.get("locale")])[0]
                     f = GUIDES / f"{loc}.json"

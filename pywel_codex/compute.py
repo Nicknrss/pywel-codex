@@ -70,6 +70,9 @@ class Model:
         self.knowledge = {int(k): v for k, v in catalog["knowledge"].items()}
         self.kgroups = {int(k): v for k, v in catalog["knowledgeGroups"].items()}
         self.quest_by_name = {q["name"]: q for q in self.quests.values()}
+        # an equipment journal entry (Knowledge_<item>) is filled in when the piece is obtained;
+        # the save does not list those entries, so a piece you hold or wear counts
+        self.item_know = {it["key"]: it["know"] for it in catalog.get("items") or [] if it.get("know")}
         self.group_by_name = {c["name"]: c["key"] for c in catalog["chapters"]}
         self.chapter_quests: dict[int, list[int]] = {}
         for q in self.quests.values():
@@ -93,7 +96,15 @@ class Model:
             if all(prog["missions"].get(m) == DONE for m in need):
                 qs = qs or dict(prog["quests"])
                 qs[q["key"]] = DONE
-        return {**prog, "quests": qs} if qs else prog
+        if qs:
+            prog = {**prog, "quests": qs}
+        owned = set(prog.get("items") or {}) | set(prog.get("equipped") or [])
+        if owned and self.item_know:
+            have = set(prog.get("knowledge") or [])
+            extra = sorted({self.item_know[k] for k in owned if k in self.item_know} - have)
+            if extra:
+                prog = {**prog, "knowledge": list(prog.get("knowledge") or []) + extra}
+        return prog
 
     def mission_done(self, prog: dict, mk: int) -> bool:
         return prog["missions"].get(mk) == DONE
@@ -102,8 +113,8 @@ class Model:
         q = self.quests.get(qk)
         if not q:
             return 0, 0
-        ms = [m for m in q["missions"] if self.missions[m]["title"] and not self.missions[m].get("endless")] \
-            or [m for m in q["missions"] if not self.missions[m].get("endless")]
+        live = [m for m in q["missions"] if not self.missions[m].get("endless") and not self.missions[m].get("spare")]
+        ms = [m for m in live if self.missions[m]["title"]] or live
         if not ms:
             return (1, 1) if self.quest_done(prog, qk) else (0, 1)
         if self.quest_done(prog, qk):

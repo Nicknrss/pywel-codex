@@ -69,7 +69,7 @@ def _name_kind(name: str) -> str:
             return kind
     return "place"
 
-CATALOG_VERSION = 20
+CATALOG_VERSION = 22
 # the story DLC: one chapter for each of the three heroes
 ENDLESS_MISSIONS = {"Mission_GreymaneCamp_Contents_RescueRefugees"}
 DLC_STORY = ("Quest_MapmakerStory_Kliff", "Quest_PoliticianStory_Damian", "Quest_EngineerStory_Oongka")
@@ -174,9 +174,14 @@ class Extractor:
         fac_rows = {}
         f_rows = T.rows("faction")
         for r in f_rows:
-            ft = txt("Knowledge_" + r.name, NS_KNOW_TITLE) or txt("Knowledge_" + r.name, NS_KNOW_TITLE2)
+            kn = "Knowledge_" + r.name
+            ft = txt(kn, NS_KNOW_TITLE) or txt(kn, NS_KNOW_TITLE2)
+            if not ft:  # Faction_SamoraIsland_Ocean: its journal entry drops the sea's name
+                alt = re.sub(r"_(Ocean|Hernand|Demeniss|Delesyia|Pailune|Crimson)$", "", kn)
+                if alt != kn and (txt(alt, NS_KNOW_TITLE) or txt(alt, NS_KNOW_TITLE2)):
+                    kn, ft = alt, txt(alt, NS_KNOW_TITLE) or txt(alt, NS_KNOW_TITLE2)
             fac_rows[r.key] = {"key": r.key, "name": r.name, "title": ft,
-                               "desc": txt("Knowledge_" + r.name, NS_KNOW_DESC) or txt("Knowledge_" + r.name, NS_KNOW_DESC2),
+                               "desc": txt(kn, NS_KNOW_DESC) or txt(kn, NS_KNOW_DESC2),
                                "quests": []}
 
         quests = {}
@@ -400,6 +405,19 @@ class Extractor:
             if cid == "maze":
                 mm = re.match(r"puzzle_maze_(\d+)", src)
                 return mm and next((m for n, m in mis_by_name.items() if n.startswith(f"maze_{mm.group(1)}")), None)
+            # an Abyss nexus level file is named like its challenge part: abyssruins_her_0007 is
+            # Challenge_AbyssRuins_Her_0007 (checked against saves: every finished part has its file)
+            if cid == "abyss_ruins":
+                mm = re.match(r"abyssruins_([a-z]+)_(\d+)(_dlc\d+)?$", src)
+                if mm:
+                    base = f"challenge_abyssruins_{mm.group(1)}_{mm.group(2)}"
+                    return mis_by_name.get(base + (mm.group(3) or "")) or mis_by_name.get(base)
+            if cid == "abyss_island":
+                mm = re.match(r"abyssisland_(\d+)_phase", src)
+                return mm and mis_by_name.get(f"challenge_abyssruins_abyssisland_{mm.group(1)}")
+            if cid == "constellation":  # the observation spot is the challenge part's own stage
+                return next((m for m in missions.values() if m["name"].startswith("Challenge_Anamorphic_") and not m.get("parent")
+                             and m.get("pos") and abs(m["pos"][0] - p["pos"][0]) < 30 and abs(m["pos"][2] - p["pos"][2]) < 30), None)
             return None
 
         for cid, lst in pts.items():
@@ -410,6 +428,25 @@ class Extractor:
                     p["quest"] = m["quest"]
                     if m["title"]:
                         p["title"] = m["title"]
+                    # the placed object is the exact spot (not when the level has its own local frame)
+                    if cid in ("abyss_ruins", "abyss_island", "constellation") and not (abs(p["pos"][0]) < 1500 and abs(p["pos"][2]) < 1500):
+                        m["pos"] = list(p["pos"])
+                        m.pop("area", None)
+                        m["posFrom"] = "point"
+        # Abyss nexus parts with no nexus anywhere in the world are spare rows of the game's table
+        # (no save has ever finished one): kept, but marked so they don't count
+        nx_q = next((q for q in quests.values() if q["name"] == "Challenge_Abyssruins"), None)
+        if nx_q and pts.get("abyss_ruins"):
+            placed = {p["mission"] for c in ("abyss_ruins", "abyss_island") for p in pts.get(c, []) if p.get("mission")}
+            spare = 0
+            for mk in nx_q["missions"]:
+                m = missions.get(mk)
+                if m and mk not in placed and not re.search(r"_(Housing|HyperSpace|BossRush)", m["name"]):  # camp / interior nexuses: real, no map spot
+                    m["spare"] = True
+                    m["pos"] = None
+                    m.pop("area", None)
+                    spare += 1
+            self.log(f"Nexos do Abismo: {len(placed)} no mundo, {spare} vagas sem nexo")
 
         # interior levels use local coordinates: put them at the entrance place of the same name, or drop them
         node_by_title = {}

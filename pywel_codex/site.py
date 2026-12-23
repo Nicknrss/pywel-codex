@@ -188,6 +188,17 @@ def build(out: Path, game: Path | None = None, locales: list[str] | None = None,
         g = GUIDES / f"{loc}.json"
         if g.is_file():
             shutil.copyfile(g, data / f"guides_{loc}.json")
+    try:  # every language's names, for search
+        from .data import aliases as aliases_mod
+        from .gamefs.archive import GameFS
+        nf = app_dir() / "cache" / "search_names.json"
+        first = json.loads(Path(next(iter(cats.values()))).read_text("utf-8"))
+        if not aliases_mod.fresh(nf, first.get("fingerprint")):
+            log("nomes em todos os idiomas…")
+            aliases_mod.build(GameFS(game), first, nf, log)
+        shutil.copyfile(nf, data / "search_names.json")
+    except Exception as e:
+        log(f"nomes para a busca indisponíveis: {e}")
     if not (data / "guides_pt-BR.json").is_file() and (GUIDES / "pt-BR.json").is_file():
         shutil.copyfile(GUIDES / "pt-BR.json", data / "guides_pt-BR.json")
 
