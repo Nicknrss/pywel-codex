@@ -264,10 +264,16 @@ class State:
         return gentle.game_running() and not self.build_now
 
     def load_catalog(self, stale: bool = False) -> bool:
-        """`stale`: one of an older game version is better than none while the new one waits its turn."""
+        """`stale`: one of an older game version, or in another language, is better than none while the right
+        one waits its turn."""
         p = self.catalog_path()
         if not p.is_file():
-            return False
+            if not stale:
+                return False
+            others = sorted(self.cache_dir().glob("catalog_*.json"), key=lambda f: f.stat().st_mtime, reverse=True)
+            if not others:
+                return False
+            p = others[0]
         try:
             raw = p.read_bytes()
             cat = json.loads(raw)
@@ -275,7 +281,7 @@ class State:
             return False
         if cat.get("version") != CATALOG_VERSION:
             return False
-        fresh = not self.game_dir or cat.get("fingerprint") == fingerprint(self.game_dir)
+        fresh = p == self.catalog_path() and (not self.game_dir or cat.get("fingerprint") == fingerprint(self.game_dir))
         if not fresh and not stale:
             return False
         with self.lock:
@@ -792,9 +798,7 @@ def make_handler(state: State):
                     if k in state.s.data:
                         state.s.set(k, v)
                 if body.get("locale") and body["locale"] != old_loc:
-                    # with the game open the new language has to wait: the old one stays on screen until then
-                    if not state.load_catalog() and not state.load_catalog(stale=True) and not state.must_wait():
-                        state.catalog = None
+                    state.load_catalog() or state.load_catalog(stale=True)  # the old language stays on screen meanwhile
                     state.ensure_data()
                 if "saveDir" in body:
                     state.refresh_progress(force=True)

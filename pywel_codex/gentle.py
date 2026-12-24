@@ -169,7 +169,7 @@ def workers(most: int = 6, each: float = 0.4) -> int:
 
 
 def lower_priority() -> None:
-    """This process only gets the time (and the disk) nobody else wants."""
+    """This process only gets the processor time nobody else wants."""
     try:
         if os.name == "nt":
             _k32.SetPriorityClass(_k32.GetCurrentProcess(), 0x4000)  # BELOW_NORMAL

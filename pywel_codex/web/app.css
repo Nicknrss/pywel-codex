@@ -1657,7 +1657,7 @@ body[data-palette][data-mode] .it[open] .faint, body[data-palette][data-mode] .i
 [dir="rtl"] .leaflet-container { direction: ltr; } [dir="rtl"] .leaflet-tooltip, [dir="rtl"] .leaflet-popup-content { direction: rtl; }
 /* long words (German, Russian…) and long menus */
 .gc-title, .kd-text b, .btn, h1, h2, h3 { overflow-wrap: break-word; } .gcard .gc-title { hyphens: auto; }
-@media (max-width: 1360px) { .dl-top span { display: none; } } @media (max-width: 1500px) { :lang(ru) .dl-top span { display: none; } }
+@media (max-width: 1360px) { .dl-top span { display: none; } } @media (max-width: 1500px) { :is(:lang(ru), :lang(pl), :lang(de), :lang(fr), :lang(tr)) .dl-top span { display: none; } }
 @media (max-width: 1320px) { .nav-item { padding-inline: 9px; gap: 7px; } }
 @media (max-width: 1260px) { .topbar .gh-top { display: none; } .nav-item { font-size: 16px; } }
 @media (max-width: 1180px) { .nav-item { padding-inline: 10px; } }

@@ -14,4 +14,8 @@ codesign --force --deep --sign - "$app"   # the plist changed: sign again (no pa
 codesign --verify --deep "$app"
 rm -rf dist/dmg && mkdir dist/dmg
 cp -R "$app" dist/dmg/ && ln -s /Applications dist/dmg/Applications
-hdiutil create -volname "Pywel Codex" -srcfolder dist/dmg -ov -format UDZO "PywelCodex-macOS-$1.dmg"
+for i in 1 2 3 4 5; do  # "Resource busy" now and then, while the system looks at the new files
+  hdiutil create -volname "Pywel Codex" -srcfolder dist/dmg -ov -format UDZO "PywelCodex-macOS-$1.dmg" && exit 0
+  sleep 10
+done
+exit 1

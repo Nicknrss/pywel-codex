@@ -205,6 +205,19 @@ def test_nothing_is_built_while_the_game_is_open(home, monkeypatch):
     assert ran[:1] == ["catalog"] and not st.job["waiting"]
 
 
+def test_another_language_is_shown_until_the_right_one_is_ready(home):
+    from pywel_codex import server
+    from pywel_codex.data.extract import CATALOG_VERSION
+    from pywel_codex.settings import Settings
+    s = Settings()
+    s.data["locale"] = "de"
+    st = server.State(s)
+    assert not st.load_catalog() and not st.load_catalog(stale=True)
+    empty = {"version": CATALOG_VERSION, "locale": "en", "quests": {}, "missions": {}, "knowledge": {}, "knowledgeGroups": {}, "chapters": []}
+    (st.cache_dir() / "catalog_en.json").write_text(json.dumps(empty), "utf-8")
+    assert not st.load_catalog() and st.load_catalog(stale=True) and st.catalog["locale"] == "en"
+
+
 # -- the work skills ---------------------------------------------------------
 def test_work_skills_of_a_comrade():
     from pywel_codex.data.items import skills_of, work_skills
