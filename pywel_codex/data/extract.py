@@ -72,7 +72,7 @@ def _name_kind(name: str) -> str:
 CATALOG_VERSION = 27
 # additions older apps can ignore: the website's data keeps the version above, so apps that take the
 # guide from there go on working; an app that has the game reads it again when this changes
-CATALOG_REV = 3
+CATALOG_REV = 4
 # the story DLC: one chapter for each of the three heroes
 ENDLESS_MISSIONS = {"Mission_GreymaneCamp_Contents_RescueRefugees"}
 DLC_STORY = ("Quest_MapmakerStory_Kliff", "Quest_PoliticianStory_Damian", "Quest_EngineerStory_Oongka")
@@ -128,6 +128,18 @@ def _key_list(d: bytes, keys: set[int], min_off: int = 0):
     return best or []
 
 
+def fingerprint(game_dir: Path) -> str:
+    """Which game version (and which reader) a catalog comes from; no pack is opened for it."""
+    h = hashlib.sha1()
+    for name in ("meta/0.papgt", "0008/0.pamt", "0012/0.pamt", "0015/0.pamt"):
+        p = Path(game_dir) / name
+        if p.is_file():
+            st = p.stat()
+            h.update(f"{name}:{st.st_size}:{int(st.st_mtime)}".encode())
+    h.update(f"{CATALOG_VERSION}.{CATALOG_REV}".encode())
+    return h.hexdigest()[:16]
+
+
 class Extractor:
     scan_cache = None
     def __init__(self, game_dir: str | Path, locale: str = "pt-BR", log=print):
@@ -137,16 +149,8 @@ class Extractor:
         self.fs = GameFS(self.game_dir)
         self.tables = Tables(self.fs)
 
-    # -- fingerprint ---------------------------------------------------------
     def fingerprint(self) -> str:
-        h = hashlib.sha1()
-        for name in ("meta/0.papgt", "0008/0.pamt", "0012/0.pamt", "0015/0.pamt"):
-            p = self.game_dir / name
-            if p.is_file():
-                st = p.stat()
-                h.update(f"{name}:{st.st_size}:{int(st.st_mtime)}".encode())
-        h.update(f"{CATALOG_VERSION}.{CATALOG_REV}".encode())
-        return h.hexdigest()[:16]
+        return fingerprint(self.game_dir)
 
     # -- build ---------------------------------------------------------------
     def build(self) -> dict:
@@ -537,6 +541,7 @@ class Extractor:
             "regions": regions,
             "gimmickTypes": {r.key: r.name for r in T.rows("levelgimmicksceneobjectinfo")},
             "points": pts,
+            "pointTypes": points_mod.gimmick_types(),
             "shops": shops,
             **itemdb,
         }
@@ -544,7 +549,8 @@ class Extractor:
             cat["honorary"] = items_mod.honorary(
                 T, smap, clean, knowledge, nodes, quests,
                 lambda name: clean(emap.get((checksum(name.encode()) << 32) | NS_KNOW_TITLE, "")),
-                lambda name: clean(emap.get((checksum(name.encode()) << 32) | NS_KNOW_DESC, "") or emap.get((checksum(name.encode()) << 32) | NS_KNOW_DESC2, "")), missions)
+                lambda name: clean(emap.get((checksum(name.encode()) << 32) | NS_KNOW_DESC, "") or emap.get((checksum(name.encode()) << 32) | NS_KNOW_DESC2, "")), missions,
+                lambda name: txt(name, NS_KNOW_TITLE))
         except Exception as e:
             self.log(f"Jubas Cinzentas Honorários indisponíveis: {e}")
         try:  # the game's pictures for cards (factions, tabs, quests, challenges, journal)

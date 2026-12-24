@@ -11,7 +11,10 @@ from __future__ import annotations
 import os
 import re
 import struct
+import sys
 from pathlib import Path
+
+from .gentle import read_shared
 
 APP_IDS = (3321460,)  # Crimson Desert (store name "Crimson Desert Enhanced")
 
@@ -35,6 +38,8 @@ def steam_root() -> Path | None:
         except ImportError:
             pass
         candidates.append(Path(r"C:\Program Files (x86)\Steam"))
+    elif sys.platform == "darwin":
+        candidates.append(Path.home() / "Library" / "Application Support" / "Steam")
     else:
         home = Path.home()
         candidates += [home / ".steam/steam", home / ".local/share/Steam",
@@ -112,7 +117,7 @@ def _read_kv(data: bytes, pos: int = 0):
 
 
 def read_kv(path: Path) -> dict:
-    return _read_kv(path.read_bytes())[0]
+    return _read_kv(read_shared(path))[0]
 
 
 STEAM_LANG = {
@@ -204,7 +209,7 @@ def play_info() -> dict:
         return best
     for cfg in (root / "userdata").glob("*/config/localconfig.vdf"):
         try:
-            text = cfg.read_text("utf-8", "replace")
+            text = read_shared(cfg).decode("utf-8", "replace")
         except OSError:
             continue
         for app in APP_IDS:

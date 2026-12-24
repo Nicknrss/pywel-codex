@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import platform
 import re
 import subprocess
 import sys
@@ -51,7 +52,8 @@ def _get(url: str, accept: str = "application/vnd.github+json", timeout: float =
 
 
 # the release assets with a fixed name (published on every release), for the check without the API
-FIXED_ASSET = "PywelCodex-Setup.exe" if os.name == "nt" else "PywelCodex-linux-x86_64.tar.gz"
+MAC_ASSET = "PywelCodex-macOS-%s.dmg" % ("AppleSilicon" if platform.machine() == "arm64" else "Intel")
+FIXED_ASSET = "PywelCodex-Setup.exe" if os.name == "nt" else MAC_ASSET if sys.platform == "darwin" else "PywelCodex-linux-x86_64.tar.gz"
 
 
 def latest_from_page() -> tuple[str, str]:
@@ -70,6 +72,8 @@ def asset_name_matches(name: str) -> bool:
     n = name.lower()
     if os.name == "nt":
         return n.endswith(".exe") and "setup" in n
+    if sys.platform == "darwin":
+        return n == MAC_ASSET.lower()
     return n.endswith(".tar.gz") and "linux" in n
 
 
@@ -78,7 +82,8 @@ class Updater:
         self.emit = emit or (lambda *a: None)
         self.state = {"current": __version__, "latest": None, "available": False, "checking": False,
                       "error": None, "notes": "", "url": PAGE, "installing": False, "progress": 0.0,
-                      "frozen": bool(getattr(sys, "frozen", False)), "checked": None}
+                      "frozen": bool(getattr(sys, "frozen", False)), "checked": None,
+                      "manual": sys.platform == "darwin"}
         self._asset = None
         self._lock = threading.Lock()
 
@@ -115,6 +120,8 @@ class Updater:
         """Download the release asset and hand over to it. on_quit() closes the app."""
         if not self._asset or not self.state["available"]:
             return {"ok": False, "error": "no-update"}
+        if sys.platform == "darwin":  # a Mac app is replaced by dragging the new one over it
+            return {"ok": False, "error": "manual", "url": self._asset["browser_download_url"]}
         if not self.state["frozen"]:
             return {"ok": False, "error": "source", "url": self.state["url"]}
         if self.state["installing"]:
@@ -148,7 +155,7 @@ class Updater:
             if os.name == "nt":
                 # the installer waits for this process, installs silently and starts the new version
                 flags = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
-                subprocess.Popen([str(f), "/update", f"/wait={os.getpid()}"], creationflags=flags, close_fds=True)
+                subprocess.Popen([str(f), "/update", f"/wait={os.getpid()}", f"/dir={Path(sys.executable).resolve().parent}"], creationflags=flags, close_fds=True)
                 time.sleep(0.5)
                 on_quit()
             else:

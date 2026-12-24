@@ -1700,3 +1700,13 @@ body[data-palette][data-mode] .it[open] .faint, body[data-palette][data-mode] .i
 .xb-offer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; } .xb-offer span { flex: 1 1 220px; }
 .first-btns { justify-content: center; }
 .wp-sum { font-weight: 600; margin: 14px 0 0; } .wp-tip { color: var(--text-2); }
+/* 3.0: work skills, a save file brought by hand, waiting for the game to close */
+.hon-sk { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
+.hon-sk span { font-size: 14px; line-height: 1.3; padding: 3px 9px; border: 1px solid var(--border-strong); color: var(--text-2); } .hon-sk b { color: var(--text); font-weight: 600; }
+.hon-sk span.on { border-color: var(--accent); color: var(--text); }
+.sv ol { margin: 0; padding-inline-start: 22px; display: grid; gap: 14px; align-self: stretch; } .sv li p { margin: 0 0 8px; } .sv li:last-child p { margin-bottom: 8px; }
+#svMsg { align-self: stretch; } #svMsg:empty { display: none; }
+.job.waiting .spinner, .job.waiting .bar { display: none; } .job.waiting #jobText { white-space: normal; }
+.first-wait { display: flex; gap: 12px; align-items: center; justify-content: space-between; text-align: start; max-width: 560px; margin: 16px auto 0; } .first-wait .btn { flex: none; }
+.first-wait + .first-bar { display: none; }
+body.quiet *, body.quiet *::before, body.quiet *::after { animation: none !important; transition: none !important; backdrop-filter: none !important; }

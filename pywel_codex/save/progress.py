@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import math
 import os
+import sys
 from pathlib import Path
 
-from .reader import SaveBody, SaveError, load
+from .reader import SaveBody, SaveError, load, settled
 
 DONE = 5  # QuestStateType value the game writes for completed quests/missions/stages
 
@@ -19,10 +20,22 @@ def save_root() -> Path:
     if os.name == "nt":
         base = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData/Local")
         return Path(base) / SAVE_REL
+    if sys.platform == "darwin":
+        rs = save_roots()
+        return next((r for r in rs if r.is_dir()), rs[0])
     for p in proton_save_roots():
         if p.is_dir():
             return p
     return Path.home() / ".local/share/Steam/steamapps/compatdata/3321460/pfx/drive_c/users/steamuser/AppData/Local" / SAVE_REL
+
+
+def save_roots() -> list[Path]:
+    """Every folder the game may keep saves in: on a Mac, Steam's and the App Store's copy use different ones."""
+    if sys.platform == "darwin":
+        home = Path.home() / "Library"
+        rel = Path("Application Support") / SAVE_REL
+        return [home / rel, home / "Containers" / "com.pearlabyss.CrimsonDesert" / "Data" / "Library" / rel]
+    return [save_root()]
 
 
 def proton_save_roots() -> list[Path]:
@@ -38,6 +51,13 @@ def proton_save_roots() -> list[Path]:
     return out
 
 
+def _folders(d: Path) -> list[Path]:
+    try:
+        return [x for x in d.iterdir() if x.is_dir()]
+    except OSError:
+        return []
+
+
 def list_slots(root: Path | None = None) -> list[dict]:
     """Every save slot, newest first: the folder Steam and Epic share, and the Xbox app's storage."""
     from .. import stores
@@ -49,7 +69,7 @@ def list_slots(root: Path | None = None) -> list[dict]:
             root = root.parent
         boxes = [root] if (root / "containers.index").is_file() else [i.parent for i in root.glob("*/containers.index")]
     else:
-        root, boxes = save_root(), stores.wgs_users()
+        root, boxes = None, stores.wgs_users()
     out = []
     for box in boxes:
         for s in stores.wgs_slots(box):
@@ -59,19 +79,22 @@ def list_slots(root: Path | None = None) -> list[dict]:
             if s["lobby"]:
                 info.update(_lobby(s["lobby"]))
             out.append(info)
-    for user in root.iterdir() if root.is_dir() and not boxes or root.is_dir() and root.name == "save" else []:
-        if not user.is_dir():
-            continue
-        for slot in user.iterdir():
+    roots = [r for r in ([root] if root else save_roots()) if r.is_dir() and (not boxes or r.name == "save")]
+    for user in [u for r in roots for u in _folders(r)]:
+        for slot in _folders(user):
             sp = slot / "save.save"
-            if slot.is_dir() and sp.is_file():
+            try:
+                st = sp.stat()
+            except OSError:  # the game makes the file anew each time it saves: gone for a moment
+                continue
+            if st.st_size:
                 info = {"id": f"{user.name}/{slot.name}", "user": user.name, "slot": slot.name,
-                        "path": str(sp), "mtime": sp.stat().st_mtime, "size": sp.stat().st_size,
+                        "path": str(sp), "mtime": st.st_mtime, "size": st.st_size,
                         "auto": slot.name.startswith("slot1") and len(slot.name) > 5}
                 info.update(_lobby(slot / "lobby.save"))
                 out.append(info)
     from ..xbox import cloud_dir
-    for box, sp in [(b, p) for b in ("xbox", "ps5") for p in cloud_dir(b).glob("*/save.save")]:  # downloaded from a console
+    for box, sp in [(b, p) for b in ("xbox", "ps5", "file") for p in cloud_dir(b).glob("*/save.save")]:  # downloaded from a console
         try:
             st, slot = sp.stat(), sp.parent.name
         except OSError:
@@ -93,8 +116,10 @@ def _lobby(lp: Path) -> dict:
     except OSError:
         return {}
     hit = _LOBBY.get(str(lp))
-    if hit and hit[0] == mt:
+    if hit and (hit[0] == mt or not settled(lp)):
         return hit[1]
+    if not settled(lp):
+        return {}
     out = {}
     try:
         sd = load(lp).first("LobbySaveData") or {}

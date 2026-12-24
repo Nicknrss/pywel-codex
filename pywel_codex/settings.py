@@ -16,6 +16,8 @@ def app_dir() -> Path:
     if os.name == "nt":
         base = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData/Local")
         d = Path(base) / "PywelCodex"
+    elif sys.platform == "darwin":
+        d = Path.home() / "Library" / "Application Support" / "PywelCodex"
     else:
         base = os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local/share")
         d = Path(base) / "pywel-codex"
@@ -34,6 +36,15 @@ def system_locale() -> str:
         lang = (_locale.getlocale()[0] or os.environ.get("LANG") or "").replace("_", "-")
     except ValueError:
         lang = ""
+    if sys.platform == "darwin":  # an app opened from the Finder has no LANG
+        try:
+            import subprocess
+            out = subprocess.run(["/usr/bin/defaults", "read", "-g", "AppleLanguages"], capture_output=True, text=True, timeout=5).stdout
+            first = out.strip("()\n ").split(",")[0].strip().strip('"')
+            if first:
+                lang = first.replace("zh-Hant", "zh-TW").replace("zh-Hans", "zh-CN")
+        except (OSError, ValueError, subprocess.SubprocessError):
+            pass
     if os.name == "nt":
         try:
             import ctypes
@@ -77,7 +88,8 @@ DEFAULTS = {
     "lan": False,
     "nearbyRadius": 1500,
     "followPlayer": True,
-    "livePosition": True,   # follow the character in real time by reading the running game (read-only)
+    "livePosition": False,  # follow the character in real time by reading the running game (read-only)
+    "liveAsked": False,     # 3.0 turned it off for everyone once: it is the player's choice from then on
     "liveOffsets": {},      # game build -> where its position global was found
     "spoilers": False,
     "overlayOpacity": 0.92,
@@ -95,24 +107,38 @@ class Settings:
         self.path = path or app_dir() / "settings.json"
         self._lock = threading.Lock()
         self.data = dict(DEFAULTS)
+        self.live_was_on = False
         if self.path.is_file():
             try:
                 saved = json.loads(self.path.read_text("utf-8"))
                 # every save writes all settings, so an old "graphite" is the former default, not a choice
                 if "look" not in saved and saved.get("palette") == "graphite":
                     saved["palette"] = DEFAULTS["palette"]
+                if not saved.get("liveAsked"):
+                    self.live_was_on = saved.get("livePosition") is not False
+                    saved["livePosition"] = False
                 self.data.update(saved)
             except (OSError, ValueError):
                 pass
         if not self.data.get("locale") or self.data["locale"] not in SUPPORTED_LOCALES:
             self.data["locale"] = system_locale()
+        self.data["liveAsked"] = True
 
     def get(self, key: str):
         return self.data.get(key, DEFAULTS.get(key))
 
     def set(self, key: str, value) -> None:
         with self._lock:
+            if key in self.data and self.data[key] == value and self.path.is_file():
+                return
             self.data[key] = value
-            tmp = self.path.with_suffix(".tmp")
-            tmp.write_text(json.dumps(self.data, ensure_ascii=False, indent=2), "utf-8")
-            tmp.replace(self.path)
+            self._write()
+
+    def save(self) -> None:
+        with self._lock:
+            self._write()
+
+    def _write(self) -> None:
+        tmp = self.path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(self.data, ensure_ascii=False, indent=2), "utf-8")
+        tmp.replace(self.path)

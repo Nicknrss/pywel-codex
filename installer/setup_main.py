@@ -2,7 +2,8 @@
 
     setup.exe                         graphical install
     setup.exe /S                      silent install to the default folder
-    setup.exe /update /wait=<pid>     used by the in-app updater: waits for the app to close,
+    setup.exe /update /wait=<pid> /dir=<folder>
+                                      used by the in-app updater: waits for the app to close,
                                       installs silently and starts the new version
 
 Per-user install: %LOCALAPPDATA%\\Programs\\PywelCodex, no administrator rights.
@@ -23,7 +24,7 @@ from pathlib import Path
 from pywel_codex import APP_NAME, __version__
 from pywel_codex.settings import Settings, system_locale
 from pywel_codex.setup_texts import LANGS, text
-from pywel_codex.winsetup import EXE, default_dir, desktop_dir, installed_dir, make_shortcut, register, start_menu_dir
+from pywel_codex.winsetup import EXE, default_dir, desktop_dir, installed_dir, make_shortcut, own_folder, register, start_menu_dir
 
 BG, PANEL, FIELD, LINE = "#161614", "#232321", "#3a3935", "#4a4843"
 TEXT, MUTED, GOLD, ACCENT, INK, BAD = "#f1ebdd", "#bdb5a5", "#edbd70", "#c9823f", "#17120b", "#ef9484"
@@ -60,7 +61,7 @@ def install(target: Path, desktop: bool, progress=lambda f: None) -> None:
         names = [n for n in z.namelist() if not n.endswith("/")]
         # replace the old program files; nothing else lives here (settings and cache are in %LOCALAPPDATA%\PywelCodex)
         internal = target / "_internal"
-        if internal.is_dir():
+        if internal.is_dir() and (target / EXE).is_file():
             shutil.rmtree(internal, ignore_errors=True)
         size = 0
         for i, n in enumerate(names):
@@ -93,7 +94,9 @@ def silent(args: list[str]) -> int:
                 wait_pid(int(a.split("=", 1)[1]))
             except ValueError:
                 pass
-    target = installed_dir() or default_dir()
+    # the copy that asked for the update is the one to replace, wherever it was installed
+    asked = next((a.split("=", 1)[1].strip('"') for a in args if a.lower().startswith("/dir=")), "")
+    target = Path(asked) if asked and (Path(asked) / EXE).is_file() else installed_dir() or default_dir()
     for _ in range(20):  # the old app may take a moment to release its files
         if not exe_busy(target):
             break
@@ -263,7 +266,8 @@ def gui(scale: float | None = None, ready=None) -> int:
                 root.after(0, done, False, t("fail", e=e))
 
         def go():
-            target = Path(path.get().strip() or default_dir())
+            target = own_folder(Path(path.get().strip().strip('"') or default_dir()))
+            path.set(str(target))
             if exe_busy(target):
                 status.config(text=t("close_app"), fg=BAD)
                 return

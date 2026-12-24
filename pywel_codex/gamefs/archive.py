@@ -22,6 +22,7 @@ from pathlib import Path
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms
 
 from . import lz4
+from .. import gentle
 
 # --------------------------------------------------------------------------
 # Jenkins hashlittle with the engine's seed. Used for name checksums and for
@@ -181,7 +182,7 @@ class PackGroup:
 
 def read_pamt(group_dir: Path, name: str | None = None) -> PackGroup:
     name = name or group_dir.name
-    data = (group_dir / "0.pamt").read_bytes()
+    data = gentle.read_shared(group_dir / "0.pamt")
     _crc, count, unk0, _u8, enc = struct.unpack_from("<IHHB3s", data, 0)
     off = 12
     chunks = {}
@@ -320,6 +321,7 @@ class GameFS:
     def __init__(self, game_dir: str | os.PathLike):
         self.root = Path(game_dir)
         self._groups: dict[str, PackGroup] = {}
+        self._heads: dict[str, bytes] = {}
 
     def group_names(self) -> list[str]:
         """Base pack groups ("0008"), then DLC packs ("dlc/dlc_01/0008"), so DLC content wins in find()."""
@@ -344,6 +346,17 @@ class GameFS:
             self._groups[name] = g
         return g
 
+    def _encrypt_info(self, name: str) -> bytes:
+        """From the first bytes of the group's index: a worker process that only reads entries it was
+        given does not load the whole index (hundreds of megabytes each)."""
+        g = self._groups.get(name)
+        if g:
+            return g.encrypt_info
+        if name not in self._heads:
+            with gentle.open_shared(self.root / name / "0.pamt") as fh:
+                self._heads[name] = struct.unpack("<IHHB3s", fh.read(12))[4]
+        return self._heads[name]
+
     def all_groups(self) -> list[PackGroup]:
         return [self.group(n) for n in self.group_names()]
 
@@ -360,12 +373,12 @@ class GameFS:
     def read(self, entry: Entry, max_px: int | None = None) -> bytes:
         """The entry's bytes. For a DDS, max_px skips decoding the mip levels wider than that
         (they come back as zeros): for callers that only read a smaller level."""
-        g = self.group(entry.group)
-        with open(g.path / f"{entry.chunk_id}.paz", "rb") as fh:
+        gentle.checkpoint()
+        with gentle.open_shared(self.root / entry.group / f"{entry.chunk_id}.paz") as fh:
             fh.seek(entry.offset)
             raw = fh.read(entry.csize)
         if entry.crypto == CRYPT_CHACHA:
-            raw = _decrypt_entry(raw, g.encrypt_info, entry.path)
+            raw = _decrypt_entry(raw, self._encrypt_info(entry.group), entry.path)
         elif entry.crypto != CRYPT_NONE:
             raise ValueError(f"unsupported crypto {entry.crypto} for {entry.path}")
         comp = entry.compression

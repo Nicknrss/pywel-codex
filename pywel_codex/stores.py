@@ -16,6 +16,7 @@ import uuid
 from pathlib import Path
 
 from . import steam
+from .gentle import open_shared, read_shared
 
 GAME = "crimson desert"
 
@@ -25,7 +26,8 @@ def valid(d: Path | str | None) -> Path | None:
     if not d:
         return None
     d = Path(str(d).strip().strip('"'))
-    for c in (d, d / "Content", d / "Crimson Desert", d / "Crimson Desert" / "Content", d.parent, d.parent.parent):
+    for c in (d, d / "Content", d / "Crimson Desert", d / "Crimson Desert" / "Content", d / "steamapps" / "common" / "Crimson Desert",
+              d / "common" / "Crimson Desert", d.parent, d.parent.parent):
         try:
             if (c / "meta" / "0.papgt").is_file():
                 return c
@@ -83,11 +85,49 @@ def xbox_dirs(drives: list[Path] | None = None) -> list[Path]:
     return out
 
 
+def known_dirs() -> list[Path]:
+    """Where Windows itself has seen the game: its list of played games and of installed programs."""
+    if os.name != "nt":
+        return []
+    import winreg
+    out = []
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"System\GameConfigStore\Children") as k:
+            for i in range(winreg.QueryInfoKey(k)[0]):
+                try:
+                    with winreg.OpenKey(k, winreg.EnumKey(k, i)) as g:
+                        exe = str(winreg.QueryValueEx(g, "MatchedExeFullPath")[0])
+                except OSError:
+                    continue
+                if exe.lower().endswith("crimsondesert.exe"):
+                    out.append(Path(exe).parent.parent)
+    except OSError:
+        pass
+    base = r"Microsoft\Windows\CurrentVersion\Uninstall\Steam App %d" % steam.APP_IDS[0]
+    for hive, soft in ((winreg.HKEY_LOCAL_MACHINE, "SOFTWARE"), (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node"), (winreg.HKEY_CURRENT_USER, "Software")):
+        try:
+            with winreg.OpenKey(hive, soft + "\\" + base) as k:
+                loc = str(winreg.QueryValueEx(k, "InstallLocation")[0]).strip()
+                if loc:
+                    out.append(Path(loc))
+        except OSError:
+            pass
+    return out
+
+
+def usual_dirs(drives: list[Path] | None = None) -> list[Path]:
+    """The folders people keep games in, on every drive."""
+    libs = ("SteamLibrary/steamapps/common", "Steam/steamapps/common", "Games/Steam/steamapps/common", "Games/SteamLibrary/steamapps/common",
+            "Program Files (x86)/Steam/steamapps/common", "Program Files/Steam/steamapps/common", "Program Files/Epic Games", "Epic Games",
+            "Games/Epic Games", "Games", "Jogos", "")
+    return [d / lib / name for d in (_drives() if drives is None else drives) for lib in libs for name in ("Crimson Desert", "CrimsonDesert")]
+
+
 def find_game_dir() -> Path | None:
     found = steam.find_game_dir()
     if found:
         return found
-    for d in (epic_dirs() + xbox_dirs()) if os.name == "nt" else []:
+    for d in (known_dirs() + epic_dirs() + xbox_dirs() + usual_dirs()) if os.name == "nt" else []:
         for c in (d, d / "Content"):
             try:
                 if (c / "meta" / "0.papgt").is_file():
@@ -128,7 +168,7 @@ def _folder(guid: bytes) -> str:
 
 def wgs_files(user: Path) -> list[tuple[str, Path]]:
     """[(name the game gave it, file on disk)] of one user's connected storage."""
-    r = _R((user / "containers.index").read_bytes())
+    r = _R(read_shared(user / "containers.index"))
     r.take(4)
     count = r.u32()
     r.text(), r.text()   # package names
@@ -145,7 +185,7 @@ def wgs_files(user: Path) -> list[tuple[str, Path]]:
         r.take(24)       # date, reserved, size
         box = user / _folder(guid)
         try:
-            c = _R((box / f"container.{num}").read_bytes())
+            c = _R(read_shared(box / f"container.{num}"))
             c.take(4)
             for _ in range(c.u32()):
                 fname = c.take(128).decode("utf-16-le", "replace").split("\0")[0]
@@ -187,7 +227,7 @@ def slots_of(files: list[tuple[str, Path]]) -> list[dict]:
     slots: dict[str, dict] = {}
     for name, f in files:
         try:
-            with open(f, "rb") as h:
+            with open_shared(f) as h:
                 if h.read(4) != b"SAVE":
                     continue
             st = f.stat()

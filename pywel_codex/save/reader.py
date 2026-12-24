@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import struct
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -21,6 +22,7 @@ from typing import Any
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms
 
 from ..gamefs import lz4
+from ..gentle import read_shared
 
 _BASE = bytes.fromhex("C41B8E730DF259A637CC04E9B12F9668DA107A853E61F9224DB80AD75C13EF90")[:31]
 _PREFIX = {
@@ -280,5 +282,18 @@ class SaveBody:
         return [o for o in self.objects if o.get("_type") == type_name]
 
 
+SETTLE = 3.0  # seconds without a change before a save is touched
+
+
+def settled(path: str | Path) -> bool:
+    """Whether the game is done with a save: it writes the slot's files one after the other, and nothing
+    of this app may be in the way while it does."""
+    try:
+        newest = max(f.stat().st_mtime for f in Path(path).parent.iterdir())
+    except (OSError, ValueError):
+        return False
+    return not 0 <= time.time() - newest < SETTLE  # a date in the future is another PC's clock, not the game
+
+
 def load(path: str | Path) -> SaveBody:
-    return SaveBody(decrypt(Path(path).read_bytes()))
+    return SaveBody(decrypt(read_shared(path)))

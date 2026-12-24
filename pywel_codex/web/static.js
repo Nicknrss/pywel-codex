@@ -266,6 +266,14 @@ let SITE_IN = (location.hash.match(/^#import=([\w-]+)$/) || [])[1];
 if (SITE_IN) history.replaceState(null, '', location.pathname + location.search + '#/overview');
 window.addEventListener('hashchange', e => { if (/#import=/.test(e.newURL)) location.reload(); });
 const siteHasMarks = m => !!(m.chapter || ['factions', 'challenges', 'achievements', 'know'].some(k => m[k]?.length) || ['quests', 'missions', 'points', 'own'].some(k => Object.keys(m[k] || {}).length));
+/* a save.save chosen on this device: read here, in the browser */
+async function siteSave(bytes) {
+  const cat = await siteJSON(`data/catalog_${siteLocale()}.json`), p = await SaveFile.read(bytes);
+  if (!siteModel || siteModel.cat !== cat) siteModel = new SiteModel(cat);
+  const inc = SaveFile.marks(p, cat, siteModel), items = (await siteJSON(`data/achievements_${siteLocale()}.json`).catch(() => ({}))).items || [];
+  inc.achievements = siteModel.achievements(p, { items }).filter(a => a.progress && a.progress[1] && a.progress[0] >= a.progress[1]).map(a => a.id);
+  if (!siteHasMarks(siteManual())) { closeModal(); await siteTake(inc, false); } else siteAsk(inc);
+}
 async function siteTake(inc, add) {
   const now = siteManual(), out = { ...MANUAL_EMPTY, platform: now.platform, asked: true, enabled: true };
   for (const k of ['quests', 'missions', 'own']) out[k] = add ? { ...now[k], ...inc[k] } : inc[k];
@@ -287,11 +295,14 @@ async function siteIncoming() {
   const s = SITE_IN; SITE_IN = null;
   let inc; try { inc = await unpackProgress(s); } catch (e) { console.error(e); toast(t('site_import_bad')); return false; }
   if (!siteHasMarks(siteManual())) { await siteTake(inc, false); return true; }
+  siteAsk(inc);
+  return true;
+}
+function siteAsk(inc) {
   openModal(`<div class="confirm"><h3>${t('web_in_title')}</h3><p>${t('web_in_text')}</p><div class="wz-foot"><button class="btn ghost" id="siNo">${t('cancel')}</button><span class="spacer"></span><button class="btn" id="siRep">${t('web_in_replace')}</button><button class="btn primary" id="siAdd">${t('web_in_add')}</button></div></div>`, 'small');
   $('#siNo').onclick = closeModal;
   $('#siRep').onclick = () => { closeModal(); siteTake(inc, false); };
   $('#siAdd').onclick = () => { closeModal(); siteTake(inc, true); };
-  return true;
 }
 function siteImport() {
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/json,.json';

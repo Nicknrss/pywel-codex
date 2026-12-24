@@ -320,12 +320,50 @@ def place_in(text: str, places: dict) -> tuple[int, bool] | None:
     return None
 
 
-def honorary(T, smap: dict, clean, knowledge: dict, nodes=(), quests=None, title_en=None, desc_en=None, missions=None) -> dict | None:
+# a comrade's work skills: rows Skill_<family>_<I…III>, listed one after the other in the character's row
+_SKILL = re.compile(r"^Skill_([A-Za-z]+)_(I{1,3})$")
+_SKILL_NAME = {"Refining": "Exploring"}  # the journal calls this family by another name
+
+
+def work_skills(T, title) -> tuple[dict[int, tuple[str, int]], dict[str, str]]:
+    """({skill row: (family, rank 1-3)}, {family: the game's name for it}) of the camp's work skills."""
+    rows, names = {}, {}
+    for r in T.rows("skill"):
+        m = _SKILL.match(r.name)
+        if not m:
+            continue
+        fam = m.group(1)
+        if fam not in names:
+            names[fam] = title("Knowledge_" + _SKILL_NAME.get(fam, fam))
+        if names[fam] and title("Knowledge_" + r.name):  # fighting moves are named alike, but have no such entry
+            rows[r.key] = (fam, len(m.group(2)))
+    return rows, {f: names[f] for f in {f for f, _ in rows.values()}}
+
+
+def skills_of(d: bytes, rows: dict[int, tuple[str, int]]) -> list[list]:
+    """[[family, rank]] of a character's row, best first: the longest `u32 count, count x skill` list in it."""
+    best: list[int] = []
+    for o in range(0, len(d) - 7):
+        n = struct.unpack_from("<I", d, o)[0]
+        if len(best) < n <= 24 and o + 4 + 4 * n <= len(d):
+            ks = struct.unpack_from(f"<{n}I", d, o + 4)
+            if any(k in rows for k in ks) and all(1000 < k < 1_000_000 for k in ks) and len(set(ks)) == n:
+                best = list(ks)
+    out: dict[str, int] = {}
+    for k in best:
+        if k in rows:
+            fam, rank = rows[k]
+            out[fam] = max(out.get(fam, 0), rank)
+    return [[f, r] for f, r in sorted(out.items(), key=lambda x: (-x[1], x[0]))]
+
+
+def honorary(T, smap: dict, clean, knowledge: dict, nodes=(), quests=None, title_en=None, desc_en=None, missions=None, title=None) -> dict | None:
     """Everyone the game's data lets join the camp as an Honorary Greymane, with the game's own words about it.
     The three people the patch notes name (Uriel, Grano, Varke) and Matthias are all of this kind."""
     if not any(r.key == GUEST_WORKER and r.name == "Mercenary_GuestWorker" for r in T.rows("mercenaryinfo")):
         return None  # a game version from before the festivals, or with other row numbers
     people = []
+    skill_rows, skill_names = work_skills(T, title) if title else ({}, {})
     for r in T.rows("characterinfo"):
         if len(r.data) <= CH_COMPANY or r.data[CH_COMPANY] != GUEST_WORKER:
             continue
@@ -336,6 +374,9 @@ def honorary(T, smap: dict, clean, knowledge: dict, nodes=(), quests=None, title
         k = struct.unpack_from("<I", r.data, CH_KNOW)[0]
         if k in knowledge:
             p["know"] = k
+        sk = skills_of(r.data, skill_rows)
+        if sk:
+            p["skills"] = sk
         people.append(p)
     # where they are: a map place their own name, journal entry or shop is named after
     place = {}
@@ -412,7 +453,8 @@ def honorary(T, smap: dict, clean, knowledge: dict, nodes=(), quests=None, title
         return clean(smap.get((advice.get(name, 0) << 32) | ns, ""))
     if not people:
         return None
-    return {"title": words("Advice_Hire_Matthias", NS_ADVICE), "text": words("Advice_Festival_Guide", NS_ADVICE + 1), "people": people}
+    return {"title": words("Advice_Hire_Matthias", NS_ADVICE), "text": words("Advice_Festival_Guide", NS_ADVICE + 1), "people": people,
+            "skills": {f: skill_names[f] for f in sorted({f for p in people for f, _ in p.get("skills") or []})}}
 
 
 # Dropsets whose own name says how the player gets them (most others are only numbered).

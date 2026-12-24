@@ -1,9 +1,10 @@
 """Live player position: read (never write) the running game's memory for where the character is.
 
+Off unless the player turns it on (Settings): it is the only part of the app that opens the game.
 The save only tells where the player was at the last save. While the game runs, the character's
 world position lives in a global of CrimsonDesert.exe as three floats (x, y, z: the same units as
 the save). This module opens the game with read-only rights (PROCESS_VM_READ), reads those 12
-bytes a few times a second and hands them to the server.
+bytes three times a second and hands them to the server.
 
 A game patch moves the global. When the known offset stops making sense, the reader recalibrates
 by itself: right after the game writes a save, the character stands exactly where the save says,
@@ -22,12 +23,16 @@ import threading
 import time
 from typing import Callable
 
-EXE = "crimsondesert.exe"
+from .gentle import GAME_EXE, game_pid
+
+EXE = GAME_EXE
 DEFAULT_OFFSET = 0x70B9688   # found on the December 2026 build; recalibrated when it stops working
 # the game camera: a global pointer to an object holding the camera position (+0xC80) and its
 # forward vector (+0xC90). The arrow points where the player looks; without it, where they go.
 CAMERA_PTR, CAMERA_POS, CAMERA_FWD = 0x6EF33A0, 0xC80, 0xC90
-TICK = 0.2                   # seconds between reads while attached
+TICK = 0.33                  # seconds between reads while attached
+SETTLE = 45                  # seconds a just opened game is left alone: it is loading
+PIECE = 1 << 20              # the search for a lost position reads this much at a time, with a pause between
 WORLD = 40000.0              # |x|, |z| of anything inside the playable world (Abyss included)
 
 if os.name == "nt":
@@ -36,15 +41,9 @@ if os.name == "nt":
 
     _k32 = ctypes.WinDLL("kernel32", use_last_error=True)
     PROCESS_VM_READ, PROCESS_QUERY_LIMITED = 0x10, 0x1000
-    TH32CS_SNAPPROCESS, TH32CS_SNAPMODULE = 0x2, 0x8
+    TH32CS_SNAPMODULE = 0x8
     MEM_COMMIT = 0x1000
     WRITABLE = (0x04, 0x08, 0x40, 0x80)
-
-    class _PE32(ctypes.Structure):
-        _fields_ = [("dwSize", wt.DWORD), ("cntUsage", wt.DWORD), ("th32ProcessID", wt.DWORD),
-                    ("th32DefaultHeapID", ctypes.c_size_t), ("th32ModuleID", wt.DWORD), ("cntThreads", wt.DWORD),
-                    ("th32ParentProcessID", wt.DWORD), ("pcPriClassBase", ctypes.c_long), ("dwFlags", wt.DWORD),
-                    ("szExeFile", ctypes.c_wchar * 260)]
 
     class _ME32(ctypes.Structure):
         _fields_ = [("dwSize", wt.DWORD), ("th32ModuleID", wt.DWORD), ("th32ProcessID", wt.DWORD),
@@ -59,7 +58,6 @@ if os.name == "nt":
 
     _k32.CreateToolhelp32Snapshot.restype = wt.HANDLE
     _k32.CreateToolhelp32Snapshot.argtypes = [wt.DWORD, wt.DWORD]
-    _k32.Process32FirstW.argtypes = _k32.Process32NextW.argtypes = [wt.HANDLE, ctypes.POINTER(_PE32)]
     _k32.Module32FirstW.argtypes = _k32.Module32NextW.argtypes = [wt.HANDLE, ctypes.POINTER(_ME32)]
     _k32.OpenProcess.restype = wt.HANDLE
     _k32.OpenProcess.argtypes = [wt.DWORD, wt.BOOL, wt.DWORD]
@@ -73,23 +71,6 @@ if os.name == "nt":
 
 def supported() -> bool:
     return os.name == "nt"
-
-
-def _find_pid() -> int | None:
-    snap = _k32.CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0)
-    if not snap or snap == _INVALID:
-        return None
-    try:
-        e = _PE32()
-        e.dwSize = ctypes.sizeof(e)
-        ok = _k32.Process32FirstW(snap, ctypes.byref(e))
-        while ok:
-            if e.szExeFile.lower() == EXE:
-                return int(e.th32ProcessID)
-            ok = _k32.Process32NextW(snap, ctypes.byref(e))
-    finally:
-        _k32.CloseHandle(snap)
-    return None
 
 
 def _module(pid: int) -> tuple[int, int, str] | None:
@@ -130,6 +111,8 @@ class LiveReader:
         self.state = "off"      # off | waiting (no game) | searching (game, offset unknown) | live
         self.yaw: float | None = None
         self._last_save: tuple | None = None
+        self._searches = 0
+        self._seen_pid: tuple[int, float] | None = None  # (game, when it was first seen)
         self._lock = threading.Lock()
         self._stop = threading.Event()
 
@@ -147,8 +130,13 @@ class LiveReader:
         return bool(self.h) and bool(_k32.GetExitCodeProcess(self.h, ctypes.byref(code))) and code.value == 259
 
     def _attach(self) -> bool:
-        pid = _find_pid()
+        pid = game_pid()
         if not pid:
+            self._seen_pid = None
+            return False
+        if not self._seen_pid or self._seen_pid[0] != pid:
+            self._seen_pid, self._searches = (pid, time.monotonic()), 0
+        if time.monotonic() - self._seen_pid[1] < SETTLE:
             return False
         h = _k32.OpenProcess(PROCESS_VM_READ | PROCESS_QUERY_LIMITED, False, pid)
         if not h:
@@ -212,15 +200,20 @@ class LiveReader:
         while addr < end and _k32.VirtualQueryEx(self.h, addr, ctypes.byref(mbi), ctypes.sizeof(mbi)):
             if mbi.State == MEM_COMMIT and mbi.Protect in WRITABLE:
                 n = min(mbi.RegionSize, end - mbi.BaseAddress)
-                data = self._read(mbi.BaseAddress, n) if n < (1 << 28) else None
-                if data:
+                for at in range(0, n if n < (1 << 28) else 0, PIECE):
+                    # 12 bytes over: a position on the seam of two pieces is seen by the first
+                    data = self._read(mbi.BaseAddress + at, min(PIECE + 12, n - at))
+                    if self._stop.is_set() or not self.s.get("livePosition"):
+                        return False
+                    time.sleep(0.004)
+                    if not data or len(data) < 16:
+                        continue
                     a = np.frombuffer(data[: len(data) // 4 * 4], dtype=np.float32)
-                    if len(a) >= 4:
-                        with np.errstate(all="ignore"):
-                            m = ((np.abs(a[:-3] - x) < 1.5) & (np.abs(a[1:-2] - y) < 1.5)
-                                 & (np.abs(a[2:-1] - z) < 1.5) & (a[3:] == 0))
-                        for i in np.nonzero(m)[0]:
-                            hits.append(mbi.BaseAddress - self.base + int(i) * 4)
+                    with np.errstate(all="ignore"):
+                        m = ((np.abs(a[:-3] - x) < 1.5) & (np.abs(a[1:-2] - y) < 1.5)
+                             & (np.abs(a[2:-1] - z) < 1.5) & (a[3:] == 0))
+                    for i in np.nonzero(m)[0]:
+                        hits.append(mbi.BaseAddress - self.base + at + int(i) * 4)
             addr = mbi.BaseAddress + mbi.RegionSize
         if not hits:
             return False
@@ -246,8 +239,10 @@ class LiveReader:
         cur = self._xyz(self.offset) if self.offset is not None else None
         if cur and abs(cur[0] - player["x"]) < 50 and abs(cur[2] - player["z"]) < 50:
             return
-        with self._lock:
-            self.calibrate(player["x"], player["y"], player["z"])
+        if self._searches >= 8:  # not where this version of the game keeps it: stop looking
+            return
+        self._searches += 1
+        self.calibrate(player["x"], player["y"], player["z"])
         if self.yaw is None:
             self.yaw = player.get("yaw")
 

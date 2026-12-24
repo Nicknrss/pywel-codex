@@ -24,7 +24,6 @@ from __future__ import annotations
 import io
 import json
 import shutil
-import os
 import struct
 import threading
 from collections import OrderedDict
@@ -34,6 +33,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 
+from . import gentle
 from .gamefs.archive import GameFS
 
 GRID_UNITS = 51200
@@ -49,7 +49,6 @@ MAX_ZOOM = 7
 TILE_PX = 256
 SRC_PX = 512         # the game's SDF tiles: 512 px per 2,048 units (4 units per pixel)
 MAP_VERSION = 8
-WORKERS = max(1, min(8, (os.cpu_count() or 2) - 1))  # chunks rendered at once
 STYLES = ("game", "relief", "abyss")
 ABYSS_Y = 1500.0     # points above this height are in the Abyss (the sky realm)
 
@@ -126,7 +125,7 @@ def _layer(fs: GameFS, name: str, tile_px: int) -> np.ndarray:
         e = fs.find(f"{D}cd_worldmap_{name}_sdf_51200x51200_{x}_{y}.dds", ["0012"])
         if e:
             out[y * tile_px:(y + 1) * tile_px, x * tile_px:(x + 1) * tile_px] = _r8_mip(fs.read(e, max_px=tile_px), tile_px)
-    with ThreadPoolExecutor(max_workers=WORKERS) as ex:
+    with ThreadPoolExecutor(max_workers=gentle.workers(8, 0.25)) as ex:
         list(ex.map(lambda xy: one(*xy), [(x, y) for x in range(TILES) for y in range(TILES)]))
     return out
 
@@ -143,7 +142,7 @@ def _core_tiles(fs: GameFS, pattern: str, n: int = 16) -> np.ndarray | None:
             found.append(1)
             y0, x0 = CORE_OFF + y * tp, CORE_OFF + x * tp
             out[y0:y0 + tp, x0:x0 + tp] = _r8_mip(fs.read(e, max_px=tp), tp)
-    with ThreadPoolExecutor(max_workers=WORKERS) as ex:
+    with ThreadPoolExecutor(max_workers=gentle.workers(8, 0.25)) as ex:
         list(ex.map(lambda xy: one(*xy), [(x, y) for x in range(n) for y in range(n)]))
     return out if found else None
 
@@ -1009,7 +1008,7 @@ def render(game_dir: Path, out_dir: Path, log=print, progress=None, catalog: dic
             step(0.14 + 0.78 * done[0] / total)
 
     # numpy and PIL release the GIL on big arrays: chunks render side by side (about 150 MB each)
-    with ThreadPoolExecutor(max_workers=WORKERS) as ex:
+    with ThreadPoolExecutor(max_workers=gentle.workers(8, 0.25)) as ex:
         for f in [ex.submit(one, cx, cy) for cy in range(TILES) for cx in range(TILES)]:
             f.result()
     for s in STYLES:

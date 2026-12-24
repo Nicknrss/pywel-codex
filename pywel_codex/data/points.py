@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import json
 import math
-import os
 import re
 import struct
 from concurrent.futures import ProcessPoolExecutor
@@ -20,6 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .. import gentle
 from ..gamefs.archive import GameFS
 
 LEVEL_DIR = "leveldata/bin__/rootlevel"
@@ -130,6 +130,8 @@ _WFS = None
 
 def _scan_init(root: str) -> None:
     global _WFS
+    gentle.end_with_parent()
+    gentle.lower_priority()
     _WFS = GameFS(root)
 
 
@@ -169,12 +171,17 @@ def _chest_points(fs: GameFS, entries: dict, log=print, cache: Path | None = Non
             todo.append(n)
     if todo:
         done = False
-        workers = max(1, min(8, (os.cpu_count() or 2) - 1))
+        workers = gentle.workers(8, 0.3)
         if len(todo) > 50 and workers > 1:
             try:
                 with ProcessPoolExecutor(workers, initializer=_scan_init, initargs=(str(fs.root),)) as ex:
-                    for n, pts in ex.map(_scan_one, todo, [entries[n] for n in todo], chunksize=32):
-                        found[n] = pts
+                    try:
+                        for n, pts in ex.map(_scan_one, todo, [entries[n] for n in todo], chunksize=32):
+                            gentle.checkpoint()
+                            found[n] = pts
+                    except BaseException:
+                        ex.shutdown(wait=False, cancel_futures=True)
+                        raise
                 done = True
             except Exception as e:
                 log(f"Leitura paralela indisponível ({e}); lendo em sequência")

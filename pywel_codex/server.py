@@ -9,6 +9,7 @@ import os
 import queue
 import shutil
 import socket
+import sys
 import threading
 import time
 import traceback
@@ -16,16 +17,16 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urlparse
 
-from . import __version__, steam, stores
+from . import __version__, builder, gentle, savefile, steam, stores
 from .compute import Model
 from .live import LiveReader, supported as live_supported
 from .manual import Manual
 from .data import aliases as aliases_mod
 from .data import images as images_mod
-from .data.extract import CATALOG_REV, CATALOG_VERSION, Extractor, build_catalog
-from .mapgen import MAP_VERSION, render
+from .data.extract import CATALOG_REV, CATALOG_VERSION, fingerprint
+from .mapgen import MAP_VERSION
 from .save.progress import list_slots, read_progress
-from .save.reader import SaveError
+from .save.reader import SaveError, settled
 from .settings import Settings, app_dir, resource
 from .updater import Updater
 from .ps5 import Ps5, supported as ps5_supported
@@ -33,6 +34,7 @@ from .xbox import Cloud
 
 WEB = resource("web")
 GUIDES = resource("guides")
+PLATFORM = "windows" if os.name == "nt" else "macos" if sys.platform == "darwin" else "linux"
 SITE = "https://nicknrss.github.io/pywel-codex/"
 ACH_URL = SITE + "data/achievements_{loc}.json"
 
@@ -104,7 +106,8 @@ class State:
         self.progress_slot: str | None = None
         self.progress_mtime = 0.0
         self.progress_error: str | None = None
-        self.job = {"running": False, "step": "", "pct": 0.0, "error": None}
+        self.job = {"running": False, "step": "", "pct": 0.0, "error": None, "waiting": False}
+        self.build_now = False  # the player asked to read the game's files with the game open
         self.listeners: list[queue.Queue] = []
         self.steam_cache: tuple[float, str, dict] | None = None
         self.game_dir: Path | None = None
@@ -119,6 +122,7 @@ class State:
         self.on_quit = lambda: os._exit(0)
         self.on_show = None  # bring the UI to the front when a second copy is started
         self.windowed = False
+        self._game_was = False
         self.live = LiveReader(settings, self._on_live) if live_supported() else None
 
     def _on_live(self, pos: dict | None) -> None:
@@ -136,7 +140,7 @@ class State:
                 self.manual.update({"enabled": False, "asked": True})
         elif not names and str(self.s.get("slot")).startswith(f"{box}-cloud/"):
             self.s.set("slot", "auto")
-        if names and not self.game_dir and not self.s.get("siteData"):
+        if names and not self.game_dir and not self.resolve_game() and not self.s.get("siteData"):
             self.s.set("siteData", True)
             self.ensure_data()
         self.refresh_progress(force=True)
@@ -209,6 +213,8 @@ class State:
     def resolve_game(self) -> Path | None:
         p = self.s.get("gameDir")
         self.game_dir = stores.valid(p) or stores.find_game_dir()
+        if not self.game_dir and sys.platform == "darwin" and not self.s.get("siteData"):
+            self.s.set("siteData", True)  # the Mac game packs its files another way: the website has the same data
         if self.game_dir != (Path(p) if p else None):
             if self.game_dir:
                 self.s.set("gameDir", str(self.game_dir))
@@ -253,7 +259,12 @@ class State:
         except (OSError, ValueError):
             return False
 
-    def load_catalog(self) -> bool:
+    def must_wait(self) -> bool:
+        """Reading the packs next to the running game could take the memory it needs."""
+        return gentle.game_running() and not self.build_now
+
+    def load_catalog(self, stale: bool = False) -> bool:
+        """`stale`: one of an older game version is better than none while the new one waits its turn."""
         p = self.catalog_path()
         if not p.is_file():
             return False
@@ -264,54 +275,46 @@ class State:
             return False
         if cat.get("version") != CATALOG_VERSION:
             return False
-        if self.game_dir and cat.get("fingerprint") != Extractor(self.game_dir, cat.get("locale", "pt-BR"), log=lambda *a: None).fingerprint():
+        fresh = not self.game_dir or cat.get("fingerprint") == fingerprint(self.game_dir)
+        if not fresh and not stale:
             return False
         with self.lock:
             self.catalog = cat
             self.catalog_raw = raw
             self.model = Model(cat)
-        self.ensure_names(cat)
-        self.ensure_images(cat)
+        if fresh:
+            self.ensure_extras(cat)
         return True
 
-    def ensure_images(self, cat: dict) -> None:
-        """The cards' pictures at the game's own size: written once, in the background."""
+    def ensure_extras(self, cat: dict) -> None:
+        """The cards' pictures at the game's own size and every language's names for search: made once per
+        game version, in the background, with the game closed."""
+        if not self.game_dir or getattr(self, "_extras_job", False):
+            return
         out = self.cache_dir() / images_mod.CACHE
-        if not self.game_dir or getattr(self, "_images_job", False):
+        todo = [] if images_mod.complete(out, images_mod.used_in(cat)) else [("images", out)]
+        if not aliases_mod.fresh(self.names_path(), cat.get("fingerprint")):
+            todo.append(("names", self.names_path()))
+        if not todo:
             return
-        used = images_mod.used_in(cat)
-        if images_mod.complete(out, used):
-            return
-        self._images_job = True
+        self._extras_job = True
+        args = {"game": str(self.game_dir), "catalog": str(self.catalog_path())}
 
         def run():
             try:
-                fs = Extractor(self.game_dir, cat.get("locale", "pt-BR"), log=lambda *a: None).fs
-                images_mod.write(fs, images_mod.index(fs), used, out)
+                for task, dest in todo:
+                    while self.job["running"] or self.must_wait() or not builder.run(
+                            task, {**args, "out": str(dest)}, should_stop=self.must_wait):
+                        time.sleep(5)
+                    self.emit(task, {})
             except Exception:
                 traceback.print_exc()
             finally:
-                self._images_job = False
-        threading.Thread(target=run, daemon=True, name="images").start()
+                self._extras_job = False
+        threading.Thread(target=run, daemon=True, name="extras").start()
 
     def names_path(self) -> Path:
         return self.cache_dir() / "search_names.json"
-
-    def ensure_names(self, cat: dict) -> None:
-        """Every language's names for search: built once per game version, in the background."""
-        if not self.game_dir or getattr(self, "_names_job", False) or aliases_mod.fresh(self.names_path(), cat.get("fingerprint")):
-            return
-        self._names_job = True
-
-        def run():
-            try:
-                aliases_mod.build(Extractor(self.game_dir, cat.get("locale", "pt-BR"), log=lambda *a: None).fs, cat, self.names_path())
-                self.emit("names", {})
-            except Exception:
-                traceback.print_exc()
-            finally:
-                self._names_job = False
-        threading.Thread(target=run, daemon=True, name="names").start()
 
     def ensure_data(self, force: bool = False) -> None:
         """Build the catalog and map in the background when missing or stale."""
@@ -328,9 +331,23 @@ class State:
         if not need_cat and not need_map:
             return
 
-        def run():
-            self.job.update(running=True, pct=0.0, error=None, step="Preparando")
+        def wait() -> None:
+            """Until the game is closed, or the player says not to wait."""
+            if not self.must_wait():
+                return
+            self.job.update(waiting=True, step="")
             self.emit("status", self.status())
+            while self.must_wait():
+                time.sleep(1)
+            self.job.update(waiting=False)
+            self.emit("status", self.status())
+
+        def heavy(task: str, args: dict, **kw) -> None:
+            wait()
+            while not builder.run(task, {"game": str(self.game_dir), **args}, should_stop=self.must_wait, **kw):
+                wait()
+
+        def run():
             try:
                 if self.from_site():
                     self._data_from_site(need_cat, need_map)
@@ -339,8 +356,9 @@ class State:
                     def log(msg):
                         self.job["step"] = msg
                         self.emit("status", self.status())
-                    build_catalog(self.game_dir, self.s.get("locale"), self.catalog_path(), log=log)
-                    self.load_catalog()
+                    loc, path = self.s.get("locale"), self.catalog_path()
+                    heavy("catalog", {"locale": loc, "out": str(path)}, log=log)
+                    self.load_catalog() or self.load_catalog(stale=True)
                     self.job["pct"] = 0.4
                     self.emit("catalog", {})
                     self.refresh_progress(force=True)
@@ -353,17 +371,23 @@ class State:
                     # drawn aside: the old map stays on screen until the new one is complete
                     tmp = self.map_dir().with_name("map.new")
                     shutil.rmtree(tmp, ignore_errors=True)
-                    render(self.game_dir, tmp, log=log, progress=prog, catalog=self.catalog)
+                    heavy("map", {"catalog": str(self.catalog_path()), "out": str(tmp)}, log=log, progress=prog)
                     self.swap_map(tmp)
                     self.reveal_cache = None
                     self.emit("map", {})
             except Exception as e:  # surfaced in the UI
                 traceback.print_exc()
-                self.job["error"] = str(e) if str(e) == "site-version" else "offline" if self.from_site() and isinstance(e, OSError) else f"{type(e).__name__}: {e}"
+                self.job["error"] = str(e) if str(e) == "site-version" else "offline" if self.from_site() and isinstance(e, OSError) else str(e) if isinstance(e, RuntimeError) else f"{type(e).__name__}: {e}"
             finally:
-                self.job.update(running=False, pct=1.0, step="")
+                self.build_now = False
+                self.job.update(running=False, waiting=False, pct=1.0, step="")
                 self.emit("status", self.status())
+                if self.catalog and self.s.get("locale") != self.catalog.get("locale"):
+                    self.ensure_data()  # the language was changed meanwhile
 
+        # taken here, not in the thread: two calls in a row must not both start
+        self.job.update(running=True, waiting=False, pct=0.0, error=None, step="Preparando")
+        self.emit("status", self.status())
         threading.Thread(target=run, daemon=True, name="build").start()
 
     # -- save ----------------------------------------------------------------
@@ -384,6 +408,8 @@ class State:
             return changed
         if not force and sl["id"] == self.progress_slot and sl["mtime"] == self.progress_mtime:
             return False
+        if self.progress is not None and not settled(sl["path"]):
+            return False  # the game is still writing: read on one of the next rounds
         try:
             prog = read_progress(sl["path"])
         except (SaveError, OSError, ValueError) as e:
@@ -405,6 +431,10 @@ class State:
                         self.live.saw_save(self.progress.get("player"), self.progress_mtime)
             except Exception:
                 traceback.print_exc()
+            running = gentle.game_running()
+            if self._game_was != running:
+                self.emit("game", {"running": running})  # an update that waited for the game to close can go on
+            self._game_was = running
             time.sleep(1.5)
 
     def steam_data(self) -> dict:
@@ -520,8 +550,10 @@ class State:
             "manual": self.manual.data,
             "lan": lan_urls(self.lan_httpd.server_address[1]) if self.lan_httpd else [],
             "update": self.updater.state,
-            "platform": "windows" if os.name == "nt" else "linux",
+            "platform": PLATFORM,
+            "gameRunning": gentle.game_running(),
             "windowed": self.windowed,
+            "liveWasOn": self.s.live_was_on,
             "live": self.live.state if self.live else "unsupported",
             "art": {k: bool(steam.art_file(k)) for k in ("hero", "capsule", "logo")} if self._art_ok() else {},
         }
@@ -736,6 +768,15 @@ def make_handler(state: State):
                 self._send(403, b"forbidden", "text/plain")
                 return
             n = int(self.headers.get("Content-Length") or 0)
+            if p == "/api/savefile/upload":
+                raw = self.rfile.read(n) if 0 < n <= savefile.LIMIT else b""
+                try:
+                    slot = savefile.take(raw)
+                except ValueError as e:
+                    self.close_connection = not raw  # a file too big was not read to its end
+                    return self._json({"ok": False, "error": str(e)})
+                state._on_console(savefile.BOX, [slot], True)
+                return self._json({"ok": True, "status": state.status()})
             try:
                 body = json.loads(self.rfile.read(n) or b"{}")
             except ValueError:
@@ -751,6 +792,7 @@ def make_handler(state: State):
                         state.s.set(k, v)
                 if body.get("locale") and body["locale"] != old_loc:
                     state.catalog = None
+                    state.load_catalog(stale=True)
                     state.ensure_data()
                 if "saveDir" in body:
                     state.refresh_progress(force=True)
@@ -775,9 +817,16 @@ def make_handler(state: State):
                 elif act in ("cancel", "forget"):
                     getattr(state.ps5, act)()
                 return self._json({**state.ps5.view(), "supported": ps5_supported()})
+            if p == "/api/savefile":  # while its window is open: was it downloaded?
+                slot = savefile.look(float(body.get("since") or time.time()))
+                if slot:
+                    state._on_console(savefile.BOX, [slot], True)
+                return self._json({"ok": bool(slot), **({"status": state.status()} if slot else {})})
             if p == "/api/update/check":
                 return self._json(state.updater.check())
             if p == "/api/update/install":
+                if body.get("auto") and gentle.game_running():  # it can wait: the game comes first
+                    return self._json({"ok": False, "error": "game"})
                 return self._json(state.updater.install(state.on_quit))
             if p == "/api/quit":
                 threading.Timer(0.3, state.on_quit).start()
@@ -787,7 +836,8 @@ def make_handler(state: State):
                     threading.Thread(target=state.on_show, daemon=True).start()
                 return self._json({"ok": True})
             if p == "/api/rebuild":
-                state.ensure_data(force=True)
+                state.build_now = bool(body.get("now"))  # "read them now", with the game open
+                state.ensure_data(force=not state.build_now)
                 return self._json(state.status())
             if p == "/api/refresh":
                 state.refresh_progress(force=True)
@@ -826,7 +876,7 @@ def make_handler(state: State):
 def start(settings: Settings) -> tuple[ThreadingHTTPServer, State]:
     state = State(settings)
     state.resolve_game()
-    state.load_catalog()
+    state.load_catalog() or state.load_catalog(stale=True)  # an older one is shown while the new one is made
     # the save is read by the watch thread (about a second): the window opens at once and fills in
     host = "127.0.0.1"
     port = int(settings.get("port") or 0)
@@ -837,6 +887,10 @@ def start(settings: Settings) -> tuple[ThreadingHTTPServer, State]:
         httpd = Server((host, 0), state.handler)
     httpd.daemon_threads = True
     settings.data["port"] = httpd.server_address[1]
+    try:
+        settings.save()
+    except OSError:
+        pass
     threading.Thread(target=httpd.serve_forever, daemon=True, name="http").start()
     threading.Thread(target=state.watch, daemon=True, name="watch").start()
     if state.live:

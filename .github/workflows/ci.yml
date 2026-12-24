@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-15]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -61,3 +61,50 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "${{ github.event.release.tag_name }}" PywelCodex-linux-x86_64.tar.gz --clobber
+
+  macos:
+    needs: test
+    if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-14, cpu: AppleSilicon}
+          - {os: macos-15-intel, cpu: Intel}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build
+        run: |
+          python -m pip install -e ".[dev]"
+          sh packaging/macos/build.sh ${{ matrix.cpu }}
+      - name: Smoke test (from the disk image, as a player gets it)
+        run: |
+          hdiutil attach PywelCodex-macOS-${{ matrix.cpu }}.dmg -mountpoint /tmp/pc -nobrowse
+          app="/tmp/pc/Pywel Codex.app/Contents/MacOS/Pywel Codex"
+          "$app" --server --port 47333 > server.log 2>&1 & pid=$!
+          for i in $(seq 1 40); do curl -fs http://127.0.0.1:47333/api/status > status.json && break; sleep 1; done
+          cat server.log; grep -q '"platform": "macos"' status.json
+          curl -fs http://127.0.0.1:47333/ | grep -q "Pywel"
+          kill $pid
+          # the window itself
+          "$app" --port 47334 > window.log 2>&1 & pid=$!
+          for i in $(seq 1 40); do curl -fs http://127.0.0.1:47334/api/status | grep -q '"windowed": true' && ok=1 && break; sleep 1; done
+          sleep 8; screencapture -x window.png || true
+          cat window.log; test "$ok" = 1; kill -0 $pid; ! grep -q "indispon" window.log
+          kill $pid
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macos-${{ matrix.cpu }}
+          path: |
+            PywelCodex-macOS-*.dmg
+            window.png
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" PywelCodex-macOS-${{ matrix.cpu }}.dmg --clobber

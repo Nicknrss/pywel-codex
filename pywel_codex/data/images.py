@@ -142,6 +142,7 @@ def complete(out_dir, used: set) -> bool:
 def write(fs, idx: dict, used: set, out_dir, width: int = WIDTH) -> int:
     """Save each used picture as a WebP no wider than `width` (only the missing ones)."""
     import io
+    from .. import gentle
     from concurrent.futures import ThreadPoolExecutor
     from pathlib import Path
     from PIL import Image
@@ -164,7 +165,7 @@ def write(fs, idx: dict, used: set, out_dir, width: int = WIDTH) -> int:
 
     todo = [s for s in sorted(used) if s in idx and not (out_dir / f"{s}.webp").is_file()]
     done = 0
-    with ThreadPoolExecutor(4) as pool:
+    with ThreadPoolExecutor(gentle.workers(4, 0.1)) as pool:
         for i in range(0, len(todo), 64):  # the archives are read one at a time, the encoding is shared
             jobs = []
             for stem in todo[i:i + 64]:

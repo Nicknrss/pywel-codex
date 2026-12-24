@@ -32,6 +32,13 @@ class Api:
         self.overlay.events.closed += lambda: setattr(self, "overlay", None)
         return True
 
+    def pick_folder(self, start: str = "") -> str | None:
+        import os
+        import webview
+        kind = getattr(getattr(webview, "FileDialog", None), "FOLDER", None) or webview.FOLDER_DIALOG
+        got = webview.windows[0].create_file_dialog(kind, directory=start if start and os.path.isdir(start) else "")
+        return str(got[0] if isinstance(got, (list, tuple)) else got) if got else None
+
     def open_external(self, url: str) -> None:
         import webbrowser
         if url.startswith(("http://", "https://")):

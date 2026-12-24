@@ -1,0 +1,267 @@
+"""3.0: staying out of the game's way, the save file brought by hand, work skills, the uninstaller, the Mac."""
+
+import json
+import os
+import shutil
+import struct
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+import pytest
+
+from pywel_codex import builder, gentle, savefile, stores
+from pywel_codex.save import progress, reader
+
+WEB = Path(__file__).parent.parent / "pywel_codex" / "web"
+
+
+@pytest.fixture
+def home(tmp_path, monkeypatch):
+    for k in ("LOCALAPPDATA", "APPDATA", "USERPROFILE", "HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME"):
+        monkeypatch.setenv(k, str(tmp_path))
+    return tmp_path
+
+
+# -- the save, built the way the game writes it ------------------------------
+def _str(s):
+    return struct.pack("<I", len(s)) + s.encode()
+
+
+def body(objects):
+    """objects: [(class, [(field, type, kind, size)], mask, payload)], one per class."""
+    head = b"\xff\xff\x04\x00" + bytes(10) + struct.pack("<HHH", 0, 0, len(objects))
+    for name, fields, _, _ in objects:
+        head += _str(name) + struct.pack("<H", len(fields))
+        for f, t, kind, size in fields:
+            head += _str(f) + _str(t) + struct.pack("<HHI", kind, size, 0)
+    start = len(head) + 12 + 20 * len(objects)
+    toc, data = b"", b""
+    for i, (_, fields, mask, payload) in enumerate(objects):
+        d = struct.pack("<H", len(mask)) + mask + bytes(4) + payload
+        toc += struct.pack("<IIIII", i, 0, 0, start + len(data), len(d))
+        data += d
+    return head + struct.pack("<III", 0, len(objects), len(data)) + toc + data
+
+
+def lz4_plain(b):
+    """An LZ4 block of literals only."""
+    n = len(b) - 15
+    return (bytes([0xF0]) + b"\xff" * (n // 255) + bytes([n % 255]) if n >= 0 else bytes([len(b) << 4])) + b
+
+
+def save_file(raw_body, version=2):
+    import hashlib
+    import hmac
+    from cryptography.hazmat.primitives.ciphers import Cipher, algorithms
+    comp, key, nonce = lz4_plain(raw_body), reader._key(version), bytes(range(16))
+    enc = Cipher(algorithms.ChaCha20(key, nonce), mode=None).encryptor().update(comp)
+    h = bytearray(0x80)
+    h[:4] = b"SAVE"
+    struct.pack_into("<H", h, 4, version)
+    struct.pack_into("<II", h, 0x12, len(raw_body), len(comp))
+    h[0x1A:0x2A], h[0x2A:0x4A] = nonce, hmac.new(key, comp, hashlib.sha256).digest()
+    return bytes(h) + enc
+
+
+U32 = lambda *v: struct.pack(f"<{len(v)}I", *v)
+
+
+def small_save(version=2):
+    """Quests 10 (done) and 11 (open), knowledge 7 and a lone flag: enough for both readers."""
+    def elem(cls, payload):  # a list element: mask, class, flag, 12 bytes, 4 bytes, fields, size
+        return struct.pack("<H", 1) + b"\x03" + struct.pack("<HB", cls, 0) + bytes(12) + bytes(4) + payload + U32(4 + len(payload))
+    lst = lambda els: b"\x00" + bytes([len(els), 0, 0]) + bytes(14) + b"".join(els)
+    quests = lst([elem(1, U32(10, 5)), elem(1, U32(11, 2))])
+    know = lst([elem(3, U32(7, 0))])
+    return save_file(body([
+        ("QuestSaveData", [("_questStateList", "object", 6, 0)], b"\x01", quests),
+        ("QuestState", [("_questKey", "uint32", 0, 4), ("_state", "uint32", 0, 4)], b"\x00", b""),
+        ("KnowledgeSaveData", [("_list", "object", 6, 0)], b"\x01", know),
+        ("Knowledge", [("_key", "uint32", 0, 4), ("_x", "uint32", 0, 4)], b"\x00", b"")]), version)
+
+
+@pytest.mark.parametrize("version", [1, 2])
+def test_the_browser_reads_a_save_like_the_app(tmp_path, version):
+    f = tmp_path / "save.save"
+    f.write_bytes(small_save(version))
+    p = progress.read_progress(str(f))
+    assert p["quests"] == {10: 5, 11: 2} and list(p["knowledge"]) == [7]
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    js = ("const S=require(process.argv[1]),b=new Uint8Array(require('fs').readFileSync(process.argv[2]));"
+          "S.read(b).then(p=>console.log(JSON.stringify([p.quests,p.know])))")
+    r = subprocess.run([node, "-e", js, str(WEB / "savefile.js"), str(f)], capture_output=True, text=True)
+    assert json.loads(r.stdout or "null") == [{"10": 5, "11": 2}, [7]], r.stderr
+    f.write_bytes(b"not a save" * 50)
+    bad = js.replace("process.argv[2]", "process.argv[2]") + ".catch(e=>console.log(e.code))"
+    assert subprocess.run([node, "-e", bad, str(WEB / "savefile.js"), str(f)], capture_output=True, text=True).stdout.strip() == "bad"
+
+
+# -- the save file brought by hand -------------------------------------------
+def test_save_file_brought_by_hand(home, monkeypatch):
+    savefile.take(small_save())
+    kept = [s for s in progress.list_slots() if s["id"].startswith("file-cloud/")]
+    assert len(kept) == 1
+    with pytest.raises(ValueError, match="bad"):
+        savefile.take(b"x" * 500)
+    with pytest.raises(ValueError, match="bad"):
+        savefile.take(small_save()[:-20])
+    with pytest.raises(ValueError, match="lobby"):
+        savefile.take(save_file(body([("LobbySaveData", [("_a", "uint32", 0, 4)], b"\x01", U32(1))])))
+    assert Path(kept[0]["path"]).read_bytes() == small_save()  # a wrong file never replaces the good one
+    d = home / "Downloads"
+    d.mkdir()
+    monkeypatch.setattr(savefile, "downloads", lambda: d)
+    t = time.time()
+    (d / "save.save").write_bytes(small_save(1))
+    os.utime(d / "save.save", (t - 5, t - 5))
+    assert savefile.look(t + 60) is None and savefile.look(t - 10) == "slot0"
+    assert Path(kept[0]["path"]).read_bytes() == small_save(1)
+
+
+# -- staying out of the game's way -------------------------------------------
+def test_reading_never_blocks_the_game(tmp_path):
+    f = tmp_path / "save.save"
+    f.write_bytes(b"old")
+    with gentle.open_shared(f) as h:
+        os.rename(f, tmp_path / "save.bak")
+        f.write_bytes(b"new")
+        assert h.read() == b"old"
+        os.remove(tmp_path / "save.bak")
+    assert gentle.read_shared(f) == b"new"
+    with pytest.raises(FileNotFoundError):
+        gentle.read_shared(tmp_path / "nothing")
+
+
+def test_a_save_being_written_is_left_alone(tmp_path):
+    (tmp_path / "save.save").write_bytes(b"x")
+    assert not reader.settled(tmp_path / "save.save")
+    old = time.time() - 10
+    os.utime(tmp_path / "save.save", (old, old))
+    assert reader.settled(tmp_path / "save.save")
+    (tmp_path / "lobby.save").write_bytes(b"x")  # the slot's other file, still being written
+    assert not reader.settled(tmp_path / "save.save")
+
+
+def test_few_workers_next_to_the_game(monkeypatch):
+    monkeypatch.setattr(gentle, "game_running", lambda: True)
+    assert gentle.workers(8, 0.1) == 1
+    monkeypatch.setattr(gentle, "game_running", lambda: False)
+    monkeypatch.setattr(gentle, "free_memory", lambda: 1 << 30)
+    assert gentle.workers(8, 0.4) <= 2
+
+
+def test_live_position_is_the_players_choice(home):
+    from pywel_codex.settings import Settings, app_dir
+    assert Settings().get("livePosition") is False
+    f = app_dir() / "settings.json"
+    f.write_text(json.dumps({"livePosition": True}), "utf-8")  # as 2.x left it
+    s = Settings()
+    assert s.get("livePosition") is False and s.live_was_on
+    s.set("livePosition", True)
+    s = Settings()
+    assert s.get("livePosition") is True and not s.live_was_on
+
+
+def test_the_heavy_work_runs_apart_and_can_be_stopped(tmp_path):
+    with pytest.raises(RuntimeError):
+        builder.run("catalog", {"game": str(tmp_path), "locale": "en", "out": str(tmp_path / "c.json")})
+    t = time.monotonic()
+    assert builder.run("catalog", {"game": str(tmp_path), "locale": "en", "out": str(tmp_path / "c.json")}, should_stop=lambda: True) is False
+    assert time.monotonic() - t < 15
+
+
+def test_nothing_is_built_while_the_game_is_open(home, monkeypatch):
+    from pywel_codex import server
+    from pywel_codex.settings import Settings
+    game = home / "Crimson Desert"
+    (game / "meta").mkdir(parents=True)
+    (game / "meta" / "0.papgt").write_bytes(b"x")
+    ran, playing = [], [True]
+    monkeypatch.setattr(gentle, "game_running", lambda: playing[0])
+    monkeypatch.setattr(stores, "find_game_dir", lambda: game)
+    monkeypatch.setattr(stores, "valid", lambda p: None)
+    monkeypatch.setattr(builder, "run", lambda task, args, **kw: ran.append(task) or True)
+    st = server.State(Settings())
+    st.game_dir = game
+    monkeypatch.setattr(st, "resolve_game", lambda: game)
+    monkeypatch.setattr(st, "swap_map", lambda tmp: None)
+    st.ensure_data()
+    time.sleep(1.5)
+    assert st.job["waiting"] and st.job["running"] and not ran
+    playing[0] = False
+    for _ in range(50):
+        if not st.job["running"]:
+            break
+        time.sleep(0.1)
+    assert ran[:1] == ["catalog"] and not st.job["waiting"]
+
+
+# -- the work skills ---------------------------------------------------------
+def test_work_skills_of_a_comrade():
+    from pywel_codex.data.items import skills_of, work_skills
+
+    class Row:
+        def __init__(self, key, name):
+            self.key, self.name = key, name
+
+    class T:
+        rows = staticmethod(lambda table: [Row(66001, "Skill_Forging_I"), Row(66002, "Skill_Forging_II"), Row(66003, "Skill_Mining_III"),
+                                           Row(66050, "Skill_Refining_I"), Row(900, "Skill_DrawSword_I"), Row(5, "Other")])
+    names = {"Knowledge_Forging": "Smithing", "Knowledge_Mining": "Mining", "Knowledge_Exploring": "Exploration", "Knowledge_Skill_Forging_I": "a",
+             "Knowledge_Skill_Forging_II": "b", "Knowledge_Skill_Mining_III": "c", "Knowledge_Skill_Refining_I": "d"}
+    rows, fam = work_skills(T, lambda n: names.get(n, ""))
+    assert fam == {"Forging": "Smithing", "Mining": "Mining", "Refining": "Exploration"} and 900 not in rows
+    d = b"\x01\x02\x03" + U32(4, 66001, 66002, 66003, 70123) + b"\x09" * 9
+    assert skills_of(d, rows) == [["Mining", 3], ["Forging", 2]]
+    assert skills_of(b"\x00" * 64, rows) == [] and skills_of(b"", rows) == []
+
+
+# -- installing and uninstalling ---------------------------------------------
+def test_only_our_own_files_are_ours_to_delete(tmp_path):
+    from pywel_codex import winsetup as w
+    other = tmp_path / "Games"
+    other.mkdir()
+    assert w.own_folder(other) == other and w.own_folder(tmp_path / "new") == tmp_path / "new"
+    (other / "mine.txt").write_text("x")
+    assert w.own_folder(other) == other / "PywelCodex"
+    (other / w.EXE).write_text("x")
+    assert w.own_folder(other) == other
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows")
+def test_the_uninstaller_leaves_other_files(tmp_path):
+    from pywel_codex import winsetup as w
+    d, data = tmp_path / "It's here", tmp_path / "data"
+    (d / "_internal").mkdir(parents=True)
+    data.mkdir()
+    for f in (d / w.EXE, d / "_internal" / "a.dll", d / "photo.jpg", data / "s.json"):
+        f.write_text("x")
+    script = w.cleanup_script(d, data, 0x7FFFFFF0)
+    assert "ping" not in script and "cmd" not in script
+    subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script], timeout=60, creationflags=w.NO_WINDOW)
+    assert [f.name for f in d.iterdir()] == ["photo.jpg"] and not data.exists()
+
+
+# -- the Mac -----------------------------------------------------------------
+def test_mac_save_folders(home, monkeypatch):
+    monkeypatch.setattr(sys, "platform", "darwin")
+    monkeypatch.setattr(Path, "home", classmethod(lambda c: home))
+    a, b = progress.save_roots()
+    assert a == home / "Library/Application Support/Pearl Abyss/CD/save"
+    assert "Containers/com.pearlabyss.CrimsonDesert/Data" in b.as_posix()
+    if os.name != "nt":
+        for r, u in ((a, "1"), (b, "2")):
+            (r / u / "slot0").mkdir(parents=True)
+            (r / u / "slot0" / "save.save").write_bytes(b"x")
+        assert {s["id"] for s in progress.list_slots()} >= {"1/slot0", "2/slot0"}
+
+
+def test_the_web_version_ships_the_save_reader():
+    from pywel_codex import site
+    html = site._index("1", ["en"])
+    assert html.index("core.js") < html.index("savefile.js") < html.index("static.js")

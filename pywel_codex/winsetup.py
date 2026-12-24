@@ -14,6 +14,7 @@ from pathlib import Path
 from . import APP_NAME, __version__
 
 EXE = "PywelCodex.exe"
+OURS = (EXE, "_internal", "ps5")  # all the installer puts in the install folder
 UNINSTALL_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\PywelCodex"
 NO_WINDOW = 0x08000000
 
@@ -81,6 +82,50 @@ def installed_dir() -> Path | None:
         return None
 
 
+def own_folder(d: Path) -> Path:
+    """The folder to install in for the one chosen: a folder that already holds other things gets a
+    PywelCodex folder inside, so installing and uninstalling never touch what is not ours."""
+    try:
+        if d.is_dir() and not (d / EXE).is_file() and any(d.iterdir()):
+            return d / "PywelCodex"
+    except OSError:
+        pass
+    return d
+
+
+def close_running() -> None:
+    """Ask the open copy of the app, if there is one, to quit."""
+    import json
+    import time
+    import urllib.request
+    from .settings import Settings
+    url = f"http://127.0.0.1:{Settings().get('port')}"
+    try:
+        with urllib.request.urlopen(url + "/api/status", timeout=2) as r:
+            if "version" not in json.loads(r.read()):
+                return
+        req = urllib.request.Request(url + "/api/quit", data=b"{}", method="POST", headers={"Content-Type": "application/json"})
+        urllib.request.urlopen(req, timeout=3).close()
+        time.sleep(1.5)
+    except (OSError, ValueError):
+        pass
+
+
+def cleanup_script(here: Path, data: Path | None, pid: int) -> str:
+    """What removes the program once it has closed (a running exe cannot delete itself): only the files the
+    installer put there, and the folder itself when nothing else is left in it."""
+    q = lambda p: "'" + str(p).replace("'", "''") + "'"
+    whole = [data] if data else []
+    return ("$ErrorActionPreference='SilentlyContinue';"
+            f"Wait-Process -Id {pid} -Timeout 120;"
+            f"$t=@({','.join(q(p) for p in [here / n for n in OURS] + whole)});"
+            "for($i=0;$i -lt 20;$i++){"
+            "$t|Where-Object{Test-Path -LiteralPath $_}|ForEach-Object{Remove-Item -LiteralPath $_ -Recurse -Force};"
+            "if(-not($t|Where-Object{Test-Path -LiteralPath $_})){break};Start-Sleep -Milliseconds 500};"
+            f"if((Test-Path -LiteralPath {q(here)}) -and -not(Get-ChildItem -LiteralPath {q(here)} -Force))"
+            f"{{Remove-Item -LiteralPath {q(here)} -Force}}")
+
+
 def _msg(text: str, flags: int) -> int:
     import ctypes
     return ctypes.windll.user32.MessageBoxW(None, text, APP_NAME, flags | 0x00010000)  # MB_SETFOREGROUND
@@ -103,6 +148,7 @@ def uninstall(quiet: bool = False) -> int:
     keep_data, done_text = True, "" if quiet else _t("un_done")  # read before the settings go away
     if not quiet:
         keep_data = _msg(_t("un_keep"), 0x4 | 0x20) == 6
+    close_running()
     for lnk in shortcut_paths():
         try:
             lnk.unlink()
@@ -113,14 +159,12 @@ def uninstall(quiet: bool = False) -> int:
         winreg.DeleteKey(winreg.HKEY_CURRENT_USER, UNINSTALL_KEY)
     except OSError:
         pass
-    targets = [here]
-    if not keep_data:
-        from .settings import app_dir
-        targets.append(app_dir())
-    # the running exe cannot delete itself: a detached shell waits a moment, then removes the folders
-    rm = " & ".join(f'rmdir /s /q "{t}"' for t in targets)
-    subprocess.Popen(f'cmd /c ping 127.0.0.1 -n 3 >nul & {rm}', creationflags=NO_WINDOW | 0x00000008,
-                     close_fds=True, cwd=os.environ.get("TEMP", "C:\\"))
+    from .settings import app_dir
+    # NO_WINDOW alone: together with DETACHED_PROCESS Windows ignores it, and a console window showed up
+    subprocess.Popen(["powershell", "-NoProfile", "-NonInteractive", "-Command",
+                      cleanup_script(here, None if keep_data else app_dir(), os.getpid())],
+                     creationflags=NO_WINDOW, close_fds=True, cwd=os.environ.get("TEMP", "C:\\"),
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     if not quiet:
         _msg(done_text, 0x40)
     return 0

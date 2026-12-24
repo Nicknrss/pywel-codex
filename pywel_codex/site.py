@@ -94,7 +94,7 @@ def _achievements(loc: str) -> dict:
 def _seo_head() -> str:
     from html import escape
     ld = {"@context": "https://schema.org", "@type": "WebApplication", "name": "Pywel Codex", "url": SITE_URL,
-          "description": DESCRIPTION, "applicationCategory": "GameApplication", "operatingSystem": "Windows, Linux, iOS, Android, Web",
+          "description": DESCRIPTION, "applicationCategory": "GameApplication", "operatingSystem": "Windows, macOS, Linux, iOS, Android, Web",
           "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "inLanguage": list(SUPPORTED_LOCALES),
           "author": {"@type": "Person", "name": AUTHOR, "url": "https://github.com/Nicknrss"},
           "image": SITE_URL + "og.png", "sameAs": [REPO_URL]}
@@ -154,14 +154,14 @@ def _index(build: str, locales: list[str], art: dict | None = None) -> str:
     html = html.replace("<title>Pywel Codex</title>", f"<title>{TITLE}</title>")
     html = html.replace('<main id="main"></main>', f'<main id="main">{INTRO}</main>')
     html = html.replace('<script src="core.js"></script>',
-                        f'<script>window.PYWEL_SITE = {cfg};</script>\n<script src="core.js"></script>\n<script src="static.js"></script>')
+                        f'<script>window.PYWEL_SITE = {cfg};</script>\n<script src="core.js"></script>\n<script src="savefile.js"></script>\n<script src="static.js"></script>')
     # cache-bust the app's own files
     return re.sub(r'(src|href)="((?!vendor/)[a-z0-9]+\.(?:js|css))"', rf'\1="\2?v={build}"', html)
 
 
 SW = """/* Pywel Codex web: works offline once opened; map tiles are kept as they are seen. */
 const V = '%s';
-const SHELL = ['./', 'index.html', 'app.css', 'vollkorn-latin.woff2', 'brush.webp', 'worn.webp', 'stone.webp', 'i18n.js', 'core.js', 'static.js', 'mapview.js', 'pages.js', 'items.js', 'manual.js', 'app.js',
+const SHELL = ['./', 'index.html', 'app.css', 'vollkorn-latin.woff2', 'brush.webp', 'worn.webp', 'stone.webp', 'i18n.js', 'core.js', 'savefile.js', 'static.js', 'mapview.js', 'pages.js', 'items.js', 'manual.js', 'app.js',
   'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css', 'vendor/qrcode/qrcode.js', 'icon.svg'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open('shell-' + V).then(c => c.addAll(SHELL)).catch(() => {})); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => !k.endsWith(V)).map(k => caches.delete(k)))).then(() => self.clients.claim())));

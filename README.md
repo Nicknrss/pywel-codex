@@ -7,11 +7,12 @@
 **The Crimson Desert 100% companion that reads your save.**
 A live map that follows your character, the quest you are tracking with a full walkthrough, factions, challenges, the journal, wanted posters and all 41 Steam achievements. Progress is checked off from your save, and you only see what is left.
 
-**No PC? Use the [web version](https://nicknrss.github.io/pywel-codex/)** on any phone, for PS5, Xbox and PC players.<br>
+**No PC? Use the [web version](https://nicknrss.github.io/pywel-codex/)** on any phone, for PS5, Xbox, GeForce NOW and PC players.<br>
 **Everything in 15 languages**: menus, tips and the game's own texts.
 
 [![Download for Windows](https://img.shields.io/badge/Windows-Download%20setup.exe-c8402f?style=for-the-badge&logo=windows)](../../releases/latest)
 [![Linux / Steam Deck](https://img.shields.io/badge/Linux-tar.gz-d4a64a?style=for-the-badge&logo=linux&logoColor=white)](../../releases/latest)
+[![Mac](https://img.shields.io/badge/Mac-dmg-6d6f76?style=for-the-badge&logo=apple&logoColor=white)](../../releases/latest)
 [![Web version (phone, PS5, Xbox)](https://img.shields.io/badge/Web-iPhone%20%C2%B7%20Android%20%C2%B7%20PS5%20%C2%B7%20Xbox-3d6b78?style=for-the-badge&logo=googlechrome&logoColor=white)](https://nicknrss.github.io/pywel-codex/)
 
 <img src="docs/screenshots/demo.gif" width="860" alt="Pywel Codex demo">
@@ -35,12 +36,12 @@ A live map that follows your character, the quest you are tracking with a full w
 
 ## Three ways to use it
 
-| | Windows / Linux app | Web version | Phone connected to the PC app |
+| | Windows / Mac / Linux app | Web version | Phone connected to the PC app |
 |---|---|---|---|
-| **Best for** | PC players | PS5, Xbox, or no PC nearby | A second screen while you play on PC |
-| **Progress** | Read from your save | Marked by you, kept on the device | Comes from the PC |
+| **Best for** | PC and Mac players | PS5, Xbox, GeForce NOW, or no PC nearby | A second screen while you play on PC |
+| **Progress** | Read from your save | Read from a save file you choose, or marked by you; kept on the device | Comes from the PC |
 | **Map, 100% guide, items, achievements** | Yes | Yes | Yes |
-| **Overlay on the game** | Windows (a separate browser window on Linux) | No | No |
+| **Overlay on the game** | Windows and Mac (a separate browser window on Linux) | No | No |
 | **Get it** | [Download](../../releases/latest) | [Open the site](https://nicknrss.github.io/pywel-codex/) | *Settings → Open on your phone* |
 
 <div align="center">
@@ -126,7 +127,8 @@ Change it in **Settings → Language**. Found a phrase that sounds wrong in your
 | **PlayStation and Xbox** | No save on the PC? The app runs a short questionnaire (story chapter, factions, challenges and trophies), and the 100% guide shows only what is left. The questionnaire goes quest by quest inside each faction and part by part inside each challenge (each labyrinth, each constellation, each Abyss Nexus), so a half-finished faction or challenge is no problem. After that, tap the circle of any quest or step, the map points and the achievements to check them off, from your phone too. On PC you can also correct what the save says: the app asks first and keeps your correction until you undo it. |
 | **Save from the Xbox cloud** *(experimental, new in 2.2)* | Play on Xbox and don't have the game on PC? *Settings → Bring my save from Xbox* downloads your save after you sign in on Microsoft's site, and *I don't have the game on this PC* brings the guide and the map from the web version. From there, send it all to your phone. |
 | **Save from your PS5** *(experimental, new in 2.2, Windows app)* | Play on PS5? *Settings → Bring my save from PS5* gets your save over your home network, with no USB drive and no jailbreak. It needs a free [GarlicSaves](https://garlicsaves.com) account: read [how it works](#save-from-your-ps5) first. |
-| **Honorary Greymanes** | The 238 people the game's data lets join your camp at a festival: your Trust with each, who is ready to recruit, who already joined, and where to find them when the data says so. |
+| **Save file from anywhere** *(new in 3.0)* | On GeForce NOW, or on a computer without the game? Download your save from Steam's own Cloud page and give it to the app or to the web version: see [GeForce NOW](#geforce-now). |
+| **Honorary Greymanes** | The 238 people the game's data lets join your camp at a festival: their fixed work skills and ranks (Smithing III, Farming II…) with a filter that puts the best first, your Trust with each, who is ready to recruit, who already joined, and where to find them when the data says so. |
 | **Web version** | [nicknrss.github.io/pywel-codex](https://nicknrss.github.io/pywel-codex/): the whole app in your phone's browser (iPhone and Android), with no PC running. Ideal for PS5 and Xbox. Add it to your home screen and use it like an app. Progress is kept on the device, with a backup file. |
 | **Phone and overlay** | Open it on your phone over the local network with a QR code. The compact overlay sits on top of the game and follows your character. It puts the tracked quest first: the current step, its objectives, where to go and what comes next, then everything nearby. It never lets the map get too small, and you choose what it shows. |
 | **Updates itself** | Each time it starts, the app checks GitHub for a new version and installs it on its own. |
@@ -141,6 +143,20 @@ Change it in **Settings → Language**. Found a phrase that sounds wrong in your
 3. On first launch the app reads the game files and draws the map. This takes about 1 to 2 minutes and only happens again when the game updates.
 
 To uninstall, use Windows *Settings → Apps*. Your saves are never touched.
+
+### Mac
+1. Download **`PywelCodex-macOS-AppleSilicon.dmg`** (M1 or newer) or **`PywelCodex-macOS-Intel.dmg`** from [Releases](../../releases/latest), open it and drag *Pywel Codex* to *Applications*.
+2. The first time, macOS blocks it, because the app does not have Apple's paid signature. Open *System Settings → Privacy & Security* and click **Open Anyway**.
+
+The app finds the save of the Steam and the App Store version by itself. If it cannot read the Mac game's own files, it takes the guide and the map from the web version. The Mac app is new in 3.0 and was tested on Macs without the game, so please [open an issue](../../issues) and say how it went.
+
+### GeForce NOW
+The game runs on NVIDIA's servers, so the save is not on your computer. Steam keeps a copy in its cloud:
+1. Open the [Steam Cloud page of Crimson Desert](https://store.steampowered.com/account/remotestorageapp/?appid=3321460) and sign in.
+2. Download the newest `save.save` (not `lobby.save`).
+3. In the [web version](https://nicknrss.github.io/pywel-codex/) or in the app, open *Settings → Use my save file* and choose it. The app also picks it up from your Downloads folder while that window is open.
+
+Do it again whenever you want to update your progress. In the web version the file is read on your device and is not sent anywhere. This is for the game bought on Steam; Epic has no page to download saves.
 
 ### Linux / Steam Deck
 ```sh
@@ -183,8 +199,9 @@ This is the same method [Save Garage](https://github.com/NotHGM/save-garage) use
 ## Privacy and safety
 
 - **Read-only.** Pywel Codex never changes the game or your saves.
-- **Live position (Windows).** To move your character on the map in real time, the app reads its position from the running game's memory. It opens the game with read-only access and never writes to it. You can turn this off in **Settings → Follow the character in real time**; the map then uses the position from your last save.
-- **The PC app downloads nothing from the game.** Texts, quests and the map are extracted from your own install, on your machine, and cached in `%LOCALAPPDATA%\PywelCodex` (Windows) or `~/.local/share/pywel-codex` (Linux). Only the web version, made for players without the game on a PC, publishes the ready-made catalog and map (`python -m pywel_codex.site`). No game files and no saves go into it.
+- **Live position (Windows, off by default since 3.0).** To move your character on the map in real time, the app reads its position from the running game's memory. It opens the game with read-only access and never writes to it. It is the only feature that accesses the running game. Turn it on in **Settings → Follow the character in real time**; without it, the map uses the position from your last save.
+- **Out of the game's way.** While the game runs, the app does not read the game's files or draw the map (it waits until you close the game), does not update itself, and reads a save only after the game has finished writing it, without locking the file.
+- **The PC app downloads nothing from the game.** Texts, quests and the map are extracted from your own install, on your machine, and cached in `%LOCALAPPDATA%\PywelCodex` (Windows), `~/Library/Application Support/PywelCodex` (Mac) or `~/.local/share/pywel-codex` (Linux). Only the web version, made for players without the game on a PC, publishes the ready-made catalog and map (`python -m pywel_codex.site`). No game files and no saves go into it.
 - **Xbox cloud (only if you use it).** You sign in on Microsoft's own page; the app never sees your password. Microsoft has no official way for other apps to read these saves, so the app uses Minecraft's public sign-in id (that name may show on the page) and it may stop working at any time. It only sends read requests to Microsoft's servers and never changes or uploads a save. On Windows the sign-in is kept encrypted for your user; *Sign out* deletes it together with the downloaded saves.
 - **PS5 save (only if you use it).** Your encrypted save, which contains your PSN account ID, is sent to GarlicSaves, a third-party service made by fans, and opened on a volunteer's console. The project is not affiliated with it and cannot guarantee what is done with that data. Only Crimson Desert saves are sent. Your PSN password is never asked for, and no save on the PS5 is changed.
 - **No game on this PC (only if you turn it on).** The app then downloads the guide data, the map and the pictures from the project's website.
@@ -192,6 +209,8 @@ This is the same method [Save Garage](https://github.com/NotHGM/save-garage) use
 - Play time and library art come from Steam's local files. Achievement icons come from Steam's public CDN.
 
 ## FAQ
+
+**My game closes when the app is open.** Update to 3.0 or newer. Older versions read the game's files with up to 7 GB of memory, even with the game running, and could hold a save file open at the moment the game was replacing it. Both are fixed, and live position is off unless you turn it on. If it still happens, [open an issue](../../issues) with your PC's memory and graphics card.
 
 **Does the map show gear and random events?** Gear, yes: turn on the optional gear layers. Random events, not yet: the game files have no fixed points for them. If you know a reliable source, open an *issue*.
 
