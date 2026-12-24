@@ -595,6 +595,18 @@ html:has(body.overlay), body.overlay { background: var(--bg); min-height: 100vh;
 .ov-chip { display: inline-flex; align-items: center; gap: 6px; padding-block: 4px 4px; padding-inline: 4px 9px; border: 1px solid var(--border); background: var(--surface); color: var(--text-3); cursor: pointer; font-size: 14px; font-weight: 500; opacity: .6; }
 .ov-chip.on { opacity: 1; color: var(--text); border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
 .ov-done { align-self: flex-start; }
+/* the text and buttons follow the chosen size; the map does not (it measures the pointer itself) */
+.ov-info > *, .ov-tools, .ov-paused { zoom: var(--ovz, .9); }
+.ov-size { display: flex; align-items: center; gap: 8px; } .ov-size .btn { min-width: 34px; justify-content: center; }
+/* a small window is a mini-map; its settings then take the whole window */
+@media (max-height: 300px) {
+  .ov { grid-template-rows: 1fr 0; } .ov .ov-info { padding: 0; overflow: hidden; }
+  .ov.setting { grid-template-rows: 0 1fr; } .ov.setting .ov-info { padding: 10px; overflow: auto; } .ov.setting .ov-map { overflow: hidden; }
+}
+/* greeting: the website says when */
+.notice-bar { display: flex; align-items: center; gap: 4px 12px; padding: 6px clamp(12px, 2vw, 26px); background: color-mix(in srgb, var(--gold) 16%, var(--bg)); border-bottom: 1px solid var(--border); font-size: 15px; }
+.notice-bar > svg { width: 22px; height: 22px; flex: none; color: var(--gold); } .notice-bar p { margin: 0; flex: 1; min-width: 0; } .notice-bar b { margin-inline-end: 8px; }
+body.overlay .notice-bar { display: none; }
 .badge.abyss { background: #2c2460; color: #cbbcff; border-color: #5b49b8; }
 .dir { display: inline-grid; place-items: center; width: 18px; height: 18px; flex: none; color: var(--gold); transition: transform .4s; }
 .dir svg { width: 14px; height: 14px; fill: currentColor; }

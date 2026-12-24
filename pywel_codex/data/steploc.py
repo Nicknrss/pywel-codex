@@ -192,8 +192,20 @@ def resolve(fs, T, missions: dict, quests: dict, nodes: list, knowledge: dict, i
                 got += 1
     # still nothing: the place in the mission's own name (Mission_HernandCastle_StrongSteed -> Hernand Castle)
     by_name = 0
+    titled: dict = {}
+    for n in nodes:
+        if n.get("title") and n.get("pos"):
+            titled.setdefault(n["title"], []).append(n)
     for m in missions.values():
         if m.get("pos") or m.get("parent") or not m.get("title"):
+            continue
+        # titled exactly like one place (the witches' sanctums): there, not at the giver's house its name starts with
+        same = titled.get(m["title"], [])
+        if len(same) == 1:
+            m["pos"] = same[0]["pos"]
+            m["posFrom"] = "title"
+            m.setdefault("loc", {}).setdefault("at", [same[0]["key"]])
+            by_name += 1
             continue
         parts = re.sub(r"^(?:Mission|Challenge)_", "", m["name"]).split("_")
         if parts and parts[0] in ("Her", "Dem", "Del", "Kwe", "Cri", "Crim", "Node"):

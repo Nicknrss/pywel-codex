@@ -261,6 +261,9 @@ def build(out: Path, game: Path | None = None, locales: list[str] | None = None,
                   {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}],
     }, ensure_ascii=False), "utf-8")
     (out / ".nojekyll").write_text("")
+    note = ROOT / "docs" / "notice.json"  # the greeting on screen, in the app too: gone when the file is
+    if note.is_file():
+        shutil.copyfile(note, out / "notice.json")
     # search engines: where the site is and that it may be indexed
     shot = ROOT / "docs" / "screenshots" / "map.png"
     if shot.is_file():

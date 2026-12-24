@@ -622,3 +622,29 @@ def test_a_busy_start_refuses_no_request():
             s.close()
     finally:
         srv.server_close()
+
+
+def test_overlay_reopens_where_it_was_left():
+    from pywel_codex.window import OVERLAY_MIN, overlay_box
+    one, two = [(0, 0, 1920, 1080)], [(0, 0, 1920, 1080), (-1280, 0, 1280, 720)]
+    assert overlay_box({}, one) == overlay_box(None, []) == {"width": 320, "height": 460}
+    left = {"w": 240, "h": 200, "x": -1200, "y": 50}
+    assert overlay_box(left, two) == {"width": 240, "height": 200, "x": -1200, "y": 50}
+    assert overlay_box(left, one) == {"width": 240, "height": 200}  # that monitor is gone: centred
+    tiny = overlay_box({"w": 5, "h": 9000, "x": "?"}, one)
+    assert tiny == {"width": OVERLAY_MIN[0], "height": 1080}
+
+
+def test_bells_are_where_they_ring():
+    """Each bell's mission is named after the quest's village: its place is the bell, not the village."""
+    import os
+    f = Path(os.environ.get("PYWEL_TEST_CATALOG") or "none")
+    if not f.is_file():
+        pytest.skip("no catalog built here")
+    c = json.loads(f.read_text("utf-8"))
+    bells = c["points"]["bell"]
+    assert len(bells) == 8 and all(b.get("mission") for b in bells)
+    assert len({b["mission"] for b in bells}) == 8
+    for b in bells:
+        m = c["missions"][str(b["mission"])]
+        assert m["pos"] == b["pos"] and m["posFrom"] == "point" and "at" not in m.get("loc", {})

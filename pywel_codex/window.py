@@ -8,6 +8,25 @@ import time
 from . import APP_NAME
 
 
+OVERLAY_MIN = (200, 160)
+
+
+def overlay_box(saved, screens) -> dict:
+    """The overlay's size and place: as the player left it, if that still is on a screen."""
+    b = saved if isinstance(saved, dict) else {}
+    num = {k: int(v) for k, v in b.items() if isinstance(v, (int, float))}
+    out = {"width": max(OVERLAY_MIN[0], num.get("w", 320)), "height": max(OVERLAY_MIN[1], num.get("h", 460))}
+    if screens:
+        out["width"] = min(out["width"], max(s[2] for s in screens))
+        out["height"] = min(out["height"], max(s[3] for s in screens))
+    if "x" in num and "y" in num:
+        x, y = num["x"], num["y"]
+        # its title bar can be reached: otherwise the monitor it was on is gone
+        if any(sx - out["width"] + 80 <= x <= sx + sw - 80 and sy - 10 <= y <= sy + sh - 60 for sx, sy, sw, sh in screens):
+            out.update(x=x, y=y)
+    return out
+
+
 class Api:
     """Exposed to the page as window.pywebview.api."""
 
@@ -15,6 +34,7 @@ class Api:
         self.url = url
         self.settings = settings
         self.overlay = None
+        self._lock, self._timer, self._box = threading.Lock(), None, {}
 
     def toggle_overlay(self) -> bool:
         import webview
@@ -25,12 +45,39 @@ class Api:
                 pass
             self.overlay = None
             return False
-        self.overlay = webview.create_window(
-            f"{APP_NAME} · Overlay", self.url + "#/overlay", width=380, height=560,
+        try:
+            screens = [(s.x, s.y, s.width, s.height) for s in webview.screens]
+        except Exception:
+            screens = []
+        box = overlay_box(self.settings.get("overlayWin"), screens)
+        self.overlay = win = webview.create_window(
+            f"{APP_NAME} · Overlay", self.url + "#/overlay", **box,
             on_top=bool(self.settings.get("overlayOnTop")), frameless=False, easy_drag=True,
-            background_color="#141414", min_size=(300, 320))
-        self.overlay.events.closed += lambda: setattr(self, "overlay", None)
+            background_color="#141414", min_size=OVERLAY_MIN)
+        win.events.closed += lambda: setattr(self, "overlay", None)
+        win.events.resized += lambda w, h: self._keep(w=w, h=h)
+        win.events.moved += lambda x, y: self._keep(x=x, y=y)
         return True
+
+    def _keep(self, **now) -> None:
+        """Remember the overlay's size and place, once the player stops dragging it."""
+        if now.get("x", 0) < -30000 or now.get("w", 999) < OVERLAY_MIN[0] or now.get("h", 999) < OVERLAY_MIN[1]:
+            return  # minimised
+        with self._lock:
+            self._box.update({k: int(v) for k, v in now.items()})
+            if self._timer:
+                self._timer.cancel()
+            self._timer = threading.Timer(0.6, self._save_box)
+            self._timer.daemon = True
+            self._timer.start()
+
+    def _save_box(self) -> None:
+        with self._lock:
+            box = {**(self.settings.get("overlayWin") or {}), **self._box}
+        try:
+            self.settings.set("overlayWin", box)
+        except OSError:
+            pass
 
     def pick_folder(self, start: str = "") -> str | None:
         import os

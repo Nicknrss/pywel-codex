@@ -72,7 +72,7 @@ def _name_kind(name: str) -> str:
 CATALOG_VERSION = 27
 # additions older apps can ignore: the website's data keeps the version above, so apps that take the
 # guide from there go on working; an app that has the game reads it again when this changes
-CATALOG_REV = 4
+CATALOG_REV = 5
 # the story DLC: one chapter for each of the three heroes
 ENDLESS_MISSIONS = {"Mission_GreymaneCamp_Contents_RescueRefugees"}
 DLC_STORY = ("Quest_MapmakerStory_Kliff", "Quest_PoliticianStory_Damian", "Quest_EngineerStory_Oongka")
@@ -422,6 +422,8 @@ class Extractor:
             if cid == "abyss_island":
                 mm = re.match(r"abyssisland_(\d+)_phase", src)
                 return mm and mis_by_name.get(f"challenge_abyssruins_abyssisland_{mm.group(1)}")
+            if cid == "bell":  # the level of each bell is named like the mission that rings it
+                return mis_by_name.get(src.replace("scholastoneinstitute", "scholastone"))
             if cid == "constellation":  # the observation spot is the challenge part's own stage
                 return next((m for m in missions.values() if m["name"].startswith("Challenge_Anamorphic_") and not m.get("parent")
                              and m.get("pos") and abs(m["pos"][0] - p["pos"][0]) < 30 and abs(m["pos"][2] - p["pos"][2]) < 30), None)
@@ -436,10 +438,12 @@ class Extractor:
                     if m["title"]:
                         p["title"] = m["title"]
                     # the placed object is the exact spot (not when the level has its own local frame)
-                    if cid in ("abyss_ruins", "abyss_island", "constellation") and not (abs(p["pos"][0]) < 1500 and abs(p["pos"][2]) < 1500):
+                    if cid in ("abyss_ruins", "abyss_island", "constellation", "bell") and not (abs(p["pos"][0]) < 1500 and abs(p["pos"][2]) < 1500):
                         m["pos"] = list(p["pos"])
                         m.pop("area", None)
                         m["posFrom"] = "point"
+                        if cid == "bell":  # its name starts with the village of the quest, not where the bell is
+                            m.get("loc", {}).pop("at", None)
         # Abyss nexus parts with no nexus anywhere in the world are spare rows of the game's table
         # (no save has ever finished one): kept, but marked so they don't count
         nx_q = next((q for q in quests.values() if q["name"] == "Challenge_Abyssruins"), None)

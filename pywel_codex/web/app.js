@@ -108,6 +108,23 @@ function connect() {
   es.onerror = () => { es.close(); setTimeout(connect, 3000); };
 }
 
+/* A greeting for everyone, in the app and on the website, for as long as the website has notice.json. */
+const NOTICES = { xmas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 7.5 9h2L6 14h2.5L4.5 19h15l-4-5H18l-3.5-5h2zM12 19v3"/></svg>' };
+async function notice() {
+  if (S.page === 'overlay') return;
+  let id;
+  try { const r = await fetch((SITE_MODE ? '' : WEB_URL) + 'notice.json', { cache: 'no-store' }); id = r.ok && (await r.json()).id; } catch { return; }
+  if (!Object.hasOwn(NOTICES, id) || document.querySelector('.notice-bar')) return;
+  const K = 'pywel.notice.' + id;
+  try { if (localStorage.getItem(K)) return; } catch { /* no storage: shown */ }
+  const bar = document.createElement('div');
+  bar.className = 'notice-bar'; bar.setAttribute('role', 'status');
+  bar.innerHTML = `${NOTICES[id]}<p><b data-i18n="${id}">${t(id)}</b><span data-i18n="${id}_d">${t(id + '_d')}</span></p><button class="icon-btn small" data-i18n-title="close" title="${t('close')}" aria-label="${t('close')}">${IC.close}</button>`;
+  bar.querySelector('button').onclick = () => { bar.remove(); try { localStorage.setItem(K, '1'); } catch { /* until reopened */ } S.map?.invalidateSize(); };
+  $('#updateBar').before(bar);
+  S.map?.invalidateSize();
+}
+
 async function boot() {
   if (new URLSearchParams(location.search).has('static')) document.body.classList.add('static');  // screenshots: no entrance animations
   $('#brand').innerHTML = logoSVG('logo') + $('#brand').innerHTML;
@@ -136,6 +153,7 @@ async function boot() {
   // opened by "take my progress to the web version": go there with the progress in the address
   if (!SITE_MODE && S.view?.ready && new URLSearchParams(location.search).has('toweb')) { location.replace(WEB_URL + '#import=' + await packProgress(progressOut())); return; }
   route();
+  if (!new URLSearchParams(location.search).has('static')) notice();
   if (!(SITE_MODE && await siteIncoming())) maybeAskManual();
   if (new URLSearchParams(location.search).has('static') || SITE_MODE) return;  // screenshots / printing, the web version
   connect();
