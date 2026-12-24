@@ -42,16 +42,15 @@ def wait_pid(pid: int, timeout: float = 60) -> None:
 
 
 def exe_busy(target: Path) -> bool:
-    exe = target / EXE
-    if not exe.exists():
-        return False
-    try:
-        with open(exe, "r+b"):
-            return False
-    except PermissionError:
-        return True
-    except OSError:
-        return False
+    for exe in (target / EXE, target / "ps5" / "PywelPS5.exe"):  # the PS5 helper ends a few seconds after the app
+        try:
+            with open(exe, "r+b"):
+                pass
+        except PermissionError:
+            return True
+        except OSError:
+            pass
+    return False
 
 
 def install(target: Path, desktop: bool, progress=lambda f: None) -> None:

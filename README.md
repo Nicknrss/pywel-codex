@@ -124,6 +124,8 @@ Change it in **Settings → Language**. Found a phrase that sounds wrong in your
 | **Home** | 100% progress, recent achievements with date and time, total play time and last session, plus the last save. |
 | **22 themes** | Game menus, Graphite, Pywel Gold, Hernand Forest, Scarlet Desert, Great Ocean, The Abyss, Pailune Snows, Delesyia Sunset, Calphade Rose and Parchment, each in dark and light (or following the system). |
 | **PlayStation and Xbox** | No save on the PC? The app runs a short questionnaire (story chapter, factions, challenges and trophies), and the 100% guide shows only what is left. The questionnaire goes quest by quest inside each faction and part by part inside each challenge (each labyrinth, each constellation, each Abyss Nexus), so a half-finished faction or challenge is no problem. After that, tap the circle of any quest or step, the map points and the achievements to check them off, from your phone too. On PC you can also correct what the save says: the app asks first and keeps your correction until you undo it. |
+| **Save from the Xbox cloud** *(experimental, new in 2.2)* | Play on Xbox and don't have the game on PC? *Settings → Bring my save from Xbox* downloads your save after you sign in on Microsoft's site, and *I don't have the game on this PC* brings the guide and the map from the web version. From there, send it all to your phone. |
+| **Save from your PS5** *(experimental, new in 2.2, Windows app)* | Play on PS5? *Settings → Bring my save from PS5* gets your save over your home network, with no USB drive and no jailbreak. It needs a free [GarlicSaves](https://garlicsaves.com) account: read [how it works](#save-from-your-ps5) first. |
 | **Honorary Greymanes** | The 238 people the game's data lets join your camp at a festival: your Trust with each, who is ready to recruit, who already joined, and where to find them when the data says so. |
 | **Web version** | [nicknrss.github.io/pywel-codex](https://nicknrss.github.io/pywel-codex/): the whole app in your phone's browser (iPhone and Android), with no PC running. Ideal for PS5 and Xbox. Add it to your home screen and use it like an app. Progress is kept on the device, with a backup file. |
 | **Phone and overlay** | Open it on your phone over the local network with a QR code. The compact overlay sits on top of the game and follows your character. It puts the tracked quest first: the current step, its objectives, where to go and what comes next, then everything nearby. It never lets the map get too small, and you choose what it shows. |
@@ -161,6 +163,15 @@ Each time it starts, the app checks the latest GitHub *release*. If there is a n
 
 > Updates use GitHub's public API, so the repository must be public. For a private repository, set the `PYWEL_GITHUB_TOKEN` environment variable to a read-only token.
 
+## Save from your PS5
+
+1. Keep the PS5 on and on the same network as the PC (no guest Wi-Fi or VPN), with the game closed.
+2. In the Windows app, open *Settings → Bring my save from PS5* and sign in to GarlicSaves with the code shown.
+3. First time only: on the PS5, open *Settings → System → System Software → Data Transfer* and choose **Pywel Codex**. The PS5 says it can't transfer; that is expected, the pairing is done.
+4. When the app asks, press the PS5's power button briefly. The saves come over, the PS5 restarts by itself and your progress shows up in the app.
+
+This is the same method [Save Garage](https://github.com/NotHGM/save-garage) uses for another game. Pywel Codex only brings the save to the PC: it never sends one back to the console. It was tested against a simulated PS5, not yet on a real one with Crimson Desert, so please [open an issue](../../issues) and say how it went.
+
 ## On your phone
 
 **Without a PC:** open the [web version](https://nicknrss.github.io/pywel-codex/) on your phone. On iPhone, *Share → Add to Home Screen*; on Android, *⋮ → Install app*. It has the guide, the map and the achievements, and what you check off is saved on the device (export a copy in **Settings** to move it to another device). Once it has been opened, it works offline too.
@@ -174,6 +185,9 @@ Each time it starts, the app checks the latest GitHub *release*. If there is a n
 - **Read-only.** Pywel Codex never changes the game or your saves.
 - **Live position (Windows).** To move your character on the map in real time, the app reads its position from the running game's memory. It opens the game with read-only access and never writes to it. You can turn this off in **Settings → Follow the character in real time**; the map then uses the position from your last save.
 - **The PC app downloads nothing from the game.** Texts, quests and the map are extracted from your own install, on your machine, and cached in `%LOCALAPPDATA%\PywelCodex` (Windows) or `~/.local/share/pywel-codex` (Linux). Only the web version, made for players without the game on a PC, publishes the ready-made catalog and map (`python -m pywel_codex.site`). No game files and no saves go into it.
+- **Xbox cloud (only if you use it).** You sign in on Microsoft's own page; the app never sees your password. Microsoft has no official way for other apps to read these saves, so the app uses Minecraft's public sign-in id (that name may show on the page) and it may stop working at any time. It only sends read requests to Microsoft's servers and never changes or uploads a save. On Windows the sign-in is kept encrypted for your user; *Sign out* deletes it together with the downloaded saves.
+- **PS5 save (only if you use it).** Your encrypted save, which contains your PSN account ID, is sent to GarlicSaves, a third-party service made by fans, and opened on a volunteer's console. The project is not affiliated with it and cannot guarantee what is done with that data. Only Crimson Desert saves are sent. Your PSN password is never asked for, and no save on the PS5 is changed.
+- **No game on this PC (only if you turn it on).** The app then downloads the guide data, the map and the pictures from the project's website.
 - The built-in server only answers your own computer, and only accepts changes from the app's own pages. Network access is optional, read-only, and can be turned off at any time.
 - Play time and library art come from Steam's local files. Achievement icons come from Steam's public CDN.
 
@@ -187,7 +201,7 @@ Each time it starts, the app checks the latest GitHub *release*. If there is a n
 
 **Something was not checked off.** The game does not record some categories in the save (chests, Abyss Ruins, Sealed Artifacts). For those the app lists the places but cannot check them off.
 
-**Does it work for PlayStation or Xbox players?** Yes, with manual tracking. Consoles do not let an outside app read the save, so when the app finds no save on the PC it runs a short questionnaire: which chapter you are on (or whether you finished the story), which factions and challenges you completed and which trophies you have. From then on the 100% guide shows only what is left, and you check off the rest by tapping quests, map points and achievements. You can also open it on your phone on the same network and check things off there. Without a PC, use the [web version](https://nicknrss.github.io/pywel-codex/) right on your phone. To switch between save and manual tracking, go to **Settings → PlayStation and Xbox**.
+**Does it work for PlayStation or Xbox players?** Yes. On Xbox the app can download your save from the cloud (*Settings → Bring my save from Xbox*, experimental). On PS5 it can bring your save over your home network with the help of the GarlicSaves service ([how it works](#save-from-your-ps5), experimental). If you prefer, tracking is manual: when the app finds no save on the PC it runs a short questionnaire: which chapter you are on (or whether you finished the story), which factions and challenges you completed and which trophies you have. From then on the 100% guide shows only what is left, and you check off the rest by tapping quests, map points and achievements. You can also open it on your phone on the same network and check things off there. Without a PC, use the [web version](https://nicknrss.github.io/pywel-codex/) right on your phone. To switch between save and manual tracking, go to **Settings → PlayStation and Xbox**.
 
 **I changed the game's language.** Change it in **Settings → Language**. The app re-reads the game's texts in the new language. 
 
@@ -202,6 +216,8 @@ Each time it starts, the app checks the latest GitHub *release*. If there is a n
 | Player progress | `pywel_codex/save/progress.py` |
 | 100% rules and achievements | `pywel_codex/compute.py` |
 | Other PC stores: Epic and the Xbox app | `pywel_codex/stores.py` |
+| Saves from the Xbox cloud | `pywel_codex/xbox.py` |
+| Saves from a PS5 | `pywel_codex/ps5.py` and `ps5helper/` (a separate program, GPL-3.0) |
 | Steam achievements and state | `pywel_codex/steam.py` |
 | Map (SDF layers, the region bitmap and the Great Ocean correction, since the texture stores it scaled up) | `pywel_codex/mapgen.py` |
 | Manual tracking (questionnaire, PlayStation and Xbox) | `pywel_codex/manual.py`, `pywel_codex/web/manual.js` |
@@ -227,4 +243,4 @@ GitHub Actions runs the tests on Windows and Linux and builds the Linux package 
 
 Made by **[Nicknrss](https://github.com/Nicknrss)**.
 
-MIT. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Uses Leaflet, qrcode-generator, pywebview, NumPy, Pillow and cryptography. Crimson Desert is a trademark of Pearl Abyss Corp.
+MIT, except the separate PS5 program in [`ps5helper/`](ps5helper), which is GPL-3.0. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Uses Leaflet, qrcode-generator, pywebview, NumPy, Pillow and cryptography. Crimson Desert is a trademark of Pearl Abyss Corp.

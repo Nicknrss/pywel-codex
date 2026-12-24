@@ -5,6 +5,16 @@
 - **Leaflet 1.9.4**, BSD-2-Clause, © 2010-2023 Vladimir Agafonkin, © 2010-2011 CloudMade. Licença em `pywel_codex/web/vendor/leaflet/LICENSE`.
 - **qrcode-generator 1.4.4**, MIT, © 2009 Kazuhiko Arase. Licença em `pywel_codex/web/vendor/qrcode/LICENSE`.
 
+- **xbox-cloud-save-downloader**, MIT, © 2026 Arda Günaydın: o login e a leitura da nuvem do Xbox em `pywel_codex/xbox.py` se baseiam nele (https://github.com/ardax12/xbox-cloud-save-downloader). Licença no início desse arquivo.
+
+## Programa separado para o PS5 (GPL-3.0)
+
+A pasta `ps5helper/` é um programa à parte (`PywelPS5.exe`), sob a **GNU GPL v3**, e não sob a licença MIT do resto do projeto. O Pywel Codex só o inicia e troca mensagens com ele. A licença, o aviso e o código-fonte acompanham o programa.
+
+- **GarlicTransfer 0.4.30**, GPL-3.0, de earthonion (https://github.com/earthonion/GarlicTransfer): módulos em `ps5helper/poc`, sem alterações.
+- **Save Garage**, GPL-3.0 com termos adicionais, © 2026 NotHGM: `ps5helper/poc/dt_pair.py`, sem alterações. Aviso em `ps5helper/NOTICE-save-garage.txt`. Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
+- **psutil** (BSD-3-Clause) e **cryptography** (Apache-2.0 / BSD), usados por ele.
+
 ## Dependências em tempo de execução (instaladas via pip)
 
 - cryptography (Apache-2.0 / BSD)

@@ -15,6 +15,16 @@ $ver = (& $py -c "import pywel_codex; print(pywel_codex.__version__)").Trim()
   run_pywel.py
 if ($LASTEXITCODE) { throw "PyInstaller (app) falhou" }
 
+# 1b. the PS5 helper: a separate GPL-3.0 program in its own folder, with its licence and source
+& $py -m pip install -q 'psutil>=7,<8'
+& $py -m PyInstaller --noconfirm --clean --console --name PywelPS5 --distpath build\ps5 --paths ps5helper --icon pywel_codex\web\icon.ico ps5helper\ps5helper.py
+if ($LASTEXITCODE) { throw "PyInstaller (PS5) falhou" }
+New-Item -ItemType Directory -Force dist\PywelCodex\ps5\source\poc | Out-Null
+Copy-Item -Recurse -Force build\ps5\PywelPS5\* dist\PywelCodex\ps5
+Copy-Item -Force ps5helper\LICENSE, ps5helper\README.md, ps5helper\NOTICE-save-garage.txt dist\PywelCodex\ps5
+Copy-Item -Force ps5helper\ps5helper.py dist\PywelCodex\ps5\source
+Copy-Item -Force ps5helper\poc\*.py dist\PywelCodex\ps5\source\poc
+
 # 2. payload for the installer
 $payload = 'build\payload.zip'
 if (Test-Path $payload) { Remove-Item $payload }

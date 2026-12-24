@@ -176,11 +176,15 @@ def wgs_users(base: Path | None = None) -> list[Path]:
 
 def wgs_slots(user: Path) -> list[dict]:
     """Save slots of one Xbox account, like the folders the other stores use."""
-    slots: dict[str, dict] = {}
     try:
-        files = wgs_files(user)
+        return slots_of(wgs_files(user))
     except (OSError, ValueError):
         return []
+
+
+def slots_of(files: list[tuple[str, Path]]) -> list[dict]:
+    """The save slots among an Xbox storage's files, by the names the game gave them."""
+    slots: dict[str, dict] = {}
     for name, f in files:
         try:
             with open(f, "rb") as h:

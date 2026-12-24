@@ -70,6 +70,15 @@ def list_slots(root: Path | None = None) -> list[dict]:
                         "auto": slot.name.startswith("slot1") and len(slot.name) > 5}
                 info.update(_lobby(slot / "lobby.save"))
                 out.append(info)
+    from ..xbox import cloud_dir
+    for box, sp in [(b, p) for b in ("xbox", "ps5") for p in cloud_dir(b).glob("*/save.save")]:  # downloaded from a console
+        try:
+            st, slot = sp.stat(), sp.parent.name
+        except OSError:
+            continue
+        out.append({"id": f"{box}-cloud/{slot}", "user": f"{box}-cloud", "slot": slot, "store": f"{box}-cloud", "path": str(sp),
+                    "mtime": st.st_mtime, "size": st.st_size, "auto": slot.startswith("slot1") and len(slot) > 5,
+                    **_lobby(sp.parent / "lobby.save")})
     out.sort(key=lambda s: s["mtime"], reverse=True)
     return out
 

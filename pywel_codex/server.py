@@ -14,7 +14,7 @@ import time
 import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, quote, urlparse
 
 from . import __version__, steam, stores
 from .compute import Model
@@ -27,10 +27,42 @@ from .save.progress import list_slots, read_progress
 from .save.reader import SaveError
 from .settings import Settings, app_dir, resource
 from .updater import Updater
+from .ps5 import Ps5, supported as ps5_supported
+from .xbox import Cloud
 
 WEB = resource("web")
 GUIDES = resource("guides")
-ACH_URL = "https://nicknrss.github.io/pywel-codex/data/achievements_{loc}.json"
+SITE = "https://nicknrss.github.io/pywel-codex/"
+ACH_URL = SITE + "data/achievements_{loc}.json"
+
+
+def site_get(rel: str, limit: int = 40_000_000) -> bytes | None:
+    """A file of the project's own website (None when it has no such file)."""
+    import gzip
+    import urllib.error
+    import urllib.request
+    req = urllib.request.Request(SITE + quote(rel), headers={"User-Agent": "PywelCodex", "Accept-Encoding": "gzip"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            raw = r.read(limit + 1)
+            if len(raw) > limit:
+                raise OSError("file too big")
+            return gzip.decompress(raw) if r.headers.get("Content-Encoding") == "gzip" else raw
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None
+        raise
+
+
+def put(path: Path, raw: bytes) -> None:
+    """Write whole or not at all: another request may be reading it."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f"{path.name}.{threading.get_ident()}.tmp")
+    tmp.write_bytes(raw)
+    try:
+        os.replace(tmp, path)
+    except OSError:
+        tmp.unlink(missing_ok=True)
 
 
 REVEAL_UNITS = 100  # the game's map clears this far around the walked trail (fitted on its map screen)
@@ -75,6 +107,9 @@ class State:
         self.listeners: list[queue.Queue] = []
         self.steam_cache: tuple[float, str, dict] | None = None
         self.game_dir: Path | None = None
+        self.xbox = Cloud(lambda names, asked: self._on_console("xbox", names, asked))
+        self.ps5 = Ps5(lambda names, asked: self._on_console("ps5", names, asked))
+        self.site_missing: set[str] = set()
         self.play_cache: tuple[float, dict] | None = None
         self.reveal_cache: tuple | None = None
         self.updater = Updater(self.emit)
@@ -87,6 +122,72 @@ class State:
 
     def _on_live(self, pos: dict | None) -> None:
         self.emit("live", {"player": pos})
+
+    def _on_console(self, box: str, names: list[str], asked: bool) -> None:
+        """Saves came from the Xbox cloud or a PS5: show the newest of them, when the player asked for it."""
+        ids = {f"{box}-cloud/{n}" for n in names}
+        mine = [sl for sl in list_slots(Path(self.s.get("saveDir")) if self.s.get("saveDir") else None) if sl["id"] in ids]
+        cur = self.current_slot()
+        if asked and mine:
+            if cur["id"] not in ids:
+                self.s.set("slot", mine[0]["id"])
+            if self.manual.data.get("enabled"):  # the save takes over from the questionnaire; the marks stay
+                self.manual.update({"enabled": False, "asked": True})
+        elif not names and str(self.s.get("slot")).startswith(f"{box}-cloud/"):
+            self.s.set("slot", "auto")
+        if names and not self.game_dir and not self.s.get("siteData"):
+            self.s.set("siteData", True)
+            self.ensure_data()
+        self.refresh_progress(force=True)
+        self.emit("progress", {})
+
+    # -- no game on this PC: the website's copy of the data -----------------------
+    def from_site(self) -> bool:
+        return not self.game_dir and bool(self.s.get("siteData"))
+
+    def map_from_site(self) -> bool:
+        try:
+            return bool(json.loads((self.map_dir() / "map.json").read_text("utf-8")).get("site"))
+        except (OSError, ValueError):
+            return False
+
+    def site_file(self, rel: str, dest: Path) -> None:
+        """Bring one picture or map tile from the website the first time it is asked for."""
+        if dest.is_file() or rel in self.site_missing or not self.from_site():
+            return
+        try:
+            raw = site_get(rel, 8_000_000)
+        except OSError:
+            return  # offline: asked again next time
+        if raw is None:
+            self.site_missing.add(rel)
+        else:
+            put(dest, raw)
+
+    def _data_from_site(self, need_cat: bool, need_map: bool) -> None:
+        if need_cat:
+            loc = self.s.get("locale")
+            raw = site_get(f"data/catalog_{loc}.json")
+            if raw is None or json.loads(raw).get("version") != CATALOG_VERSION:
+                raise RuntimeError("site-version")
+            put(self.catalog_path(), raw)
+            names = site_get("data/search_names.json")
+            if names:
+                put(self.names_path(), names)
+            self.load_catalog()
+            self.job["pct"] = 0.7
+            self.emit("catalog", {})
+            self.refresh_progress(force=True)
+        if need_map:
+            meta = json.loads(site_get("map/map.json") or b"{}")
+            if meta.get("version") != MAP_VERSION:
+                raise RuntimeError("site-version")
+            self.site_missing.clear()
+            tmp = self.map_dir().with_name("map.new")
+            shutil.rmtree(tmp, ignore_errors=True)
+            put(tmp / "map.json", json.dumps({**meta, "site": True}, ensure_ascii=False).encode())
+            self.swap_map(tmp)
+            self.emit("map", {})
 
     def live_player(self) -> dict | None:
         """Where the character is right now (the running game), else None."""
@@ -146,7 +247,8 @@ class State:
         if not mj.is_file():
             return False
         try:
-            return json.loads(mj.read_text("utf-8")).get("version") == MAP_VERSION
+            meta = json.loads(mj.read_text("utf-8"))
+            return meta.get("version") == MAP_VERSION and not (meta.get("site") and self.game_dir)
         except (OSError, ValueError):
             return False
 
@@ -193,7 +295,7 @@ class State:
         """Build the catalog and map in the background when missing or stale."""
         if self.job["running"]:
             return
-        if not self.resolve_game():
+        if not self.resolve_game() and not self.s.get("siteData"):
             self.job.update(error="game-not-found")
             self.emit("status", self.status())
             return
@@ -206,6 +308,9 @@ class State:
             self.job.update(running=True, pct=0.0, error=None, step="Preparando")
             self.emit("status", self.status())
             try:
+                if self.from_site():
+                    self._data_from_site(need_cat, need_map)
+                    return
                 if need_cat:
                     def log(msg):
                         self.job["step"] = msg
@@ -230,7 +335,7 @@ class State:
                     self.emit("map", {})
             except Exception as e:  # surfaced in the UI
                 traceback.print_exc()
-                self.job["error"] = f"{type(e).__name__}: {e}"
+                self.job["error"] = str(e) if str(e) == "site-version" else "offline" if self.from_site() and isinstance(e, OSError) else f"{type(e).__name__}: {e}"
             finally:
                 self.job.update(running=False, pct=1.0, step="")
                 self.emit("status", self.status())
@@ -448,7 +553,7 @@ class State:
             out["discovered"] = prog["discovered"]
             out["tracked"] = model.tracked(prog)
             out["pointsDone"] = self.manual.points_done() if manual else model.points_done(prog)
-            if not manual and prog.get("fog") is not None:
+            if not manual and prog.get("fog") is not None and (self.map_dir() / "leaf.png").is_file():
                 out["fog"] = f"{self.progress_slot}:{self.progress_mtime}"
         return out
 
@@ -550,12 +655,18 @@ def make_handler(state: State):
                         rel = p[len(pre) + 2:]
                         if ".." in rel or "/" in rel or "\\" in rel:
                             return self._send(400, b"bad path", "text/plain")
+                        state.site_file(f"{pre}/{rel}", state.cache_dir() / pre / rel)
                         return self._file(state.cache_dir() / pre / rel, cache=86400)
                 if p.startswith("/map/"):
                     rel = p[len("/map/"):]
                     if ".." in rel:
                         return self._send(400, b"bad path", "text/plain")
                     f = state.map_dir() / rel
+                    if not f.is_file() and state.map_from_site():
+                        state.site_file("map/" + rel, f)
+                        if not f.is_file() and rel.endswith(".jpg") and "/" in rel:
+                            sea = rel.split("/", 1)[0] + "/empty.jpg"
+                            state.site_file("map/" + sea, state.map_dir() / sea)
                     if not f.is_file() and rel.endswith(".jpg") and "/" in rel:
                         f = state.map_dir() / rel.split("/", 1)[0] / "empty.jpg"  # open sea tiles are not stored
                     return self._file(f)
@@ -618,6 +729,20 @@ def make_handler(state: State):
                     state.refresh_progress(force=True)
                     state.emit("progress", {})
                 return self._json(state.status())
+            if p == "/api/xbox":  # this PC only: the sign-in code never goes to a phone
+                act = body.get("action")
+                if act in ("start", "sync", "cancel", "forget"):
+                    getattr(state.xbox, act)()
+                return self._json(state.xbox.view())
+            if p == "/api/ps5":
+                act = body.get("action")
+                if act == "start" and ps5_supported():
+                    state.ps5.start(str(body.get("host") or "") or None)
+                elif act == "pick":
+                    state.ps5.pick(str(body.get("user")))
+                elif act in ("cancel", "forget"):
+                    getattr(state.ps5, act)()
+                return self._json({**state.ps5.view(), "supported": ps5_supported()})
             if p == "/api/update/check":
                 return self._json(state.updater.check())
             if p == "/api/update/install":
@@ -686,6 +811,7 @@ def start(settings: Settings) -> tuple[ThreadingHTTPServer, State]:
         seed = lambda: ((state.progress or {}).get("player") or {}).get("yaw")
         threading.Thread(target=state.live.run, args=(seed,), daemon=True, name="live").start()
     state.ensure_data()
+    state.xbox.sync(asked=False)  # signed in to the Xbox cloud: the newest save comes by itself
     if settings.get("lan"):
         state.set_lan(True)
     state.updater.check_async()

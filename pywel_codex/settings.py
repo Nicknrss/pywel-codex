@@ -66,6 +66,7 @@ DEFAULTS = {
     "gameDir": None,
     "saveDir": None,
     "slot": "auto",
+    "siteData": False,      # no game on this PC: guide data and map come from the project's website
     "theme": "dark",        # mode: dark | light | system
     "palette": "stone",     # stone | graphite | gold | forest | crimson | ocean | ... (PALETTES in core.js)
     "look": 2,              # 2: the game-menu look; older files get the new default theme once

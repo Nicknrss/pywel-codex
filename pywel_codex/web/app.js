@@ -47,7 +47,8 @@ function scheduleView() {
     try { await loadView(); await loadStatus(); } catch { return; }
     if (S.page === 'map' && S.map) { refreshMap(); renderLive(); }
     else if (S.page === 'overlay') pageOverlay($('#main'));
-    else if (!$('#modal').classList.contains('hidden') || isTyping()) renderLive();
+    else if (!$('#modal').classList.contains('hidden')) { S.stale = true; renderLive(); }  // drawn when the window closes
+    else if (isTyping()) renderLive();
     else { S.keepScroll = true; render(); }
     checkTracked(prev);
   }, 250);
