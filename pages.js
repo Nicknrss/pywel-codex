@@ -222,7 +222,7 @@ function pageOverview(main) {
         <a class="btn big" href="#/map">${t('open_map')}</a>
         ${SITE_MODE ? (() => { const d = downloadTarget(); return `<a class="btn big" href="${d.href}" rel="noopener">${IC.download}${t(d.os === 'linux' ? 'dl_linux' : d.os === 'win' ? 'dl_win' : 'dl_app')}</a>`; })() : ''}</div>
     </header>
-    ${SITE_MODE ? `<p class="dl-note">${t('dl_note')}</p>` : ''}
+    ${SITE_MODE ? `<p class="dl-note">${t('dl_note')}</p>${consoleNote()}` : ''}
     ${st?.saveError ? `<div class="note warn">${esc(t('save_err', { e: st.saveError }))}</div>` : ''}
     ${!sl && !isManual() ? `<div class="note">${t('no_save')}</div>` : ''}
     ${S.status?.loadingSave ? `<div class="note" role="status">${IC.refresh}<span>${t('loading_save')}</span></div>` : ''}
@@ -1232,6 +1232,28 @@ function openToWeb() {
   const l = $('#twLan'); if (l) l.onclick = async () => { await setSetting('lan', true); S.status = await api('/api/status'); openToWeb(); };
 }
 
+/* the web version cannot read a console's save: it says the PC app can, and how */
+const CS_HIDE = 'pywel.site.consoleNote';
+function consoleNote() {
+  try { if (localStorage.getItem(CS_HIDE) || manualData().platform === 'pc') return ''; } catch { /* no storage: shown */ }
+  return `<section class="cs-note"><div><h2>${t('cs_title')}</h2><p>${t('cs_d')}</p></div><button class="btn primary" data-cs="how">${IC.download}${t('cs_how')}</button>
+    <button class="icon-btn" data-cs="hide" aria-label="${t('cs_hide')}" title="${t('cs_hide')}">${IC.close}</button></section>`;
+}
+function openConsoleHelp() {
+  const names = { a: t('ng_btn'), s: t('settings'), p: t('ps_title'), x: t('xb_title') };
+  openModal(`<div class="xb cs"><h2>${t('cs_how')} <span class="badge">${t('xb_test')}</span></h2>
+    <ol><li><p>${t('cs_1')}</p><div class="row-btns"><a class="btn primary" href="${DL.win}" rel="noopener">${IC.download}${t('dl_win')}</a><a class="btn" href="${DL.linux}" rel="noopener">${IC.download}${t('dl_linux')}</a></div>
+      <code dir="ltr">${DL.page.replace('https://', '')}</code></li>
+      <li><p>${t('cs_2', names)}</p></li><li><p>${t('cs_3', { w: t('web_send') })}</p></li></ol>
+    <p class="muted">${t('cs_ps5')}</p></div>`, 'small');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-cs]'); if (!b) return;
+  if (b.dataset.cs === 'how') return openConsoleHelp();
+  try { localStorage.setItem(CS_HIDE, '1'); } catch { /* until the page is opened again */ }
+  b.closest('.cs-note').remove();
+});
+
 /* the player's save, from the Xbox cloud: sign in on Microsoft's site with a code, then it is downloaded */
 let XB_TIMER = null;
 async function openXbox() { renderXbox(await api('/api/xbox', {})); }
@@ -1325,6 +1347,7 @@ function pageSettings(main) {
       ${SITE_MODE ? '' : `<div class="form-row"><div class="lbl"><b>${t('radius')}</b><small>${t('radius_d')}</small></div><input class="select" id="sRad" aria-label="${esc(t('radius'))}" type="number" min="200" max="10000" step="100" value="${s.nearbyRadius}" style="width:110px"></div>`}
     </section>
     ${SITE_MODE ? `<section class="set-card"><h3>${IC.phone}${t('site_title')}</h3><p class="muted">${t('site_text')}</p>
+      <div class="form-row"><div class="lbl"><b>${t('cs_title')}</b><small>${t('cs_d')}</small></div><button class="btn small" data-cs="how">${IC.download}${t('cs_how')}</button></div>
       <div class="form-row"><div class="lbl"><b>${t('site_install')}</b><small>${t('site_install_d')}</small></div></div>
       <div class="form-row"><div class="lbl"><b>${t('site_backup')}</b><small>${t('site_backup_d')}</small></div><div class="row-btns"><button class="btn small" id="sExp">${IC.download}${t('site_export')}</button><button class="btn small ghost" id="sImp">${t('site_import')}</button></div></div>
       <div class="form-row"><div class="lbl"><b>${t('mm_quiz')}</b><small>${t('mm_quiz_d')}</small></div><button class="btn small" id="sWiz">${IC.refresh}${t('mm_quiz_btn')}</button></div>

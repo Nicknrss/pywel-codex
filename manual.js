@@ -53,7 +53,8 @@ function renderWizard() {
       <div class="wz-opts">${opt('ps5', IC.play, t('plat_console_d'))}${opt('xbox', IC.play, t('plat_console_d'))}${opt('pc', IC.save, t('plat_pc_d'))}</div>
       ${w.platform === 'pc' ? `<div class="note">${t('wz_pc_note')}</div>` : ''}
       ${w.platform === 'xbox' && !SITE_MODE && !REMOTE ? `<div class="note xb-offer"><span>${t('xb_d')}</span><button class="btn small" id="wzXbox">${IC.download}${t('xb_title')}</button></div>` : ''}
-      ${w.platform === 'ps5' && !SITE_MODE && !REMOTE && S.status?.platform === 'windows' ? `<div class="note xb-offer"><span>${t('ps_d')}</span><button class="btn small" id="wzPs5">${IC.download}${t('ps_title')}</button></div>` : ''}`;
+      ${w.platform === 'ps5' && !SITE_MODE && !REMOTE && S.status?.platform === 'windows' ? `<div class="note xb-offer"><span>${t('ps_d')}</span><button class="btn small" id="wzPs5">${IC.download}${t('ps_title')}</button></div>` : ''}
+      ${w.platform !== 'pc' && w.platform && SITE_MODE ? `<div class="note xb-offer"><span>${t('cs_d')}</span><button class="btn small" data-cs="how">${IC.download}${t('cs_how')}</button></div>` : ''}`;
   } else if (step === 'story') {
     body = `<h2>${t('wz_story')}</h2><p class="muted">${t('wz_story_d')}</p>
       <div class="wz-opts two"><button class="wz-opt ${w.finished ? 'on' : ''}" data-fin="1">${IC.crown}<span><b>${t('wz_story_yes')}</b><small>${t('wz_story_yes_d')}</small></span></button>
