@@ -1,68 +1,211 @@
 {
-  "roadmap": [
-    {"title": "1. Reveal the map", "text": "Ring each region's hidden bell to clear the fog and activate every fast-travel point you find. Pailune's bell only becomes reachable as the story moves on. This makes everything after it easier."},
-    {"title": "2. Sealed Abyss Artifacts", "text": "Challenges only start counting once they are unlocked by the Sealed Abyss Artifacts, which sit by the roadside and are not shown on the map. Use your guiding light to highlight them. Cumulative challenges (caves, insects) count retroactively; the others do not."},
-    {"title": "3. Story and challenges together", "text": "Push the campaign forward and do the challenges of the region you are in along the way. The Pywel Codex map shows what is still pending near your character."},
-    {"title": "4. Missables first", "text": "Before liberating enemy camps and finishing the bounty hunts, do the challenges that depend on them (see the warnings in Achievements). Never sell, give away or convert the 10 special weapons."},
-    {"title": "5. Endgame", "text": "Move the camp to Pailune, play the Epilogue and, last of all, the category achievements (Expert Explorer and Unvanquished Strategist). Expansions and updates add achievements 35–41."}
-  ],
-  "achievements": {
-    "NoviceAdventurer": {"how": "Story: unlocks when you finish Chapter 1 of the main quests.", "missable": false},
-    "MasterCamper": {"how": "Story: in Chapter 3, set up the Greymanes camp on Howling Hill (quest “Base Camp”).", "missable": false},
-    "MazeHunter": {"how": "Exploration: finish the 4 Maze challenges. Each maze has a chest at the end; your guiding light shows the way to the entrance.", "count": 4},
-    "TowerBreaker": {"how": "Exploration: climb and finish the 8 Spires. Use the ledges and your palm strike to reach the top.", "count": 8},
-    "StarpathNavigator": {"how": "Exploration: finish the 13 Constellations. Find the right lookout and line up the stars from the angle shown.", "count": 13},
-    "Swordmaster": {"how": "Mastery: 6 sword challenges (strikes, combos and finishers with a one-handed sword).", "count": 6},
-    "Shieldmaster": {"how": "Mastery: 6 shield challenges (perfect blocks, charges and counters).", "count": 6},
-    "Bowmaster": {"how": "Mastery: 6 bow challenges (headshots, mounted shots and long-range shots).", "count": 6},
-    "Spearmaster": {"how": "Mastery: 5 spear challenges. Lightning and Bismuth spears break easily and, once upgraded, kills with them stop counting — use another spear while doing these.", "count": 5},
-    "GreatWeaponMaster": {"how": "Mastery: 6 two-handed weapon challenges.", "count": 6},
-    "SiegeMaster": {"how": "Mastery: 5 cannon challenges. Camps and forts with fixed artillery are the best place.", "count": 5},
-    "RapierMaster": {"how": "Mastery: 5 rapier-and-shield challenges.", "count": 5},
-    "Gunmaster": {"how": "Mastery: 5 firearm challenges.", "count": 5},
-    "UnbreakableFighter": {"how": "Battle: the 10 Training challenges (unarmed combat, grabs, dodges).", "count": 10},
-    "BattlefieldWarlord": {"how": "Battle: the 10 Battle challenges. WARNING: the one where 5 enemies fall to a single cannon shot is semi-missable; do it during the rebel suppression in Chapter 8.", "count": 10, "missable": true},
-    "BrilliantTactician": {"how": "Battle: the 10 Operation challenges. WARNING: Operation 7 depends on the Jackals in Pailune, who disappear once Pailune's camps and faction quests are done. The Re-blockade option (Settings > Gameplay) can bring them back.", "count": 10, "missable": true},
-    "GoldenMerchant": {"how": "Trade challenges (5): buy low and sell high, make trade deliveries and use the merchant routes.", "count": 5},
-    "BeastButcherer": {"how": "Exploration: the 7 New Power challenges — defeat the boss beasts and claim the reward.", "count": 7},
-    "ShadowRuler": {"how": "The 10 Above the Law challenges (theft, pickpocketing, escapes). WARNING: “Back Alley Cleanup” can become impossible if you finish every bounty hunt first. Do it early.", "count": 10, "missable": true},
-    "HonorarySovereign": {"how": "Finish the 9 “Challenges and Changes” challenges (formerly the Greymanes' Oath).", "count": 9},
-    "ConfidentReturnee": {"how": "After Chapter 7, follow the “Reconstructing Pailune” line: send the 6 expeditions through the dispatch manager on Howling Hill and finish the Greymanes' “Scattered Embers” quests. It needs a lot of resources (armour, stone, wood, food and money). Liberating Karin Quarry helps.", "missable": false},
-    "SceneryPilgrim": {"how": "Exploration: the 60 Secret Places. The map shows the ones you have found; finish them by going back to the spot.", "count": 60},
-    "PuzzleSolver": {"how": "Exploration: the 37 Ancient Ruins puzzles.", "count": 37},
-    "LightLeader": {"how": "Exploration: the 16 Sanctums.", "count": 16},
-    "UltimateWeaponCollector": {"how": "The 10 Special Equipment challenges. WARNING: two of the pieces (a Marni helmet — the Kuku version does not count — and a Dark Pursuit weapon) cannot be obtained again — never sell or give them away.", "count": 10, "missable": true},
-    "LegendaryTrainer": {"how": "The 10 Horse challenges (mounts, races, jumps).", "count": 10},
-    "GameConqueror": {"how": "The minigame challenges in all 5 categories: Shooting (2), Test of Strength (4), Duel (5), Racing (1) and Mind Games (3).", "count": 15},
-    "PailuneseGuardian": {"how": "Story: unlocks when you finish Chapter 7.", "missable": false},
-    "UltimateHunter": {"how": "The 11 Hunting challenges.", "count": 11},
-    "NaturalGatherer": {"how": "The 12 Life challenges: gathering, fishing, cooking, insects and exploring 100 caves. The cumulative ones count retroactively.", "count": 12},
-    "ExpertStoryteller": {"how": "Finish every main quest, up to the first quest of the Epilogue.", "missable": false},
-    "ConqueroroftheAbysses": {"how": "Exploration: the 40 Abyss restoration challenges (floating islands, reached through the Abyss Gates).", "count": 40},
-    "ExpertExplorer": {"how": "All 9 exploration categories: Abyss (40), Secret Places (60), Ancient Ruins (37), Mazes (4), Sanctums (16), Spires (8), Constellations (13), Legendary Animals (22) and New Power (7).", "count": 207},
-    "TheUltimateWarrior": {"how": "All 10 mastery categories: sword, shield, bow, spear, two-handed, cannon, rapier, firearm, special equipment and horse.", "count": 64, "missable": true},
-    "35": {"how": "Expansion/update: finish Damiane's additional quest.", "dlc": true},
-    "36": {"how": "Expansion/update: finish Kliff's additional quest.", "dlc": true},
-    "37": {"how": "Expansion/update: finish Oongka's additional quest, “Forged Resolve”.", "dlc": true},
-    "38": {"how": "Expansion/update: finish the “Voyage” challenge.", "dlc": true},
-    "39": {"how": "Expansion/update: finish the “Swimming” challenge.", "dlc": true},
-    "40": {"how": "Expansion/update: finish every Management challenge.", "dlc": true},
-    "41": {"how": "Expansion/update: win every challenge in the Garden of Trials (boss sequence).", "dlc": true}
+ "roadmap": [
+  {
+   "title": "1. 地図を明らかにする",
+   "text": "各地方に隠された鐘を鳴らして霧を晴らし、見つけたファストトラベル地点をすべて有効にしましょう。パイルーンの鐘はストーリーが進むと行けるようになります。ここから先がずっと楽になります。"
   },
-  "factions": {
-    "1000131": {
-      "intro": "House Celeste rules Hernand. Its quests are not one chain: they are separate branches. Within each branch, follow the order. The wanted posters are on Hernand's outlaw board.",
-      "order": [
-        "Outlaws in Hernand — capture the targets on the posters (alive pays more). Start with the ones near the city.",
-        "Queen of the Silkspun Citadel — defeat the Spider Queen at Arboria Castle; then do “Abandoned Factory”.",
-        "Abandoned Factory — restore the 8 production stations and craft a perfect elixir. If it does not come out perfect, check the stations instead of starting over.",
-        "The Hellhounds — clear Fort Hellwood once it is reachable.",
-        "Hernand North Gate / Legendary Wolf — investigate the wolf attacks at the North Gate.",
-        "Frozen Eldertree — defeat the boss at Roothold. Do not leave right after the fight: go back to where it fell and pick up the spear left behind.",
-        "Legendary Animals — earn the hunter's trust and follow the leads to the end of the branch.",
-        "Masked Hunter — defeat the boss at Drakesfall Castle and finish the follow-up."
-      ],
-      "tip": "If the journal stops short of the total, finish the active follow-up of each branch, loot the boss area, push the main story forward and rest or reload the game."
-    }
+  {
+   "title": "2. 封印されたアビスアーティファクト",
+   "text": "チャレンジは「封印されたアビスアーティファクト」で解放してから数えられます。道端にあり、地図には表示されません。導きの光で光らせて探しましょう。累積型（洞窟、昆虫）はさかのぼって数えられますが、ほかは数えられません。"
+  },
+  {
+   "title": "3. ストーリーとチャレンジを一緒に",
+   "text": "本編を進めながら、いまいる地方のチャレンジもこなしましょう。Pywel Codexの地図で、キャラクターの近くに残っているものがわかります。"
+  },
+  {
+   "title": "4. 取り逃すものを先に",
+   "text": "敵のキャンプを解放したり指名手配をすべて終えたりする前に、それらが必要なチャレンジを済ませましょう（実績の注意書きを参照）。10個の特殊武器は、絶対に売ったり譲ったり変換したりしないでください。"
+  },
+  {
+   "title": "5. 終盤",
+   "text": "キャンプをパイルーンへ移し、エピローグを進め、最後に総合実績（「優れた探検家」と「不敗の戦略家」）を狙います。拡張コンテンツと更新で実績35〜41が加わります。"
   }
+ ],
+ "achievements": {
+  "NoviceAdventurer": {
+   "how": "ストーリー：メイン依頼の第1章を終えると解除されます。",
+   "missable": false
+  },
+  "MasterCamper": {
+   "how": "ストーリー：第3章で、狼の丘に灰色たてがみのキャンプを設営します（依頼「ベースキャンプ」）。",
+   "missable": false
+  },
+  "MazeHunter": {
+   "how": "探索：迷宮のチャレンジ4件を完了します。どの迷宮も奥に宝箱があり、導きの光が入口への道を示します。",
+   "count": 4
+  },
+  "TowerBreaker": {
+   "how": "探索：8つの尖塔を登って完了します。足場と掌撃を使って頂上を目指しましょう。",
+   "count": 8
+  },
+  "StarpathNavigator": {
+   "how": "探索：13の星座を完了します。正しい見晴らしの場所を見つけ、示された角度から星を合わせます。",
+   "count": 13
+  },
+  "Swordmaster": {
+   "how": "熟練：剣のチャレンジ6件（片手剣での攻撃、連続技、とどめ）。",
+   "count": 6
+  },
+  "Shieldmaster": {
+   "how": "熟練：盾のチャレンジ6件（完璧な防御、突進、反撃）。",
+   "count": 6
+  },
+  "Bowmaster": {
+   "how": "熟練：弓のチャレンジ6件（ヘッドショット、騎乗射撃、遠距離射撃）。",
+   "count": 6
+  },
+  "Spearmaster": {
+   "how": "熟練：槍のチャレンジ5件。稲妻槍とビスマスの槍は壊れやすく、強化すると撃破が数えられなくなります。別の槍を使いましょう。",
+   "count": 5
+  },
+  "GreatWeaponMaster": {
+   "how": "熟練：両手武器のチャレンジ6件。",
+   "count": 6
+  },
+  "SiegeMaster": {
+   "how": "熟練：大砲のチャレンジ5件。固定砲台のあるキャンプや砦が最適です。",
+   "count": 5
+  },
+  "RapierMaster": {
+   "how": "熟練：レイピアと盾のチャレンジ5件。",
+   "count": 5
+  },
+  "Gunmaster": {
+   "how": "熟練：銃火器のチャレンジ5件。",
+   "count": 5
+  },
+  "UnbreakableFighter": {
+   "how": "戦闘：「研磨」のチャレンジ10件（素手での戦い、つかみ、回避）。",
+   "count": 10
+  },
+  "BattlefieldWarlord": {
+   "how": "戦闘：「交戦」のチャレンジ10件。注意：大砲の一撃で敵5人を倒すものは取り逃す可能性があります。第8章の反乱鎮圧中に済ませましょう。",
+   "count": 10,
+   "missable": true
+  },
+  "BrilliantTactician": {
+   "how": "戦闘：「作戦」のチャレンジ10件。注意：作戦7にはパイルーンのジャッカルが必要ですが、パイルーンのキャンプと勢力依頼を終えると姿を消します。再封鎖の項目（設定 > ゲームプレイ）で戻せることがあります。",
+   "count": 10,
+   "missable": true
+  },
+  "GoldenMerchant": {
+   "how": "交易のチャレンジ5件：安く買って高く売り、交易品を届け、商人の交易路を使います。",
+   "count": 5
+  },
+  "BeastButcherer": {
+   "how": "探索：「新たな力」のチャレンジ7件。ボスの獣を倒して報酬を受け取ります。",
+   "count": 7
+  },
+  "ShadowRuler": {
+   "how": "「法の境界」のチャレンジ10件（窃盗、スリ、逃走）。注意：指名手配を先にすべて終えると「裏通りの清掃人」ができなくなることがあります。早めに済ませましょう。",
+   "count": 10,
+   "missable": true
+  },
+  "HonorarySovereign": {
+   "how": "「挑戦と変化」のチャレンジ9件を完了します（以前の「灰色たてがみの誓い」）。",
+   "count": 9
+  },
+  "ConfidentReturnee": {
+   "how": "第7章のあと「パイルーンの復興」を進めます。狼の丘の派遣担当から6回の遠征を送り、灰色たてがみの「散らばった火種」の依頼を終えましょう。多くの資源（防具、石、木材、食料、お金）が必要です。カリン採石場を解放すると楽になります。",
+   "missable": false
+  },
+  "SceneryPilgrim": {
+   "how": "探索：60か所の秘境。地図には見つけた場所が表示されます。その場所へ戻って完了させましょう。",
+   "count": 60
+  },
+  "PuzzleSolver": {
+   "how": "探索：古代遺跡の謎解き37件。",
+   "count": 37
+  },
+  "LightLeader": {
+   "how": "探索：16の聖所。",
+   "count": 16
+  },
+  "UltimateWeaponCollector": {
+   "how": "「特殊装備」のチャレンジ10件。注意：2つの装備（マルニの兜。ククの版は対象外。それと「闇の追跡」の武器）は二度と手に入りません。絶対に売ったり譲ったりしないでください。",
+   "count": 10,
+   "missable": true
+  },
+  "LegendaryTrainer": {
+   "how": "馬のチャレンジ10件（乗り物、競走、跳躍）。",
+   "count": 10
+  },
+  "GameConqueror": {
+   "how": "ミニゲームの全5分野のチャレンジ：射撃術（2）、力比べ（4）、決闘（5）、競馬（1）、駆け引き（3）。",
+   "count": 15
+  },
+  "PailuneseGuardian": {
+   "how": "ストーリー：第7章を終えると解除されます。",
+   "missable": false
+  },
+  "UltimateHunter": {
+   "how": "狩猟のチャレンジ11件。",
+   "count": 11
+  },
+  "NaturalGatherer": {
+   "how": "生活のチャレンジ12件：採集、釣り、料理、昆虫、100か所の洞窟の探索。累積型はさかのぼって数えられます。",
+   "count": 12
+  },
+  "ExpertStoryteller": {
+   "how": "エピローグの最初の依頼まで、すべてのメイン依頼を終えます。",
+   "missable": false
+  },
+  "ConqueroroftheAbysses": {
+   "how": "探索：アビス復元のチャレンジ40件（アビスゲートから行ける浮遊島）。",
+   "count": 40
+  },
+  "ExpertExplorer": {
+   "how": "探索の全9分野：アビス（40）、秘境（60）、古代遺跡（37）、迷宮（4）、聖所（16）、尖塔（8）、星座（13）、伝説の動物（22）、新たな力（7）。",
+   "count": 207
+  },
+  "TheUltimateWarrior": {
+   "how": "熟練の全10分野：剣、盾、弓、槍、両手武器、大砲、レイピア、銃火器、特殊装備、馬。",
+   "count": 64,
+   "missable": true
+  },
+  "35": {
+   "how": "拡張・更新：デミアンの追加依頼を終えます。",
+   "dlc": true
+  },
+  "36": {
+   "how": "拡張・更新：クリフの追加依頼を終えます。",
+   "dlc": true
+  },
+  "37": {
+   "how": "拡張・更新：ウンカの追加依頼「決意」を終えます。",
+   "dlc": true
+  },
+  "38": {
+   "how": "拡張・更新：「航海」のチャレンジを完了します。",
+   "dlc": true
+  },
+  "39": {
+   "how": "拡張・更新：「遊泳」のチャレンジを完了します。",
+   "dlc": true
+  },
+  "40": {
+   "how": "拡張・更新：「経営」のチャレンジをすべて完了します。",
+   "dlc": true
+  },
+  "41": {
+   "how": "拡張・更新：試練の庭園のチャレンジすべてに勝ちます（ボス連戦）。",
+   "dlc": true
+  }
+ },
+ "factions": {
+  "1000131": {
+   "intro": "エルナンドを治めるのはセレステ家です。依頼は一本道ではなく、いくつかの系統に分かれています。各系統の中では順番どおりに進めましょう。手配書はエルナンドの指名手配の掲示板にあります。",
+   "order": [
+    "エルナンドの指名手配犯：手配書の相手を捕らえます（生け捕りのほうが高額）。街に近いものから始めましょう。",
+    "クモ城の女王：アボリア城でクモの女王を倒し、次に「放棄された工場」へ進みます。",
+    "放棄された工場：8つの生産設備を復旧し、完璧な霊薬を作ります。完璧にならないときは、最初からやり直さず設備を確認しましょう。",
+    "地獄の猟犬：行けるようになったらヘルウッド要塞を制圧します。",
+    "エルナンド北門 / 伝説の狼：北門での狼の襲撃を調べます。",
+    "凍り付いた神木：ルート要塞でボスを倒します。戦いの後すぐに離れず、倒れた場所に戻って残された槍を拾いましょう。",
+    "伝説の動物：狩人の信頼を得て、系統の最後まで手がかりを追います。",
+    "仮面を被った狩人：ドレークフォール城でボスを倒し、続きの依頼を終えます。"
+   ],
+   "tip": "日誌の数が合計に届かないときは、各系統の進行中の続きを終え、ボスのいた場所を調べ、メインストーリーを進めてから、休憩するかゲームを読み込み直してください。"
+  }
+ }
 }

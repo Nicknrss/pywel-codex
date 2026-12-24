@@ -17,7 +17,17 @@ function downloadTarget() {
 }
 /* the author's signature: the footer of the main pages */
 const GH_ICON = '<svg viewBox="0 0 24 24" class="gh"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>';
-const signHTML = () => `<footer class="app-sign"><span class="logo-mini">${logoSVG('logo sm')}</span><span>Pywel Codex ${esc(S.status?.version || '')}</span><span class="dot">·</span><a href="${AUTHOR_URL}" target="_blank" rel="noopener" data-author>${GH_ICON}made by <b>Nicknrss</b></a></footer>`;
+const REPO_URL = AUTHOR_URL + '/pywel-codex';
+const signHTML = () => {
+  const ext = (href, label) => `<a href="${href}" target="_blank" rel="noopener" data-ext>${label}</a>`;
+  const nav = [['overview', 'overview'], ['map', 'map'], ['guide', 'guide'], ['items', 'items'], ['achievements', 'achievements'], ['settings', 'settings']];
+  return `<footer class="app-sign"><div class="fs-in">
+    <div class="fs-id"><span class="logo-mini">${logoSVG('logo sm')}</span><div><b>Pywel Codex</b><p>${t('foot_what')}</p></div></div>
+    <nav aria-label="${t('foot_go')}"><b>${t('foot_go')}</b>${nav.map(([p, k]) => `<a href="#/${p}">${t('nav_' + k)}</a>`).join('')}</nav>
+    <div class="fs-proj"><b>${t('foot_proj')}</b>${ext(REPO_URL, t('foot_code'))}${ext(REPO_URL + '/issues', t('foot_bug'))}${SITE_MODE ? ext(DL.page, t('foot_app')) : ext(WEB_URL, t('foot_site'))}</div>
+    <div class="fs-end"><span>${esc([S.status?.version && t('version') + ' ' + S.status.version].filter(Boolean).join(''))}</span><span>${t('foot_legal')}</span>${ext(AUTHOR_URL, `${GH_ICON}made by Nicknrss`)}</div>
+  </div></footer>`;
+};
 const REMOTE = SITE_MODE || !['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
 const $ = (sel, el = document) => el.querySelector(sel);
 const $$ = (sel, el = document) => Array.from(el.querySelectorAll(sel));
@@ -25,6 +35,19 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const nl = s => esc(s).replace(/\n/g, '<br>');
 
 function locale() { return S.status?.settings?.locale || 'pt-BR'; }
+/* pt-BR and en come with the app (i18n.js); the other languages are one file each, read when chosen */
+const LANG_BUILD = new URL(document.currentScript?.src || location.href).search;
+const langFiles = {};
+function loadLang(l = locale()) {
+  if (I18N[l] || !(window.LOCALES || []).some(([k]) => k === l)) return Promise.resolve();
+  return langFiles[l] ||= new Promise(done => {
+    const s = document.createElement('script');
+    s.src = `lang/${l}.js${LANG_BUILD}`;
+    s.onload = done; s.onerror = () => { delete langFiles[l]; s.remove(); done(); };  // no file: English
+    document.head.appendChild(s);
+  });
+}
+const RTL = l => /^(ar|he|fa|ur)\b/.test(l);
 function dict() { const l = locale(); return I18N[l] || (l.startsWith('pt') ? I18N['pt-BR'] : I18N.en); }
 function t(key, vars) {
   let s = dict()[key] ?? I18N.en[key] ?? key;
@@ -70,7 +93,7 @@ const IC = {
   collection: '<svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5M3 17l9 5 9-5"/></svg>',
   settings: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   chev: '<svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>',
-  back: '<svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>',
+  back: '<svg class="ic-back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>',
   pin: '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
   target: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
   refresh: '<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg>',
@@ -113,8 +136,9 @@ function logoSVG(cls = 'logo') {
     <circle cx="32" cy="32" r="4.2" fill="var(--logo-bg)" stroke="var(--gold)" stroke-width="2"/></svg>`;
 }
 
-/* ---------------- themes: 5 palettes × dark/light ---------------- */
+/* ---------------- themes: palettes × dark/light ---------------- */
 const PALETTES = [
+  { id: 'stone', sw: ['#1c1d1a', '#ecbe72', '#c47b3c'] },
   { id: 'graphite', sw: ['#1b1b1b', '#d9534a', '#c8a45a'] },
   { id: 'gold', sw: ['#0e0c09', '#d4a64a', '#8c2f22'] },
   { id: 'forest', sw: ['#0d1510', '#7cc16a', '#d2b46a'] },
@@ -133,14 +157,15 @@ function themeMode() {
 }
 function applyTheme() {
   const b = document.body;
-  b.dataset.palette = S.status?.settings?.palette || 'graphite';
+  b.dataset.palette = S.status?.settings?.palette || 'stone';
+  setScene();
   b.dataset.mode = themeMode();
   const mb = $('#modeBtn'); if (mb) mb.innerHTML = themeMode() === 'light' ? IC.sun : IC.moon;
 }
 function setSetting(k, v) {
   if (S.status?.settings) S.status.settings[k] = v;
   if (REMOTE) { try { localStorage.setItem('pywel.' + k, JSON.stringify(v)); } catch {} return Promise.resolve(S.status); }
-  return api('/api/settings', { [k]: v }).then(x => { S.status = { ...S.status, ...x }; return x; });
+  return api('/api/settings', { [k]: v }).then(async x => { S.status = { ...S.status, ...x }; if (k === 'locale') await loadLang(); return x; });
 }
 
 /* ---------------- model helpers ---------------- */
@@ -232,13 +257,19 @@ function openModal(html, cls = '') {
 }
 function closeModal() { $('#modal').classList.add('hidden'); destroyMinis($('#modalBody')); }
 
+/* the steps of the game reading are written in Portuguese by the server: other languages get the general line */
+const jobStep = j => (j?.step && locale().startsWith('pt') ? j.step : t('building'));
+
 /* ---------------- shell ---------------- */
 function renderNav() {
   $('#nav').innerHTML = NAV_PAGES.filter(p => !(REMOTE && !SITE_MODE && p === 'settings')).map(p => {
     const on = navOf(S.page) === p;
-    return `<a class="nav-item ${on ? 'active' : ''}" href="#/${p}" title="${t('nav_' + p)}" ${on ? 'aria-current="page"' : ''}>${IC[p]}<span class="nav-label">${t('nav_' + p)}</span></a>`;
+    return `<a class="nav-item ${on ? 'active' : ''}" href="#/${p}" title="${t('nav_' + p)}" ${on ? 'aria-current="page"' : ''}>${IC[p] || ''}<span class="nav-label">${t('nav_' + p)}</span></a>`;
   }).join('');
-  document.documentElement.lang = locale();
+  document.body.dataset.page = S.page || 'overview';
+  const nav = $('#nav'), cur = nav.querySelector('.active');  // phones: keep the open tab in sight
+  if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
+  document.documentElement.lang = locale(); document.documentElement.dir = RTL(locale()) ? 'rtl' : 'ltr';
   const sk = document.getElementById('skipLink'); if (sk) sk.textContent = t('skip_main');
   $$('[data-i18n]').forEach(e => e.textContent = t(e.dataset.i18n));
   $$('[data-i18n-title]').forEach(e => { e.title = t(e.dataset.i18nTitle); e.setAttribute('aria-label', e.title); });
@@ -262,7 +293,7 @@ function renderJob() {
   $('#job').classList.toggle('hidden', !on && !j?.error);
   if (on) {
     const mapping = /^(Mapa|Map)\b/.test(j.step || '');  // drawing the map: say it takes a while
-    $('#jobText').textContent = (j.step || t('building')) + (mapping ? ' — ' + t(S.mapMeta ? 'map_wait_old' : 'map_wait_new') : '');
+    $('#jobText').textContent = jobStep(j) + (mapping ? ' — ' + t(S.mapMeta ? 'map_wait_old' : 'map_wait_new') : '');
     $('#jobBar').style.width = Math.round((j.pct || 0) * 100) + '%';
   }
   else if (j?.error) { $('#jobText').textContent = j.error === 'game-not-found' ? t('no_game') : j.error; $('#jobBar').style.width = '0'; }
@@ -316,6 +347,15 @@ function route() {
   render();
   if (restore) { const m = scroller(); m.scrollTop = restore; requestAnimationFrame(() => { scroller().scrollTop = restore; }); }
 }
+/* the scene behind the menus, dimmed: the game's artwork on Home, a picture of the realm elsewhere */
+function setScene() {
+  const sc = $('#scene'), i = sc?.firstElementChild; if (!i) return;
+  const home = S.page === 'overview' || !S.page, k = S.arg?.[1] === 'k' && S.arg[2];
+  const real = !home && S.cat && S.view ? (() => { const r = factionCards(); const x = r.find(y => y.k === k) || r.find(y => y.k === 'hernand') || r[0]; return x && kdImg(x.cards); })() : null;
+  const url = home ? (S.status?.art?.hero ? artUrl('hero') : '') : real ? imgUrl(real) : '';
+  if (i.dataset.url !== url) { i.dataset.url = url; i.style.backgroundImage = url ? `url('${url}')` : ''; }
+  i.classList.toggle('far', !home); sc.classList.toggle('on', !!url);
+}
 function render() {
   renderNav(); renderLive(); renderJob(); renderUpdate();
   const main = $('#main');
@@ -328,10 +368,11 @@ function render() {
   const fn = { overview: pageOverview, map: pageMap, guide: pageGuide, quests: pageQuests, achievements: pageAchievements, collection: pageCollection, search: pageSearch, items: pageItems, settings: pageSettings, overlay: pageOverlay }[S.page];
   const keep = S.keepScroll ? scroller().scrollTop : null;
   try { fn(main); } catch (e) { console.error(e); main.innerHTML = `<div class="page"><div class="empty"><h2>⚠</h2><p>${esc(e.message)}</p></div></div>`; }
-  if (['overview', 'settings', 'achievements', 'collection'].includes(S.page)) {
-    const pg = main.querySelector(':scope > .page'); if (pg) pg.insertAdjacentHTML('beforeend', signHTML());
+  if (!['map', 'quests', 'overlay'].includes(S.page)) {
+    const pg = main.querySelector(':scope > .page, .guide-body.page:not(.qbody)'); if (pg) pg.insertAdjacentHTML('beforeend', signHTML());
   }
-  const au = main.querySelector('[data-author]'); if (au) au.onclick = e => { e.preventDefault(); openExternal(AUTHOR_URL); };
+  main.querySelectorAll('[data-ext]').forEach(a => { a.onclick = e => { e.preventDefault(); openExternal(a.href); }; });
+  setScene();
   if (keep != null) scroller().scrollTop = keep;
   S.keepScroll = false;
 }
@@ -339,7 +380,7 @@ function firstRun() {
   const st = S.status, err = st?.job?.error;
   return `<div class="page narrow"><div class="empty first">${logoSVG('logo xl')}
     <h2>${err ? t('first_err') : t('first_title')}</h2><p>${err ? esc(err === 'game-not-found' ? t('no_game') : err) : t('first_text')}</p>
-    ${!err ? `<div class="first-bar"><i style="width:${Math.round((st?.job?.pct || 0) * 100)}%"></i></div><p class="faint">${esc(st?.job?.step || '')}</p>` : ''}
+    ${!err ? `<div class="first-bar"><i style="width:${Math.round((st?.job?.pct || 0) * 100)}%"></i></div><p class="faint">${esc(st?.job?.running ? jobStep(st.job) : '')}</p>` : ''}
     ${err && !REMOTE ? `<a class="btn primary" href="#/settings">${IC.settings}${t('nav_settings')}</a>` : ''}</div></div>`;
 }
 function bindRows(root) {

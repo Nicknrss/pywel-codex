@@ -1,68 +1,211 @@
 {
-  "roadmap": [
-    {"title": "1. Reveal the map", "text": "Ring each region's hidden bell to clear the fog and activate every fast-travel point you find. Pailune's bell only becomes reachable as the story moves on. This makes everything after it easier."},
-    {"title": "2. Sealed Abyss Artifacts", "text": "Challenges only start counting once they are unlocked by the Sealed Abyss Artifacts, which sit by the roadside and are not shown on the map. Use your guiding light to highlight them. Cumulative challenges (caves, insects) count retroactively; the others do not."},
-    {"title": "3. Story and challenges together", "text": "Push the campaign forward and do the challenges of the region you are in along the way. The Pywel Codex map shows what is still pending near your character."},
-    {"title": "4. Missables first", "text": "Before liberating enemy camps and finishing the bounty hunts, do the challenges that depend on them (see the warnings in Achievements). Never sell, give away or convert the 10 special weapons."},
-    {"title": "5. Endgame", "text": "Move the camp to Pailune, play the Epilogue and, last of all, the category achievements (Expert Explorer and Unvanquished Strategist). Expansions and updates add achievements 35–41."}
-  ],
-  "achievements": {
-    "NoviceAdventurer": {"how": "Story: unlocks when you finish Chapter 1 of the main quests.", "missable": false},
-    "MasterCamper": {"how": "Story: in Chapter 3, set up the Greymanes camp on Howling Hill (quest “Base Camp”).", "missable": false},
-    "MazeHunter": {"how": "Exploration: finish the 4 Maze challenges. Each maze has a chest at the end; your guiding light shows the way to the entrance.", "count": 4},
-    "TowerBreaker": {"how": "Exploration: climb and finish the 8 Spires. Use the ledges and your palm strike to reach the top.", "count": 8},
-    "StarpathNavigator": {"how": "Exploration: finish the 13 Constellations. Find the right lookout and line up the stars from the angle shown.", "count": 13},
-    "Swordmaster": {"how": "Mastery: 6 sword challenges (strikes, combos and finishers with a one-handed sword).", "count": 6},
-    "Shieldmaster": {"how": "Mastery: 6 shield challenges (perfect blocks, charges and counters).", "count": 6},
-    "Bowmaster": {"how": "Mastery: 6 bow challenges (headshots, mounted shots and long-range shots).", "count": 6},
-    "Spearmaster": {"how": "Mastery: 5 spear challenges. Lightning and Bismuth spears break easily and, once upgraded, kills with them stop counting — use another spear while doing these.", "count": 5},
-    "GreatWeaponMaster": {"how": "Mastery: 6 two-handed weapon challenges.", "count": 6},
-    "SiegeMaster": {"how": "Mastery: 5 cannon challenges. Camps and forts with fixed artillery are the best place.", "count": 5},
-    "RapierMaster": {"how": "Mastery: 5 rapier-and-shield challenges.", "count": 5},
-    "Gunmaster": {"how": "Mastery: 5 firearm challenges.", "count": 5},
-    "UnbreakableFighter": {"how": "Battle: the 10 Training challenges (unarmed combat, grabs, dodges).", "count": 10},
-    "BattlefieldWarlord": {"how": "Battle: the 10 Battle challenges. WARNING: the one where 5 enemies fall to a single cannon shot is semi-missable; do it during the rebel suppression in Chapter 8.", "count": 10, "missable": true},
-    "BrilliantTactician": {"how": "Battle: the 10 Operation challenges. WARNING: Operation 7 depends on the Jackals in Pailune, who disappear once Pailune's camps and faction quests are done. The Re-blockade option (Settings > Gameplay) can bring them back.", "count": 10, "missable": true},
-    "GoldenMerchant": {"how": "Trade challenges (5): buy low and sell high, make trade deliveries and use the merchant routes.", "count": 5},
-    "BeastButcherer": {"how": "Exploration: the 7 New Power challenges — defeat the boss beasts and claim the reward.", "count": 7},
-    "ShadowRuler": {"how": "The 10 Above the Law challenges (theft, pickpocketing, escapes). WARNING: “Back Alley Cleanup” can become impossible if you finish every bounty hunt first. Do it early.", "count": 10, "missable": true},
-    "HonorarySovereign": {"how": "Finish the 9 “Challenges and Changes” challenges (formerly the Greymanes' Oath).", "count": 9},
-    "ConfidentReturnee": {"how": "After Chapter 7, follow the “Reconstructing Pailune” line: send the 6 expeditions through the dispatch manager on Howling Hill and finish the Greymanes' “Scattered Embers” quests. It needs a lot of resources (armour, stone, wood, food and money). Liberating Karin Quarry helps.", "missable": false},
-    "SceneryPilgrim": {"how": "Exploration: the 60 Secret Places. The map shows the ones you have found; finish them by going back to the spot.", "count": 60},
-    "PuzzleSolver": {"how": "Exploration: the 37 Ancient Ruins puzzles.", "count": 37},
-    "LightLeader": {"how": "Exploration: the 16 Sanctums.", "count": 16},
-    "UltimateWeaponCollector": {"how": "The 10 Special Equipment challenges. WARNING: two of the pieces (a Marni helmet — the Kuku version does not count — and a Dark Pursuit weapon) cannot be obtained again — never sell or give them away.", "count": 10, "missable": true},
-    "LegendaryTrainer": {"how": "The 10 Horse challenges (mounts, races, jumps).", "count": 10},
-    "GameConqueror": {"how": "The minigame challenges in all 5 categories: Shooting (2), Test of Strength (4), Duel (5), Racing (1) and Mind Games (3).", "count": 15},
-    "PailuneseGuardian": {"how": "Story: unlocks when you finish Chapter 7.", "missable": false},
-    "UltimateHunter": {"how": "The 11 Hunting challenges.", "count": 11},
-    "NaturalGatherer": {"how": "The 12 Life challenges: gathering, fishing, cooking, insects and exploring 100 caves. The cumulative ones count retroactively.", "count": 12},
-    "ExpertStoryteller": {"how": "Finish every main quest, up to the first quest of the Epilogue.", "missable": false},
-    "ConqueroroftheAbysses": {"how": "Exploration: the 40 Abyss restoration challenges (floating islands, reached through the Abyss Gates).", "count": 40},
-    "ExpertExplorer": {"how": "All 9 exploration categories: Abyss (40), Secret Places (60), Ancient Ruins (37), Mazes (4), Sanctums (16), Spires (8), Constellations (13), Legendary Animals (22) and New Power (7).", "count": 207},
-    "TheUltimateWarrior": {"how": "All 10 mastery categories: sword, shield, bow, spear, two-handed, cannon, rapier, firearm, special equipment and horse.", "count": 64, "missable": true},
-    "35": {"how": "Expansion/update: finish Damiane's additional quest.", "dlc": true},
-    "36": {"how": "Expansion/update: finish Kliff's additional quest.", "dlc": true},
-    "37": {"how": "Expansion/update: finish Oongka's additional quest, “Forged Resolve”.", "dlc": true},
-    "38": {"how": "Expansion/update: finish the “Voyage” challenge.", "dlc": true},
-    "39": {"how": "Expansion/update: finish the “Swimming” challenge.", "dlc": true},
-    "40": {"how": "Expansion/update: finish every Management challenge.", "dlc": true},
-    "41": {"how": "Expansion/update: win every challenge in the Garden of Trials (boss sequence).", "dlc": true}
+ "roadmap": [
+  {
+   "title": "1. Откройте карту",
+   "text": "Позвоните в скрытый колокол каждого региона, чтобы рассеять туман, и активируйте все найденные точки быстрого перемещения. Колокол Пайлуна станет доступен только по ходу сюжета. Дальше всё пойдёт легче."
   },
-  "factions": {
-    "1000131": {
-      "intro": "House Celeste rules Hernand. Its quests are not one chain: they are separate branches. Within each branch, follow the order. The wanted posters are on Hernand's outlaw board.",
-      "order": [
-        "Outlaws in Hernand — capture the targets on the posters (alive pays more). Start with the ones near the city.",
-        "Queen of the Silkspun Citadel — defeat the Spider Queen at Arboria Castle; then do “Abandoned Factory”.",
-        "Abandoned Factory — restore the 8 production stations and craft a perfect elixir. If it does not come out perfect, check the stations instead of starting over.",
-        "The Hellhounds — clear Fort Hellwood once it is reachable.",
-        "Hernand North Gate / Legendary Wolf — investigate the wolf attacks at the North Gate.",
-        "Frozen Eldertree — defeat the boss at Roothold. Do not leave right after the fight: go back to where it fell and pick up the spear left behind.",
-        "Legendary Animals — earn the hunter's trust and follow the leads to the end of the branch.",
-        "Masked Hunter — defeat the boss at Drakesfall Castle and finish the follow-up."
-      ],
-      "tip": "If the journal stops short of the total, finish the active follow-up of each branch, loot the boss area, push the main story forward and rest or reload the game."
-    }
+  {
+   "title": "2. Запечатанные артефакты Бездны",
+   "text": "Испытания засчитываются только после того, как их откроют Запечатанные артефакты Бездны: они лежат у дорог и не отмечены на карте. Подсветите их путеводным светом. Накопительные испытания (пещеры, насекомые) засчитываются задним числом, остальные нет."
+  },
+  {
+   "title": "3. Сюжет и испытания вместе",
+   "text": "Продвигайтесь по кампании и по пути выполняйте испытания региона, в котором находитесь. Карта Pywel Codex показывает, что осталось рядом с персонажем."
+  },
+  {
+   "title": "4. Сначала то, что можно упустить",
+   "text": "Прежде чем освобождать вражеские лагеря и завершать охоту за головами, выполните испытания, которые от них зависят (смотрите предупреждения в Достижениях). Никогда не продавайте, не дарите и не переделывайте 10 особых орудий."
+  },
+  {
+   "title": "5. Финальная часть",
+   "text": "Перенесите лагерь в Пайлун, пройдите эпилог и оставьте напоследок общие достижения («Опытный искатель» и «Непобедимый стратег»). Дополнения и обновления добавляют достижения 35–41."
   }
+ ],
+ "achievements": {
+  "NoviceAdventurer": {
+   "how": "Сюжет: открывается после завершения главы 1 основных квестов.",
+   "missable": false
+  },
+  "MasterCamper": {
+   "how": "Сюжет: в главе 3 разбейте лагерь Серогривых на Волчьем холме (квест «Базовый лагерь»).",
+   "missable": false
+  },
+  "MazeHunter": {
+   "how": "Исследование: пройдите 4 испытания с лабиринтами. В конце каждого стоит сундук; путеводный свет показывает дорогу ко входу.",
+   "count": 4
+  },
+  "TowerBreaker": {
+   "how": "Исследование: поднимитесь на 8 Шпилей и пройдите их. Добраться до верха помогут уступы и удар ладонью.",
+   "count": 8
+  },
+  "StarpathNavigator": {
+   "how": "Исследование: завершите 13 Созвездий. Найдите нужную точку обзора и совместите звёзды под указанным углом.",
+   "count": 13
+  },
+  "Swordmaster": {
+   "how": "Мастерство: 6 испытаний с мечом (удары, комбо и добивания одноручным мечом).",
+   "count": 6
+  },
+  "Shieldmaster": {
+   "how": "Мастерство: 6 испытаний со щитом (идеальные блоки, рывки и контратаки).",
+   "count": 6
+  },
+  "Bowmaster": {
+   "how": "Мастерство: 6 испытаний с луком (выстрелы в голову, верхом и с большого расстояния).",
+   "count": 6
+  },
+  "Spearmaster": {
+   "how": "Мастерство: 5 испытаний с копьём. Громовое и висмутовое копья легко ломаются, а после улучшения убийства ими перестают засчитываться; возьмите другое копьё.",
+   "count": 5
+  },
+  "GreatWeaponMaster": {
+   "how": "Мастерство: 6 испытаний с двуручным оружием.",
+   "count": 6
+  },
+  "SiegeMaster": {
+   "how": "Мастерство: 5 испытаний с пушкой. Лучшие места: лагеря и форты со стационарными орудиями.",
+   "count": 5
+  },
+  "RapierMaster": {
+   "how": "Мастерство: 5 испытаний с рапирой и щитом.",
+   "count": 5
+  },
+  "Gunmaster": {
+   "how": "Мастерство: 5 испытаний с огнестрельным оружием.",
+   "count": 5
+  },
+  "UnbreakableFighter": {
+   "how": "Бой: 10 испытаний «Обучение» (бой без оружия, захваты, уклонения).",
+   "count": 10
+  },
+  "BattlefieldWarlord": {
+   "how": "Бой: 10 испытаний «Бой». ВНИМАНИЕ: то, где 5 врагов падают от одного выстрела пушки, можно частично упустить; выполните его во время подавления мятежа в главе 8.",
+   "count": 10,
+   "missable": true
+  },
+  "BrilliantTactician": {
+   "how": "Бой: 10 испытаний «Операции». ВНИМАНИЕ: операция 7 зависит от Шакалов в Пайлуне, которые исчезают после завершения лагерей и квестов фракций Пайлуна. Вернуть их может настройка повторной блокады (Настройки > Геймплей).",
+   "count": 10,
+   "missable": true
+  },
+  "GoldenMerchant": {
+   "how": "Торговые испытания (5): покупайте дёшево и продавайте дорого, доставляйте товары и пользуйтесь торговыми путями.",
+   "count": 5
+  },
+  "BeastButcherer": {
+   "how": "Исследование: 7 испытаний «Новая сила»: победите зверей-боссов и заберите награду.",
+   "count": 7
+  },
+  "ShadowRuler": {
+   "how": "10 испытаний «Выше закона» (кражи, карманные кражи, побеги). ВНИМАНИЕ: «Зачистка тёмных переулков» может стать невозможной, если сначала завершить всю охоту за головами. Сделайте её пораньше.",
+   "count": 10,
+   "missable": true
+  },
+  "HonorarySovereign": {
+   "how": "Завершите 9 испытаний «Испытания и перемены» (раньше «Клятва Серогривых»).",
+   "count": 9
+  },
+  "ConfidentReturnee": {
+   "how": "После главы 7 идите по линии «Восстановление Пайлуна»: отправьте 6 экспедиций через распорядителя на Волчьем холме и завершите квесты Серогривых «Рассеянные угли». Нужно много ресурсов (броня, камень, дерево, еда и деньги). Поможет освобождение Каменоломни Калин.",
+   "missable": false
+  },
+  "SceneryPilgrim": {
+   "how": "Исследование: 60 Тайных мест. На карте видны найденные; чтобы завершить их, вернитесь на место.",
+   "count": 60
+  },
+  "PuzzleSolver": {
+   "how": "Исследование: 37 загадок Древних руин.",
+   "count": 37
+  },
+  "LightLeader": {
+   "how": "Исследование: 16 Святилищ.",
+   "count": 16
+  },
+  "UltimateWeaponCollector": {
+   "how": "10 испытаний «Особое снаряжение». ВНИМАНИЕ: две вещи (шлем Марни, версия Куку не засчитывается, и оружие Тёмной погони) нельзя получить повторно; никогда не продавайте и не дарите их.",
+   "count": 10,
+   "missable": true
+  },
+  "LegendaryTrainer": {
+   "how": "10 испытаний с лошадью (ездовые животные, гонки, прыжки).",
+   "count": 10
+  },
+  "GameConqueror": {
+   "how": "Испытания мини-игр во всех 5 категориях: Стрельба (2), Проба сил (4), Поединок (5), Гонки (1) и Игры разума (3).",
+   "count": 15
+  },
+  "PailuneseGuardian": {
+   "how": "Сюжет: открывается после завершения главы 7.",
+   "missable": false
+  },
+  "UltimateHunter": {
+   "how": "11 испытаний «Охота».",
+   "count": 11
+  },
+  "NaturalGatherer": {
+   "how": "12 небоевых испытаний: собирательство, рыбалка, готовка, насекомые и исследование 100 пещер. Накопительные засчитываются задним числом.",
+   "count": 12
+  },
+  "ExpertStoryteller": {
+   "how": "Завершите все основные квесты вплоть до первого квеста эпилога.",
+   "missable": false
+  },
+  "ConqueroroftheAbysses": {
+   "how": "Исследование: 40 испытаний по восстановлению Бездны (парящие острова, путь через Врата Бездны).",
+   "count": 40
+  },
+  "ExpertExplorer": {
+   "how": "Все 9 категорий исследования: Бездна (40), Тайные места (60), Древние руины (37), Лабиринты (4), Святилища (16), Шпили (8), Созвездия (13), Легендарные животные (22) и Новая сила (7).",
+   "count": 207
+  },
+  "TheUltimateWarrior": {
+   "how": "Все 10 категорий мастерства: меч, щит, лук, копьё, двуручное оружие, пушка, рапира, огнестрельное оружие, особое снаряжение и лошадь.",
+   "count": 64,
+   "missable": true
+  },
+  "35": {
+   "how": "Дополнение/обновление: завершите дополнительный квест Дамианы.",
+   "dlc": true
+  },
+  "36": {
+   "how": "Дополнение/обновление: завершите дополнительный квест Клиффа.",
+   "dlc": true
+  },
+  "37": {
+   "how": "Дополнение/обновление: завершите дополнительный квест Унки «Решимость».",
+   "dlc": true
+  },
+  "38": {
+   "how": "Дополнение/обновление: завершите испытание «Мореплавание».",
+   "dlc": true
+  },
+  "39": {
+   "how": "Дополнение/обновление: завершите испытание «Плавание».",
+   "dlc": true
+  },
+  "40": {
+   "how": "Дополнение/обновление: завершите все испытания «Управление».",
+   "dlc": true
+  },
+  "41": {
+   "how": "Дополнение/обновление: победите во всех испытаниях Сада Испытаний (череда боссов).",
+   "dlc": true
+  }
+ },
+ "factions": {
+  "1000131": {
+   "intro": "Эрнандом правит Дом Селест. Его квесты не образуют одну цепочку: это отдельные ветви. Внутри каждой ветви соблюдайте порядок. Объявления о розыске висят на доске преступников Эрнанда.",
+   "order": [
+    "Преступники Эрнанда: поймайте тех, кто на объявлениях (за живых платят больше). Начните с ближайших к городу.",
+    "Королева Шелковой цитадели: победите Королеву пауков в Замке Арбории, затем выполните «Заброшенную фабрику».",
+    "Заброшенная фабрика: восстановите 8 производственных станций и создайте идеальный эликсир. Если он не идеален, проверьте станции, а не начинайте заново.",
+    "Церберы: зачистите Форт Хеллвуд, когда он станет доступен.",
+    "Северные врата Эрнанда / Легендарный волк: расследуйте нападения волков у Северных врат.",
+    "Замерзшее Священное древо: победите босса в Рутхолде. Не уходите сразу после боя: вернитесь туда, где он пал, и подберите оставшееся копьё.",
+    "Легендарные животные: завоюйте доверие охотника и идите по следам до конца ветви.",
+    "Охотник в маске: победите босса в Замке Дрейксфолл и завершите продолжение."
+   ],
+   "tip": "Если в журнале меньше, чем всего, завершите активное продолжение каждой ветви, обыщите место боя с боссом, продвиньтесь по основному сюжету и отдохните или перезагрузите игру."
+  }
+ }
 }

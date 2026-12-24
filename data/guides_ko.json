@@ -1,68 +1,211 @@
 {
-  "roadmap": [
-    {"title": "1. Reveal the map", "text": "Ring each region's hidden bell to clear the fog and activate every fast-travel point you find. Pailune's bell only becomes reachable as the story moves on. This makes everything after it easier."},
-    {"title": "2. Sealed Abyss Artifacts", "text": "Challenges only start counting once they are unlocked by the Sealed Abyss Artifacts, which sit by the roadside and are not shown on the map. Use your guiding light to highlight them. Cumulative challenges (caves, insects) count retroactively; the others do not."},
-    {"title": "3. Story and challenges together", "text": "Push the campaign forward and do the challenges of the region you are in along the way. The Pywel Codex map shows what is still pending near your character."},
-    {"title": "4. Missables first", "text": "Before liberating enemy camps and finishing the bounty hunts, do the challenges that depend on them (see the warnings in Achievements). Never sell, give away or convert the 10 special weapons."},
-    {"title": "5. Endgame", "text": "Move the camp to Pailune, play the Epilogue and, last of all, the category achievements (Expert Explorer and Unvanquished Strategist). Expansions and updates add achievements 35–41."}
-  ],
-  "achievements": {
-    "NoviceAdventurer": {"how": "Story: unlocks when you finish Chapter 1 of the main quests.", "missable": false},
-    "MasterCamper": {"how": "Story: in Chapter 3, set up the Greymanes camp on Howling Hill (quest “Base Camp”).", "missable": false},
-    "MazeHunter": {"how": "Exploration: finish the 4 Maze challenges. Each maze has a chest at the end; your guiding light shows the way to the entrance.", "count": 4},
-    "TowerBreaker": {"how": "Exploration: climb and finish the 8 Spires. Use the ledges and your palm strike to reach the top.", "count": 8},
-    "StarpathNavigator": {"how": "Exploration: finish the 13 Constellations. Find the right lookout and line up the stars from the angle shown.", "count": 13},
-    "Swordmaster": {"how": "Mastery: 6 sword challenges (strikes, combos and finishers with a one-handed sword).", "count": 6},
-    "Shieldmaster": {"how": "Mastery: 6 shield challenges (perfect blocks, charges and counters).", "count": 6},
-    "Bowmaster": {"how": "Mastery: 6 bow challenges (headshots, mounted shots and long-range shots).", "count": 6},
-    "Spearmaster": {"how": "Mastery: 5 spear challenges. Lightning and Bismuth spears break easily and, once upgraded, kills with them stop counting — use another spear while doing these.", "count": 5},
-    "GreatWeaponMaster": {"how": "Mastery: 6 two-handed weapon challenges.", "count": 6},
-    "SiegeMaster": {"how": "Mastery: 5 cannon challenges. Camps and forts with fixed artillery are the best place.", "count": 5},
-    "RapierMaster": {"how": "Mastery: 5 rapier-and-shield challenges.", "count": 5},
-    "Gunmaster": {"how": "Mastery: 5 firearm challenges.", "count": 5},
-    "UnbreakableFighter": {"how": "Battle: the 10 Training challenges (unarmed combat, grabs, dodges).", "count": 10},
-    "BattlefieldWarlord": {"how": "Battle: the 10 Battle challenges. WARNING: the one where 5 enemies fall to a single cannon shot is semi-missable; do it during the rebel suppression in Chapter 8.", "count": 10, "missable": true},
-    "BrilliantTactician": {"how": "Battle: the 10 Operation challenges. WARNING: Operation 7 depends on the Jackals in Pailune, who disappear once Pailune's camps and faction quests are done. The Re-blockade option (Settings > Gameplay) can bring them back.", "count": 10, "missable": true},
-    "GoldenMerchant": {"how": "Trade challenges (5): buy low and sell high, make trade deliveries and use the merchant routes.", "count": 5},
-    "BeastButcherer": {"how": "Exploration: the 7 New Power challenges — defeat the boss beasts and claim the reward.", "count": 7},
-    "ShadowRuler": {"how": "The 10 Above the Law challenges (theft, pickpocketing, escapes). WARNING: “Back Alley Cleanup” can become impossible if you finish every bounty hunt first. Do it early.", "count": 10, "missable": true},
-    "HonorarySovereign": {"how": "Finish the 9 “Challenges and Changes” challenges (formerly the Greymanes' Oath).", "count": 9},
-    "ConfidentReturnee": {"how": "After Chapter 7, follow the “Reconstructing Pailune” line: send the 6 expeditions through the dispatch manager on Howling Hill and finish the Greymanes' “Scattered Embers” quests. It needs a lot of resources (armour, stone, wood, food and money). Liberating Karin Quarry helps.", "missable": false},
-    "SceneryPilgrim": {"how": "Exploration: the 60 Secret Places. The map shows the ones you have found; finish them by going back to the spot.", "count": 60},
-    "PuzzleSolver": {"how": "Exploration: the 37 Ancient Ruins puzzles.", "count": 37},
-    "LightLeader": {"how": "Exploration: the 16 Sanctums.", "count": 16},
-    "UltimateWeaponCollector": {"how": "The 10 Special Equipment challenges. WARNING: two of the pieces (a Marni helmet — the Kuku version does not count — and a Dark Pursuit weapon) cannot be obtained again — never sell or give them away.", "count": 10, "missable": true},
-    "LegendaryTrainer": {"how": "The 10 Horse challenges (mounts, races, jumps).", "count": 10},
-    "GameConqueror": {"how": "The minigame challenges in all 5 categories: Shooting (2), Test of Strength (4), Duel (5), Racing (1) and Mind Games (3).", "count": 15},
-    "PailuneseGuardian": {"how": "Story: unlocks when you finish Chapter 7.", "missable": false},
-    "UltimateHunter": {"how": "The 11 Hunting challenges.", "count": 11},
-    "NaturalGatherer": {"how": "The 12 Life challenges: gathering, fishing, cooking, insects and exploring 100 caves. The cumulative ones count retroactively.", "count": 12},
-    "ExpertStoryteller": {"how": "Finish every main quest, up to the first quest of the Epilogue.", "missable": false},
-    "ConqueroroftheAbysses": {"how": "Exploration: the 40 Abyss restoration challenges (floating islands, reached through the Abyss Gates).", "count": 40},
-    "ExpertExplorer": {"how": "All 9 exploration categories: Abyss (40), Secret Places (60), Ancient Ruins (37), Mazes (4), Sanctums (16), Spires (8), Constellations (13), Legendary Animals (22) and New Power (7).", "count": 207},
-    "TheUltimateWarrior": {"how": "All 10 mastery categories: sword, shield, bow, spear, two-handed, cannon, rapier, firearm, special equipment and horse.", "count": 64, "missable": true},
-    "35": {"how": "Expansion/update: finish Damiane's additional quest.", "dlc": true},
-    "36": {"how": "Expansion/update: finish Kliff's additional quest.", "dlc": true},
-    "37": {"how": "Expansion/update: finish Oongka's additional quest, “Forged Resolve”.", "dlc": true},
-    "38": {"how": "Expansion/update: finish the “Voyage” challenge.", "dlc": true},
-    "39": {"how": "Expansion/update: finish the “Swimming” challenge.", "dlc": true},
-    "40": {"how": "Expansion/update: finish every Management challenge.", "dlc": true},
-    "41": {"how": "Expansion/update: win every challenge in the Garden of Trials (boss sequence).", "dlc": true}
+ "roadmap": [
+  {
+   "title": "1. 지도 밝히기",
+   "text": "각 지역에 숨겨진 종을 울려 안개를 걷고, 발견한 빠른 이동 지점을 모두 활성화하세요. 페일룬의 종은 스토리가 진행되어야 갈 수 있습니다. 이후의 모든 일이 쉬워집니다."
   },
-  "factions": {
-    "1000131": {
-      "intro": "House Celeste rules Hernand. Its quests are not one chain: they are separate branches. Within each branch, follow the order. The wanted posters are on Hernand's outlaw board.",
-      "order": [
-        "Outlaws in Hernand — capture the targets on the posters (alive pays more). Start with the ones near the city.",
-        "Queen of the Silkspun Citadel — defeat the Spider Queen at Arboria Castle; then do “Abandoned Factory”.",
-        "Abandoned Factory — restore the 8 production stations and craft a perfect elixir. If it does not come out perfect, check the stations instead of starting over.",
-        "The Hellhounds — clear Fort Hellwood once it is reachable.",
-        "Hernand North Gate / Legendary Wolf — investigate the wolf attacks at the North Gate.",
-        "Frozen Eldertree — defeat the boss at Roothold. Do not leave right after the fight: go back to where it fell and pick up the spear left behind.",
-        "Legendary Animals — earn the hunter's trust and follow the leads to the end of the branch.",
-        "Masked Hunter — defeat the boss at Drakesfall Castle and finish the follow-up."
-      ],
-      "tip": "If the journal stops short of the total, finish the active follow-up of each branch, loot the boss area, push the main story forward and rest or reload the game."
-    }
+  {
+   "title": "2. 봉인된 어비스 아티팩트",
+   "text": "도전은 봉인된 어비스 아티팩트로 열어야 집계됩니다. 길가에 있으며 지도에는 표시되지 않습니다. 인도하는 빛으로 찾아보세요. 누적형 도전(동굴, 곤충)은 소급 적용되지만 나머지는 그렇지 않습니다."
+  },
+  {
+   "title": "3. 스토리와 도전을 함께",
+   "text": "본편을 진행하면서 지금 있는 지역의 도전도 함께 하세요. Pywel Codex 지도는 캐릭터 주변에 남은 것을 보여 줍니다."
+  },
+  {
+   "title": "4. 놓칠 수 있는 것부터",
+   "text": "적의 캠프를 해방하고 현상 수배를 모두 끝내기 전에, 그것이 필요한 도전을 먼저 하세요(도전 과제의 경고 참고). 특수 무기 10종은 절대 팔거나 주거나 변환하지 마세요."
+  },
+  {
+   "title": "5. 후반부",
+   "text": "캠프를 페일룬으로 옮기고 에필로그를 진행한 뒤, 마지막으로 종합 도전 과제('탐험 완결자'와 '불패의 전략가')를 노리세요. 확장팩과 업데이트로 도전 과제 35~41이 추가됩니다."
   }
+ ],
+ "achievements": {
+  "NoviceAdventurer": {
+   "how": "스토리: 메인 의뢰 챕터 1을 끝내면 달성됩니다.",
+   "missable": false
+  },
+  "MasterCamper": {
+   "how": "스토리: 챕터 3에서 늑대 언덕에 회색갈기 캠프를 세우세요('베이스 캠프' 의뢰).",
+   "missable": false
+  },
+  "MazeHunter": {
+   "how": "탐험: 미궁 도전 4개를 완료하세요. 미궁마다 끝에 상자가 있으며, 인도하는 빛이 입구로 가는 길을 보여 줍니다.",
+   "count": 4
+  },
+  "TowerBreaker": {
+   "how": "탐험: 탑 8개를 오르고 완료하세요. 난간과 장타를 이용해 꼭대기에 오르세요.",
+   "count": 8
+  },
+  "StarpathNavigator": {
+   "how": "탐험: 별자리 13개를 완료하세요. 알맞은 전망 지점을 찾아 표시된 각도에서 별을 맞추세요.",
+   "count": 13
+  },
+  "Swordmaster": {
+   "how": "숙련: 검 도전 6개(한손검 공격, 연속기, 마무리).",
+   "count": 6
+  },
+  "Shieldmaster": {
+   "how": "숙련: 방패 도전 6개(완벽한 방어, 돌진, 반격).",
+   "count": 6
+  },
+  "Bowmaster": {
+   "how": "숙련: 활 도전 6개(머리 맞히기, 말 위에서 쏘기, 장거리 사격).",
+   "count": 6
+  },
+  "Spearmaster": {
+   "how": "숙련: 창 도전 5개. 번개의 창과 비스무트 창은 쉽게 부서지고, 강화하면 처치가 집계되지 않습니다. 다른 창을 사용하세요.",
+   "count": 5
+  },
+  "GreatWeaponMaster": {
+   "how": "숙련: 양손 무기 도전 6개.",
+   "count": 6
+  },
+  "SiegeMaster": {
+   "how": "숙련: 대포 도전 5개. 고정 포대가 있는 캠프와 요새가 가장 좋습니다.",
+   "count": 5
+  },
+  "RapierMaster": {
+   "how": "숙련: 레이피어와 방패 도전 5개.",
+   "count": 5
+  },
+  "Gunmaster": {
+   "how": "숙련: 총기 도전 5개.",
+   "count": 5
+  },
+  "UnbreakableFighter": {
+   "how": "전투: '연마' 도전 10개(맨손 전투, 잡기, 회피).",
+   "count": 10
+  },
+  "BattlefieldWarlord": {
+   "how": "전투: '교전' 도전 10개. 주의: 대포 한 발로 적 5명을 쓰러뜨리는 도전은 놓칠 수 있습니다. 챕터 8의 반란 진압 때 하세요.",
+   "count": 10,
+   "missable": true
+  },
+  "BrilliantTactician": {
+   "how": "전투: '작전' 도전 10개. 주의: 작전 7에는 페일룬의 자칼이 필요한데, 페일룬의 캠프와 세력 의뢰를 끝내면 사라집니다. 재봉쇄 옵션(설정 > 게임플레이)으로 되돌릴 수 있습니다.",
+   "count": 10,
+   "missable": true
+  },
+  "GoldenMerchant": {
+   "how": "무역 도전 5개: 싸게 사서 비싸게 팔고, 무역품을 배달하고, 상인의 길을 이용하세요.",
+   "count": 5
+  },
+  "BeastButcherer": {
+   "how": "탐험: '새로운 힘' 도전 7개. 보스 짐승을 쓰러뜨리고 보상을 받으세요.",
+   "count": 7
+  },
+  "ShadowRuler": {
+   "how": "'법의 경계' 도전 10개(절도, 소매치기, 도주). 주의: 현상 수배를 먼저 모두 끝내면 '뒷골목 청소부'를 할 수 없게 될 수 있습니다. 일찍 하세요.",
+   "count": 10,
+   "missable": true
+  },
+  "HonorarySovereign": {
+   "how": "'도전과 변화' 도전 9개를 완료하세요(이전 이름: 회색갈기의 맹세).",
+   "count": 9
+  },
+  "ConfidentReturnee": {
+   "how": "챕터 7 이후 '페일룬 재건하기'를 진행하세요. 늑대 언덕의 파견 담당자를 통해 원정 6개를 보내고 회색갈기의 '흩어진 불씨' 의뢰를 끝내세요. 자원(방어구, 돌, 나무, 식량, 돈)이 많이 필요합니다. 카린 채석장을 해방하면 도움이 됩니다.",
+   "missable": false
+  },
+  "SceneryPilgrim": {
+   "how": "탐험: 비경 60곳. 지도에는 발견한 곳이 표시됩니다. 그 장소로 돌아가 완료하세요.",
+   "count": 60
+  },
+  "PuzzleSolver": {
+   "how": "탐험: 고대 유적 퍼즐 37개.",
+   "count": 37
+  },
+  "LightLeader": {
+   "how": "탐험: 성소 16곳.",
+   "count": 16
+  },
+  "UltimateWeaponCollector": {
+   "how": "'특수 장비' 도전 10개. 주의: 그중 두 개(마르니 투구, 쿠쿠 버전은 제외, 그리고 '어둠의 추격' 무기)는 다시 얻을 수 없습니다. 절대 팔거나 주지 마세요.",
+   "count": 10,
+   "missable": true
+  },
+  "LegendaryTrainer": {
+   "how": "말 도전 10개(탈것, 경주, 도약).",
+   "count": 10
+  },
+  "GameConqueror": {
+   "how": "미니게임 5개 분야의 도전: 사격술(2), 힘겨루기(4), 결투(5), 경주(1), 수싸움(3).",
+   "count": 15
+  },
+  "PailuneseGuardian": {
+   "how": "스토리: 챕터 7을 끝내면 달성됩니다.",
+   "missable": false
+  },
+  "UltimateHunter": {
+   "how": "수렵 도전 11개.",
+   "count": 11
+  },
+  "NaturalGatherer": {
+   "how": "생활 도전 12개: 채집, 낚시, 요리, 곤충, 동굴 100곳 탐험. 누적형은 소급 적용됩니다.",
+   "count": 12
+  },
+  "ExpertStoryteller": {
+   "how": "에필로그의 첫 의뢰까지 모든 메인 의뢰를 끝내세요.",
+   "missable": false
+  },
+  "ConqueroroftheAbysses": {
+   "how": "탐험: 어비스 복원 도전 40개(어비스 게이트로 가는 떠 있는 섬).",
+   "count": 40
+  },
+  "ExpertExplorer": {
+   "how": "탐험 9개 분야 전부: 어비스(40), 비경(60), 고대 유적(37), 미궁(4), 성소(16), 탑(8), 별자리(13), 전설의 동물(22), 새로운 힘(7).",
+   "count": 207
+  },
+  "TheUltimateWarrior": {
+   "how": "숙련 10개 분야 전부: 검, 방패, 활, 창, 양손 무기, 대포, 레이피어, 총기, 특수 장비, 말.",
+   "count": 64,
+   "missable": true
+  },
+  "35": {
+   "how": "확장팩/업데이트: 데미안의 추가 의뢰를 끝내세요.",
+   "dlc": true
+  },
+  "36": {
+   "how": "확장팩/업데이트: 클리프의 추가 의뢰를 끝내세요.",
+   "dlc": true
+  },
+  "37": {
+   "how": "확장팩/업데이트: 웅카의 추가 의뢰 '결심'을 끝내세요.",
+   "dlc": true
+  },
+  "38": {
+   "how": "확장팩/업데이트: '항해' 도전을 완료하세요.",
+   "dlc": true
+  },
+  "39": {
+   "how": "확장팩/업데이트: '유영' 도전을 완료하세요.",
+   "dlc": true
+  },
+  "40": {
+   "how": "확장팩/업데이트: '경영' 도전을 모두 완료하세요.",
+   "dlc": true
+  },
+  "41": {
+   "how": "확장팩/업데이트: 시련의 정원의 모든 도전에서 승리하세요(보스 연속전).",
+   "dlc": true
+  }
+ },
+ "factions": {
+  "1000131": {
+   "intro": "에르난드는 셀레스터 가문이 다스립니다. 의뢰는 하나의 줄기가 아니라 여러 갈래로 나뉩니다. 갈래 안에서는 순서를 지키세요. 수배서는 에르난드의 현상수배 게시판에 있습니다.",
+   "order": [
+    "에르난드 현상수배범: 수배서의 대상을 붙잡으세요(생포하면 더 많이 줍니다). 도시와 가까운 대상부터 시작하세요.",
+    "거미 성의 여왕: 아보리아 성에서 거미 여왕을 쓰러뜨린 다음 '버려진 공장'을 하세요.",
+    "버려진 공장: 생산 시설 8곳을 복구하고 완벽한 영약을 만드세요. 완벽하지 않다면 처음부터 다시 하지 말고 시설을 확인하세요.",
+    "지옥의 사냥개: 갈 수 있게 되면 헬우드 요새를 소탕하세요.",
+    "에르난드 북문 / 전설의 늑대: 북문의 늑대 습격을 조사하세요.",
+    "얼어붙은 신수: 뿌리 요새에서 보스를 쓰러뜨리세요. 전투 직후 떠나지 말고, 쓰러진 자리로 돌아가 남겨진 창을 주우세요.",
+    "전설의 동물: 사냥꾼의 신뢰를 얻고 갈래 끝까지 단서를 따라가세요.",
+    "가면 쓴 사냥꾼: 드레이크폴 성에서 보스를 쓰러뜨리고 이어지는 의뢰를 끝내세요."
+   ],
+   "tip": "일지가 전체 수에 못 미치면 갈래마다 진행 중인 후속 의뢰를 끝내고, 보스가 있던 곳을 살피고, 메인 스토리를 진행한 뒤 쉬거나 게임을 다시 불러오세요."
+  }
+ }
 }

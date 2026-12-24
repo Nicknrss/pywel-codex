@@ -6,6 +6,7 @@ async function loadStatus() {
   if (REMOTE && !SITE_MODE) {  // a phone keeps its own look; it cannot change the PC's settings
     for (const k of ['palette', 'theme', 'mapLayers']) { try { const v = localStorage.getItem('pywel.' + k); if (v) S.status.settings[k] = JSON.parse(v); } catch {} }
   }
+  await loadLang();
   const qp = new URLSearchParams(location.search);  // ?palette=gold&mode=light previews a theme without saving it
   if (qp.get('palette')) S.status.settings.palette = qp.get('palette');
   if (qp.get('mode')) S.status.settings.theme = qp.get('mode');
@@ -107,15 +108,15 @@ async function boot() {
   $('#phoneBtn').onclick = openPhone;
   $('#overlayBtn').onclick = () => { if (window.pywebview?.api?.toggle_overlay) window.pywebview.api.toggle_overlay(); else window.open('#/overlay', 'pywel-overlay', 'width=400,height=640'); };
   if (REMOTE) { $('#phoneBtn').remove(); $('#overlayBtn').remove(); }
+  matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme);
+  window.addEventListener('hashchange', route);
+  document.getElementById('skipLink')?.addEventListener('click', e => { e.preventDefault(); $('#main').focus(); });
+  await loadStatus();
   if (SITE_MODE) {  // the web version offers the PC app, newest release
     const d = downloadTarget();
     $('#paletteBtn').insertAdjacentHTML('beforebegin', `<a class="icon-btn gh-top" href="${AUTHOR_URL}" target="_blank" rel="noopener" title="GitHub · Nicknrss" aria-label="GitHub · Nicknrss">${GH_ICON}</a>`);
     $('#paletteBtn').insertAdjacentHTML('beforebegin', `<a class="btn small primary dl-top" href="${d.href}" rel="noopener" title="${t('dl_app_d')}">${IC.download}<span>${t('dl_app')}</span></a>`);
   }
-  matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme);
-  window.addEventListener('hashchange', route);
-  document.getElementById('skipLink')?.addEventListener('click', e => { e.preventDefault(); $('#main').focus(); });
-  await loadStatus();
   route();
   await Promise.all([loadCatalog(), loadMapMeta()]);
   if (S.cat) await loadView();
@@ -136,7 +137,7 @@ function togglePalettePop() {
   let pop = $('#palPop');
   if (pop) { pop.remove(); return; }
   pop = document.createElement('div'); pop.id = 'palPop'; pop.className = 'pal-pop';
-  const cur = S.status?.settings?.palette || 'graphite';
+  const cur = S.status?.settings?.palette || 'stone';
   pop.innerHTML = `<div class="eyebrow">${t('theme')}</div>${PALETTES.map(p => `<button class="${p.id === cur ? 'on' : ''}" data-pal="${p.id}"><span class="sw3">${p.sw.map(c => `<i style="background:${c}"></i>`).join('')}</span>${t('pal_' + p.id)}</button>`).join('')}
     <div class="seg full">${['dark', 'light', 'system'].map(m => `<button data-m="${m}" class="${(S.status?.settings?.theme || 'dark') === m ? 'on' : ''}">${t('mode_' + m)}</button>`).join('')}</div>`;
   document.body.appendChild(pop);

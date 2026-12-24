@@ -18,10 +18,10 @@ function siteLocale() {
   const nav = (navigator.language || 'en');
   return SITE_LOCALES.find(l => l === nav) || SITE_LOCALES.find(l => l.slice(0, 2) === nav.slice(0, 2)) || 'en';
 }
-const SITE_DEFAULTS = { theme: 'dark', palette: 'graphite', trackedOpen: true, spoilers: false, mapLayers: {}, overlay: {}, followPlayer: false, nearbyRadius: 1500 };
+const SITE_DEFAULTS = { theme: 'dark', palette: 'stone', trackedOpen: true, spoilers: false, mapLayers: {}, overlay: {}, followPlayer: false, nearbyRadius: 1500 };
 function siteSettings() { return { ...SITE_DEFAULTS, ...lsGet('settings', {}), locale: siteLocale() }; }
 
-const MANUAL_EMPTY = { enabled: true, asked: false, platform: null, chapter: null, factions: [], challenges: [], quests: {}, missions: {}, points: {}, achievements: [], updated: 0 };
+const MANUAL_EMPTY = { enabled: true, asked: false, platform: null, chapter: null, factions: [], challenges: [], quests: {}, missions: {}, points: {}, achievements: [], achAt: {}, own: {}, updated: 0 };
 function siteManual() { return { ...MANUAL_EMPTY, ...lsGet('manual', {}), enabled: true }; }
 
 /* ---------- compute.py ---------- */
@@ -171,7 +171,7 @@ function manualUpdate(patch) {
   const d = siteManual();
   for (const [k, v] of Object.entries(patch || {})) {
     if (!(k in MANUAL_EMPTY) || k === 'updated') continue;
-    if ((k === 'quests' || k === 'missions') && v && typeof v === 'object') {
+    if ((k === 'quests' || k === 'missions' || k === 'own') && v && typeof v === 'object') {
       const q = { ...(d[k] || {}) };
       for (const [qk, on] of Object.entries(v)) { if (on == null) delete q[qk]; else q[qk] = on ? 1 : 0; }
       d[k] = q;
@@ -180,7 +180,11 @@ function manualUpdate(patch) {
       for (const [cid, idx] of Object.entries(v)) p[cid] = [...new Set((idx || []).map(Number))].sort((a, b) => a - b);
       d.points = p;
     } else if (k === 'factions' || k === 'challenges') d[k] = [...new Set((v || []).map(Number))].sort((a, b) => a - b);
-    else if (k === 'achievements') d[k] = [...new Set((v || []).map(String))].sort();
+    else if (k === 'achievements') {
+      const old = new Set(d[k] || []), at = d.achAt || {};
+      d[k] = [...new Set((v || []).map(String))].sort();
+      d.achAt = Object.fromEntries(d[k].map(a => [a, at[a] || (old.has(a) ? 0 : Date.now() / 1000)]));
+    }
     else if (k === 'enabled' || k === 'asked') d[k] = !!v;
     else if (k === 'platform' || k === 'chapter') d[k] = v ? String(v) : null;
   }
@@ -207,7 +211,7 @@ async function siteView() {
   const [cat, achs] = await Promise.all([siteJSON(`data/catalog_${loc}.json`), siteJSON(`data/achievements_${loc}.json`).catch(() => ({ items: [] }))]);
   if (!siteModel || siteModel.cat !== cat) siteModel = new SiteModel(cat);
   const m = siteManual(), on = new Set(m.achievements || []);
-  const items = (achs.items || []).map(a => ({ ...a, unlocked: on.has(a.id), time: 0 }));
+  const items = (achs.items || []).map(a => ({ ...a, unlocked: on.has(a.id), time: m.achAt?.[a.id] || 0 }));
   const st = { available: true, items, unlocked: items.filter(i => i.unlocked).length, total: items.length, manual: true };
   const prog = manualProgress(siteModel, m);
   const pts = {}; for (const [k, v] of Object.entries(m.points || {})) if (v?.length) pts[k] = v;
@@ -217,7 +221,7 @@ async function siteView() {
     factions: siteModel.factions(prog), knowledge: siteModel.knowledgeSummary(),
     steam: { available: true, unlocked: st.unlocked, total: st.total },
     player: null, character: null, nearby: { nodes: [], missions: [] }, quests: prog.quests, missions: prog.missions,
-    missionPos: {}, learned: [], discovered: [], tracked: null, pointsDone: pts,
+    missionPos: {}, learned: [], owned: [], discovered: [], tracked: null, pointsDone: pts,
   };
 }
 api = async function (path, body) {
