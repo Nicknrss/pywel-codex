@@ -1688,10 +1688,13 @@ body[data-palette][data-mode] .it[open] .faint, body[data-palette][data-mode] .i
 .xb .btn { max-width: 100%; height: auto; min-height: 36px; padding-block: 6px; white-space: normal; }
 .xb .note { align-self: stretch; } .xb .note code { display: block; margin-top: 8px; overflow-wrap: anywhere; }
 .xb-pick { align-self: stretch; display: grid; gap: 8px; } .xb-pick .btn { justify-content: flex-start; }
-.cs-note { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: 18px 0 0; padding: 16px 52px 16px 20px; background: var(--plate); }
-.cs-note > div { flex: 1 1 320px; } .cs-note h2 { font: 500 20px var(--serif); margin: 0 0 4px; } .cs-note p { margin: 0; color: var(--text-2); max-width: 68ch; }
-.cs-note .icon-btn { position: absolute; top: 8px; inset-inline-end: 8px; } [dir=rtl] .cs-note { padding: 16px 20px 16px 52px; }
-.cs-note .btn { max-width: 100%; height: auto; min-height: 40px; padding-block: 6px; white-space: normal; }
-.cs ol { margin: 0; padding-inline-start: 22px; display: grid; gap: 14px; } .cs li::marker { color: var(--accent); font-weight: 600; } .cs li .row-btns { margin: 10px 0; } .cs code { overflow-wrap: anywhere; }
+.cs-note { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; margin: 14px 0 0; padding: 6px 8px 6px 16px; background: var(--plate); position: relative; }
+[dir=rtl] .cs-note { padding: 6px 16px 6px 8px; }
+.cs-note .icon-btn { margin-inline-start: auto; } .cs-note .link-btn { margin: 0; padding: 6px 0; font-size: inherit; }
+.tablet .tb-redo { display: block; margin: -6px 0 18px; padding: 0; }
+@media (max-width: 760px) { .cs-note { padding-inline: 14px 52px; } .cs-note span { flex: 1 1 100%; } .cs-note .icon-btn { position: absolute; top: 50%; inset-inline-end: 6px; transform: translateY(-50%); } }
+.cs-get { align-self: stretch; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; } .cs-get .btn { justify-content: center; }
+.cs section { display: grid; gap: 10px; margin-top: 8px; } .cs h3 { font: 500 18px var(--serif); margin: 0; }
+.cs ol { margin: 0; padding-inline-start: 22px; display: grid; gap: 8px; } .cs li::marker { color: var(--accent); font-weight: 600; } .cs code { overflow-wrap: anywhere; }
 .xb-offer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; } .xb-offer span { flex: 1 1 220px; }
 .first-btns { justify-content: center; }
