@@ -105,6 +105,7 @@ I18N["zh-CN"] = {
   road_order: "推荐顺序",
   n_active: "{n} 个进行中",
   see_all_on_map: "在地图上查看全部",
+  not_counted: "游戏不记录是否完成，因此不计入 100% 总数。",
   not_tracked: "地点列表（游戏不记录是否完成）",
   explore_note: "地点来自你的游戏文件。游戏有记录的，会根据存档勾选为已完成。",
   grp_progress: "任务",

@@ -1455,7 +1455,8 @@ a.kd-card:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .qg { max-width: 1120px; } .qg-head h2 { font-size: 34px; line-height: 1.12; } .qg-head .progress { margin-top: 12px; }
 .qg-cols { display: flex; flex-direction: column; gap: 4px; margin-top: 18px; } .qg-side { order: 2; } .qg-main { min-width: 0; }
 .qg-main > :first-child { margin-top: 0; }
-.qg-img { margin: 0; max-height: none; } .qg-img img { height: auto; aspect-ratio: 4 / 3; -webkit-mask: url(worn.webp) center / 100% 100%; mask: url(worn.webp) center / 100% 100%; }
+/* never wider than the game's own picture */
+.qg-img { margin: 0 0 12px; max-width: 420px; max-height: none; } .qg-img img { height: auto; aspect-ratio: 4 / 3; -webkit-mask: url(worn.webp) center / 100% 100%; mask: url(worn.webp) center / 100% 100%; }
 .qg-side .mini-map { height: 220px; margin: 16px 0 0; } .qg-side .qg-desc { font-size: 17px; color: var(--text); margin: 16px 0; }
 @container (min-width: 780px) { .qg-cols { display: grid; grid-template-columns: minmax(0, 1fr) 312px; gap: 36px; } .qg-side { position: sticky; top: 0; align-self: start; padding: 16px; background: url(stone.webp), color-mix(in srgb, var(--bg-2) 92%, transparent); border: 1px solid var(--border); } }
 .split-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .split-tools .select { min-width: 0; width: 100%; } .split-tools #qsort { grid-column: 1 / -1; }

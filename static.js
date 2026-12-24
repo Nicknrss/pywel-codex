@@ -61,7 +61,10 @@ class SiteModel {
     this.questByName = {}; for (const q of Object.values(this.quests)) this.questByName[q.name] = q;
     this.groupByName = {}; for (const c of cat.chapters) this.groupByName[c.name] = c.key;
     this.chapterQuests = {};
-    for (const q of Object.values(this.quests)) (this.chapterQuests[q.group] ||= []).push(q.key);
+    /* JavaScript sorts numeric keys: the site build sends the app's own order */
+    const inOrder = (o, ks) => ks ? ks.map(k => o[k]).filter(Boolean) : Object.values(o);
+    this.questList = inOrder(cat.quests, cat.order?.quests); this.groupList = inOrder(cat.knowledgeGroups, cat.order?.knowledgeGroups);
+    for (const q of this.questList) (this.chapterQuests[q.group] ||= []).push(q.key);
   }
   questDone(p, qk) { return p.quests[qk] === DONE_STATE; }
   missionDone(p, mk) { return p.missions[mk] === DONE_STATE; }
@@ -95,12 +98,12 @@ class SiteModel {
     });
   }
   dlcStory(p) {
-    const qs = Object.values(this.quests).filter(q => q.dlc && q.title).map(q => q.key);
+    const qs = this.questList.filter(q => q.dlc && q.title).map(q => q.key);
     return { key: 'dlc', name: 'DLC', title: '', dlc: true, quests: qs, done: qs.filter(q => this.questDone(p, q)).length, total: qs.length };
   }
   challenges(p) {
     const out = [];
-    for (const q of Object.values(this.quests)) {
+    for (const q of this.questList) {
       if (!(q.name.startsWith('Challenge_') || (q.name.startsWith('Contents_MiniGame_') && q.name.endsWith('_Mission'))) || !q.title) continue;
       const [d, t] = this.questProgress(p, q.key);
       out.push({ key: q.key, name: q.name, title: q.title, subtitle: q.subtitle, group: q.group, done: d, total: t });
@@ -126,7 +129,7 @@ class SiteModel {
       return s;
     };
     const out = [];
-    for (const g of Object.values(this.kgroups)) {
+    for (const g of this.groupList) {
       if (this.kgroups[g.parent] || !g.title || !g.children.length) continue;
       const items = [...collect(g.key, new Set())].filter(k => this.knowledge[k]?.title);
       out.push({ key: g.key, title: g.title, desc: g.desc, done: items.filter(k => learned.has(+k)).length, total: items.length });
