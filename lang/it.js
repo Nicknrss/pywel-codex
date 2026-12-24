@@ -831,6 +831,8 @@ I18N["it"] = {
   hon_trust: "Fiducia",
   hon_regions: "Tutte le regioni",
   hon_near: "(da qualche parte in città)",
+  hon_near2: "(nei dintorni)",
+  hon_near3: "(mercante ambulante, senza posto fisso)",
   hon_nowhere: "I dati del gioco non dicono dove si trova.",
   web_send: "Porta i miei progressi nella versione web",
   web_send_d: "Apre la versione web con tutto ciò che l'app ha letto dal salvataggio già spuntato. Poi continua a spuntare lì.",

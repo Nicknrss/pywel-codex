@@ -831,6 +831,8 @@ I18N["es-MX"] = {
   hon_trust: "Confianza",
   hon_regions: "Todas las regiones",
   hon_near: "(en algún punto de la ciudad)",
+  hon_near2: "(en los alrededores)",
+  hon_near3: "(mercader ambulante, sin lugar fijo)",
   hon_nowhere: "Los datos del juego no dicen dónde está.",
   web_send: "Llevar mi progreso a la versión web",
   web_send_d: "Abre la versión web con todo lo que la app leyó de tu partida ya marcado. Después solo tienes que seguir marcando allí.",

@@ -831,6 +831,8 @@ I18N["de"] = {
   hon_trust: "Vertrauen",
   hon_regions: "Alle Regionen",
   hon_near: "(irgendwo in der Stadt)",
+  hon_near2: "(in der Umgebung)",
+  hon_near3: "(fahrender Händler ohne festen Platz)",
   hon_nowhere: "Die Spieldaten nennen keinen Ort.",
   web_send: "Meinen Fortschritt in die Webversion übernehmen",
   web_send_d: "Öffnet die Webversion, in der alles aus deinem Spielstand schon abgehakt ist. Danach hakst du einfach dort weiter ab.",

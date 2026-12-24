@@ -831,6 +831,8 @@ I18N["zh-CN"] = {
   hon_trust: "亲密度",
   hon_regions: "所有地区",
   hon_near: "（在城中某处）",
+  hon_near2: "（在附近一带）",
+  hon_near3: "（流动商人，无固定地点）",
   hon_nowhere: "游戏数据中没有注明位置。",
   web_send: "把我的进度带到网页版",
   web_send_d: "打开网页版，应用从存档中读取的内容都已勾选。之后在网页版继续勾选即可。",
