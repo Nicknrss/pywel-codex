@@ -214,15 +214,15 @@ function pageOverview(main) {
   const next = nextObjectives().filter(o => !tq || o.q.key !== tq.key).slice(0, 7);
   const lead = !tq && next.length ? next.shift().q : null;
   const fact = (k, val, sub = '') => `<div><dt>${k}</dt><dd>${val}${sub ? `<small>${sub}</small>` : ''}</dd></div>`;
-  main.innerHTML = `<div class="page home">${manualBanner()}
+  main.innerHTML = `<div class="page home">
     <header class="camp">
       <div><h1>${esc(place || 'Crimson Desert')}</h1>
         <p>${region ? `${esc(region)}<br>` : ''}${play.lastPlayed ? t('ov_last_played', { when: relTime(play.lastPlayed), time: play.lastSession ? duration(play.lastSession / 60) : '—' }) : t(isManual() ? 'ov_welcome_manual' : 'ov_welcome')}</p></div>
       <div class="hero-actions">${tq ? `<a class="btn primary big" href="#/quests/${tq.key}">${t('continue_quest')}</a>` : `<a class="btn primary big" href="#/guide">${t('open_guide100')}</a>`}
         <a class="btn big" href="#/map">${t('open_map')}</a>
-        ${SITE_MODE ? (() => { const d = downloadTarget(); return `<a class="btn big" href="${d.href}" rel="noopener">${IC.download}${t(d.os === 'linux' ? 'dl_linux' : d.os === 'win' ? 'dl_win' : 'dl_app')}</a>`; })() : ''}</div>
+        ${SITE_MODE ? `<button class="btn big" data-cs="how">${IC.download}${t('dl_app')}</button>` : ''}</div>
     </header>
-    ${SITE_MODE ? `<p class="dl-note">${t('dl_note')}</p>${consoleNote()}` : ''}
+    ${SITE_MODE ? consoleNote() : ''}
     ${st?.saveError ? `<div class="note warn">${esc(t('save_err', { e: st.saveError }))}</div>` : ''}
     ${!sl && !isManual() ? `<div class="note">${t('no_save')}</div>` : ''}
     ${S.status?.loadingSave ? `<div class="note" role="status">${IC.refresh}<span>${t('loading_save')}</span></div>` : ''}
@@ -250,6 +250,7 @@ function pageOverview(main) {
         ${isManual() ? fact(t('mm_last_mark'), manualData().updated ? relTime(manualData().updated) : '—', t('plat_' + (manualData().platform || 'ps5')))
           : fact(t('last_save'), lastSave ? relTime(lastSave) : '—', lastSave ? `${dateTime(lastSave)} · ${esc(sl.slot)}` : t('no_save_short'))}
       </dl>
+      ${isManual() ? `<button class="link-btn tb-redo" data-wizard>${t('mm_redo')}</button>` : ''}
       <h2>${t('latest_ach')}</h2>
       ${latest.length ? `<ul class="ov-latest">${latest.map(a => `<li><img src="${esc(a.icon)}" alt="" loading="lazy" onerror="achImgErr(this)"><div><strong>${esc(a.name)}</strong>${a.time ? `<small>${relTime(a.time)}</small>` : ''}</div></li>`).join('')}</ul>` : `<p class="faint">${t('no_latest')}</p>`}
       <a class="link-btn" href="#/achievements">${t('see_all')} (${unlocked.length}/${ach.length})</a>
@@ -1232,24 +1233,27 @@ function openToWeb() {
   const l = $('#twLan'); if (l) l.onclick = async () => { await setSetting('lan', true); S.status = await api('/api/status'); openToWeb(); };
 }
 
-/* the web version cannot read a console's save: it says the PC app can, and how */
+/* the web version cannot read a save, from a PC or a console: it says the app can and sends the progress here */
 const CS_HIDE = 'pywel.site.consoleNote';
 function consoleNote() {
-  try { if (localStorage.getItem(CS_HIDE) || manualData().platform === 'pc') return ''; } catch { /* no storage: shown */ }
-  return `<section class="cs-note"><div><h2>${t('cs_title')}</h2><p>${t('cs_d')}</p></div><button class="btn primary" data-cs="how">${IC.download}${t('cs_how')}</button>
-    <button class="icon-btn" data-cs="hide" aria-label="${t('cs_hide')}" title="${t('cs_hide')}">${IC.close}</button></section>`;
+  try { if (localStorage.getItem(CS_HIDE)) return ''; } catch { /* no storage: shown */ }
+  return `<div class="cs-note"><span>${t('cs_title')}</span><button class="link-btn" data-cs="how">${t('cs_how')}</button>
+    <button class="icon-btn" data-cs="hide" aria-label="${t('cs_hide')}" title="${t('cs_hide')}">${IC.close}</button></div>`;
 }
-function openConsoleHelp() {
-  const names = { a: t('ng_btn'), s: t('settings'), p: t('ps_title'), x: t('xb_title') };
-  openModal(`<div class="xb cs"><h2>${t('cs_how')} <span class="badge">${t('xb_test')}</span></h2>
-    <ol><li><p>${t('cs_1')}</p><div class="row-btns"><a class="btn primary" href="${DL.win}" rel="noopener">${IC.download}${t('dl_win')}</a><a class="btn" href="${DL.linux}" rel="noopener">${IC.download}${t('dl_linux')}</a></div>
-      <code dir="ltr">${DL.page.replace('https://', '')}</code></li>
-      <li><p>${t('cs_2', names)}</p></li><li><p>${t('cs_3', { w: t('web_send') })}</p></li></ol>
-    <p class="muted">${t('cs_ps5')}</p></div>`, 'small');
+/* everything about the PC app in one window: both downloads, and how a save gets from it to this page */
+function openAppWindow() {
+  const os = downloadTarget().os, names = { a: t('ng_btn'), s: t('settings'), p: t('ps_title'), x: t('xb_title') };
+  const get = (id, href) => `<a class="btn big ${os === id || (id === 'win' && os !== 'linux') ? 'primary' : ''}" href="${href}" rel="noopener" aria-label="${t('dl_' + id)}">${IC.download}${id === 'win' ? 'Windows' : 'Linux'}</a>`;
+  openModal(`<div class="xb cs"><h2>${t('dl_app')}</h2><p class="muted">${t('dl_note')}</p>
+    <div class="cs-get">${get('win', DL.win)}${get('linux', DL.linux)}</div>
+    ${os === 'win' || os === 'linux' ? '' : `<code dir="ltr">${DL.page.replace('https://', '')}</code>`}
+    <section><h3>${t('cs_title')}</h3>
+      <ol><li>${t('cs_1')}</li><li>${t('cs_2', names)}</li><li>${t('cs_3', { w: t('web_send') })}</li></ol>
+      <p class="muted">${t('cs_ps5')}</p></section></div>`, 'small');
 }
 document.addEventListener('click', e => {
   const b = e.target.closest?.('[data-cs]'); if (!b) return;
-  if (b.dataset.cs === 'how') return openConsoleHelp();
+  if (b.dataset.cs === 'how') return openAppWindow();
   try { localStorage.setItem(CS_HIDE, '1'); } catch { /* until the page is opened again */ }
   b.closest('.cs-note').remove();
 });

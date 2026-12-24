@@ -114,9 +114,8 @@ async function boot() {
   document.getElementById('skipLink')?.addEventListener('click', e => { e.preventDefault(); $('#main').focus(); });
   await loadStatus();
   if (SITE_MODE) {  // the web version offers the PC app, newest release
-    const d = downloadTarget();
     $('#paletteBtn').insertAdjacentHTML('beforebegin', `<a class="icon-btn gh-top" href="${AUTHOR_URL}" target="_blank" rel="noopener" title="GitHub · Nicknrss" aria-label="GitHub · Nicknrss">${GH_ICON}</a>`);
-    $('#paletteBtn').insertAdjacentHTML('beforebegin', `<a class="btn small primary dl-top" href="${d.href}" rel="noopener" title="${t('dl_app_d')}">${IC.download}<span>${t('dl_app')}</span></a>`);
+    $('#paletteBtn').insertAdjacentHTML('beforebegin', `<button class="btn small primary dl-top" data-cs="how" title="${t('dl_app')}">${IC.download}<span>${t('dl_app')}</span></button>`);
   }
   route();
   await Promise.all([loadCatalog(), loadMapMeta()]);
