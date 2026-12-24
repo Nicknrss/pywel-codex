@@ -1699,3 +1699,4 @@ body[data-palette][data-mode] .it[open] .faint, body[data-palette][data-mode] .i
 .cs ol { margin: 0; padding-inline-start: 22px; display: grid; gap: 8px; } .cs li::marker { color: var(--accent); font-weight: 600; } .cs code { overflow-wrap: anywhere; }
 .xb-offer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; } .xb-offer span { flex: 1 1 220px; }
 .first-btns { justify-content: center; }
+.wp-sum { font-weight: 600; margin: 14px 0 0; } .wp-tip { color: var(--text-2); }
