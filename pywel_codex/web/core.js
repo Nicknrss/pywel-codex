@@ -34,6 +34,8 @@ const REMOTE = SITE_MODE || !['127.0.0.1', 'localhost', '[::1]'].includes(locati
 const $ = (sel, el = document) => el.querySelector(sel);
 const $$ = (sel, el = document) => Array.from(el.querySelectorAll(sel));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* the start of a text, ending at a word */
+const short = (x, n) => { x = String(x ?? '').split('\n')[0]; if (x.length <= n) return x; const c = x.slice(0, n), i = c.lastIndexOf(' '); return (i > n / 2 ? c.slice(0, i) : c).replace(/[\s.,;:]+$/, '') + '…'; };
 const nl = s => esc(s).replace(/\n/g, '<br>');
 
 function locale() { return S.status?.settings?.locale || 'pt-BR'; }

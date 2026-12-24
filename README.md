@@ -4,11 +4,10 @@
 
 # Pywel Codex
 
-**The Crimson Desert 100% companion that reads your save.**
-A live map that follows your character, the quest you are tracking with a full walkthrough, factions, challenges, the journal, wanted posters and all 41 Steam achievements. Progress is checked off from your save, and you only see what is left.
+**A free Crimson Desert 100% companion that reads your save and shows only what you have left.**
 
-**No PC? Use the [web version](https://nicknrss.github.io/pywel-codex/)** on any phone, for PS5, Xbox, GeForce NOW and PC players.<br>
-**Everything in 15 languages**: menus, tips and the game's own texts.
+Interactive map, quest walkthroughs, factions, challenges, items and all 41 achievements, in 15 languages.<br>
+For Windows, Mac and Linux, and in the [browser](https://nicknrss.github.io/pywel-codex/) for PS5, Xbox, GeForce NOW and phones.
 
 [![Download for Windows](https://img.shields.io/badge/Windows-Download%20setup.exe-c8402f?style=for-the-badge&logo=windows)](../../releases/latest)
 [![Linux / Steam Deck](https://img.shields.io/badge/Linux-tar.gz-d4a64a?style=for-the-badge&logo=linux&logoColor=white)](../../releases/latest)
@@ -17,21 +16,34 @@ A live map that follows your character, the quest you are tracking with a full w
 
 <img src="docs/screenshots/demo.gif" width="860" alt="Pywel Codex demo">
 
+[What's new](#whats-new-in-30) · [Install](#install) · [Bring your save](#bring-your-save) · [Screens](#screens) · [Privacy](#privacy-and-safety) · [FAQ](#faq)
+
 <sub>made by <b>Nicknrss</b></sub>
 
 </div>
 
 > A fan project, inspired by [Hyrule Tracker](https://github.com/jv-prado/hyrule-tracker). Not affiliated with Pearl Abyss.
 
+## What's new in 3.0
+
+- **Out of the game's way.** Some players reported the game closing with the app open. The cause was never confirmed, but the app now uses about 1 GB instead of up to 6.7 GB to read the game's files, waits for the game to close before doing it, never locks a save, and has live position off by default.
+- **Work skills of the Honorary Greymanes.** Smithing III, Farming II… filter by skill and the best come first.
+- **Mac app**, for Apple Silicon and Intel.
+- **GeForce NOW.** Open the save you download from Steam Cloud, in the app or on the website.
+- **Game Pass on PC.** The app looks for saves in more places and accepts any folder that has them inside.
+
+Every change is in the [releases](../../releases).
+
 ## What you can do
 
-- **See what is left on the map**: chests, ruins, wanted criminals, quests and more in 30+ categories, with your character on it.
+- **See what is left on the map**: chests, ruins, wanted criminals, quests and more in 30+ categories, with your character where you last saved.
 - **Follow any quest step by step**: who to talk to, what to do, where to go and what unlocks it.
 - **Plan your 100%**: story, factions, challenges, exploration and the journal, with the base game and the DLC counted apart.
 - **Get all 41 achievements**: the missable ones come first, each with the steps you still need.
 - **Look up anything**: items, characters, places, quests and shops, by their name in any of the game's languages.
 - **Build a set**: compare weapons, armor and runes, let the app pick the best pieces and see where to get each one.
 - **Play with the overlay**: the tracked quest and what is near you, on top of the game.
+- **Choose who to recruit**: the Honorary Greymanes, with their work skills, your Trust and where to find them.
 - **Mark progress by hand**: on PS5 and Xbox, a short questionnaire sets you up and you tap what you finish.
 
 ## Three ways to use it
@@ -45,17 +57,60 @@ A live map that follows your character, the quest you are tracking with a full w
 | **Get it** | [Download](../../releases/latest) | [Open the site](https://nicknrss.github.io/pywel-codex/) | *Settings → Open on your phone* |
 
 <div align="center">
-<a href="https://nicknrss.github.io/pywel-codex/"><img src="docs/screenshots/web-phone.png" width="760" alt="Web version on a phone: home, map and factions"></a>
+<a href="https://nicknrss.github.io/pywel-codex/"><img src="docs/screenshots/web-phone.png" width="760" alt="Web version on a phone: home, map and opening a save file"></a>
 <br><sub>The <a href="https://nicknrss.github.io/pywel-codex/">web version</a> on a phone. Nothing to install, and you can add it to your home screen.</sub>
 </div>
 
-## Languages
+## Install
 
-The whole app and the site are in **15 languages**: menus, written tips, quests, items, places, characters and map names, with the game's own terms in each language:
+### Windows
+1. Download **`PywelCodex-Setup.exe`** from [Releases](../../releases/latest) and run it. Pick your language at the top of the window: the installer and the app use it.
+2. It installs for your user only (no administrator prompt) and creates shortcuts in the Start menu and, if you want, on the desktop.
+3. On first launch the app reads the game files and draws the map. This takes a few minutes with the game closed, and only happens again when the game or the app needs it.
 
-English · Português (Brasil) · Español (España) · Español (México) · Français · Deutsch · Italiano · Polski · Русский · Türkçe · 日本語 · 한국어 · 简体中文 · 繁體中文 · العربية
+To uninstall, use Windows *Settings → Apps*. Your saves are never touched.
 
-Change it in **Settings → Language**. Found a phrase that sounds wrong in your language? [Open an issue](../../issues) and say how it should read. Search accepts names in all 15 languages, whichever one you use.
+### Mac
+1. Download **`PywelCodex-macOS-AppleSilicon.dmg`** (M1 or newer) or **`PywelCodex-macOS-Intel.dmg`** from [Releases](../../releases/latest), open it and drag *Pywel Codex* to *Applications*.
+2. The first time, macOS blocks it, because the app does not have Apple's paid signature. Open *System Settings → Privacy & Security* and click **Open Anyway**.
+
+The app finds the save of the Steam and the App Store version by itself. If it cannot read the Mac game's own files, it takes the guide and the map from the web version. The Mac app is new in 3.0 and was tested on Macs without the game, so please [open an issue](../../issues) and say how it went.
+
+### Linux / Steam Deck
+```sh
+tar xzf PywelCodex-linux-x86_64.tar.gz
+cd PywelCodex && ./install.sh      # adds "Pywel Codex" to the menu
+```
+The app finds the game in your Steam libraries (Flatpak included) and the save inside the Proton prefix (`steamapps/compatdata/3321460`). On Linux it opens in your default browser; to quit, use **Settings → Quit Pywel Codex**. To remove it: `./install.sh --remove`.
+
+### Updates
+When it starts, the app checks GitHub for a new version and installs it on its own (on Windows and Linux), never while the game is running. You can turn this off in **Settings → Updates**.
+
+## Bring your save
+
+| You play on | What to do |
+|---|---|
+| **Steam, Epic or Game Pass on PC, or Mac** | Nothing: the app looks for your save by itself. If it does not find it, set **Settings → Save folder** to any folder that has your saves inside. |
+| **GeForce NOW** | Download the save from Steam Cloud: [see below](#geforce-now). |
+| **Xbox** *(experimental)* | In the app, *Settings → Bring my save from Xbox*. You sign in on Microsoft's site. |
+| **PS5** *(experimental, Windows app)* | In the app, *Settings → Bring my save from PS5*: [see below](#save-from-your-ps5). |
+| **No save at hand** | Answer the short questionnaire and tick things off as you go. |
+
+### GeForce NOW
+The game runs on NVIDIA's servers, so the save is not on your computer. Steam keeps a copy in its cloud:
+1. Open the [Steam Cloud page of Crimson Desert](https://store.steampowered.com/account/remotestorageapp/?appid=3321460) and sign in.
+2. Download the newest `save.save` (not `lobby.save`).
+3. In the [web version](https://nicknrss.github.io/pywel-codex/) or in the app, open *Settings → Use my save file* and choose it. The app also picks it up from your Downloads folder while that window is open.
+
+Do it again whenever you want to update your progress. In the web version the file is read on your device and is not sent anywhere. This is for the game bought on Steam; Epic has no page to download saves.
+
+### Save from your PS5
+1. Keep the PS5 on and on the same network as the PC (no guest Wi-Fi or VPN), with the game closed.
+2. In the Windows app, open *Settings → Bring my save from PS5* and sign in to GarlicSaves with the code shown.
+3. First time only: on the PS5, open *Settings → System → System Software → Data Transfer* and choose **Pywel Codex**. The PS5 says it can't transfer; that is expected, the pairing is done.
+4. When the app asks, press the PS5's power button briefly. The saves come over, the PS5 restarts by itself and your progress shows up in the app.
+
+This is the same method [Save Garage](https://github.com/NotHGM/save-garage) uses for another game. Pywel Codex only brings the save to the PC: it never sends one back to the console. It was tested against a simulated PS5, not yet on a real one with Crimson Desert, so please [open an issue](../../issues) and say how it went.
 
 ## Screens
 
@@ -69,16 +124,26 @@ Change it in **Settings → Language**. Found a phrase that sounds wrong in your
 <td width="50%"><img src="docs/screenshots/board-quests.png" alt="Board quests"><br><sub><b>Board quests</b>: what your region still has for you to pick up.</sub></td>
 </tr>
 <tr>
+<td width="50%"><img src="docs/screenshots/greymanes.png" alt="Honorary Greymanes"><br><sub><b>Honorary Greymanes</b>: work skills and ranks, your Trust and where they are.</sub></td>
+<td width="50%"><img src="docs/screenshots/save-file.png" alt="Use my save file"><br><sub><b>Your save file</b>: for GeForce NOW or a computer without the game.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/items.png" alt="Items"><br><sub><b>Items</b>: every piece of gear, its stats and who can use it.</sub></td>
+<td width="50%"><img src="docs/screenshots/set-builder.png" alt="Set builder"><br><sub><b>Set builder</b>: the best pieces for a character, with the totals.</sub></td>
+</tr>
+</table>
+
+<details>
+<summary><b>More screens</b></summary>
+
+<table>
+<tr>
 <td width="50%"><img src="docs/screenshots/roadmap.png" alt="100% roadmap"><br><sub><b>100% roadmap</b>: how far you are in each area and an efficient order.</sub></td>
 <td width="50%"><img src="docs/screenshots/factions.png" alt="Factions"><br><sub><b>Factions</b>: one card per kingdom, as in the game's journal.</sub></td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/screenshots/challenges.png" alt="Challenges"><br><sub><b>Challenges</b>: grouped by type, with a trophy on those that count toward an achievement.</sub></td>
 <td width="50%"><img src="docs/screenshots/achievements.png" alt="Achievements"><br><sub><b>Achievements</b>: missable ones first, with what is left for each.</sub></td>
-</tr>
-<tr>
-<td width="50%"><img src="docs/screenshots/items.png" alt="Items"><br><sub><b>Items</b>: every piece of gear, its stats and who can use it.</sub></td>
-<td width="50%"><img src="docs/screenshots/set-builder.png" alt="Set builder"><br><sub><b>Set builder</b>: the best pieces for a character, with the totals.</sub></td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/screenshots/search.png" alt="Search in any language"><br><sub><b>Search in any language</b>: typed in Japanese, answered in English.</sub></td>
@@ -93,6 +158,16 @@ Change it in **Settings → Language**. Found a phrase that sounds wrong in your
 <td width="50%"><img src="docs/screenshots/questionnaire.png" alt="PlayStation and Xbox"><br><sub><b>PlayStation and Xbox</b>: a short questionnaire builds your progress without a save.</sub></td>
 </tr>
 </table>
+
+</details>
+
+## Languages
+
+The whole app and the site are in **15 languages**: menus, written tips, quests, items, places, characters and map names, with the game's own terms in each language:
+
+English · Português (Brasil) · Español (España) · Español (México) · Français · Deutsch · Italiano · Polski · Русский · Türkçe · 日本語 · 한국어 · 简体中文 · 繁體中文 · العربية
+
+Change it in **Settings → Language**. Found a phrase that sounds wrong in your language? [Open an issue](../../issues) and say how it should read. Search accepts names in all 15 languages, whichever one you use.
 
 ## Every feature in detail
 
@@ -135,59 +210,6 @@ Change it in **Settings → Language**. Found a phrase that sounds wrong in your
 
 </details>
 
-## Install
-
-### Windows
-1. Download **`PywelCodex-Setup.exe`** from [Releases](../../releases/latest) and run it. Pick your language at the top of the window: the installer and the app use it.
-2. It installs for your user only (no administrator prompt) and creates shortcuts in the Start menu and, if you want, on the desktop.
-3. On first launch the app reads the game files and draws the map. This takes about 1 to 2 minutes and only happens again when the game updates.
-
-To uninstall, use Windows *Settings → Apps*. Your saves are never touched.
-
-### Mac
-1. Download **`PywelCodex-macOS-AppleSilicon.dmg`** (M1 or newer) or **`PywelCodex-macOS-Intel.dmg`** from [Releases](../../releases/latest), open it and drag *Pywel Codex* to *Applications*.
-2. The first time, macOS blocks it, because the app does not have Apple's paid signature. Open *System Settings → Privacy & Security* and click **Open Anyway**.
-
-The app finds the save of the Steam and the App Store version by itself. If it cannot read the Mac game's own files, it takes the guide and the map from the web version. The Mac app is new in 3.0 and was tested on Macs without the game, so please [open an issue](../../issues) and say how it went.
-
-### GeForce NOW
-The game runs on NVIDIA's servers, so the save is not on your computer. Steam keeps a copy in its cloud:
-1. Open the [Steam Cloud page of Crimson Desert](https://store.steampowered.com/account/remotestorageapp/?appid=3321460) and sign in.
-2. Download the newest `save.save` (not `lobby.save`).
-3. In the [web version](https://nicknrss.github.io/pywel-codex/) or in the app, open *Settings → Use my save file* and choose it. The app also picks it up from your Downloads folder while that window is open.
-
-Do it again whenever you want to update your progress. In the web version the file is read on your device and is not sent anywhere. This is for the game bought on Steam; Epic has no page to download saves.
-
-### Linux / Steam Deck
-```sh
-tar xzf PywelCodex-linux-x86_64.tar.gz
-cd PywelCodex && ./install.sh      # adds "Pywel Codex" to the menu
-```
-The app finds the game in your Steam libraries (Flatpak included) and the save inside the Proton prefix (`steamapps/compatdata/3321460`). On Linux it opens in your default browser; to quit, use **Settings → Quit Pywel Codex**. To remove it: `./install.sh --remove`.
-
-### From source
-```sh
-git clone https://github.com/Nicknrss/pywel-codex && cd pywel-codex
-python -m venv .venv && .venv/bin/pip install -e .      # Windows: .venv\Scripts\pip
-.venv/bin/python -m pywel_codex                         # --browser opens it in a browser
-```
-Requires Python 3.11 or newer. On Windows you can also start it with `Pywel Codex.bat`. To build the Windows installer, run `.\build.ps1`.
-
-## Automatic updates
-
-Each time it starts, the app checks the latest GitHub *release*. If there is a newer version, it is downloaded and installed on its own. On Windows the installer runs silently and reopens the app; on Linux the files are replaced in place. You can turn this off in **Settings → Updates**.
-
-> Updates use GitHub's public API, so the repository must be public. For a private repository, set the `PYWEL_GITHUB_TOKEN` environment variable to a read-only token.
-
-## Save from your PS5
-
-1. Keep the PS5 on and on the same network as the PC (no guest Wi-Fi or VPN), with the game closed.
-2. In the Windows app, open *Settings → Bring my save from PS5* and sign in to GarlicSaves with the code shown.
-3. First time only: on the PS5, open *Settings → System → System Software → Data Transfer* and choose **Pywel Codex**. The PS5 says it can't transfer; that is expected, the pairing is done.
-4. When the app asks, press the PS5's power button briefly. The saves come over, the PS5 restarts by itself and your progress shows up in the app.
-
-This is the same method [Save Garage](https://github.com/NotHGM/save-garage) uses for another game. Pywel Codex only brings the save to the PC: it never sends one back to the console. It was tested against a simulated PS5, not yet on a real one with Crimson Desert, so please [open an issue](../../issues) and say how it went.
-
 ## On your phone
 
 **Without a PC:** open the [web version](https://nicknrss.github.io/pywel-codex/) on your phone. On iPhone, *Share → Add to Home Screen*; on Android, *⋮ → Install app*. It has the guide, the map and the achievements, and what you check off is saved on the device (export a copy in **Settings** to move it to another device). Once it has been opened, it works offline too.
@@ -216,15 +238,37 @@ This is the same method [Save Garage](https://github.com/NotHGM/save-garage) use
 
 **Only a few wanted criminals showed up before.** Older versions only read three of them. Wanted posters and the other quests of that kind are now read from the game files, whether or not you have picked them up. Posters hang on the notice boards of each region's towns and villages: take one, and the hunt shows up as in progress.
 
-**I bought the game on Epic or play through the Xbox app on PC.** The app looks for the game and the save of Steam, Epic and the Xbox app by itself. If it does not find yours, set the folder in **Settings → Save folder** (any folder that has your saves somewhere inside will do). Without Steam, achievements are worked out from your save, and you can mark the others by hand. This support is new and was tested with sample folders, so please open an *issue* if your copy is not found.
+**The app does not find my save (Epic, Game Pass).** Set **Settings → Save folder** to any folder that has your saves inside. If you used *Use my save file* before, also set *Settings → Save* to *Automatic (latest)*. Support for these stores was tested with sample folders only, so if yours is still not found, please [open an issue](../../issues) with the path of the folder. Without Steam, achievements are worked out from your save, and you can mark the others by hand.
 
 **Something was not checked off.** The game does not record some categories in the save (chests, Abyss Ruins, Sealed Artifacts). For those the app lists the places but cannot check them off.
 
 **Does it work for PlayStation or Xbox players?** Yes. On Xbox the app can download your save from the cloud (*Settings → Bring my save from Xbox*, experimental). On PS5 it can bring your save over your home network with the help of the GarlicSaves service ([how it works](#save-from-your-ps5), experimental). If you prefer, tracking is manual: when the app finds no save on the PC it runs a short questionnaire: which chapter you are on (or whether you finished the story), which factions and challenges you completed and which trophies you have. From then on the 100% guide shows only what is left, and you check off the rest by tapping quests, map points and achievements. You can also open it on your phone on the same network and check things off there. Without a PC, use the [web version](https://nicknrss.github.io/pywel-codex/) right on your phone. To switch between save and manual tracking, go to **Settings → PlayStation and Xbox**.
 
-**I changed the game's language.** Change it in **Settings → Language**. The app re-reads the game's texts in the new language. 
+**I changed the game's language.** Change it in **Settings → Language**. The app re-reads the game's texts in the new language.
 
-## How it works
+## For developers
+
+<details>
+<summary><b>Run from source, build and test</b></summary>
+
+```sh
+git clone https://github.com/Nicknrss/pywel-codex && cd pywel-codex
+python -m venv .venv && .venv/bin/pip install -e .      # Windows: .venv\Scripts\pip
+.venv/bin/python -m pywel_codex                         # --browser opens it in a browser
+```
+Requires Python 3.11 or newer. On Windows you can also start it with `Pywel Codex.bat`. To build the Windows installer, run `.\build.ps1`.
+
+```sh
+python -m pytest
+```
+GitHub Actions runs the tests on Windows, Linux and macOS, and builds the Linux and Mac packages for each release.
+
+Updates use GitHub's public API. For a private copy of the repository, set the `PYWEL_GITHUB_TOKEN` environment variable to a read-only token.
+
+</details>
+
+<details>
+<summary><b>Where each part lives</b></summary>
 
 | Part | File |
 |---|---|
@@ -252,11 +296,7 @@ This is the same method [Save Garage](https://github.com/NotHGM/save-garage) use
 | Interface texts in the other 13 languages | `pywel_codex/web/lang/` |
 | Written guides (achievements, route, factions) | `pywel_codex/guides/` |
 
-## Tests
-```sh
-python -m pytest
-```
-GitHub Actions runs the tests on Windows and Linux and builds the Linux package for each release.
+</details>
 
 ## Credits and license
 

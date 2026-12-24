@@ -893,7 +893,7 @@ function guideExploreCat(id, showDone) {
   const shown = items.filter(i => showDone || !i.done || !trackable);
   const groups = new Map();
   for (const i of shown) { const g = areaOf(i.pos); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(i); }
-  const row = i => `<div class="row ${i.done ? 'done' : ''}">${badgeHTML(c.id, 24)}<div class="grow"><div class="t">${esc(exName(i, c))}</div><div class="d">${esc([tc[i.title] > 3 && i.title !== exName(i, c) ? i.title : '', i.sub && i.sub !== catLabel(c) ? i.sub : '', placeName(i.pos) !== exName(i, c) ? placeName(i.pos) : ''].filter(Boolean).join(' · '))}</div>${i.desc ? `<div class="d faint">${esc(i.desc.split('\n')[0]).slice(0, 200)}</div>` : ''}</div>
+  const row = i => `<div class="row ${i.done ? 'done' : ''}">${badgeHTML(c.id, 24)}<div class="grow"><div class="t">${esc(exName(i, c))}</div><div class="d">${esc([tc[i.title] > 3 && i.title !== exName(i, c) ? i.title : '', i.sub && i.sub !== catLabel(c) ? i.sub : '', placeName(i.pos) !== exName(i, c) ? placeName(i.pos) : ''].filter(Boolean).join(' · '))}</div>${i.desc ? `<div class="d faint">${esc(short(i.desc, 200))}</div>` : ''}</div>
     ${i.done ? `<span class="badge ok">${t('st_done')}</span>` : ''}${i.quest ? `<a class="btn small ghost" href="#/quests/${i.quest}">${t('open_quest')}</a>` : ''}<span class="dist">${distLabel(distTo(i.pos))}</span>${mapBtn(i.pos, exName(i, c))}${pinBtn(i.pos, exName(i, c))}</div>`;
   const body = [...groups.entries()].sort((a, b) => Math.min(...a[1].map(x => distTo(x.pos) ?? 1e9)) - Math.min(...b[1].map(x => distTo(x.pos) ?? 1e9))).map(([g, xs]) => {
     xs.sort((a, b) => (distTo(a.pos) ?? 1e9) - (distTo(b.pos) ?? 1e9));
@@ -980,7 +980,7 @@ function honRow(p) {
   const pos = p.pos || nodes[0]?.pos || seen.map(o => o.pos).find(Boolean), tx = t(on ? 'hon_in' : 'hon_mark');
   return `<div class="row hon ${on ? 'done' : ''}"><button class="check btnlike ${on ? 'on' : ''}" data-own="${p.key}" aria-pressed="${on}" title="${tx}" aria-label="${esc(p.title)}: ${t('hon_mark')}"></button>
     <span class="hon-pic">${img ? `<img src="${imgUrl(img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : IC.person}</span>
-    <div class="grow"><div class="t">${esc(p.title)}</div>${g.role ? `<div class="d hon-sub">${esc([g.role, g.region].filter(Boolean).join(' · '))}</div>` : ''}${honSkills(p, S.ui.hon?.skill)}${k?.desc ? `<div class="d">${esc(k.desc.split('\n')[0]).slice(0, 240)}</div>` : ''}
+    <div class="grow"><div class="t">${esc(p.title)}</div>${g.role ? `<div class="d hon-sub">${esc([g.role, g.region].filter(Boolean).join(' · '))}</div>` : ''}${honSkills(p, S.ui.hon?.skill)}${k?.desc ? `<div class="d">${esc(short(k.desc, 240))}</div>` : ''}
       ${nodes.length ? `<div class="d where">${IC.pin}<span>${nodes.slice(0, 3).map(n => `<a href="#" data-goto="${(p.pos || n.pos).join(',')}" data-label="${esc(p.title)}">${esc(n.title)}</a>`).join(' · ')}${p.near ? ` <em class="faint">${t(['', 'hon_near', 'hon_near2', 'hon_near3'][p.near])}</em>` : ''}</span></div>` : ''}
       ${seen.length ? `<div class="d where">${IC.quests}<span>${t('seen_in')}: ${seen.map(o => `<a href="#/quests/${o.q.key}">${esc(o.q.title)}</a>`).join(' · ')}</span></div>` : ''}
       ${!nodes.length && !seen.length && !g.region ? `<div class="d faint">${t('hon_nowhere')}</div>` : ''}</div>
@@ -1667,7 +1667,7 @@ function knowRow(x, on, full = false) {
   const seen = w.seen.length ? `<div class="d where">${IC.quests}<span>${t('seen_in')}: ${w.seen.map(qlink).join(' · ')}</span></div>` : '';
   const ar = w.area ? `<div class="d where">${IC.pin}<span>${t('kn_region', { p: esc(w.area.title) })}</span></div>` : '';
   const p0 = n0?.pos || w.qs.map(o => o.m ? stepPlace(o.m, o.q).pos : questPos(o.q)).find(Boolean) || w.seen.map(o => o.pos).find(Boolean);
-  return `<div class="row ${on ? 'done' : ''}">${knowCheck(x, on)}<div class="grow"><div class="t">${esc(x.title)}</div>${x.desc ? (full ? `<div class="d full">${nl(x.desc)}</div>` : `<div class="d">${esc(x.desc.split('\n')[0]).slice(0, 240)}</div>`) : ''}${where}${how}${seen}${ar}${!where && !how && !seen && !ar ? `<div class="d faint">${t('where_unknown')}</div>` : ''}</div>
+  return `<div class="row ${on ? 'done' : ''}">${knowCheck(x, on)}<div class="grow"><div class="t">${esc(x.title)}</div>${x.desc ? (full ? `<div class="d full">${nl(x.desc)}</div>` : `<div class="d">${esc(short(x.desc, 240))}</div>`) : ''}${where}${how}${seen}${ar}${!where && !how && !seen && !ar ? `<div class="d faint">${t('where_unknown')}</div>` : ''}</div>
     ${p0 ? `<span class="dist">${distLabel(distTo(p0))}</span>${mapBtn(p0, x.title)}${pinBtn(p0, x.title)}` : ''}</div>`;
 }
 

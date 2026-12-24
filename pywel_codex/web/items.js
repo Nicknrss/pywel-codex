@@ -260,7 +260,7 @@ function abyssView(f) {
   const rows = Object.entries(fam).sort((a, b) => a[0].localeCompare(b[0])).map(([name, its]) => {
     its.sort((a, b) => roman(b.title) - roman(a.title) || b.grade - a.grade);
     const best = its[0], ef = its.map(runeEffect).find(e => e.text || e.stats) || {};
-    return `<details class="fold" data-id="ab${best.key}"><summary>${IC.chev}${itemIcon(its.find(i => i.icon) || best)}<div class="grow"><b>${esc(name)}</b><div class="fsub"><span>${t('it_tiers', { n: its.length })}</span>${ef.use ? `<span>${t('it_fits')}: ${esc(ef.use)}</span>` : ''}</div><div class="d">${esc(ef.text || '').slice(0, 220)}</div></div>${runeEffect(best).stats ? `<span class="it-main"><b>${esc(runeEffect(best).stats)}</b></span>` : ''}</summary>
+    return `<details class="fold" data-id="ab${best.key}"><summary>${IC.chev}${itemIcon(its.find(i => i.icon) || best)}<div class="grow"><b>${esc(name)}</b><div class="fsub"><span>${t('it_tiers', { n: its.length })}</span>${ef.use ? `<span>${t('it_fits')}: ${esc(ef.use)}</span>` : ''}</div><div class="d">${esc(short((ef.text || '').replace(/\n+/g, ' '), 220))}</div></div>${runeEffect(best).stats ? `<span class="it-main"><b>${esc(runeEffect(best).stats)}</b></span>` : ''}</summary>
       <div class="body">${its.map((it, i) => { const e = runeEffect(it); return `<div class="ab-tier"><div class="ab-h">${ownBtn(it)}${itemIcon(it)}<b>${esc(it.title)}</b>${e.stats ? `<span class="badge sm">${esc(e.stats)}</span>` : ''}${i === 0 && its.length > 1 ? ` <span class="badge acc sm">${t('it_best_tier')}</span>` : ''}</div>${itemWhere(it)}</div>`; }).join('')}</div></details>`;
   }).join('');
   return filters(f, [], { noSort: true }) + `<div class="tipbox">${IC.book}<div><p>${t('abyss_tip')}</p></div></div>` + (rows || `<div class="empty">${t('no_results')}</div>`);
@@ -300,7 +300,7 @@ function dyeView(f) {
     const xs = g.items.map(k => S.cat.knowledge[k]).filter(x => x && hit(x));
     if (!xs.length) return '';
     const got = xs.filter(x => learned.has(x.key)).length;
-    return `<details class="fold" data-id="dye${g.key}" ${f.q.trim() ? 'open' : ''}><summary>${IC.chev}<span class="dye-strip">${xs.map(x => dyeSwatch(x)).join('')}</span><div class="grow"><b>${esc(g.title)}</b>${g.desc && g.desc !== g.title ? `<div class="fsub"><span>${esc(g.desc.split('\n')[0]).slice(0, 120)}</span></div>` : ''}</div><span class="cnt">${got}/${xs.length}</span></summary>
+    return `<details class="fold" data-id="dye${g.key}" ${f.q.trim() ? 'open' : ''}><summary>${IC.chev}<span class="dye-strip">${xs.map(x => dyeSwatch(x)).join('')}</span><div class="grow"><b>${esc(g.title)}</b>${g.desc && g.desc !== g.title ? `<div class="fsub"><span>${esc(short(g.desc, 120))}</span></div>` : ''}</div><span class="cnt">${got}/${xs.length}</span></summary>
       <div class="body"><div class="list">${xs.map(rowFn).join('')}</div></div></details>`;
   };
   const colors = dyeGroups('92').map(g => sec(g, colorRow)).join('');
@@ -357,7 +357,7 @@ function buildView() {
     <div class="bd-wrap"><div class="bd-grid">${BUILD_SLOTS.map(slotHTML).join('')}</div>
       <aside class="bd-sum"><h3>${t('build_total')}</h3>
         ${Object.keys(tot.sum).length + Object.keys(tot.lvl).length ? `<ul>${Object.entries(tot.sum).map(([k, v]) => `<li><span>${esc(statT(k))}</span><b>${fmtNum(Math.round(v * 10) / 10)}</b></li>`).join('')}${Object.entries(tot.lvl).map(([k, v]) => `<li><span>${esc(statT(k))}</span><b>${t('lvl_short')} ${v}</b></li>`).join('')}</ul>` : `<p class="faint">${t('build_empty')}</p>`}
-        ${runeList.length ? `<h4>${t('build_runes')}</h4><ul class="bd-rl">${runeList.map(r => { const e = runeEffect(r); return `<li><b>${esc(r.title)}</b><small>${esc(e.stats || e.text.slice(0, 120))}</small></li>`; }).join('')}</ul>` : ''}
+        ${runeList.length ? `<h4>${t('build_runes')}</h4><ul class="bd-rl">${runeList.map(r => { const e = runeEffect(r); return `<li><b>${esc(r.title)}</b><small>${esc(e.stats || short(e.text, 120))}</small></li>`; }).join('')}</ul>` : ''}
       </aside></div>`;
 }
 function bindBuild(root) {
