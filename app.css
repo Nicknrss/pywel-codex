@@ -269,6 +269,8 @@ main > * { animation: rise .22s ease-out; }
 .ok-dot svg { width: 12px; height: 12px; stroke-width: 3; }
 .note { background: var(--surface); padding: 10px 14px; color: var(--text-2); font-size: 15px; margin: 12px 0; }
 .note.warn { border-color: var(--warn); }
+/* an icon with no size of its own fills the page */
+.note > svg { width: 18px; height: 18px; vertical-align: -4px; margin-inline-end: 8px; }
 .empty { padding: 50px 20px; text-align: center; color: var(--text-2); }
 .empty > svg { width: 42px; height: 42px; color: var(--text-3); }
 .empty h2, .empty h3 { color: var(--text); font-family: var(--serif); }
