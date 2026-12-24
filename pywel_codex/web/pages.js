@@ -152,9 +152,17 @@ function achBanner(q) {
   const G = S.guides?.achievements || {};
   return `<div class="ach-help" role="note"><h3>${t('helps_ach')}</h3>${as.map(a => `<a class="ach-help-row" href="#/achievements" data-ach="${esc(a.id)}"><img src="${esc(a.icon_gray || a.icon)}" alt="" loading="lazy" onerror="achImgErr(this)"><span class="grow"><b>${esc(a.name)}</b>${G[a.id]?.missable ? `<span class="badge err">${t('missable')}</span>` : ''}<span class="d">${esc(G[a.id]?.how || a.desc || '')}</span></span></a>`).join('')}</div>`;
 }
+/* a quest of wanted posters: how many can be hunted now and how many still need the poster */
+function wantedSum(q) {
+  const ps = (q.missions || []).map(wantedPoint).filter(Boolean); if (!ps.length) return '';
+  const n = { poster: 0, hunting: 0, turnin: 0, done: 0 }; ps.forEach(p => n[wantedState(p)]++);
+  return t('wp_sum', { h: n.hunting + n.turnin, p: n.poster, d: n.done });
+}
 function questGuide(q, opts = {}) {
   const done = qDone(q.key), st = qStatus(q.key);
-  const ms = questMissions(q);
+  const wanted = questMissions(q).some(m => wantedPoint(m.key)), rank = { turnin: 0, hunting: 1, poster: 2, done: 3 };
+  const wst = m => { const p = wantedPoint(m.key); return p && wantedState(p); };
+  const ms = wanted ? questMissions(q).sort((a, b) => (rank[wst(a)] ?? 2) - (rank[wst(b)] ?? 2)) : questMissions(q);  // what can be hunted now comes first
   const [d, tot] = questProgress(q);
   const fac = q.faction && faction(q.faction);
   const tr = S.view?.tracked, isTracked = tr && tr.quest === q.key;
@@ -167,14 +175,15 @@ function questGuide(q, opts = {}) {
     const subs = (m.steps || []).map(mission).filter(s => s && s.title);
     let subCur = null;
     if (isCur) subCur = (isTracked && tr.step) || subs.find(s => !missionDone(s.key, false))?.key;
-    const pl = stepPlace(m, q, isCur && isTracked ? tr.pos : null);
+    const wp = !md && wst(m), pl = wp ? { pos: wantedPoint(m.key).pos } : stepPlace(m, q, isCur && isTracked ? tr.pos : null);
     const mp = pl.pos, wh = md ? null : pl.wh;
     const approx = !md && pl.approx && mp ? (nearestNode(mp, 900) || { title: '' }) : null;
     return `<li class="tl ${md ? 'done' : isCur ? 'cur' : ''}" ${isCur ? 'data-cur' : ''}>
       <div class="tl-dot">${m.endless ? '∞' : md ? IC.check : i + 1}</div>
-      <div class="tl-body"><div class="tl-title">${m.endless ? '' : stepCheck(m, md)}<b>${esc(missionTitle(m) || '—')}</b>${m.endless ? `<span class="badge endless" title="${t('endless_text')}">∞ ${t('endless')}</span>` : ''}${isCur ? `<span class="badge acc">${isTracked ? t('now_tracking') : t('next_step')}</span>` : ''}<span class="spacer"></span>${!md && mp ? `<span class="dist">${distLabel(distTo(mp))}</span>` : ''}${!md && mp && !opts.noMap ? mapBtn(mp, missionTitle(m)) + pinBtn(mp, missionTitle(m)) : ''}</div>
+      <div class="tl-body"><div class="tl-title">${m.endless ? '' : stepCheck(m, md)}<b>${esc(missionTitle(m) || '—')}</b>${m.endless ? `<span class="badge endless" title="${t('endless_text')}">∞ ${t('endless')}</span>` : ''}${wp ? `<span class="badge ${wp === 'poster' ? 'warn' : 'ok'}">${wp === 'poster' ? '' : IC.check}${t('wanted_' + wp)}</span>` : isCur ? `<span class="badge acc">${isTracked ? t('now_tracking') : t('next_step')}</span>` : ''}<span class="spacer"></span>${!md && mp ? `<span class="dist">${distLabel(distTo(mp))}</span>` : ''}${!md && mp && !opts.noMap ? mapBtn(mp, missionTitle(m)) + pinBtn(mp, missionTitle(m)) : ''}</div>
         ${wh?.length ? `<div class="d where">${IC.pin}<span>${wh.map(n => esc(n.title)).join(' · ')}</span></div>` : ''}
         ${approx && mp ? `<div class="d where approx">${IC.pin}<span>${t('approx_at', { p: esc(approx.title || regionAt(mp[0], mp[2])?.title || '') })}</span></div>` : ''}
+        ${wp ? `<div class="d wp-tip">${t('wp_' + wp)}</div>` : ''}
         ${!md ? reqBox(m.req, true) + stepHints(m) : ''}
         ${m.desc ? `<p class="tl-desc">${nl(m.desc)}</p>` : ''}
         ${subs.length ? `<ul class="substeps">${subs.map(s => { const sd = missionDone(s.key, md); const sc = !sd && s.key === subCur; return `<li class="${sd ? 'done' : sc ? 'cur' : ''}">${stepCheck(s, sd)}<span class="grow">${esc(s.title)}${sc ? `<span class="here">${t('you_are_here')}</span>` : ''}${!sd ? stepHints(s) : ''}</span>${!sd && s.pos && !opts.noMap ? `<span class="dist">${distLabel(distTo(s.pos))}</span>${mapBtn(s.pos, s.title)}` : ''}</li>`; }).join('')}</ul>` : ''}
@@ -193,6 +202,7 @@ function questGuide(q, opts = {}) {
     ${!opts.compact && !opts.embedded && G ? `<div class="tipbox">${IC.book}<div><b>${esc(fac.title)}</b><p>${esc(G.intro)}</p>${G.tip ? `<p><b>${t('reward_hint')}:</b> ${esc(G.tip)}</p>` : ''}</div></div>` : ''}
     ${pos && !opts.noMini && st !== 'done' ? `<div class="mini-map" data-mini="${pos.join(',')}" data-cat="${isTracked ? 'tracked' : 'active'}" data-label="${esc(q.title)}"><span class="mini-cap">${IC.map}${t('open_in_map')}</span></div>` : ''}
     ${two ? '</aside><div class="qg-main">' : ''}${!opts.compact ? achBanner(q) + (qDone(q.key) ? '' : reqBox(q.req)) + questStart(q) + whereBox(q) : ''}
+    ${wanted ? `<p class="wp-sum">${wantedSum(q)}</p>` : ''}
     ${steps ? `<div class="qg-sec">${t('step_by_step')}</div><ol class="timeline">${steps}</ol>` : q.where?.length ? '' : `<p class="faint">${t('no_steps')}</p>`}${two ? '</div></div>' : ''}
   </article>`;
 }
@@ -728,7 +738,7 @@ function questSection(q) {
   const ms = (q.missions || []).map(mission).filter(m => m && m.title);
   const open = S.ui.open?.['fq' + q.key] ?? (qStatus(q.key) === 'active' || ms.some(m => m.endless && !qd));
   const ach = achievementsFor(q.key);
-  return `<details class="fold qsec ${qd ? 'done' : ''}" data-id="fq${q.key}" data-q="${q.key}" ${open ? 'open' : ''}><summary>${IC.chev}<div class="grow"><b>${esc(q.title)}</b><div class="fsub">${statusBadge(q.key)}${ach.length ? `<span class="badge gold" title="${esc(ach.map(a => a.name).join(', '))}">${IC.achievements}${t('helps_ach_short')}</span>` : ''}</div></div>
+  return `<details class="fold qsec ${qd ? 'done' : ''}" data-id="fq${q.key}" data-q="${q.key}" ${open ? 'open' : ''}><summary>${IC.chev}<div class="grow"><b>${esc(q.title)}</b><div class="fsub">${statusBadge(q.key)}${wantedSum(q) ? `<span class="faint">${wantedSum(q)}</span>` : ''}${ach.length ? `<span class="badge gold" title="${esc(ach.map(a => a.name).join(', '))}">${IC.achievements}${t('helps_ach_short')}</span>` : ''}</div></div>
       <a class="link small" href="#/quests/${q.key}">${t('open_quest')}</a><span class="cnt">${d}/${tt}</span></summary>
     <div class="body">${open ? questGuide(q, { embedded: true, noMini: true }) : ''}</div></details>`;
 }
@@ -958,12 +968,13 @@ function honRow(p) {
   const on = owns(p.key), k = S.cat.knowledge[p.know], g = honGroup(p), tr = S.view?.trust?.[p.char] || 0;
   const nodes = (p.at || k?.at || []).map(nodeBy).filter(n => n?.pos);
   // no place in the data: the quests that name them (not for short or shared names, which match anything)
-  const seen = !nodes.length && !k && p.title.length > 4 && honPeople().filter(x => x.title === p.title).length === 1 ? mentionsOf(p.title) : [];
+  const pq = !nodes.length && p.quest && quest(p.quest);
+  const seen = pq ? [{ q: pq, pos: questPos(pq) }] : !nodes.length && !k && p.title.length > 4 && honPeople().filter(x => x.title === p.title).length === 1 ? mentionsOf(p.title) : [];
   const pos = nodes[0]?.pos || seen.map(o => o.pos).find(Boolean), tx = t(on ? 'hon_in' : 'hon_mark');
   return `<div class="row hon ${on ? 'done' : ''}"><button class="check btnlike ${on ? 'on' : ''}" data-own="${p.key}" aria-pressed="${on}" title="${tx}" aria-label="${esc(p.title)}: ${t('hon_mark')}"></button>
     <span class="hon-pic">${k?.img ? `<img src="${imgUrl(k.img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : IC.person}</span>
     <div class="grow"><div class="t">${esc(p.title)}</div>${g.role ? `<div class="d hon-sub">${esc([g.role, g.region].filter(Boolean).join(' · '))}</div>` : ''}${k?.desc ? `<div class="d">${esc(k.desc.split('\n')[0]).slice(0, 240)}</div>` : ''}
-      ${nodes.length ? `<div class="d where">${IC.pin}<span>${nodes.slice(0, 3).map(n => `<a href="#" data-goto="${n.pos.join(',')}" data-label="${esc(p.title)}">${esc(n.title)}</a>`).join(' · ')}</span></div>` : ''}
+      ${nodes.length ? `<div class="d where">${IC.pin}<span>${nodes.slice(0, 3).map(n => `<a href="#" data-goto="${n.pos.join(',')}" data-label="${esc(p.title)}">${esc(n.title)}</a>`).join(' · ')}${p.near ? ` <em class="faint">${t('hon_near')}</em>` : ''}</span></div>` : ''}
       ${seen.length ? `<div class="d where">${IC.quests}<span>${t('seen_in')}: ${seen.map(o => `<a href="#/quests/${o.q.key}">${esc(o.q.title)}</a>`).join(' · ')}</span></div>` : ''}
       ${!nodes.length && !seen.length && !g.region ? `<div class="d faint">${t('hon_nowhere')}</div>` : ''}</div>
     ${isManual() ? '' : `<div class="hon-tr"><small>${t('hon_trust')} <b>${tr}</b></small>${bar(tr, 100, 'accent')}</div>`}

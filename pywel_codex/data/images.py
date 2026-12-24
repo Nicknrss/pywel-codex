@@ -45,6 +45,8 @@ def assign(idx: dict, cat: dict) -> set:
     """Add "img" to factions, faction tabs, quests, missions, knowledge and knowledge groups.
     Returns the stems used."""
     used = set()
+    cards = {p.get("know") for p in (cat.get("honorary") or {}).get("people") or []}  # entries shown with their own picture
+    cards |= {i.get("know") for i in cat.get("items") or [] if i.get("cat") == "steed" and not i.get("icon")}
 
     def put(obj, stem):
         if stem:
@@ -70,8 +72,12 @@ def assign(idx: dict, cat: dict) -> set:
             continue
         n = k["name"].lower()
         stem = _first(idx, f"cd_knowledgeimage_{n}", f"cd_knowledgeimage_{n.replace('knowledge_', '', 1)}")
+        if not stem and k["key"] in cards:
+            stem = _first(idx, "cd_knowledgeimage_" + n.replace("knowledge_", "knowledge_animal_", 1), f"cd_knowledgeimage_{n.removesuffix('_riding')}")
         if stem:
             k["img"] = stem  # written only when a card uses it (see below)
+            if k["key"] in cards:
+                used.add(stem)
     # journal categories: the picture of their first entry that has one
     groups = cat["knowledgeGroups"]
     for g in groups.values():

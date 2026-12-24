@@ -280,9 +280,16 @@ function seriesState(mk, qk) {
   if (v.missions?.[mk] === DONE || v.quests?.[qk] === DONE) return 'done';
   return (m?.steps || []).some(s => v.missions?.[s] === DONE) ? 'doing' : 'todo';
 }
-/* wanted posters: the first step is "read the poster", so picked up = the hunt is on */
+/* wanted posters: read the poster, capture, turn in. The first step done = the poster is in the bag */
 function wantedState(p) {
-  return { todo: 'poster', doing: 'hunting', done: 'done' }[seriesState(p.mission, p.quest)];
+  const s = seriesState(p.mission, p.quest);
+  if (s !== 'doing') return s === 'done' ? 'done' : 'poster';
+  return S.view.missions?.[mission(p.mission).steps?.[1]] === DONE ? 'turnin' : 'hunting';
+}
+let WANTED = null;  // the poster's mission -> where its criminal roams
+function wantedPoint(mk) {
+  if (WANTED?.cat !== S.cat) WANTED = { cat: S.cat, m: new Map((S.cat.points?.wanted || []).map(p => [p.mission, p])) };
+  return WANTED.m.get(mk);
 }
 function wantedSub(p) {
   const q = quest(p.quest);

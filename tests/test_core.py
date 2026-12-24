@@ -530,3 +530,17 @@ def test_card_pictures_keep_the_games_size(tmp_path):
     assert Image.open(tmp_path / "a.webp").size == (512, 512)
     assert images.complete(tmp_path, used) and not images.complete(tmp_path, used | {"d"})
     assert images.write(Fs(), {"a": 1, "b": 2, "c": 3}, used, tmp_path) == 0
+
+
+def test_place_named_in_a_journal_entry():
+    from pywel_codex.data.items import place_in
+    P = {("nas", "river", "dock"): 1, ("vellua",): 2, ("cathedral", "demeniss"): 3, ("church", "west", "demeniss"): 4, ("horseshoe", "lake", "perch"): 5,
+         "Node_Dem_DemenissCastle": 9, "Node_Dem_GrayRockShipyard": 8}
+    assert place_in("A fisherman at the Nas River fishing dock. He left Vellua.", P) == (1, False)
+    assert place_in("The Contribution assessor of the Demeniss Cathedral.", P) == (3, False)
+    assert place_in("A priest at the Church of West Demeniss.", P) == (4, False)
+    assert place_in("A fisherman at Horseshoe Perch.", P) == (5, False)
+    assert place_in("A barber in Demeniss.", P) == (9, True)  # only the town
+    assert place_in("A ship manager of Demeniss Port.", P) == (8, False)
+    assert place_in("Vera's daughter. Born and raised in Vellua.", P) == (2, False)
+    assert place_in("A drunkard.", P) is None

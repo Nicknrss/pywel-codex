@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 
 from . import __version__, steam, stores
-from .data.extract import CATALOG_VERSION, build_catalog
+from .data.extract import CATALOG_REV, CATALOG_VERSION, build_catalog
 from .mapgen import MAP_VERSION, render
 from .settings import SUPPORTED_LOCALES, app_dir
 
@@ -50,7 +50,8 @@ SKIP_MAP = {"leaf.png"}  # the reveal-as-you-go veil needs a save: not on the we
 def _catalog(game: Path, loc: str, log) -> Path:
     p = app_dir() / "cache" / f"catalog_{loc}.json"
     try:
-        ok = json.loads(p.read_text("utf-8")).get("version") == CATALOG_VERSION
+        c = json.loads(p.read_text("utf-8"))
+        ok = (c.get("version"), c.get("rev")) == (CATALOG_VERSION, CATALOG_REV)
     except (OSError, ValueError):
         ok = False
     if not ok:

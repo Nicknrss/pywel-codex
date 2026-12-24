@@ -250,7 +250,45 @@ def _posts(T, chars: set[int]) -> dict[int, set[str]]:
     return out
 
 
-def honorary(T, smap: dict, clean, knowledge: dict, nodes=()) -> dict | None:
+_SMALL = {"the", "of", "a", "an", "at", "in", "st", "fishing"}
+
+
+def _tokens(s: str) -> list[str]:
+    return [w for w in re.findall(r"[a-z0-9]+", re.sub(r"['’]s\b", "", s.lower())) if w not in _SMALL]
+
+
+def place_in(text: str, places: dict) -> tuple[int, bool] | None:
+    """The map place an English description names ("A fisherman at the Nas River fishing dock."), and
+    whether it only says the town. `places`: {tokens of the place's English title: node key}."""
+    from .sources import TOWN_NODES
+    first, whole = text.split(".")[0], _tokens(text)
+    said = _tokens(first)
+    if {"demeniss", "port"} <= set(said):
+        return places.get(TOWN_NODES["DemPort"], 0) and (places[TOWN_NODES["DemPort"]], False)
+
+    def run(name, ws):
+        return any(tuple(ws[i:i + len(name)]) == name for i in range(len(ws) - len(name) + 1))
+    names = [k for k in places if isinstance(k, tuple)]
+    hit = [k for k in names if run(k, said) or (len(k) > 1 and set(k) <= set(said))]
+    if not hit:  # "Horseshoe Perch" for Horseshoe Lake Perch
+        m = re.search(r"\b(?:at|of|in) (.+)$", first)
+        tail = _tokens(m.group(1)) if m else []
+        if len(tail) == 2:
+            hit = [k for k in names if len(k) <= 3 and all(any(w.startswith(x) for w in k) for x in tail)]
+            hit = hit if len(hit) == 1 else []
+    if hit:
+        return places[max(hit, key=lambda k: (len(k), sum(map(len, k))))], False
+    for ws in (said, whole):
+        for town, code in (("hernand", "Her"), ("demeniss", "Dem"), ("delesyia", "Del"), ("calphade", "Cal")):
+            if town in ws and TOWN_NODES[code] in places:
+                return places[TOWN_NODES[code]], True
+        hit = [k for k in names if run(k, whole)]
+        if hit:
+            return places[max(hit, key=lambda k: (len(k), sum(map(len, k))))], False
+    return None
+
+
+def honorary(T, smap: dict, clean, knowledge: dict, nodes=(), quests=None, title_en=None, desc_en=None) -> dict | None:
     """Everyone the game's data lets join the camp as an Honorary Greymane, with the game's own words about it.
     The three people the patch notes name (Uriel, Grano, Varke) and Matthias are all of this kind."""
     if not any(r.key == GUEST_WORKER and r.name == "Mercenary_GuestWorker" for r in T.rows("mercenaryinfo")):
@@ -273,11 +311,25 @@ def honorary(T, smap: dict, clean, knowledge: dict, nodes=()) -> dict | None:
         s = re.sub(r"^Node_[A-Za-z]+_", "", n["name"]).lower()
         if len(s) >= 6 and n.get("title") and n.get("pos"):
             place.setdefault(s, n["key"])
+    # …or, first, the place their journal entry spells out; at last, the quest their own name comes from
+    places = {}
+    for n in nodes:
+        ts = tuple(_tokens(title_en("Knowledge_" + n["name"]))) if title_en and n.get("pos") else ()
+        if ts and ts not in places:
+            places[ts] = n["key"]
+        elif ts:
+            places[ts] = None  # several places share the name
+        places[n["name"]] = n["key"]
+    places = {k: v for k, v in places.items() if v is not None}
     posts = _posts(T, {p["char"] for p in people}) if people else {}
     for p in people:
         kn = knowledge.get(p.get("know")) or {}
+        said = place_in(desc_en(kn["name"]), places) if kn and desc_en else None
         # spawn tables hold no townspeople: the places guessed from them were other rows with the same number
         kn.pop("at", None)
+        if said and not said[1]:
+            p["at"] = kn["at"] = [said[0]]
+            continue
         for nm in sorted({p["name"], kn.get("name") or ""} | posts.get(p["char"], set())):
             ts = nm.lower().split("_")
             hit = next((place[q] for w in range(len(ts), 0, -1) for i in range(len(ts) - w + 1)
@@ -286,6 +338,17 @@ def honorary(T, smap: dict, clean, knowledge: dict, nodes=()) -> dict | None:
                 p["at"] = [hit]
                 if kn:
                     kn["at"] = [hit]
+                break
+        if p.get("at"):
+            continue
+        if said:
+            p["at"], p["near"] = [said[0]], 1
+            kn["at"] = [said[0]]
+            continue
+        for w in p["name"].split("_")[2:]:
+            qs = [q for q in (quests or {}).values() if len(w) >= 7 and w.lower() in q["name"].lower() and q.get("title") and not q.get("meta")]
+            if 0 < len(qs) <= 2:
+                p["quest"] = qs[0]["key"]
                 break
     advice = {r.name: r.key for r in T.rows("gameadviceinfo")}
 
@@ -614,7 +677,7 @@ def icon_names(fs, T, items: list[dict], log=lambda *_: None, img_index: dict | 
                 break
         by_hash.setdefault(checksum(short.encode()), stem)
         by_hash.setdefault(checksum(stem.encode()), stem)
-    portraits, by_norm, by_words, objects = {}, {}, {}, None
+    portraits, more, by_norm, by_words, objects = {}, {}, {}, {}, None
     for gname in fs.group_names():
         for d in ("ui/texture/image/horseimage", "ui/texture/image/ridingimage"):
             try:
@@ -622,6 +685,21 @@ def icon_names(fs, T, items: list[dict], log=lambda *_: None, img_index: dict | 
                     portraits[re.sub(r"^cd_(mercenary_portrait|portrait_wagon)_", "", e.name[:-4].lower())] = (e.name[:-4].lower(), e)
             except Exception:
                 continue
+    # rides, sea animals and ships: their portrait, or the picture of the ship as an item
+    for stem, e in list(entries.items()):
+        if stem.startswith(("itemicon_riding_", "itemicon_animal_")):
+            more[stem.removeprefix("itemicon_")] = (stem, e)
+    for gname in fs.group_names():
+        for d in ("ui/texture/image/portraitimage", "ui/texture/image/petthumbnail"):
+            try:
+                for e in fs.group(gname).dirs.get(d, []):
+                    s = e.name[:-4].lower()
+                    more.setdefault(re.sub(r"^cd_(mercenary_portrait|portraitimage)_(domestic_animal_)?", "", s), (s, e))
+            except Exception:
+                continue
+    kin = {}
+    for k in sorted(more):
+        kin.setdefault(re.sub(r"_\d+$", "", k), more[k])
     for stem in sorted(entries):
         by_norm.setdefault(_norm(stem), stem)
         by_words.setdefault(_pic_words(stem), stem)
@@ -642,7 +720,9 @@ def icon_names(fs, T, items: list[dict], log=lambda *_: None, img_index: dict | 
     recipe_pre: dict = {}
     for it in items:
         if it.get("cat") == "steed":  # the portrait the stable shows, when there is one
-            hit = next((portraits[x.lower()] for x in it.pop("_names", []) if x.lower() in portraits), None)
+            names = [x.lower() for x in it.pop("_names", [])]
+            hit = (next((portraits[x] for x in names if x in portraits), None) or next((more[x] for x in names if x in more), None)
+                   or next((kin[y] for x in names if (y := re.sub(r"(_unique)?(_index\d+|_\d+)+$", "", x)) in kin), None))
             if hit:
                 it["icon"], used[hit[0]] = hit
                 n += 1
@@ -754,6 +834,19 @@ def icon_names(fs, T, items: list[dict], log=lambda *_: None, img_index: dict | 
         ic = fam.get(re.sub(r"_([ivx]+|\d+)$", "", nm))
         if ic:
             it["icon"] = ic
+            n += 1
+    # the picture under the item's own name, then the game's sign for its kind
+    kind = {"petgear": "pet_armor", "riding": "horse_armor", "backpack": "backpack", "tool": "tool", "range": "weapon_range",
+            **{s: f"armor_player_{s}" for s in ("helm", "armor", "cloak", "gloves", "boots")}}
+    for it in items:
+        if it.get("icon") or it.get("cat") in ("steed", "home"):
+            continue
+        nm = it.get("name", "").lower().replace("pet_attackable", "pet_brave")  # the same amulet, under its older name
+        beast = re.match(r"(alpineibex|bear|wolf|deer|warthog|camel|iguana)_", nm)
+        own = [f"itemicon_cd_{nm}", f"itemicon_{nm}"] + ([k for k in sorted(entries) if k.startswith("itemicon_prefab_cd_r") and beast.group(1) in k] if beast else [])
+        ic = next((s for s in own + [f"itemicon_itemgroup_equip_{kind.get(it.get('slot'), '-')}"] if s in entries), None)
+        if ic:
+            it["icon"], used[ic] = ic, entries[ic]
             n += 1
     log(f"Ícones: {n} de {len(items)} itens")
     return used

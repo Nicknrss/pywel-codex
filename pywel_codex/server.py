@@ -22,7 +22,7 @@ from .live import LiveReader, supported as live_supported
 from .manual import Manual
 from .data import aliases as aliases_mod
 from .data import images as images_mod
-from .data.extract import CATALOG_VERSION, Extractor, build_catalog
+from .data.extract import CATALOG_REV, CATALOG_VERSION, Extractor, build_catalog
 from .mapgen import MAP_VERSION, render
 from .save.progress import list_slots, read_progress
 from .save.reader import SaveError
@@ -322,6 +322,8 @@ class State:
             self.emit("status", self.status())
             return
         need_cat = force or not self.load_catalog()
+        if not need_cat and self.from_site() and (self.catalog or {}).get("rev", 0) < CATALOG_REV and not getattr(self, "_rev_asked", False):
+            need_cat = self._rev_asked = True  # the website may have more by now: asked once per run
         need_map = force or not self.map_ready()
         if not need_cat and not need_map:
             return
