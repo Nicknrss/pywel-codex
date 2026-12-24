@@ -1127,7 +1127,8 @@ function pageCollection(main) {
    categories the player chose and, when the tracked mission is about something on the map
    (bounties, treasure, ruins…), the nearest of those first. */
 const OV_DEFAULT = new Set(['tracked', 'hidden_place', 'ancient_ruins', 'sanctum', 'maze', 'constellation', 'treasure', 'bell', 'wanted', 'island', 'abyss_island', 'castle', 'city', 'port']);
-function ovPrefs() { const o = S.status?.settings?.overlay || {}; return { cats: o.cats || {}, smart: o.smart !== false, list: o.list !== false }; }
+const OV_TEXT = [60, 70, 80, 90, 100, 115, 130];
+function ovPrefs() { const o = S.status?.settings?.overlay || {}; return { cats: o.cats || {}, smart: o.smart !== false, list: o.list !== false, text: OV_TEXT.includes(o.text) ? o.text : 90 }; }
 function ovCatOn(id) { const v = ovPrefs().cats[id]; return v ?? OV_DEFAULT.has(id); }
 function ovSave(p) { return setSetting('overlay', { ...(S.status?.settings?.overlay || {}), ...p }); }
 function ovCtx() { return ovPrefs().smart ? questContext() : null; }
@@ -1191,6 +1192,7 @@ function ovTrackHTML(tq, tr, m, step) {
 function renderOvInfo(ctx = ovCtx()) {
   const el = $('#ovInfo'); if (!el) return;
   const pr = ovPrefs(), tq = trackedQuest(), tr = S.view?.tracked;
+  const ov = el.closest('.ov'); ov.style.setProperty('--ovz', pr.text / 100); ov.classList.toggle('setting', !!S.ui.ovSet);
   const m = tr && mission(tr.mission), step = tr?.step && mission(tr.step);
   const row = ([it, d]) => `<div class="row click" data-goto="${it.pos.join(',')}">${badgeHTML(it.cat, 24)}<div class="grow"><div class="t">${esc(rowText(it)[0])}</div><div class="d">${esc(rowText(it)[1])}</div></div>${arrowHTML(it.pos)}<span class="dist">${distLabel(d)}</span></div>`;
   let body = '';
@@ -1198,6 +1200,7 @@ function renderOvInfo(ctx = ovCtx()) {
     const cats = MAPCATS.filter(c => !['active', 'quests', 'tracked'].includes(c.id) && (S.mapAll || []).some(i => i.cat === c.id));
     body = `<div class="ov-set"><label class="ov-sw"><input type="checkbox" class="switch" id="ovSmart" ${pr.smart ? 'checked' : ''}><span><b>${t('ov_smart')}</b><small>${t('ov_smart_d')}</small></span></label>
       <label class="ov-sw"><input type="checkbox" class="switch" id="ovList" ${pr.list ? 'checked' : ''}><span><b>${t('ov_list')}</b></span></label>
+      <div class="ov-size"><b>${t('ov_text')}</b><span class="spacer"></span><button class="btn small" data-ovt="-1" aria-label="${t('ov_text')} −" ${pr.text === OV_TEXT[0] ? 'disabled' : ''}>−</button><span class="cnt">${pr.text}%</span><button class="btn small" data-ovt="1" aria-label="${t('ov_text')} +" ${pr.text === OV_TEXT.at(-1) ? 'disabled' : ''}>+</button></div>
       <div class="eyebrow">${t('ov_show')}</div>
       <div class="ov-chips">${cats.map(c => `<button class="ov-chip ${ovCatOn(c.id) ? 'on' : ''}" data-ovc="${c.id}">${badgeHTML(c.id, 18)}<span>${esc(catLabel(c))}</span></button>`).join('')}</div>
       <button class="btn small primary ov-done" id="ovSetDone">${IC.check}${t('ov_done')}</button></div>`;
@@ -1218,6 +1221,7 @@ function renderOvInfo(ctx = ovCtx()) {
   }
   el.innerHTML = `<div class="ov-head">${logoSVG('logo sm')}<b>${esc(whereText())}</b>${S.map?._style === 'abyss' ? `<span class="badge abyss">${t('style_abyss')}</span>` : ''}<span class="spacer"></span><span class="badge">${Math.floor(overallPercent())}%</span></div>${body}`;
   $$('[data-ovc]', el).forEach(b => b.onclick = () => { const cats = { ...ovPrefs().cats, [b.dataset.ovc]: !ovCatOn(b.dataset.ovc) }; ovSave({ cats }); b.classList.toggle('on'); S.mapLayer?.setItems(ovItems(ovCtx())); });
+  $$('[data-ovt]', el).forEach(b => b.onclick = () => { const p = ovPrefs(); ovSave({ text: OV_TEXT[OV_TEXT.indexOf(p.text) + +b.dataset.ovt] ?? p.text }); renderOvInfo(); });
   const sm = $('#ovSmart'); if (sm) sm.onchange = e => { ovSave({ smart: e.target.checked }); S.mapLayer?.setItems(ovItems(e.target.checked ? questContext() : null)); };
   const li = $('#ovList'); if (li) li.onchange = e => ovSave({ list: e.target.checked });
   const dn = $('#ovSetDone'); if (dn) dn.onclick = () => { S.ui.ovSet = false; $('#ovSetBtn')?.classList.remove('on'); renderOvInfo(); };
