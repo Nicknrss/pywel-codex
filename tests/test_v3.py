@@ -214,6 +214,7 @@ def test_another_language_is_shown_until_the_right_one_is_ready(home):
     st = server.State(s)
     assert not st.load_catalog() and not st.load_catalog(stale=True)
     empty = {"version": CATALOG_VERSION, "locale": "en", "quests": {}, "missions": {}, "knowledge": {}, "knowledgeGroups": {}, "chapters": []}
+    st.cache_dir().mkdir(parents=True, exist_ok=True)
     (st.cache_dir() / "catalog_en.json").write_text(json.dumps(empty), "utf-8")
     assert not st.load_catalog() and st.load_catalog(stale=True) and st.catalog["locale"] == "en"
 
