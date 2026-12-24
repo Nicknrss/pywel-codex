@@ -216,7 +216,7 @@ This is the same method [Save Garage](https://github.com/NotHGM/save-garage) use
 
 **Only a few wanted criminals showed up before.** Older versions only read three of them. Wanted posters and the other quests of that kind are now read from the game files, whether or not you have picked them up. Posters hang on the notice boards of each region's towns and villages: take one, and the hunt shows up as in progress.
 
-**I bought the game on Epic or play through the Xbox app on PC.** The app looks for the game and the save of Steam, Epic and the Xbox app by itself. If it does not find yours, set the folder in **Settings → Save folder**. Without Steam, achievements are worked out from your save, and you can mark the others by hand. This support is new and was tested with sample folders, so please open an *issue* if your copy is not found.
+**I bought the game on Epic or play through the Xbox app on PC.** The app looks for the game and the save of Steam, Epic and the Xbox app by itself. If it does not find yours, set the folder in **Settings → Save folder** (any folder that has your saves somewhere inside will do). Without Steam, achievements are worked out from your save, and you can mark the others by hand. This support is new and was tested with sample folders, so please open an *issue* if your copy is not found.
 
 **Something was not checked off.** The game does not record some categories in the save (chests, Abyss Ruins, Sealed Artifacts). For those the app lists the places but cannot check them off.
 

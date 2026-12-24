@@ -426,6 +426,44 @@ def test_saves_of_the_xbox_app(tmp_path):
         assert [(s["slot"], s["store"], s["size"]) for s in slots] == [("slot2", "xbox", 304)]
 
 
+def test_xbox_app_folder_typed_in_any_way(tmp_path, monkeypatch):
+    from pywel_codex.save.progress import list_slots
+
+    big = b"SAVE" + bytes(20_000)
+    user = _wgs(tmp_path / "Packages", {"slot2": {"save.save": big, "lobby.save": b"SAVE" + bytes(300)}})
+    box = next(d for d in user.iterdir() if d.is_dir())
+    blob = next(f for f in box.iterdir() if f.stat().st_size > 9000)
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    typed = [user, user.parent, user.parent.parent, user.parent.parent.parent, tmp_path, box, blob, user / "containers.index"]
+    if os.name == "nt":
+        typed += ["%LOCALAPPDATA%\\Packages", f'"{user}"']
+    for root in typed:
+        assert [(s["slot"], s["path"]) for s in list_slots(root) if s.get("store") == "xbox"] == [("slot2", str(blob))], root
+    for index in (b"", b"\x63" * 40, b"\x0e\0\0\0\x01\0\0\0" + bytes(60)):  # not written the way we know: still found
+        (user / "containers.index").write_bytes(index)
+        got = [s for s in list_slots(user) if s.get("store") == "xbox"]
+        assert [s["path"] for s in got] == [str(blob)]
+
+
+@pytest.mark.skipif(os.name != "nt", reason="the Xbox app is on Windows")
+def test_every_store_folder_is_looked_at(tmp_path, monkeypatch):
+    from pywel_codex.save.progress import list_slots
+
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    store = tmp_path / "Packages" / "PearlAbyss.CrimsonDesert_x" / "LocalCache" / "Local"
+    where = [tmp_path / "Pearl Abyss" / d for d in ("CD", "CD_Epic", "CD_GamePass")] + [store / "Pearl Abyss" / "CD"]
+    for i, d in enumerate(where):
+        f = d / "save" / ("same" if i < 2 else f"u{i}") / "slot100" / "save.save"
+        f.parent.mkdir(parents=True)
+        f.write_bytes(b"SAVE" + bytes(200))
+    want = {str(d) for d in where}
+    for root in (None, tmp_path / "nothing here"):  # a wrong folder does not hide what is found by itself
+        got = [s for s in list_slots(root) if "-cloud/" not in s["id"]]
+        assert {str(Path(s["path"]).parents[3]) for s in got} == want and len({s["id"] for s in got}) == 4
+    for root in (where[2], where[2] / "save", where[2] / "save" / "u2" / "slot100" / "save.save"):
+        assert [s["user"] for s in list_slots(root) if "-cloud/" not in s["id"]] == ["u2"], root
+
+
 def test_save_folder_chosen_by_hand(tmp_path):
     from pywel_codex.save.progress import list_slots
 

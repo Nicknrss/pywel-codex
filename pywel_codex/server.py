@@ -131,11 +131,13 @@ class State:
     def _on_console(self, box: str, names: list[str], asked: bool) -> None:
         """Saves came from the Xbox cloud or a PS5: show the newest of them, when the player asked for it."""
         ids = {f"{box}-cloud/{n}" for n in names}
-        mine = [sl for sl in list_slots(Path(self.s.get("saveDir")) if self.s.get("saveDir") else None) if sl["id"] in ids]
+        every = list_slots(Path(self.s.get("saveDir")) if self.s.get("saveDir") else None)
+        mine = [sl for sl in every if sl["id"] in ids]
         cur = self.current_slot()
         if asked and mine:
             if cur["id"] not in ids:
-                self.s.set("slot", mine[0]["id"])
+                # the PC's own saves stay out of the way; with none, "most recent" lets them in if they show up later
+                self.s.set("slot", mine[0]["id"] if every[0] is not mine[0] or any("-cloud/" not in x["id"] for x in every) else "auto")
             if self.manual.data.get("enabled"):  # the save takes over from the questionnaire; the marks stay
                 self.manual.update({"enabled": False, "asked": True})
         elif not names and str(self.s.get("slot")).startswith(f"{box}-cloud/"):

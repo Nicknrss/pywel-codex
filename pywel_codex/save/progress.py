@@ -35,6 +35,9 @@ def save_roots() -> list[Path]:
         home = Path.home() / "Library"
         rel = Path("Application Support") / SAVE_REL
         return [home / rel, home / "Containers" / "com.pearlabyss.CrimsonDesert" / "Data" / "Library" / rel]
+    if os.name == "nt":
+        from .. import stores
+        return stores.save_dirs(save_root())
     return [save_root()]
 
 
@@ -58,41 +61,35 @@ def _folders(d: Path) -> list[Path]:
         return []
 
 
-def list_slots(root: Path | None = None) -> list[dict]:
-    """Every save slot, newest first: the folder Steam and Epic share, and the Xbox app's storage."""
+def _chosen(root: Path) -> tuple[list[Path], list[Path]]:
+    """What is in the folder the player typed: (storages of the Xbox app, slot folders). Any folder will do, from
+    the slot itself (or the file in it) to one far above."""
     from .. import stores
-    if root:  # chosen by hand: the save folder itself or one inside it
-        root = Path(str(root).strip().strip('"'))
+    root = Path(os.path.expandvars(str(root).strip().strip('"'))).expanduser()
+    try:
+        if root.is_file():
+            root = root.parent
+        for d in (root, root.parent):  # the storage, or one of the folders with a random name inside it
+            if (d / "containers.index").is_file():
+                return [d], []
         if (root / "save.save").is_file():
             root = root.parent.parent
         elif any(root.glob("slot*/save.save")):
             root = root.parent
-        boxes = [root] if (root / "containers.index").is_file() else [i.parent for i in root.glob("*/containers.index")]
-    else:
-        root, boxes = None, stores.wgs_users()
-    out = []
-    for box in boxes:
-        for s in stores.wgs_slots(box):
-            info = {"id": f"xbox-{box.name[:16]}/{s['slot']}", "user": box.name, "slot": s["slot"], "store": "xbox",
-                    "path": str(s["save"]), "mtime": s["stat"].st_mtime, "size": s["stat"].st_size,
-                    "auto": s["slot"].startswith("slot1") and len(s["slot"]) > 5}
-            if s["lobby"]:
-                info.update(_lobby(s["lobby"]))
-            out.append(info)
-    roots = [r for r in ([root] if root else save_roots()) if r.is_dir() and (not boxes or r.name == "save")]
-    for user in [u for r in roots for u in _folders(r)]:
-        for slot in _folders(user):
-            sp = slot / "save.save"
-            try:
-                st = sp.stat()
-            except OSError:  # the game makes the file anew each time it saves: gone for a moment
-                continue
-            if st.st_size:
-                info = {"id": f"{user.name}/{slot.name}", "user": user.name, "slot": slot.name,
-                        "path": str(sp), "mtime": st.st_mtime, "size": st.st_size,
-                        "auto": slot.name.startswith("slot1") and len(slot.name) > 5}
-                info.update(_lobby(slot / "lobby.save"))
-                out.append(info)
+        boxes = [i.parent for i in root.glob("*/containers.index")]
+        slots = [sp.parent for sp in root.glob("*/*/save.save")]
+    except OSError:
+        return [], []
+    return (boxes, slots) if boxes or slots else stores.search(root)
+
+
+def list_slots(root: Path | None = None) -> list[dict]:
+    """Every save slot, newest first: the folders of Steam and Epic, and the Xbox app's storage. With `root`, those
+    of the folder chosen by hand; if it holds none, the usual places are still looked at."""
+    from .. import stores
+    out = _slots(*_chosen(root)) if root else []
+    if not out:
+        out = _slots(stores.wgs_users(), [slot for r in save_roots() for user in _folders(r) for slot in _folders(user)])
     from ..xbox import cloud_dir
     for box, sp in [(b, p) for b in ("xbox", "ps5", "file") for p in cloud_dir(b).glob("*/save.save")]:  # downloaded from a console
         try:
@@ -103,6 +100,36 @@ def list_slots(root: Path | None = None) -> list[dict]:
                     "mtime": st.st_mtime, "size": st.st_size, "auto": slot.startswith("slot1") and len(slot) > 5,
                     **_lobby(sp.parent / "lobby.save")})
     out.sort(key=lambda s: s["mtime"], reverse=True)
+    return out
+
+
+def _slots(boxes: list[Path], folders: list[Path]) -> list[dict]:
+    from .. import stores
+    out, seen = [], set()
+    for box in boxes:
+        for s in stores.wgs_slots(box):
+            info = {"id": f"xbox-{box.name[:16]}/{s['slot']}", "user": box.name, "slot": s["slot"], "store": "xbox",
+                    "path": str(s["save"]), "mtime": s["stat"].st_mtime, "size": s["stat"].st_size,
+                    "auto": s["slot"].startswith("slot1") and len(s["slot"]) > 5}
+            if s["lobby"]:
+                info.update(_lobby(s["lobby"]))
+            out.append(info)
+    for slot in folders:
+        sp, user = slot / "save.save", slot.parent
+        try:
+            st = sp.stat()
+        except OSError:  # the game makes the file anew each time it saves: gone for a moment
+            continue
+        if st.st_size:
+            sid = f"{user.name}/{slot.name}"
+            if sid in seen:  # the same account in the folders of two stores
+                sid = f"{user.parent.parent.name}-{sid}"
+            seen.add(sid)
+            info = {"id": sid, "user": user.name, "slot": slot.name,
+                    "path": str(sp), "mtime": st.st_mtime, "size": st.st_size,
+                    "auto": slot.name.startswith("slot1") and len(slot.name) > 5}
+            info.update(_lobby(slot / "lobby.save"))
+            out.append(info)
     return out
 
 

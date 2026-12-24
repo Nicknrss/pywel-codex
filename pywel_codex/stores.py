@@ -1,6 +1,7 @@
 """Find the game and its saves whatever the store: Steam, Epic Games or the Xbox app (Microsoft Store).
 
-Steam and Epic builds write to the same folder, ``%LOCALAPPDATA%\\Pearl Abyss\\CD\\save``. Games from
+Steam and Epic builds write to the same folder, ``%LOCALAPPDATA%\\Pearl Abyss\\CD\\save``; other tools for
+this game also know ``CD_Epic`` and ``CD_GamePass`` next to it, so any ``CD*`` is looked at. Games from
 the Xbox app may keep theirs in Windows' "connected storage" instead: a ``wgs`` folder with an index
 (``containers.index``) and files named by GUID. The save inside is the same ``SAVE`` file, so once
 found it is read like any other. Everything here only reads.
@@ -12,6 +13,7 @@ import json
 import os
 import re
 import struct
+import time
 import uuid
 from pathlib import Path
 
@@ -198,28 +200,121 @@ def wgs_files(user: Path) -> list[tuple[str, Path]]:
     return out
 
 
-def wgs_users(base: Path | None = None) -> list[Path]:
-    """The game's connected-storage folders on this PC, one per Xbox account."""
+def _packages(base: Path | None = None) -> list[Path]:
+    """The game's folders among those Windows keeps for each Store app."""
     if base is None:
         if os.name != "nt":
             return []
-        base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData/Local") / "Packages"
-    out = []
+        base = _local() / "Packages"
     try:
-        packs = [p for p in base.iterdir() if "crimsondesert" in p.name.lower().replace(" ", "")]
+        return [p for p in base.iterdir() if "crimsondesert" in p.name.lower().replace(" ", "")]
     except OSError:
         return []
-    for p in packs:
-        out += [i.parent for i in (p / "SystemAppData" / "wgs").glob("*/containers.index")]
+
+
+def _local() -> Path:
+    return Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData/Local")
+
+
+def save_dirs(main: Path) -> list[Path]:
+    """Every folder with plain saves on this PC: `main` first, the ones of other stores, and the Store app's own
+    copy of AppData (Windows may put there what such an app writes to the usual place)."""
+    out = [main]
+    for base in [main.parent.parent] + [p / "LocalCache" / "Local" / "Pearl Abyss" for p in _packages()]:
+        try:
+            out += [d / "save" for d in sorted(base.iterdir()) if d.name.upper().startswith("CD") and (d / "save").is_dir()]
+        except OSError:
+            continue
+    return list(dict.fromkeys(out))
+
+
+def wgs_users(base: Path | None = None) -> list[Path]:
+    """The game's connected-storage folders on this PC, one per Xbox account."""
+    out = []
+    for p in _packages(base):
+        try:
+            out += [i.parent for i in (p / "SystemAppData" / "wgs").glob("*/containers.index")]
+        except OSError:
+            continue
     return out
+
+
+SMALLEST = 10_000  # a lobby.save has about 500 bytes, a save.save hundreds of KB
 
 
 def wgs_slots(user: Path) -> list[dict]:
     """Save slots of one Xbox account, like the folders the other stores use."""
     try:
-        return slots_of(wgs_files(user))
+        slots = slots_of(wgs_files(user))
     except (OSError, ValueError):
+        slots = []
+    return slots or loose_slots(user)
+
+
+def loose_slots(user: Path) -> list[dict]:
+    """The same without the index, when it is not written the way we know: whatever starts like a save."""
+    out = []
+    try:
+        boxes = [d for d in user.iterdir() if d.is_dir()]
+    except OSError:
         return []
+    for box in boxes:
+        big, small = [], []
+        try:
+            files = list(box.iterdir())
+        except OSError:
+            continue
+        for f in files:
+            try:
+                st = f.stat()
+                if f.name.startswith("container.") or not 0x90 < st.st_size or not f.is_file():
+                    continue
+                with open_shared(f) as h:
+                    if h.read(4) == b"SAVE":
+                        (big if st.st_size >= SMALLEST else small).append((f, st))
+            except OSError:
+                continue
+        big.sort(key=lambda x: x[1].st_mtime, reverse=True)
+        for i, (f, st) in enumerate(big):
+            out.append({"slot": box.name[:8] + (f"-{i + 1}" if i else ""), "save": f, "stat": st,
+                        "lobby": small[0][0] if len(big) == len(small) == 1 else None})
+    return out
+
+
+_SEARCHED: dict[str, tuple[float, tuple[list[Path], list[Path]]]] = {}
+
+
+def search(root: Path) -> tuple[list[Path], list[Path]]:
+    """(connected storages, slot folders) anywhere below a folder. Kept for a while (a big folder,
+    for longer): the app asks every second."""
+    hit = _SEARCHED.get(str(root))
+    if hit and time.monotonic() < hit[0]:
+        return hit[1]
+    start = time.monotonic()
+    boxes, slots, level, left = [], [], [root], 4000
+    for _ in range(8):
+        below = []
+        for d in level:
+            left -= 1
+            if left < 0:  # a whole drive: not worth reading all of it
+                break
+            try:
+                with os.scandir(d) as it:
+                    entries = list(it)
+                names = {e.name.lower() for e in entries}
+                if "containers.index" in names:
+                    boxes.append(d)
+                elif "save.save" in names:
+                    slots.append(d)
+                else:
+                    below += [Path(e.path) for e in entries if e.is_dir(follow_symlinks=False)]
+            except OSError:
+                continue
+        level = below
+    _SEARCHED.clear()
+    now = time.monotonic()
+    _SEARCHED[str(root)] = (now + 30 + 100 * (now - start), (boxes, slots))
+    return boxes, slots
 
 
 def slots_of(files: list[tuple[str, Path]]) -> list[dict]:

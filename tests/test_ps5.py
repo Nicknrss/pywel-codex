@@ -77,7 +77,7 @@ def test_whole_trip(trip, tmp_path):
     assert sorted(v["slots"]) == ["slot1", "slot2"] and v["missed"] == 1 and got == [["slot1", "slot2"]]
     assert g.log.count("decrypt") == 3  # only this game's saves are ever sent
     assert c.log[-1] == "0x94"  # the console is told to go back to normal
-    mine = {s["id"]: s for s in list_slots(tmp_path / "none")}
+    mine = {s["id"]: s for s in list_slots(tmp_path / "none") if "-cloud/" in s["id"]}
     assert set(mine) == {"ps5-cloud/slot1", "ps5-cloud/slot2"} and abs(mine["ps5-cloud/slot1"]["mtime"] - 1.79e9) < 2
     assert (tmp_path / "ps5/slot2/save.save").read_bytes() == SAVE + big
     for _ in range(200):  # the encrypted copies go right after
