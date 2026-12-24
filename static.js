@@ -21,7 +21,7 @@ function siteLocale() {
 const SITE_DEFAULTS = { theme: 'dark', palette: 'stone', trackedOpen: true, spoilers: false, mapLayers: {}, overlay: {}, followPlayer: false, nearbyRadius: 1500 };
 function siteSettings() { return { ...SITE_DEFAULTS, ...lsGet('settings', {}), locale: siteLocale() }; }
 
-const MANUAL_EMPTY = { enabled: true, asked: false, platform: null, chapter: null, factions: [], challenges: [], quests: {}, missions: {}, points: {}, achievements: [], achAt: {}, own: {}, updated: 0 };
+const MANUAL_EMPTY = { enabled: true, asked: false, platform: null, chapter: null, factions: [], challenges: [], quests: {}, missions: {}, points: {}, achievements: [], achAt: {}, know: [], own: {}, updated: 0 };
 function siteManual() { return { ...MANUAL_EMPTY, ...lsGet('manual', {}), enabled: true }; }
 
 /* ---------- compute.py ---------- */
@@ -49,7 +49,8 @@ const ACH_RULES = {
   PailuneseGuardian: { chapters: ['Chapter_7'] }, UltimateHunter: Q('Challenge_SealedArtifact_Hunting'),
   NaturalGatherer: Q('Challenge_SealedArtifact_Living'), ExpertStoryteller: { chapters: MAIN_CHAPTERS },
   ConqueroroftheAbysses: Q('Challenge_Abyss'), ExpertExplorer: { quests: EXPLORATION }, TheUltimateWarrior: { quests: MASTERY },
-  35: Q('Quest_PoliticianStory_Damian'), 36: Q('Quest_MapmakerStory_Kliff'), 37: Q('Quest_EngineerStory_Oongka'), 41: Q('Contents_BossRush'),
+  35: Q('Quest_PoliticianStory_Damian'), 36: Q('Quest_MapmakerStory_Kliff'), 37: Q('Quest_EngineerStory_Oongka'), 38: Q('Challenge_Beyond_The_Horizon'),
+  39: Q('Challenge_Underwater_Voyager'), 40: Q('Challenge_Management'), 41: Q('Contents_BossRush'),
 };
 
 class SiteModel {
@@ -66,7 +67,8 @@ class SiteModel {
   missionDone(p, mk) { return p.missions[mk] === DONE_STATE; }
   questProgress(p, qk) {
     const q = this.quests[qk]; if (!q) return [0, 0];
-    let ms = q.missions.filter(m => this.missions[m]?.title && !this.missions[m]?.endless); if (!ms.length) ms = q.missions.filter(m => !this.missions[m]?.endless);
+    const live = q.missions.filter(m => !this.missions[m]?.endless && !this.missions[m]?.spare);
+    let ms = live.filter(m => (this.missions[m]?.title || '').replace(/^[ .?…]+$/, '')); if (!ms.length) ms = live;
     if (!ms.length) return this.questDone(p, qk) ? [1, 1] : [0, 1];
     if (this.questDone(p, qk)) return [ms.length, ms.length];
     return [ms.filter(m => this.missionDone(p, m)).length, ms.length];
@@ -115,7 +117,8 @@ class SiteModel {
     }
     return out.sort((a, b) => a.order - b.order);
   }
-  knowledgeSummary() {
+  knowledgeSummary(p) {
+    const learned = new Set(p.know || []);
     const collect = (gk, seen) => {
       if (seen.has(gk)) return new Set(); seen.add(gk);
       const g = this.kgroups[gk]; const s = new Set(g.items);
@@ -126,12 +129,12 @@ class SiteModel {
     for (const g of Object.values(this.kgroups)) {
       if (this.kgroups[g.parent] || !g.title || !g.children.length) continue;
       const items = [...collect(g.key, new Set())].filter(k => this.knowledge[k]?.title);
-      out.push({ key: g.key, title: g.title, desc: g.desc, done: 0, total: items.length });
+      out.push({ key: g.key, title: g.title, desc: g.desc, done: items.filter(k => learned.has(+k)).length, total: items.length });
     }
     return out;
   }
   overview(p, st) {
-    const ach = this.achievements(p, st), chs = this.chapters(p), chal = this.challenges(p), know = this.knowledgeSummary(), dlc = this.dlcStory(p);
+    const ach = this.achievements(p, st), chs = this.chapters(p), chal = this.challenges(p), know = this.knowledgeSummary(p), dlc = this.dlcStory(p);
     const sum = (a, k) => a.reduce((s, x) => s + x[k], 0);
     const achD = ach.filter(a => a.unlocked).length, mainD = sum(chs, 'done'), mainT = sum(chs, 'total');
     const parts = [[achD, ach.length || 1], [mainD, mainT || 1], [sum(chal, 'done'), sum(chal, 'total') || 1], [sum(know, 'done'), sum(know, 'total') || 1]];
@@ -165,7 +168,7 @@ function manualProgress(model, d) {
     for (const k of [m.key, ...(m.steps || [])]) { if (on) missions[k] = DONE_STATE; else delete missions[k]; }
     if (!on) { delete quests[m.quest]; if (m.parent) delete missions[m.parent]; }
   }
-  return { quests, missions };
+  return { quests, missions, know: d.know || [] };
 }
 function manualUpdate(patch) {
   const d = siteManual();
@@ -179,7 +182,11 @@ function manualUpdate(patch) {
       const p = { ...d.points };
       for (const [cid, idx] of Object.entries(v)) p[cid] = [...new Set((idx || []).map(Number))].sort((a, b) => a - b);
       d.points = p;
-    } else if (k === 'factions' || k === 'challenges') d[k] = [...new Set((v || []).map(Number))].sort((a, b) => a - b);
+    } else if (k === 'know' && v && !Array.isArray(v)) {
+      const s = new Set(d.know || []);
+      for (const [kk, on] of Object.entries(v)) on ? s.add(+kk) : s.delete(+kk);
+      d.know = [...s].sort((a, b) => a - b);
+    } else if (k === 'factions' || k === 'challenges' || k === 'know') d[k] = [...new Set((v || []).map(Number))].sort((a, b) => a - b);
     else if (k === 'achievements') {
       const old = new Set(d[k] || []), at = d.achAt || {};
       d[k] = [...new Set((v || []).map(String))].sort();
@@ -218,10 +225,10 @@ async function siteView() {
   return {
     ready: true, slot: null, mtime: 0, manual: true, play: {},
     overview: siteModel.overview(prog, st), achievements: siteModel.achievements(prog, st), challenges: siteModel.challenges(prog),
-    factions: siteModel.factions(prog), knowledge: siteModel.knowledgeSummary(),
+    factions: siteModel.factions(prog), knowledge: siteModel.knowledgeSummary(prog),
     steam: { available: true, unlocked: st.unlocked, total: st.total },
     player: null, character: null, nearby: { nodes: [], missions: [] }, quests: prog.quests, missions: prog.missions,
-    missionPos: {}, learned: [], owned: [], discovered: [], tracked: null, pointsDone: pts,
+    missionPos: {}, learned: prog.know, owned: [], discovered: [], tracked: null, pointsDone: pts,
   };
 }
 api = async function (path, body) {
@@ -249,9 +256,39 @@ setSetting = function (k, v) {
 
 /* backup: the progress lives in this browser only */
 function siteExport() {
-  const blob = new Blob([JSON.stringify({ app: 'pywel-codex', manual: siteManual(), settings: lsGet('settings', {}) }, null, 1)], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'pywel-codex-progresso.json'; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  saveJSON({ app: 'pywel-codex', manual: siteManual(), settings: lsGet('settings', {}) }, 'pywel-codex-progress.json');
+}
+/* progress sent by the PC app in the address (#import=…): read once, then taken out of the address bar */
+let SITE_IN = (location.hash.match(/^#import=([\w-]+)$/) || [])[1];
+if (SITE_IN) history.replaceState(null, '', location.pathname + location.search + '#/overview');
+window.addEventListener('hashchange', e => { if (/#import=/.test(e.newURL)) location.reload(); });
+const siteHasMarks = m => !!(m.chapter || ['factions', 'challenges', 'achievements', 'know'].some(k => m[k]?.length) || ['quests', 'missions', 'points', 'own'].some(k => Object.keys(m[k] || {}).length));
+async function siteTake(inc, add) {
+  const now = siteManual(), out = { ...MANUAL_EMPTY, platform: now.platform, asked: true, enabled: true };
+  for (const k of ['quests', 'missions', 'own']) out[k] = add ? { ...now[k], ...inc[k] } : inc[k];
+  for (const k of ['achievements', 'know']) out[k] = [...new Set([...(add ? now[k] || [] : []), ...inc[k]])];
+  for (const k of ['factions', 'challenges']) out[k] = add ? now[k] : [];
+  out.points = { ...inc.points };
+  if (add) for (const [c, i] of Object.entries(now.points || {})) out.points[c] = [...new Set([...i, ...(inc.points[c] || [])])];
+  out.achAt = add ? now.achAt : {};
+  out.chapter = inc.chapter || (add ? now.chapter : null);
+  out.updated = Date.now() / 1000;
+  lsSet('manual', out);
+  const st = lsGet('settings', {});
+  if (!st.locale && SITE_LOCALES.includes(inc.locale)) { lsSet('settings', { ...st, locale: inc.locale }); location.reload(); return; }
+  await loadStatus(); await loadView(); render();
+  toast(`${IC.check}<div><b>${t('web_in_done')}</b><span>${t('web_in_done_d')}</span></div>`, { ms: 9000 });
+}
+async function siteIncoming() {
+  if (!SITE_IN) return false;
+  const s = SITE_IN; SITE_IN = null;
+  let inc; try { inc = await unpackProgress(s); } catch (e) { console.error(e); toast(t('site_import_bad')); return false; }
+  if (!siteHasMarks(siteManual())) { await siteTake(inc, false); return true; }
+  openModal(`<div class="confirm"><h3>${t('web_in_title')}</h3><p>${t('web_in_text')}</p><div class="wz-foot"><button class="btn ghost" id="siNo">${t('cancel')}</button><span class="spacer"></span><button class="btn" id="siRep">${t('web_in_replace')}</button><button class="btn primary" id="siAdd">${t('web_in_add')}</button></div></div>`, 'small');
+  $('#siNo').onclick = closeModal;
+  $('#siRep').onclick = () => { closeModal(); siteTake(inc, false); };
+  $('#siAdd').onclick = () => { closeModal(); siteTake(inc, true); };
+  return true;
 }
 function siteImport() {
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/json,.json';
@@ -260,7 +297,7 @@ function siteImport() {
       const j = JSON.parse(await inp.files[0].text());
       const m = j.manual || j;
       if (typeof m !== 'object' || !('chapter' in m || 'quests' in m)) throw new Error('bad');
-      lsSet('manual', { ...MANUAL_EMPTY, ...m, enabled: true });
+      lsSet('manual', { ...MANUAL_EMPTY, ...m, asked: true, enabled: true });
       if (j.settings) lsSet('settings', j.settings);
       location.reload();
     } catch { toast(t('site_import_bad')); }

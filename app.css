@@ -1667,3 +1667,15 @@ body[data-palette][data-mode] .it[open] .faint, body[data-palette][data-mode] .i
 [dir="rtl"] .ft-pic img { -webkit-mask: linear-gradient(-90deg, #000 72%, transparent); mask: linear-gradient(-90deg, #000 72%, transparent); }
 @media (max-width: 760px) { [dir="rtl"] .ft-pic img { -webkit-mask: linear-gradient(#000 70%, transparent); mask: linear-gradient(#000 70%, transparent); } }
 [dir="rtl"] :is(.it-main small, .tb-count, .gc-foot) { direction: ltr; unicode-bidi: isolate; } [dir="rtl"] .ach :is(p, b) { unicode-bidi: plaintext; text-align: right; }
+
+/* ---------- Honorary Greymanes ---------- */
+.hon-how { background: var(--surface); padding: 18px 20px; margin: 0 0 18px; } .hon-how h3 { margin: 0 0 8px; } .hon-how p { margin: 0 0 8px; max-width: 80ch; } .hon-how p:last-child { margin: 0; }
+.hon-tools { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 8px; } .hon-tools .searchbox { flex: 1; min-width: 220px; } .hon-tools .select { max-width: 100%; }
+.hon-sec { margin-top: 24px; }
+.hon-pic { width: 44px; height: 44px; flex: none; display: grid; place-items: center; overflow: hidden; background: var(--bg-2); color: var(--text-3); } .hon-pic img { width: 100%; height: 100%; object-fit: cover; } .hon-pic svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.hon-tr { width: 120px; flex: none; } .hon-tr small { display: block; font-size: 14px; color: var(--text-2); margin-bottom: 4px; } .hon-tr b { color: var(--text); }
+.confirm .wz-foot { flex-wrap: wrap; gap: 10px; }
+.web-btns { justify-content: center; flex-wrap: wrap; margin: 14px 0; }
+@media (max-width: 760px) {
+  .row.hon { flex-wrap: wrap; } .row.hon > .grow { flex: 1 1 calc(100% - 120px); } .hon-tr { width: 100%; order: 5; }
+}

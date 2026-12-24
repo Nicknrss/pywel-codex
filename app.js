@@ -120,8 +120,10 @@ async function boot() {
   route();
   await Promise.all([loadCatalog(), loadMapMeta()]);
   if (S.cat) await loadView();
+  // opened by "take my progress to the web version": go there with the progress in the address
+  if (!SITE_MODE && S.view?.ready && new URLSearchParams(location.search).has('toweb')) { location.replace(WEB_URL + '#import=' + await packProgress(progressOut())); return; }
   route();
-  maybeAskManual();
+  if (!(SITE_MODE && await siteIncoming())) maybeAskManual();
   if (new URLSearchParams(location.search).has('static') || SITE_MODE) return;  // screenshots / printing, the web version
   connect();
   setInterval(async () => {
