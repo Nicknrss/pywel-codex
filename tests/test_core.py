@@ -511,3 +511,22 @@ def test_manual_journal_marks(tmp_path):
     m.update({"know": {"5": 1, "3": 1}})
     m.update({"know": {"5": 0, "9": 1}})
     assert Manual(tmp_path / "manual.json").data["know"] == [3, 9]
+
+
+def test_card_pictures_keep_the_games_size(tmp_path):
+    import io
+    from PIL import Image
+    from pywel_codex.data import images
+    b = io.BytesIO()
+    Image.new("RGB", (512, 512), (200, 120, 40)).save(b, "PNG")
+
+    class Fs:
+        def read(self, entry):
+            return b.getvalue()
+    empty = {"quests": {}, "missions": {}, "knowledge": {}, "knowledgeGroups": {}}
+    used = images.used_in({**empty, "quests": {1: {"img": "a"}, 2: {}}, "factions": [{"img": "b", "tabs": [{"img": "c"}]}]})
+    assert used == {"a", "b", "c"} and not images.complete(tmp_path, used)
+    assert images.write(Fs(), {"a": 1, "b": 2, "c": 3}, used, tmp_path) == 3
+    assert Image.open(tmp_path / "a.webp").size == (512, 512)
+    assert images.complete(tmp_path, used) and not images.complete(tmp_path, used | {"d"})
+    assert images.write(Fs(), {"a": 1, "b": 2, "c": 3}, used, tmp_path) == 0
