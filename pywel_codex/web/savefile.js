@@ -41,16 +41,19 @@ const SaveFile = (() => {
   }
   function lz4(src, size) {
     const out = new Uint8Array(size); let i = 0, o = 0;
-    const len = n => { if (n === 15) { let b; do { if (i >= src.length) throw err('bad'); b = src[i++]; n += b; } while (b === 255); } return n; };
+    /* no inner function here may change `i`: Chrome's Maglev compiler then got the first read of a page wrong */
     while (i < src.length) {
-      const token = src[i++], lit = len(token >> 4);
+      const token = src[i++]; let lit = token >> 4, n = (token & 15) + 4, b = 255;
+      if (lit === 15) while (b === 255) { if (i >= src.length) throw err('bad'); b = src[i++]; lit += b; }
       if (i + lit > src.length || o + lit > size) throw err('bad');
       out.set(src.subarray(i, i + lit), o); i += lit; o += lit;
       if (i >= src.length) break;
       const off = src[i] | src[i + 1] << 8; i += 2;
-      const n = len(token & 15) + 4;
+      if (n === 19) for (b = 255; b === 255;) { if (i >= src.length) throw err('bad'); b = src[i++]; n += b; }
       if (!off || off > o || o + n > size) throw err('bad');
-      if (off >= n) { out.copyWithin(o, o - off, o - off + n); o += n; } else for (let k = 0; k < n; k++, o++) out[o] = out[o - off];
+      /* a copy may overlap itself: done in pieces that double */
+      const from = o - off, end = o + n;
+      while (o < end) { const c = Math.min(o - from, end - o); out.copyWithin(o, from, from + c); o += c; }
     }
     if (o !== size) throw err('bad');
     return out;
@@ -67,7 +70,16 @@ const SaveFile = (() => {
       const mac = new Uint8Array(await crypto.subtle.sign('HMAC', k, comp));
       if (mac.some((b, i) => b !== raw[0x2A + i])) throw err('bad', 'incomplete or modified save');
     }
-    return lz4(comp, usize);
+    /* the save has no checksum of the unpacked data: unpack until two results in a row agree */
+    let a = lz4(comp, usize);
+    for (let i = 0; i < 4; i++) { const b = lz4(comp, usize); if (same(a, b)) return b; a = b; }
+    throw err('bad');
+  }
+  function same(a, b) {
+    const n = a.length >> 2, x = new Uint32Array(a.buffer, 0, n), y = new Uint32Array(b.buffer, 0, n);
+    for (let i = 0; i < n; i++) if (x[i] !== y[i]) return false;
+    for (let i = n * 4; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
   }
 
   /* ---- the body: types, table of contents, objects ---- */
@@ -79,9 +91,9 @@ const SaveFile = (() => {
       this.schema(); this.cache = {};
     }
     schema() {
-      const v = this.v; let p = 0x0E;
-      const u16 = () => (p += 2, v.getUint16(p - 2, true)), u32 = () => (p += 4, v.getUint32(p - 4, true));
-      const str = () => { const n = u32(); let s = ''; for (let i = 0; i < n; i++) s += String.fromCharCode(this.b[p + i]); p += n; return s; };
+      const v = this.v, at = { p: 0x0E };
+      const u16 = () => { const p = at.p; at.p = p + 2; return v.getUint16(p, true); }, u32 = () => { const p = at.p; at.p = p + 4; return v.getUint32(p, true); };
+      const str = () => { const n = u32(), p = at.p; let s = ''; for (let i = 0; i < n; i++) s += String.fromCharCode(this.b[p + i]); at.p = p + n; return s; };
       u16(); u16();
       const count = u16(); let name = str();
       for (let t = 0; t < count; t++) {
@@ -90,7 +102,7 @@ const SaveFile = (() => {
         this.types.push({ name, fields });
         if (t < count - 1) name = str();
       }
-      u32(); const n = u32(); u32();
+      u32(); const n = u32(); u32(); let p = at.p;
       for (let i = 0; i < n; i++) { this.toc.push([v.getUint32(p, true), v.getUint32(p + 12, true), v.getUint32(p + 16, true)]); p += 20; }
     }
     scalar(o, f) {

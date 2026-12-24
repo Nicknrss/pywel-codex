@@ -382,9 +382,10 @@ class State:
                 self.build_now = False
                 self.job.update(running=False, waiting=False, pct=1.0, step="")
                 self.emit("status", self.status())
-                if self.catalog and self.s.get("locale") != self.catalog.get("locale"):
+                if not self.job["error"] and self.s.get("locale") != started:
                     self.ensure_data()  # the language was changed meanwhile
 
+        started = self.s.get("locale")
         # taken here, not in the thread: two calls in a row must not both start
         self.job.update(running=True, waiting=False, pct=0.0, error=None, step="Preparando")
         self.emit("status", self.status())
@@ -408,7 +409,7 @@ class State:
             return changed
         if not force and sl["id"] == self.progress_slot and sl["mtime"] == self.progress_mtime:
             return False
-        if self.progress is not None and not settled(sl["path"]):
+        if self.progress is not None and "-cloud/" not in sl["id"] and not settled(sl["path"]):
             return False  # the game is still writing: read on one of the next rounds
         try:
             prog = read_progress(sl["path"])
@@ -791,8 +792,9 @@ def make_handler(state: State):
                     if k in state.s.data:
                         state.s.set(k, v)
                 if body.get("locale") and body["locale"] != old_loc:
-                    state.catalog = None
-                    state.load_catalog(stale=True)
+                    # with the game open the new language has to wait: the old one stays on screen until then
+                    if not state.load_catalog() and not state.load_catalog(stale=True) and not state.must_wait():
+                        state.catalog = None
                     state.ensure_data()
                 if "saveDir" in body:
                     state.refresh_progress(force=True)
@@ -836,8 +838,9 @@ def make_handler(state: State):
                     threading.Thread(target=state.on_show, daemon=True).start()
                 return self._json({"ok": True})
             if p == "/api/rebuild":
-                state.build_now = bool(body.get("now"))  # "read them now", with the game open
-                state.ensure_data(force=not state.build_now)
+                now = bool(body.get("now"))  # "read them now", with the game open
+                state.build_now = now and state.job["running"]
+                state.ensure_data(force=not now)
                 return self._json(state.status())
             if p == "/api/refresh":
                 state.refresh_progress(force=True)
