@@ -1,0 +1,237 @@
+/* Pywel Codex on the web: reads a Crimson Desert save.save in the browser (GeForce NOW, a Mac, a phone…).
+   The file never leaves the device. Ported from save/reader.py, save/progress.py and compute.py: a change
+   there belongs here too (tests/test_savefile.py compares both). */
+'use strict';
+
+const SaveFile = (() => {
+  const DONE = 5;
+  const err = (code, msg) => Object.assign(new Error(msg || code), { code });
+  const hex = s => Uint8Array.from(s.match(/../g), x => parseInt(x, 16));
+  const BASE = hex('C41B8E730DF259A637CC04E9B12F9668DA107A853E61F9224DB80AD75C13EF90').subarray(0, 31);
+  const PREFIX = { 1: '^Qgbrm/.#@`zsr]\\@rvfal#"', 2: '^Pearl--#Abyss__@!!' };
+  function keyOf(version) {
+    const m = new TextEncoder().encode(PREFIX[version] + 'PRIVATE_HMAC_SECRET_CHECK'), k = new Uint8Array(32);
+    for (let i = 0; i < 31; i++) k[i] = BASE[i] ^ m[i];
+    return k;
+  }
+  /* counter (4 bytes) || nonce (12 bytes), as the save stores them */
+  function chacha20(key, nonce16, data) {
+    const kv = new DataView(key.buffer, key.byteOffset, 32), nv = new DataView(nonce16.buffer, nonce16.byteOffset, 16);
+    const s = new Uint32Array(16), x = new Uint32Array(16), out = new Uint8Array(data.length);
+    s.set([0x61707865, 0x3320646e, 0x79622d32, 0x6b206574]);
+    for (let i = 0; i < 8; i++) s[4 + i] = kv.getUint32(i * 4, true);
+    for (let i = 0; i < 4; i++) s[12 + i] = nv.getUint32(i * 4, true);
+    const q = (a, b, c, d) => {
+      x[a] += x[b]; let t = x[d] ^ x[a]; x[d] = t << 16 | t >>> 16;
+      x[c] += x[d]; t = x[b] ^ x[c]; x[b] = t << 12 | t >>> 20;
+      x[a] += x[b]; t = x[d] ^ x[a]; x[d] = t << 8 | t >>> 24;
+      x[c] += x[d]; t = x[b] ^ x[c]; x[b] = t << 7 | t >>> 25;
+    };
+    for (let o = 0; o < data.length; o += 64) {
+      x.set(s);
+      for (let r = 0; r < 10; r++) {
+        q(0, 4, 8, 12); q(1, 5, 9, 13); q(2, 6, 10, 14); q(3, 7, 11, 15);
+        q(0, 5, 10, 15); q(1, 6, 11, 12); q(2, 7, 8, 13); q(3, 4, 9, 14);
+      }
+      for (let i = 0; i < 16; i++) x[i] += s[i];
+      for (let i = 0, n = Math.min(64, data.length - o); i < n; i++) out[o + i] = data[o + i] ^ (x[i >> 2] >>> ((i & 3) * 8));
+      if (++s[12] === 0) s[13]++;
+    }
+    return out;
+  }
+  function lz4(src, size) {
+    const out = new Uint8Array(size); let i = 0, o = 0;
+    /* no inner function here may change `i`: Chrome's Maglev compiler then got the first read of a page wrong */
+    while (i < src.length) {
+      const token = src[i++]; let lit = token >> 4, n = (token & 15) + 4, b = 255;
+      if (lit === 15) while (b === 255) { if (i >= src.length) throw err('bad'); b = src[i++]; lit += b; }
+      if (i + lit > src.length || o + lit > size) throw err('bad');
+      out.set(src.subarray(i, i + lit), o); i += lit; o += lit;
+      if (i >= src.length) break;
+      const off = src[i] | src[i + 1] << 8; i += 2;
+      if (n === 19) for (b = 255; b === 255;) { if (i >= src.length) throw err('bad'); b = src[i++]; n += b; }
+      if (!off || off > o || o + n > size) throw err('bad');
+      /* a copy may overlap itself: done in pieces that double */
+      const from = o - off, end = o + n;
+      while (o < end) { const c = Math.min(o - from, end - o); out.copyWithin(o, from, from + c); o += c; }
+    }
+    if (o !== size) throw err('bad');
+    return out;
+  }
+  async function decrypt(raw) {
+    if (raw.length < 0x90 || String.fromCharCode(...raw.subarray(0, 4)) !== 'SAVE') throw err('bad', 'not a Crimson Desert save');
+    const v = new DataView(raw.buffer, raw.byteOffset, raw.byteLength), version = v.getUint16(4, true);
+    if (!PREFIX[version]) throw err('bad', 'unsupported save version ' + version);
+    const usize = v.getUint32(0x12, true), psize = v.getUint32(0x16, true);
+    if (0x80 + psize > raw.length || usize > 2 ** 28) throw err('bad', 'truncated save');
+    const key = keyOf(version), comp = chacha20(key, raw.slice(0x1A, 0x2A), raw.subarray(0x80, 0x80 + psize));
+    if (globalThis.crypto?.subtle) {  // only there on https and localhost; the format checks itself anyway
+      const k = await crypto.subtle.importKey('raw', key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+      const mac = new Uint8Array(await crypto.subtle.sign('HMAC', k, comp));
+      if (mac.some((b, i) => b !== raw[0x2A + i])) throw err('bad', 'incomplete or modified save');
+    }
+    /* the save has no checksum of the unpacked data: unpack until two results in a row agree */
+    let a = lz4(comp, usize);
+    for (let i = 0; i < 4; i++) { const b = lz4(comp, usize); if (same(a, b)) return b; a = b; }
+    throw err('bad');
+  }
+  function same(a, b) {
+    const n = a.length >> 2, x = new Uint32Array(a.buffer, 0, n), y = new Uint32Array(b.buffer, 0, n);
+    for (let i = 0; i < n; i++) if (x[i] !== y[i]) return false;
+    for (let i = n * 4; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+
+  /* ---- the body: types, table of contents, objects ---- */
+  const FAIL = {};
+  class Body {
+    constructor(b) {
+      if (b[0] !== 0xff || b[1] !== 0xff || b[2] !== 4 || b[3] !== 0) throw err('bad', 'unexpected body');
+      this.b = b; this.v = new DataView(b.buffer, b.byteOffset, b.byteLength); this.types = []; this.toc = [];
+      this.schema(); this.cache = {};
+    }
+    schema() {
+      const v = this.v, at = { p: 0x0E };
+      const u16 = () => { const p = at.p; at.p = p + 2; return v.getUint16(p, true); }, u32 = () => { const p = at.p; at.p = p + 4; return v.getUint32(p, true); };
+      const str = () => { const n = u32(), p = at.p; let s = ''; for (let i = 0; i < n; i++) s += String.fromCharCode(this.b[p + i]); at.p = p + n; return s; };
+      u16(); u16();
+      const count = u16(); let name = str();
+      for (let t = 0; t < count; t++) {
+        const fc = u16(), fields = [];
+        for (let i = 0; i < fc; i++) { const f = { name: str(), type: str().toLowerCase(), kind: u16(), size: u16() }; u32(); fields.push(f); }
+        this.types.push({ name, fields });
+        if (t < count - 1) name = str();
+      }
+      u32(); const n = u32(); u32(); let p = at.p;
+      for (let i = 0; i < n; i++) { this.toc.push([v.getUint32(p, true), v.getUint32(p + 12, true), v.getUint32(p + 16, true)]); p += 20; }
+    }
+    scalar(o, f) {
+      const n = f.size, t = f.type, v = this.v;
+      if (t === 'bool' && n === 1) return this.b[o] !== 0;
+      if ((t.includes('float') || t === 'quaternion' || t === 'transform') && n % 4 === 0) {
+        if (n === 4) return v.getFloat32(o, true);
+        if (n === 8 && t.includes('float')) return v.getFloat64(o, true);
+        return Array.from({ length: n / 4 }, (_, i) => v.getFloat32(o + i * 4, true));
+      }
+      const s = t.startsWith('int');
+      if (n === 1) return s ? v.getInt8(o) : v.getUint8(o);
+      if (n === 2) return s ? v.getInt16(o, true) : v.getUint16(o, true);
+      if (n === 4) return s ? v.getInt32(o, true) : v.getUint32(o, true);
+      if (n === 8) return v.getUint32(o, true) + (s ? v.getInt32(o + 4, true) : v.getUint32(o + 4, true)) * 2 ** 32;
+      return null;  // ids no page needs
+    }
+    first(name) {
+      if (name in this.cache) return this.cache[name];
+      let out = null;
+      for (const [cls, off, size] of this.toc) {
+        const td = this.types[cls];
+        if (!td || td.name !== name) continue;
+        try {
+          let n = this.v.getUint16(off, true); if (n < 1 || n > 16) n = Math.max(1, Math.ceil(td.fields.length / 8));
+          out = this.walk(td, off + 2, n, off + 2 + n + 4, off + size)[0];
+        } catch (e) { if (e !== FAIL && !(e instanceof RangeError)) throw e; }
+        break;
+      }
+      return this.cache[name] = out;
+    }
+    walk(td, mask, mlen, cur, limit) {
+      const b = this.b, v = this.v, out = {};
+      for (let i = 0; i < td.fields.length; i++) {
+        const f = td.fields[i], k = f.kind, on = (i >> 3) < mlen && b[mask + (i >> 3)] >> (i & 7) & 1;
+        if (!on) { if (k === 3 || k === 6 || k === 7) { if (cur >= limit || b[cur] !== 1) throw FAIL; cur++; } continue; }
+        if (k === 0 || k === 2) { if (!f.size || cur + f.size > limit) throw FAIL; out[f.name] = this.scalar(cur, f); cur += f.size; }
+        else if (k === 1) { const e = cur + 4 + v.getUint32(cur, true) * f.size; if (e > limit) throw FAIL; cur = e; }  // texts
+        else if (k === 3) {
+          if (cur + 5 > limit || b[cur] !== 0) throw FAIL;
+          const n = v.getUint32(cur + 1, true), ds = cur + 5, de = ds + n * f.size; if (n >= 0x10000 || de > limit) throw FAIL;
+          const a = out[f.name] = []; for (let j = ds; j < de; j += f.size) a.push(this.scalar(j, f));
+          cur = de;
+        } else if (k === 4 || k === 5) [out[f.name], cur] = this.locator(cur, limit, k);
+        else if (k === 6 || k === 7) {
+          if (cur + 18 > limit || b[cur] !== 0) throw FAIL;
+          const n = b[cur + 1] | b[cur + 2] << 8 | b[cur + 3] << 16 || v.getUint32(cur + 4, true); cur += 18;
+          const a = out[f.name] = []; for (let j = 0; j < n; j++) { const r = this.locator(cur, limit, 4); a.push(r[0]); cur = r[1]; }
+        } else throw FAIL;
+      }
+      return [out, cur];
+    }
+    locator(cur, limit, kind) {
+      const v = this.v; let p = cur;
+      if (kind === 5) { let d = 0; for (; d < 9; d++) { const n = cur + d + 2 <= limit ? v.getUint16(cur + d, true) : 0; if (n >= 1 && n <= 16) break; } if (d === 9) throw FAIL; p = cur + d; }
+      if (p + 18 > limit) throw FAIL;
+      const n = v.getUint16(p, true); if (n < 1 || n > 16) throw FAIL;
+      const td = this.types[v.getUint16(p + 2 + n, true)], payload = p + 2 + n + 2 + 1 + 12;
+      if (!td || payload + 8 > limit) throw FAIL;
+      const [obj, c] = this.walk(td, p + 2, n, payload + 4, limit);
+      if (c + 4 > limit || v.getUint32(c, true) !== c - payload) throw FAIL;
+      return [obj, c + 4];
+    }
+  }
+
+  /* ---- what the pages use: save/progress.py extract() ---- */
+  function extract(body) {
+    const q = body.first('QuestSaveData'), list = (o, k) => (o && o[k]) || [];
+    if (!q) throw err(body.types.some(t => t.name === 'LobbySaveData') && !body.first('QuestSaveData') && body.first('LobbySaveData') ? 'lobby' : 'bad');
+    const quests = {}, missions = {}, items = new Set(), held = new Set();
+    for (const x of list(q, '_questStateList')) if ('_questKey' in x) quests[x._questKey] = x._state || 0;
+    for (const x of list(q, '_missionStateList')) if ('_key' in x) missions[x._key] = x._state || 0;
+    const inv = body.first('InventorySaveData'), eq = body.first('EquipmentSaveData'), merc = body.first('MercenaryClanSaveData');
+    for (const bag of list(inv, '_inventorylist')) for (const it of list(bag, '_itemList')) if (it?._itemKey) items.add(it._itemKey);
+    for (const e of list(eq, '_list')) if (e?._item?._itemKey) items.add(e._item._itemKey);
+    const walk = o => {
+      if (Array.isArray(o)) { for (const x of o) if (x && typeof x === 'object') walk(x); return; }
+      if (o._itemKey && ('_itemNo' in o || '_currentEndurance' in o)) held.add(o._itemKey);
+      for (const k in o) if (o[k] && typeof o[k] === 'object') walk(o[k]);
+    };
+    for (const o of [inv, eq, merc]) if (o) walk(o);
+    return {
+      quests, missions, know: list(body.first('KnowledgeSaveData'), '_list').filter(x => '_key' in x).map(x => x._key),
+      discovered: list(body.first('DiscoveredLevelGimmickSceneObjectSaveData'), '_discoveredLevelGimmickSceneObjectSaveDataList')
+        .map(x => ({ type: x._levelGimmickSceneObjectInfoKey, pos: x._fogPivotPosition, done: !!x._isCompleted })),
+      items, held: new Set([...held, ...items]), mercs: new Set(list(merc, '_mercenaryDataList').map(m => m?._characterKey)),
+    };
+  }
+
+  /* ---- compute.py: normalize, points_done, owned; then the shape of progressOut() ---- */
+  function normalize(p, cat) {
+    const endless = m => cat.missions[m]?.endless;
+    for (const q of Object.values(cat.quests)) {
+      if (p.quests[q.key] === DONE || !q.missions.some(endless)) continue;
+      const need = q.missions.filter(m => !endless(m) && cat.missions[m].title && !cat.missions[m].name.endsWith('_Start'));
+      if (need.every(m => p.missions[m] === DONE)) p.quests[q.key] = DONE;
+    }
+    const know = new Set(p.know);
+    for (const i of cat.items || []) if (i.know && i.cat !== 'home' && i.cat !== 'steed' && p.items.has(i.key)) know.add(i.know);
+    p.know = [...know];
+    return p;
+  }
+  function pointsDone(p, cat) {
+    const out = {}, types = cat.pointTypes || {}, info = Object.entries(cat.gimmickTypes || {});
+    for (const [cid, pts] of Object.entries(cat.points || {})) {
+      const want = new Set(types[cid] || []), keys = new Set(info.filter(([, v]) => want.has(v)).map(([k]) => +k));
+      const cand = p.discovered.filter(d => d.pos && (!keys.size || keys.has(d.type))), done = [];
+      pts.forEach((pt, i) => {
+        if (pt.mission) { if (p.missions[pt.mission] === DONE || p.quests[pt.quest] === DONE) done.push(i); return; }
+        const d = cand.find(c => Math.abs(c.pos[0] - pt.pos[0]) < 40 && Math.abs(c.pos[2] - pt.pos[2]) < 40);
+        if (d && (d.done || !want.size)) done.push(i);
+      });
+      if (done.length) out[cid] = done;
+    }
+    return out;
+  }
+  function owned(p, cat) {
+    const out = (cat.items || []).filter(i => i.chars?.length ? i.chars.some(c => p.mercs.has(c)) : p.held.has(i.key)).map(i => i.key);
+    return out.concat((cat.honorary?.people || []).filter(x => p.mercs.has(x.char)).map(x => x.key));
+  }
+  function marks(p, cat, model) {
+    normalize(p, cat);
+    const ones = a => Object.fromEntries(a.map(k => [k, 1])), nums = o => Object.keys(o).map(Number);
+    const quests = nums(p.quests).filter(k => p.quests[k] === DONE && cat.quests[k]), all = new Set(quests);
+    const missions = nums(p.missions).filter(k => { const m = p.missions[k] === DONE && cat.missions[k]; return m && !all.has(m.quest) && !(m.parent && p.missions[m.parent] === DONE); });
+    const [d, tt] = model ? model.chapters(p).reduce((s, c) => [s[0] + c.done, s[1] + c.total], [0, 0]) : [0, 0];
+    return { chapter: tt && d >= tt ? 'done' : null, quests: ones(quests), missions: ones(missions), points: pointsDone(p, cat),
+      know: p.know.filter(k => cat.knowledge[k]?.title), own: ones(owned(p, cat)) };
+  }
+  return { decrypt, read: async bytes => extract(new Body(await decrypt(bytes))), marks };
+})();
+if (typeof module !== 'undefined') module.exports = SaveFile;

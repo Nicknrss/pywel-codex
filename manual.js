@@ -51,7 +51,7 @@ function renderWizard() {
     const opt = (id, ic, sub) => `<button class="wz-opt ${w.platform === id ? 'on' : ''}" data-plat="${id}">${ic}<span><b>${t('plat_' + id)}</b><small>${sub}</small></span></button>`;
     body = `<h2>${t('wz_title')}</h2><p class="muted">${S.status?.slot ? t('wz_intro_save') : t(SITE_MODE ? 'wz_intro_site' : 'wz_intro')}</p>
       <div class="wz-opts">${opt('ps5', IC.play, t('plat_console_d'))}${opt('xbox', IC.play, t('plat_console_d'))}${opt('pc', IC.save, t('plat_pc_d'))}</div>
-      ${w.platform === 'pc' ? `<div class="note">${t('wz_pc_note')}</div>` : ''}
+      ${w.platform === 'pc' ? `<div class="note">${t('wz_pc_note')}</div><div class="note xb-offer"><span>${t('sv_d')}</span><button class="btn small" data-cs="save">${IC.save}${t('sv_title')}</button></div>` : ''}
       ${w.platform === 'xbox' && !SITE_MODE && !REMOTE ? `<div class="note xb-offer"><span>${t('xb_d')}</span><button class="btn small" id="wzXbox">${IC.download}${t('xb_title')}</button></div>` : ''}
       ${w.platform === 'ps5' && !SITE_MODE && !REMOTE && S.status?.platform === 'windows' ? `<div class="note xb-offer"><span>${t('ps_d')}</span><button class="btn small" id="wzPs5">${IC.download}${t('ps_title')}</button></div>` : ''}
       ${w.platform && SITE_MODE ? `<div class="note xb-offer"><span>${t('cs_d')}</span><button class="btn small" data-cs="how">${IC.download}${t('cs_how')}</button></div>` : ''}`;

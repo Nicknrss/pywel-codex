@@ -8,11 +8,13 @@ const WEB_URL = 'https://nicknrss.github.io/pywel-codex/';
 const AUTHOR_URL = 'https://github.com/Nicknrss';
 /* the PC app, always the newest release: each release also carries the files under these fixed names */
 const DL_BASE = 'https://github.com/Nicknrss/pywel-codex/releases/latest';
-const DL = { win: DL_BASE + '/download/PywelCodex-Setup.exe', linux: DL_BASE + '/download/PywelCodex-linux-x86_64.tar.gz', page: DL_BASE };
+const DL = { win: DL_BASE + '/download/PywelCodex-Setup.exe', linux: DL_BASE + '/download/PywelCodex-linux-x86_64.tar.gz',
+  mac: DL_BASE + '/download/PywelCodex-macOS-AppleSilicon.dmg', macIntel: DL_BASE + '/download/PywelCodex-macOS-Intel.dmg', page: DL_BASE };
 function downloadTarget() {
   const ua = navigator.userAgent || '';
   if (/Windows/i.test(ua)) return { href: DL.win, os: 'win' };
   if (/Linux/i.test(ua) && !/Android/i.test(ua)) return { href: DL.linux, os: 'linux' };
+  if (/Macintosh/i.test(ua) && !(navigator.maxTouchPoints > 1)) return { href: DL.mac, os: 'mac' };  // an iPad says it is a Mac
   return { href: DL.page, os: /Android|iPhone|iPad|Mobile/i.test(ua) ? 'phone' : 'other' };
 }
 /* the author's signature: the footer of the main pages */
@@ -302,6 +304,8 @@ function renderLive() {
 const jobError = e => ({ 'game-not-found': t('no_game'), 'site-version': t('site_version'), offline: t('xb_e_net') })[e] || e;
 function renderJob() {
   const j = S.status?.job, on = j && j.running;
+  const wait = on && j.waiting; $('#job').classList.toggle('waiting', !!wait);
+  if (wait) { $('#job').classList.remove('hidden'); $('#jobText').innerHTML = `${t('wait_game')} ${REMOTE ? '' : `<button class="link-btn" data-readnow>${t('wait_now')}</button>`}`; $('#jobBar').style.width = '0'; return; }
   $('#job').classList.toggle('hidden', !on && !j?.error);
   if (on) {
     const mapping = /^(Mapa|Map)\b/.test(j.step || '');  // drawing the map: say it takes a while
@@ -317,11 +321,11 @@ function renderUpdate() {
   if (!show) return;
   const inst = u.installing;
   el.innerHTML = `${IC.download}<span><b>${t('upd_available', { v: esc(u.latest) })}</b> ${inst ? t('upd_installing', { p: Math.round((u.progress || 0) * 100) }) : t('upd_text')}</span>
-    <span class="spacer"></span>${inst ? '<div class="spinner"></div>' : `<button class="btn small primary" id="updGo">${u.frozen && u.hasAsset ? t('upd_install') : t('upd_open')}</button>
+    <span class="spacer"></span>${inst ? '<div class="spinner"></div>' : `<button class="btn small primary" id="updGo">${u.frozen && u.hasAsset && !u.manual ? t('upd_install') : t('upd_open')}</button>
     <button class="btn small ghost" id="updLater">${t('later')}</button>`}`;
   const go = $('#updGo');
   if (go) go.onclick = () => {
-    if (u.frozen && u.hasAsset) api('/api/update/install', {}).then(r => { if (!r.ok && r.url) openExternal(r.url); });
+    if (u.frozen && u.hasAsset && !u.manual) api('/api/update/install', {}).then(r => { if (!r.ok && r.url) openExternal(r.url); });
     else openExternal(u.url);
   };
   const later = $('#updLater'); if (later) later.onclick = () => { S.ui.updDismissed = true; renderUpdate(); };
@@ -377,7 +381,7 @@ function render() {
   destroyMinis(main);
   const loading = (S.status?.catalog && !S.cat) || (S.cat && !S.view && S.page !== 'settings');
   if (loading) { main.innerHTML = `<div class="loading">${logoSVG('logo xl spin')}<p>${t(SITE_MODE ? 'loading_site' : 'loading')}</p><p class="sig">made by <b>Nicknrss</b></p></div>`; return; }
-  if (!S.cat) { main.innerHTML = firstRun(); const ng = $('#ngBtn'); if (ng) ng.onclick = () => useSite(true); if (S.page === 'settings' && S.status) pageSettings(main); return; }
+  if (!S.cat) { S.blankSig = blankSig(); main.innerHTML = firstRun(); const ng = $('#ngBtn'); if (ng) ng.onclick = () => useSite(true); if (S.page === 'settings' && S.status) pageSettings(main); return; }
   const fn = { overview: pageOverview, map: pageMap, guide: pageGuide, quests: pageQuests, achievements: pageAchievements, collection: pageCollection, search: pageSearch, items: pageItems, settings: pageSettings, overlay: pageOverlay }[S.page];
   const keep = S.keepScroll ? scroller().scrollTop : null;
   try { fn(main); } catch (e) { console.error(e); main.innerHTML = `<div class="page"><div class="empty"><h2>⚠</h2><p>${esc(e.message)}</p></div></div>`; }
@@ -389,11 +393,24 @@ function render() {
   if (keep != null) scroller().scrollTop = keep;
   S.keepScroll = false;
 }
+/* with no game data yet: drawn again only when something other than the percentage changes, never under someone typing */
+const blankSig = () => { const j = S.status?.job || {}; return JSON.stringify([j.running, j.waiting, j.error, S.page, S.status?.game?.found, S.status?.settings?.siteData]); };
+function renderBlank() {
+  if (S.blankSig !== blankSig()) { if (!isTyping()) render(); return; }
+  const bar = $('.first-bar i'), step = $('#firstStep'), j = S.status?.job;
+  if (bar) bar.style.width = Math.round((j?.pct || 0) * 100) + '%';
+  if (step) step.textContent = j?.running && !j.waiting ? jobStep(j) : '';
+}
+document.addEventListener('click', async e => {
+  if (!e.target.closest?.('[data-readnow]')) return;
+  S.status = await api('/api/rebuild', { now: true }); renderJob(); if (!S.cat) render();
+});
 function firstRun() {
   const st = S.status, err = st?.job?.error;
   return `<div class="page narrow"><div class="empty first">${logoSVG('logo xl')}
     <h2>${err === 'game-not-found' ? 'Pywel Codex' : err ? t('first_err') : t('first_title')}</h2><p>${err ? esc(jobError(err)) : t(S.status?.settings?.siteData && !st?.game?.found ? 'ng_d' : 'first_text')}</p>
-    ${!err ? `<div class="first-bar"><i style="width:${Math.round((st?.job?.pct || 0) * 100)}%"></i></div><p class="faint">${esc(st?.job?.running ? jobStep(st.job) : '')}</p>` : ''}
+    ${!err && st?.job?.waiting ? `<div class="note first-wait"><span>${t('wait_game')}</span>${REMOTE ? '' : `<button class="btn small" data-readnow>${t('wait_now')}</button>`}</div>` : ''}
+    ${!err ? `<div class="first-bar"><i style="width:${Math.round((st?.job?.pct || 0) * 100)}%"></i></div><p class="faint" id="firstStep">${esc(st?.job?.running && !st.job.waiting ? jobStep(st.job) : '')}</p>` : ''}
     ${err && !REMOTE ? `<div class="row-btns first-btns"><a class="btn primary" href="#/settings">${IC.settings}${t('nav_settings')}</a>
       ${st?.game?.found ? '' : `<button class="btn" id="ngBtn">${IC.download}${t('ng_btn')}</button>`}</div>${st?.game?.found ? '' : `<p class="faint">${t('ng_d')}</p>`}` : ''}</div></div>`;
 }

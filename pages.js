@@ -964,6 +964,10 @@ function honGroup(p) {
   const K = S.cat.knowledgeGroups || {}, g = K[S.cat.knowledge[p.know]?.group], up = g && K[g.parent];
   return { role: g?.title || '', region: up?.title || '' };
 }
+/* what each one does at the camp: "Smithing III" */
+const honSkill = f => S.cat.honorary.skills?.[f] || f;
+const ROMAN = ['', 'I', 'II', 'III'];
+const honSkills = (p, sel) => p.skills?.length ? `<div class="hon-sk">${p.skills.map(([f, r]) => `<span class="${f === sel ? 'on' : ''}">${esc(honSkill(f))} <b>${ROMAN[r] || r}</b></span>`).join('')}</div>` : '';
 function honRow(p) {
   const on = owns(p.key), k = S.cat.knowledge[p.know], g = honGroup(p), tr = S.view?.trust?.[p.char] || 0;
   const nodes = (p.at || k?.at || []).map(nodeBy).filter(n => n?.pos);
@@ -976,7 +980,7 @@ function honRow(p) {
   const pos = p.pos || nodes[0]?.pos || seen.map(o => o.pos).find(Boolean), tx = t(on ? 'hon_in' : 'hon_mark');
   return `<div class="row hon ${on ? 'done' : ''}"><button class="check btnlike ${on ? 'on' : ''}" data-own="${p.key}" aria-pressed="${on}" title="${tx}" aria-label="${esc(p.title)}: ${t('hon_mark')}"></button>
     <span class="hon-pic">${img ? `<img src="${imgUrl(img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : IC.person}</span>
-    <div class="grow"><div class="t">${esc(p.title)}</div>${g.role ? `<div class="d hon-sub">${esc([g.role, g.region].filter(Boolean).join(' · '))}</div>` : ''}${k?.desc ? `<div class="d">${esc(k.desc.split('\n')[0]).slice(0, 240)}</div>` : ''}
+    <div class="grow"><div class="t">${esc(p.title)}</div>${g.role ? `<div class="d hon-sub">${esc([g.role, g.region].filter(Boolean).join(' · '))}</div>` : ''}${honSkills(p, S.ui.hon?.skill)}${k?.desc ? `<div class="d">${esc(k.desc.split('\n')[0]).slice(0, 240)}</div>` : ''}
       ${nodes.length ? `<div class="d where">${IC.pin}<span>${nodes.slice(0, 3).map(n => `<a href="#" data-goto="${(p.pos || n.pos).join(',')}" data-label="${esc(p.title)}">${esc(n.title)}</a>`).join(' · ')}${p.near ? ` <em class="faint">${t(['', 'hon_near', 'hon_near2', 'hon_near3'][p.near])}</em>` : ''}</span></div>` : ''}
       ${seen.length ? `<div class="d where">${IC.quests}<span>${t('seen_in')}: ${seen.map(o => `<a href="#/quests/${o.q.key}">${esc(o.q.title)}</a>`).join(' · ')}</span></div>` : ''}
       ${!nodes.length && !seen.length && !g.region ? `<div class="d faint">${t('hon_nowhere')}</div>` : ''}</div>
@@ -984,22 +988,26 @@ function honRow(p) {
     ${pos ? `<span class="dist">${distLabel(distTo(pos))}</span>${mapBtn(pos, p.title)}${pinBtn(pos, p.title)}` : ''}</div>`;
 }
 function guideHonorary() {
-  const f = S.ui.hon || (S.ui.hon = { q: '', region: '', show: 'all' }), all = honPeople(), tr = p => S.view?.trust?.[p.char] || 0;
+  const f = S.ui.hon || (S.ui.hon = { q: '', region: '', skill: '', show: 'all' }), all = honPeople(), tr = p => S.view?.trust?.[p.char] || 0;
+  const rank = p => f.skill ? (p.skills || []).find(x => x[0] === f.skill)?.[1] || 0 : 0;  // the best at the chosen skill come first
+  const skills = Object.entries(S.cat.honorary.skills || {}).sort((a, b) => a[1].localeCompare(b[1]));
   const regions = [...new Set(all.map(p => honGroup(p).region).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  const q = normU(f.q), list = all.filter(p => (!q || normU(p.title).includes(q) || normU(honGroup(p).role).includes(q)) && (!f.region || honGroup(p).region === f.region)
+  const q = normU(f.q), list = all.filter(p => (!q || normU(p.title).includes(q) || normU(honGroup(p).role).includes(q) || (p.skills || []).some(([f, r]) => normU(`${honSkill(f)} ${ROMAN[r]}`).includes(q))) && (!f.skill || rank(p)) && (!f.region || honGroup(p).region === f.region)
     && (f.show === 'all' || owns(p.key) === (f.show === 'in')));
-  const byName = (a, b) => tr(b) - tr(a) || a.title.localeCompare(b.title), out = list.filter(p => !owns(p.key)).sort(byName);
+  const byName = (a, b) => rank(b) - rank(a) || tr(b) - tr(a) || a.title.localeCompare(b.title), out = list.filter(p => !owns(p.key)).sort(byName);
   const groups = isManual() ? [['hon_out', out]] : [['hon_ready', out.filter(p => tr(p) >= 100)], ['hon_known', out.filter(p => tr(p) > 0 && tr(p) < 100)], ['hon_unknown', out.filter(p => !tr(p))]];
   groups.push(['hon_in', list.filter(p => owns(p.key)).sort(byName)]);
   const body = groups.filter(([, xs]) => xs.length).map(([k, xs]) => `<section class="hon-sec"><div class="section-title"><div><h3>${t(k)}</h3></div><span class="cnt">${xs.length}</span></div><div class="list">${xs.map(honRow).join('')}</div></section>`).join('');
   return `<div class="hon-how"><h3>${t('hon_how')}</h3><p>${nl(S.cat.honorary.text)}</p><p class="faint small">${t('hon_note', { n: all.length, m: HON_MAX })}</p></div>
     <div class="hon-tools"><div class="searchbox">${IC.search}<input id="honQ" placeholder="${t('search')}" value="${esc(f.q)}" aria-label="${t('search')}"></div>
+      ${skills.length ? `<select class="select" id="honK" aria-label="${t('hon_skills')}"><option value="">${t('hon_skills')}</option>${skills.map(([k, n]) => `<option value="${k}" ${k === f.skill ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>` : ''}
       <select class="select" id="honR" aria-label="${t('hon_regions')}"><option value="">${t('hon_regions')}</option>${regions.map(r => `<option ${r === f.region ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>
       <select class="select" id="honS" aria-label="${t('own_filter')}">${[['all', 'all'], ['out', 'hon_out'], ['in', 'hon_in']].map(([v, l]) => `<option value="${v}" ${v === f.show ? 'selected' : ''}>${t(l)}</option>`).join('')}</select></div>
     ${body || `<div class="empty">${t('no_results')}</div>`}`;
 }
 function bindHonorary(main) {
   const f = S.ui.hon, re = () => { S.keepScroll = true; render(); };
+  const hk = $('#honK', main); if (hk) hk.onchange = e => { f.skill = e.target.value; re(); };
   $('#honR', main).onchange = e => { f.region = e.target.value; re(); };
   $('#honS', main).onchange = e => { f.show = e.target.value; re(); };
   $('#honQ', main).oninput = e => { f.q = e.target.value; const p = e.target.selectionStart; re(); const n = $('#honQ'); n.focus(); n.setSelectionRange(p, p); };
@@ -1253,26 +1261,69 @@ function openToWeb() {
 const CS_HIDE = 'pywel.site.consoleNote';
 function consoleNote() {
   try { if (localStorage.getItem(CS_HIDE)) return ''; } catch { /* no storage: shown */ }
-  return `<div class="cs-note"><span>${t('cs_title')}</span><button class="link-btn" data-cs="how">${t('cs_how')}</button>
+  return `<div class="cs-note"><span>${t('cs_title')}</span><button class="link-btn" data-cs="save">${t('sv_title')}</button><button class="link-btn" data-cs="how">${t('cs_how')}</button>
     <button class="icon-btn" data-cs="hide" aria-label="${t('cs_hide')}" title="${t('cs_hide')}">${IC.close}</button></div>`;
 }
 /* everything about the PC app in one window: both downloads, and how a save gets from it to this page */
 function openAppWindow() {
   const os = downloadTarget().os, names = { a: t('ng_btn'), s: t('settings'), p: t('ps_title'), x: t('xb_title') };
-  const get = (id, href) => `<a class="btn big ${os === id || (id === 'win' && os !== 'linux') ? 'primary' : ''}" href="${href}" rel="noopener" aria-label="${t('dl_' + id)}">${IC.download}${id === 'win' ? 'Windows' : 'Linux'}</a>`;
+  const NAME = { win: 'Windows', linux: 'Linux', mac: 'Mac (Apple Silicon)', macIntel: 'Mac (Intel)' };
+  const get = (id, href) => `<a class="btn big ${os === id || (id === 'win' && os !== 'linux' && os !== 'mac') ? 'primary' : ''}" href="${href}" rel="noopener" aria-label="${id.startsWith('mac') ? `${t('dl_mac')} (${NAME[id]})` : t('dl_' + id)}">${IC.download}${NAME[id]}</a>`;
   openModal(`<div class="xb cs"><h2>${t('dl_app')}</h2><p class="muted">${t('dl_note')}</p>
-    <div class="cs-get">${get('win', DL.win)}${get('linux', DL.linux)}</div>
-    ${os === 'win' || os === 'linux' ? '' : `<code dir="ltr">${DL.page.replace('https://', '')}</code>`}
+    <div class="cs-get">${get('win', DL.win)}${get('mac', DL.mac)}${get('macIntel', DL.macIntel)}${get('linux', DL.linux)}</div>
+    ${os === 'mac' ? `<p class="faint small">${t('mac_open')}</p>` : ''}
+    <section class="sv-offer"><h3>${t('sv_title')}</h3><p class="muted">${t('sv_d')}</p><button class="btn" id="csSave">${IC.save}${t('sv_title')}</button></section>
+    ${os === 'win' || os === 'linux' || os === 'mac' ? '' : `<code dir="ltr">${DL.page.replace('https://', '')}</code>`}
     <section><h3>${t('cs_title')}</h3>
       <ol><li>${t('cs_1')}</li><li>${t('cs_2', names)}</li><li>${t('cs_3', { w: t('web_send') })}</li></ol>
-      <p class="muted">${t('cs_ps5')}</p></section></div>`, 'small');
+      <p class="muted">${t('cs_mac')}</p><p class="muted">${t('cs_ps5')}</p></section></div>`, 'small');
+  $('#csSave').onclick = openSaveFile;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest?.('[data-cs]'); if (!b) return;
   if (b.dataset.cs === 'how') return openAppWindow();
+  if (b.dataset.cs === 'save') return openSaveFile();
   try { localStorage.setItem(CS_HIDE, '1'); } catch { /* until the page is opened again */ }
   b.closest('.cs-note').remove();
 });
+
+/* a save file brought by hand (GeForce NOW, a Mac…): downloaded from Steam's own site */
+const STEAM_CLOUD = 'https://store.steampowered.com/account/remotestorageapp/?appid=3321460';
+let SV_TIMER = null;
+function openSaveFile() {
+  clearTimeout(SV_TIMER);
+  openModal(`<div class="xb sv"><h2>${t('sv_title')}</h2><p class="muted">${t('sv_d')}</p>
+    <ol><li><p>${t('sv_1')}</p><button class="btn" id="svOpen">${IC.linkOut}${t('sv_open')}</button></li><li><p>${t('sv_2')}</p></li>
+      <li><p>${t('sv_3')}</p><button class="btn primary" id="svPick">${IC.save}${t('sv_pick')}</button></li></ol>
+    <div id="svMsg" role="status"></div>
+    ${SITE_MODE || REMOTE ? '' : `<p class="faint small">${t('sv_wait')}</p>`}<p class="faint small">${SITE_MODE ? t('sv_priv') + ' ' : ''}${t('sv_epic', { x: t('xb_title') })}</p></div>`, 'small');
+  const box = $('.sv'), since = Date.now() / 1000;
+  const done = async st => {
+    clearTimeout(SV_TIMER); if (st) S.status = st;
+    $('#svMsg').innerHTML = `<div class="note ok"><b>${t('sv_done')}</b></div>`;
+    if (!SITE_MODE) { await loadView(); setTimeout(() => { if (box.isConnected) closeModal(); render(); }, 900); }
+  };
+  const fail = code => { $('#svMsg').innerHTML = `<div class="note warn" role="alert">${t(code === 'lobby' ? 'sv_lobby' : 'sv_bad')}</div>`; };
+  const take = async f => {
+    if (!f) return;
+    $('#svMsg').innerHTML = '<span class="spinner"></span>';
+    if (f.size > 64e6) return fail('bad');
+    try {
+      if (SITE_MODE) { await siteSave(new Uint8Array(await f.arrayBuffer())); return; }
+      const r = await fetch('/api/savefile/upload', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: f }), j = await r.json();
+      if (j.ok) await done(j.status); else fail(j.error);
+    } catch (e) { if (!e.code) console.error(e); fail(e.code); }
+  };
+  $('#svOpen').onclick = () => openExternal(STEAM_CLOUD);
+  $('#svPick').onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.onchange = () => take(i.files[0]); i.click(); };
+  box.closest('.modal').ondragover = e => { if ($('.sv')) e.preventDefault(); };
+  box.closest('.modal').ondrop = e => { if ($('.sv')) { e.preventDefault(); take(e.dataTransfer.files[0]); } };
+  if (!SITE_MODE && !REMOTE) SV_TIMER = setTimeout(async function look() {
+    if (!box.isConnected || $('#modal').classList.contains('hidden')) return;
+    try { const r = await api('/api/savefile', { since }); if (r.ok) { await done(r.status); return; } } catch { /* tried again */ }
+    SV_TIMER = setTimeout(look, 2000);
+  }, 2000);
+}
 
 /* the player's save, from the Xbox cloud: sign in on Microsoft's site with a code, then it is downloaded */
 let XB_TIMER = null;
@@ -1351,7 +1402,7 @@ function renderPs5(x) {
 /* ================= settings ================= */
 function pageSettings(main) {
   const st = S.status, s = st?.settings || {}, slots = st?.slots || [], u = st?.update || {};
-  const mode = s.theme || 'dark';
+  const mode = s.theme || 'dark', browse = id => window.pywebview?.api?.pick_folder ? `<button class="btn small" id="${id}">${t('browse')}</button>` : '';
   main.innerHTML = `<div class="page narrowish"><div class="page-head"><div><h1>${t('settings')}</h1><p class="muted">Pywel Codex ${esc(st?.version || '')}</p></div></div>
     <section class="set-card"><h3>${IC.palette}${t('appearance')}</h3><p class="muted">${t('appearance_d')}</p>
       <div class="pal-grid">${PALETTES.map(p => `<button class="pal ${s.palette === p.id || (!s.palette && p.id === 'stone') ? 'on' : ''}" data-pal="${p.id}">
@@ -1362,12 +1413,13 @@ function pageSettings(main) {
     <section class="set-card"><h3>${IC.settings}${t('general')}</h3>
       <div class="form-row"><div class="lbl"><b>${t('language')}</b><small>${t('language_d')}</small></div><select class="select" id="sLoc" aria-label="${t('language')}">${LOCALES.map(([k, n]) => `<option value="${k}" ${k === s.locale ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
       ${SITE_MODE ? '' : `<div class="form-row"><div class="lbl"><b>${t('save_slot')}</b><small>${t('save_slot_d')}</small></div><select class="select" id="sSlot" aria-label="${t('save_slot')}"><option value="auto">${t('auto')}</option>${slots.map(x => `<option value="${esc(x.id)}" ${x.id === s.slot ? 'selected' : ''}>${t('slot')} ${esc(x.slot)} · ${dateTime(x.mtime)}</option>`).join('')}</select></div>`}
-      ${S.status?.platform === 'windows' && !SITE_MODE ? `<div class="form-row"><div class="lbl"><b>${t('live_pos')}</b><small>${t('live_pos_d')}${S.status.live && S.status.live !== 'off' ? ` <span class="badge ${S.status.live === 'live' ? 'acc' : ''}">${t('live_st_' + S.status.live)}</span>` : ''}</small></div><input type="checkbox" class="switch" id="sLive" aria-label="${t('live_pos')}" ${s.livePosition !== false ? 'checked' : ''}></div>` : ''}
+      ${S.status?.platform === 'windows' && !SITE_MODE ? `<div class="form-row"><div class="lbl"><b>${t('live_pos')}</b><small>${t('live_pos_d')} ${t('live_pos_n')}${S.status.live && S.status.live !== 'off' ? ` <span class="badge ${S.status.live === 'live' ? 'acc' : ''}">${t('live_st_' + S.status.live)}</span>` : ''}</small></div><input type="checkbox" class="switch" id="sLive" aria-label="${t('live_pos')}" ${s.livePosition ? 'checked' : ''}></div>` : ''}
       <div class="form-row"><div class="lbl"><b>${t('tracked_open')}</b><small>${t('tracked_open_d')}</small></div><input type="checkbox" class="switch" id="sTrk" aria-label="${t('tracked_open')}" ${s.trackedOpen !== false ? 'checked' : ''}></div>
       ${SITE_MODE ? '' : `<div class="form-row"><div class="lbl"><b>${t('radius')}</b><small>${t('radius_d')}</small></div><input class="select" id="sRad" aria-label="${esc(t('radius'))}" type="number" min="200" max="10000" step="100" value="${s.nearbyRadius}" style="width:110px"></div>`}
     </section>
     ${SITE_MODE ? `<section class="set-card"><h3>${IC.phone}${t('site_title')}</h3><p class="muted">${t('site_text')}</p>
       <div class="form-row"><div class="lbl"><b>${t('cs_title')}</b><small>${t('cs_d')}</small></div><button class="btn small" data-cs="how">${IC.download}${t('cs_how')}</button></div>
+      <div class="form-row"><div class="lbl"><b>${t('sv_title')}</b><small>${t('sv_d')}</small></div><button class="btn small" id="sFile">${IC.save}${t('sv_pick')}</button></div>
       <div class="form-row"><div class="lbl"><b>${t('site_install')}</b><small>${t('site_install_d')}</small></div></div>
       <div class="form-row"><div class="lbl"><b>${t('site_backup')}</b><small>${t('site_backup_d')}</small></div><div class="row-btns"><button class="btn small" id="sExp">${IC.download}${t('site_export')}</button><button class="btn small ghost" id="sImp">${t('site_import')}</button></div></div>
       <div class="form-row"><div class="lbl"><b>${t('mm_quiz')}</b><small>${t('mm_quiz_d')}</small></div><button class="btn small" id="sWiz">${IC.refresh}${t('mm_quiz_btn')}</button></div>
@@ -1386,8 +1438,9 @@ function pageSettings(main) {
       <div class="form-row"><div class="lbl"><b>${t('upd_auto')}</b><small>${t('upd_auto_d')}</small></div><input type="checkbox" class="switch" id="sAuto" aria-label="${t('upd_auto')}" ${s.autoUpdate !== false ? 'checked' : ''}></div>
     </section>
     <section class="set-card"><h3>${IC.save}${t('game_data')}</h3>
-      <div class="form-row"><div class="lbl"><b>${t('game_dir')}</b><small>${esc(st?.game?.dir || t('no_game'))}</small></div><input class="select wide" id="sGame" placeholder="${st?.platform === 'linux' ? '~/.local/share/Steam/steamapps/common/Crimson Desert' : 'C:\\…\\steamapps\\common\\Crimson Desert'}" value="${esc(s.gameDir || '')}"></div>
-      <div class="form-row"><div class="lbl"><b>${t('save_dir')}</b><small>${t('save_dir_d')}</small></div><input class="select wide" id="sSaves" aria-label="${t('save_dir')}" placeholder="${esc((slots[0]?.path || '').replace(/[\\/][^\\/]+[\\/][^\\/]+[\\/][^\\/]+$/, '') || t('auto'))}" value="${esc(s.saveDir || '')}"></div>
+      <div class="form-row"><div class="lbl"><b>${t('game_dir')}</b><small>${esc(st?.game?.dir || t('no_game'))}</small></div><input class="select wide" id="sGame" aria-label="${t('game_dir')}" placeholder="${st?.platform === 'macos' ? '~/Library/Application Support/Steam/steamapps/common/Crimson Desert' : st?.platform === 'linux' ? '~/.local/share/Steam/steamapps/common/Crimson Desert' : 'C:\\…\\steamapps\\common\\Crimson Desert'}" value="${esc(s.gameDir || '')}">${browse('sGameB')}</div>
+      <div class="form-row"><div class="lbl"><b>${t('save_dir')}</b><small>${t('save_dir_d')}</small></div><input class="select wide" id="sSaves" aria-label="${t('save_dir')}" placeholder="${esc((slots[0]?.path || '').replace(/[\\/][^\\/]+[\\/][^\\/]+[\\/][^\\/]+$/, '') || t('auto'))}" value="${esc(s.saveDir || '')}">${browse('sSavesB')}</div>
+      <div class="form-row"><div class="lbl"><b>${t('sv_title')}</b><small>${t('sv_d')}</small></div><button class="btn small" id="sFile">${IC.save}${t('sv_pick')}</button></div>
       <div class="form-row"><div class="lbl"><b>${t('xb_title')} <span class="badge">${t('xb_test')}</span></b><small>${t('xb_d')}</small></div><button class="btn small" id="sXbox">${IC.download}${t('xb_title')}</button></div>
       <div class="form-row"><div class="lbl"><b>${t('ps_title')} <span class="badge">${t('xb_test')}</span></b><small>${t('ps_d')}</small></div><button class="btn small" id="sPs5">${IC.download}${t('ps_title')}</button></div>
       ${st?.game?.found ? '' : `<div class="form-row"><div class="lbl"><b>${t('ng_btn')}</b><small>${t('ng_d')}</small></div><input type="checkbox" class="switch" id="sSite" aria-label="${t('ng_btn')}" ${s.siteData ? 'checked' : ''}></div>`}
@@ -1402,7 +1455,7 @@ function pageSettings(main) {
   $('#sLoc').onchange = e => { setSetting('locale', e.target.value).then(() => { S.cat = null; render(); }); };
   $('#sGh').onclick = () => openExternal('https://github.com/Nicknrss/pywel-codex');
   if (SITE_MODE) {
-    $('#sExp').onclick = siteExport; $('#sImp').onclick = siteImport; $('#sWiz').onclick = () => openWizard();
+    $('#sExp').onclick = siteExport; $('#sImp').onclick = siteImport; $('#sFile').onclick = openSaveFile; $('#sWiz').onclick = () => openWizard();
     return;
   }
   $('#sWeb').onclick = openToWeb;
@@ -1420,6 +1473,9 @@ function pageSettings(main) {
   $('#sWiz').onclick = () => openWizard();
   if ($('#sSaves')) $('#sSaves').onchange = e => api('/api/settings', { saveDir: e.target.value.trim() || null }).then(x => { S.status = x; if (!x.slots.length) toast(t('no_save_dir')); render(); });
   $('#sGame').onchange = e => api('/api/settings', { gameDir: e.target.value.trim() || null }).then(() => api('/api/rebuild', {})).then(x => { S.status = x; render(); });
+  $('#sFile').onclick = openSaveFile;
+  const pickDir = (b, inp) => { if ($(b)) $(b).onclick = async () => { const d = await window.pywebview.api.pick_folder($(inp).value.trim()); if (d && $(inp)) { $(inp).value = d; $(inp).onchange({ target: $(inp) }); } }; };
+  pickDir('#sGameB', '#sGame'); pickDir('#sSavesB', '#sSaves');
   $('#sRebuild').onclick = () => api('/api/rebuild', {}).then(x => { S.status = x; render(); });
   const q = $('#sQuit');
   if (q) q.onclick = async () => { await api('/api/quit', {}).catch(() => {}); document.body.innerHTML = `<div class="empty pad"><h2>${t('quit_done')}</h2></div>`; };

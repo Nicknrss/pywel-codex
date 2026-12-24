@@ -75,21 +75,34 @@ function onLive(p) {
 }
 const isTyping = () => { const a = document.activeElement; return a && (a.tagName === 'INPUT' || a.tagName === 'SELECT' || a.tagName === 'TEXTAREA'); };
 
+/* an update installs itself, but never while the game is open */
+function autoUpdate() {
+  const u = S.status?.update;
+  if (!u?.available || S.status.settings.autoUpdate === false || !u.frozen || !u.hasAsset || u.manual || u.installing || REMOTE || S.autoTried || S.status.gameRunning) return;
+  S.autoTried = true;
+  toast(`${IC.download}<div><b>${t('upd_available', { v: esc(u.latest) })}</b><span>${t('upd_auto_now')}</span></div>`, { ms: 6000 });
+  api('/api/update/install', { auto: true }).then(r => { if (r?.error === 'game') S.autoTried = false; });
+}
+/* behind the running game the window stays still: no animation asks the graphics card for work */
+function quiet() { document.body.classList.toggle('quiet', !REMOTE && !!S.status?.gameRunning && !document.hasFocus()); }
+/* live position used to be on: say once why it is off, and offer it back */
+function liveNotice() {
+  if (REMOTE || !S.status?.liveWasOn || S.status.platform !== 'windows' || S.status.settings.livePosition || S.liveTold) return;
+  S.liveTold = true;
+  toast(`${IC.target}<div><b>${t('live_gone')}</b><span>${t('live_gone_d')}</span></div>`, { ms: 30000, action: t('live_on_btn'), onAction: () => setSetting('livePosition', true).then(() => { if (S.page === 'settings') render(); }) });
+}
+
 function connect() {
   const es = new EventSource('/api/events');
   es.addEventListener('progress', scheduleView);
   es.addEventListener('live', e => { try { onLive(JSON.parse(e.data).player); } catch (err) { console.error(err); } });
-  es.addEventListener('status', e => { try { S.status = { ...S.status, job: JSON.parse(e.data).job }; } catch {} renderJob(); if (!S.cat) render(); });
+  es.addEventListener('status', e => { try { S.status = { ...S.status, job: JSON.parse(e.data).job }; } catch {} renderJob(); if (!S.cat) renderBlank(); });
+  es.addEventListener('game', e => { try { S.status.gameRunning = JSON.parse(e.data).running; } catch {} quiet(); autoUpdate(); });
   es.addEventListener('catalog', async () => { await loadStatus(); await loadCatalog(); await loadView(); render(); maybeAskManual(); });
   es.addEventListener('map', async () => { await loadStatus(); await loadMapMeta(); destroyMap(); render(); });
   es.addEventListener('update', e => {
     try { S.status.update = JSON.parse(e.data); } catch {}
-    const u = S.status.update;
-    if (u?.available && S.status.settings.autoUpdate !== false && u.frozen && u.hasAsset && !u.installing && !REMOTE && !S.autoTried) {
-      S.autoTried = true;
-      toast(`${IC.download}<div><b>${t('upd_available', { v: esc(u.latest) })}</b><span>${t('upd_auto_now')}</span></div>`, { ms: 6000 });
-      api('/api/update/install', {});
-    }
+    autoUpdate();
     renderUpdate();
   });
   es.onerror = () => { es.close(); setTimeout(connect, 3000); };
@@ -126,13 +139,15 @@ async function boot() {
   if (!(SITE_MODE && await siteIncoming())) maybeAskManual();
   if (new URLSearchParams(location.search).has('static') || SITE_MODE) return;  // screenshots / printing, the web version
   connect();
+  quiet(); window.addEventListener('focus', quiet); window.addEventListener('blur', quiet);
+  liveNotice();
   setInterval(async () => {
     if (!(S.status?.job?.running || !S.cat || !S.mapMeta)) return;
     try { await loadStatus(); } catch { return; }
     renderJob();
     if (S.status.catalog && !S.cat) { await loadCatalog(); await loadView(); await loadMapMeta(); render(); maybeAskManual(); }
     else if (S.status.map && !S.mapMeta) { await loadMapMeta(); render(); }
-    else if (!S.cat) render();
+    else if (!S.cat) renderBlank();
   }, 2000);
 }
 function togglePalettePop() {
