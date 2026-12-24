@@ -143,6 +143,10 @@ def test_a_save_being_written_is_left_alone(tmp_path):
     old = time.time() - 10
     os.utime(tmp_path / "save.save", (old, old))
     assert reader.settled(tmp_path / "save.save")
+    soon = time.time() + 0.5  # the file's clock may be a little ahead of the program's
+    os.utime(tmp_path / "save.save", (soon, soon))
+    assert not reader.settled(tmp_path / "save.save")
+    os.utime(tmp_path / "save.save", (old, old))
     (tmp_path / "lobby.save").write_bytes(b"x")  # the slot's other file, still being written
     assert not reader.settled(tmp_path / "save.save")
 

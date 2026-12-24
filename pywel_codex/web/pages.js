@@ -1312,7 +1312,7 @@ function openSaveFile() {
       if (SITE_MODE) { await siteSave(new Uint8Array(await f.arrayBuffer())); return; }
       const r = await fetch('/api/savefile/upload', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: f }), j = await r.json();
       if (j.ok) await done(j.status); else fail(j.error);
-    } catch (e) { console.error(e); fail(e.code); }
+    } catch (e) { if (!e.code) console.error(e); fail(e.code); }
   };
   $('#svOpen').onclick = () => openExternal(STEAM_CLOUD);
   $('#svPick').onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.onchange = () => take(i.files[0]); i.click(); };

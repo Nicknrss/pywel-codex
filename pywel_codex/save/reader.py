@@ -292,7 +292,7 @@ def settled(path: str | Path) -> bool:
         newest = max(f.stat().st_mtime for f in Path(path).parent.iterdir())
     except (OSError, ValueError):
         return False
-    return not 0 <= time.time() - newest < SETTLE  # a date in the future is another PC's clock, not the game
+    return not -60 < time.time() - newest < SETTLE  # the clocks of Windows differ a little; a day ahead is another PC's clock
 
 
 def load(path: str | Path) -> SaveBody:

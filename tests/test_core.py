@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import sys
 from pathlib import Path
 
 import pytest
@@ -105,6 +106,9 @@ def test_updater_version_compare():
     if os.name == "nt":
         assert asset_name_matches("PywelCodex-Setup-0.2.0.exe")
         assert not asset_name_matches("PywelCodex-0.2.0-linux-x86_64.tar.gz")
+    elif sys.platform == "darwin":
+        from pywel_codex.updater import MAC_ASSET
+        assert asset_name_matches(MAC_ASSET) and not asset_name_matches("PywelCodex-linux-x86_64.tar.gz")
     else:
         assert asset_name_matches("PywelCodex-0.2.0-linux-x86_64.tar.gz")
 

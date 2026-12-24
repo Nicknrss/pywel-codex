@@ -148,6 +148,7 @@ def test_no_game_uses_the_website(monkeypatch, tmp_path):
     site = {"map/map.json": json.dumps({"version": MAP_VERSION}).encode(), "map/3/1_1.jpg": b"tile"}
     for m in (server, xbox):
         monkeypatch.setattr(m, "app_dir", lambda: tmp_path)
+    monkeypatch.setattr(server.sys, "platform", "linux")  # a Mac goes to the website by itself
     monkeypatch.setattr(server.stores, "find_game_dir", lambda: None)
     monkeypatch.setattr(server, "site_get", lambda rel, limit=0: asked.append(rel) or site.get(rel))
     st = server.State(settings.Settings(tmp_path / "s.json"))
