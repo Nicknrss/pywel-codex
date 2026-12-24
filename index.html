@@ -6,8 +6,17 @@
 <meta name="theme-color" content="#181917">
 <title>Pywel Codex: Crimson Desert 100% tracker, interactive map and guide</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<script>
+/* a file that did not arrive leaves the page blank: load it all again, a few times at most */
+(function () {
+  var K = 'pywel.reload', n = 0; try { n = +sessionStorage.getItem(K) || 0; } catch (e) {}
+  function again() { if (window.PYWEL_BOOTED || n >= 4 || window.PYWEL_AGAIN) return; window.PYWEL_AGAIN = true; try { sessionStorage.setItem(K, n + 1); } catch (e) { return; } setTimeout(function () { location.reload(); }, 400 * (n + 1)); }
+  addEventListener('error', function (e) { var t = e.target; if (t && (t.tagName === 'SCRIPT' || (t.tagName === 'LINK' && t.rel === 'stylesheet'))) again(); }, true);
+  addEventListener('load', function () { setTimeout(function () { if (window.PYWEL_BOOTED) { try { sessionStorage.removeItem(K); } catch (e) {} } else if (!window.PYWEL_SITE) setTimeout(again, 15000); }, 3000); });
+})();
+</script>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="app.css?v=202612240552">
+<link rel="stylesheet" href="app.css?v=202612240621">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -49,19 +58,19 @@
 </header>
 <div class="update-bar hidden" id="updateBar"></div>
 <div class="job hidden" id="job"><div class="spinner"></div><span id="jobText"></span><div class="bar"><i id="jobBar"></i></div></div>
-<main id="main" tabindex="-1"></main>
+<main id="main" tabindex="-1"><div class="loading"><img src="icon.svg" width="72" height="72" alt=""><p>Pywel Codex</p></div></main>
 <div class="modal-backdrop hidden" id="modal"><div class="modal" role="dialog" aria-modal="true"><button class="icon-btn close" id="modalClose" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div id="modalBody"></div></div></div>
 <div class="toasts" id="toasts"></div>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/qrcode/qrcode.js"></script>
-<script src="i18n.js?v=202612240552"></script>
-<script>window.PYWEL_SITE = {"version": "2.2.3", "build": "202612240552", "locales": ["pt-BR", "en", "es", "es-MX", "fr", "de", "it", "pl", "ru", "tr", "ja", "ko", "zh-CN", "zh-TW", "ar"], "art": {"hero": true, "logo": true, "capsule": true}};</script>
-<script src="core.js?v=202612240552"></script>
-<script src="static.js?v=202612240552"></script>
-<script src="mapview.js?v=202612240552"></script>
-<script src="pages.js?v=202612240552"></script>
-<script src="items.js?v=202612240552"></script>
-<script src="manual.js?v=202612240552"></script>
-<script src="app.js?v=202612240552"></script>
+<script src="i18n.js?v=202612240621"></script>
+<script>window.PYWEL_SITE = {"version": "2.2.5", "build": "202612240621", "locales": ["pt-BR", "en", "es", "es-MX", "fr", "de", "it", "pl", "ru", "tr", "ja", "ko", "zh-CN", "zh-TW", "ar"], "art": {"hero": true, "logo": true, "capsule": true}};</script>
+<script src="core.js?v=202612240621"></script>
+<script src="static.js?v=202612240621"></script>
+<script src="mapview.js?v=202612240621"></script>
+<script src="pages.js?v=202612240621"></script>
+<script src="items.js?v=202612240621"></script>
+<script src="manual.js?v=202612240621"></script>
+<script src="app.js?v=202612240621"></script>
 </body>
 </html>
