@@ -1,0 +1,211 @@
+{
+ "roadmap": [
+  {
+   "title": "1. Revela el mapa",
+   "text": "Toca la campana oculta de cada región para despejar la niebla y activa todos los puntos de viaje rápido que encuentres. La de Pailune solo es accesible al avanzar la historia. Así todo lo demás será más fácil."
+  },
+  {
+   "title": "2. Artefactos del Abismo sellados",
+   "text": "Los desafíos solo empiezan a contar cuando los desbloqueas con los Artefactos del Abismo sellados, que están junto a los caminos y no aparecen en el mapa. Usa tu luz guía para resaltarlos. Los desafíos acumulativos (cuevas, insectos) cuentan con efecto retroactivo; los demás, no."
+  },
+  {
+   "title": "3. Historia y desafíos a la vez",
+   "text": "Avanza en la campaña y ve haciendo los desafíos de la región en la que estés. El mapa de Pywel Codex muestra lo que queda pendiente cerca de tu personaje."
+  },
+  {
+   "title": "4. Primero, lo que se puede perder",
+   "text": "Antes de liberar campamentos enemigos y terminar las cazas de recompensas, haz los desafíos que dependen de ellos (mira los avisos en Logros). Nunca vendas, regales ni conviertas las 10 armas especiales."
+  },
+  {
+   "title": "5. Tramo final",
+   "text": "Traslada el campamento a Pailune, juega el epílogo y deja para el final los logros de categoría (Explorador experto y Estratega indiscutible). Las expansiones y actualizaciones añaden los logros 35–41."
+  }
+ ],
+ "achievements": {
+  "NoviceAdventurer": {
+   "how": "Historia: se desbloquea al terminar el capítulo 1 de las misiones principales.",
+   "missable": false
+  },
+  "MasterCamper": {
+   "how": "Historia: en el capítulo 3, monta el campamento de los Melenas Grises en la Colina de los Aullidos (misión «Campamento base»).",
+   "missable": false
+  },
+  "MazeHunter": {
+   "how": "Exploración: completa los 4 desafíos de laberintos. Cada uno tiene un cofre al final; tu luz guía muestra el camino a la entrada.",
+   "count": 4
+  },
+  "TowerBreaker": {
+   "how": "Exploración: escala y completa los 8 chapiteles. Usa las cornisas y tu golpe de palma para llegar arriba.",
+   "count": 8
+  },
+  "StarpathNavigator": {
+   "how": "Exploración: completa las 13 constelaciones. Encuentra el mirador correcto y alinea las estrellas desde el ángulo indicado.",
+   "count": 13
+  },
+  "Swordmaster": {
+   "how": "Dominio: 6 desafíos de espada (golpes, combos y remates con espada de una mano).",
+   "count": 6
+  },
+  "Shieldmaster": {
+   "how": "Dominio: 6 desafíos de escudo (bloqueos perfectos, cargas y contraataques).",
+   "count": 6
+  },
+  "Bowmaster": {
+   "how": "Dominio: 6 desafíos de arco (disparos a la cabeza, a caballo y a larga distancia).",
+   "count": 6
+  },
+  "Spearmaster": {
+   "how": "Dominio: 5 desafíos de lanza. La lanza del rayo y la de bismuto se rompen con facilidad y, una vez mejoradas, sus bajas dejan de contar; usa otra lanza para estos desafíos.",
+   "count": 5
+  },
+  "GreatWeaponMaster": {
+   "how": "Dominio: 6 desafíos de armas a dos manos.",
+   "count": 6
+  },
+  "SiegeMaster": {
+   "how": "Dominio: 5 desafíos de cañón. Los campamentos y fuertes con artillería fija son el mejor lugar.",
+   "count": 5
+  },
+  "RapierMaster": {
+   "how": "Dominio: 5 desafíos de estoque y escudo.",
+   "count": 5
+  },
+  "Gunmaster": {
+   "how": "Dominio: 5 desafíos de armas de fuego.",
+   "count": 5
+  },
+  "UnbreakableFighter": {
+   "how": "Batalla: los 10 desafíos de Entrenamiento (combate sin armas, agarres, esquivas).",
+   "count": 10
+  },
+  "BattlefieldWarlord": {
+   "how": "Batalla: los 10 desafíos de Batalla. ATENCIÓN: el de abatir a 5 enemigos de un solo cañonazo se puede perder en parte; hazlo durante la represión de los rebeldes del capítulo 8.",
+   "count": 10,
+   "missable": true
+  },
+  "BrilliantTactician": {
+   "how": "Batalla: los 10 desafíos de Operación. ATENCIÓN: Operación 7 depende de los Chacales de Pailune, que desaparecen al terminar los campamentos y las misiones de facción de Pailune. La opción de volver a bloquear zonas (Ajustes > Juego) puede hacer que regresen.",
+   "count": 10,
+   "missable": true
+  },
+  "GoldenMerchant": {
+   "how": "Desafíos de comercio (5): compra barato y vende caro, haz entregas comerciales y usa las rutas de mercaderes.",
+   "count": 5
+  },
+  "BeastButcherer": {
+   "how": "Exploración: los 7 desafíos «Nuevo poder»: derrota a las bestias jefe y recoge la recompensa.",
+   "count": 7
+  },
+  "ShadowRuler": {
+   "how": "Los 10 desafíos «Al límite de la ley» (robos, hurtos, huidas). ATENCIÓN: «Limpieza de callejones» puede volverse imposible si terminas antes todas las cazas de recompensas. Hazlo pronto.",
+   "count": 10,
+   "missable": true
+  },
+  "HonorarySovereign": {
+   "how": "Completa los 9 desafíos «Desafíos y cambios» (antes, el juramento de los Melenas Grises).",
+   "count": 9
+  },
+  "ConfidentReturnee": {
+   "how": "Tras el capítulo 7, sigue la línea «Reconstruir Pailune»: envía las 6 expediciones con el encargado de asignaciones de la Colina de los Aullidos y termina las misiones «Ascuas desperdigadas» de los Melenas Grises. Exige muchos recursos (armaduras, piedra, madera, comida y dinero). Liberar la Cantera de Karin ayuda.",
+   "missable": false
+  },
+  "SceneryPilgrim": {
+   "how": "Exploración: los 60 lugares de Infortunio. El mapa muestra los que has encontrado; complétalos volviendo al sitio.",
+   "count": 60
+  },
+  "PuzzleSolver": {
+   "how": "Exploración: los 37 puzles de las Ruinas ancestrales.",
+   "count": 37
+  },
+  "LightLeader": {
+   "how": "Exploración: los 16 santuarios.",
+   "count": 16
+  },
+  "UltimateWeaponCollector": {
+   "how": "Los 10 desafíos de Equipo especial. ATENCIÓN: dos de las piezas (un yelmo de Marni, la versión de Kuku no cuenta, y un arma de la Persecución Oscura) no se pueden volver a conseguir; nunca las vendas ni las regales.",
+   "count": 10,
+   "missable": true
+  },
+  "LegendaryTrainer": {
+   "how": "Los 10 desafíos de caballo (monturas, carreras, saltos).",
+   "count": 10
+  },
+  "GameConqueror": {
+   "how": "Los desafíos de minijuegos de las 5 categorías: Tiro (2), Prueba de fuerza (4), Duelo (5), Carreras (1) y Juegos mentales (3).",
+   "count": 15
+  },
+  "PailuneseGuardian": {
+   "how": "Historia: se desbloquea al terminar el capítulo 7.",
+   "missable": false
+  },
+  "UltimateHunter": {
+   "how": "Los 11 desafíos de Caza.",
+   "count": 11
+  },
+  "NaturalGatherer": {
+   "how": "Los 12 desafíos de vida cotidiana: recolección, pesca, cocina, insectos y explorar 100 cuevas. Los acumulativos cuentan con efecto retroactivo.",
+   "count": 12
+  },
+  "ExpertStoryteller": {
+   "how": "Termina todas las misiones principales, hasta la primera del epílogo.",
+   "missable": false
+  },
+  "ConqueroroftheAbysses": {
+   "how": "Exploración: los 40 desafíos de restauración del Abismo (islas flotantes a las que se llega por las puertas del Abismo).",
+   "count": 40
+  },
+  "ExpertExplorer": {
+   "how": "Las 9 categorías de exploración: Abismo (40), Infortunio (60), Ruinas ancestrales (37), Laberintos (4), Santuarios (16), Chapiteles (8), Constelaciones (13), Animales legendarios (22) y Nuevo poder (7).",
+   "count": 207
+  },
+  "TheUltimateWarrior": {
+   "how": "Las 10 categorías de dominio: espada, escudo, arco, lanza, dos manos, cañón, estoque, armas de fuego, equipo especial y caballo.",
+   "count": 64,
+   "missable": true
+  },
+  "35": {
+   "how": "Expansión/actualización: termina la misión adicional de Damiane.",
+   "dlc": true
+  },
+  "36": {
+   "how": "Expansión/actualización: termina la misión adicional de Kliff.",
+   "dlc": true
+  },
+  "37": {
+   "how": "Expansión/actualización: termina la misión adicional de Oongka, «Determinación».",
+   "dlc": true
+  },
+  "38": {
+   "how": "Expansión/actualización: completa el desafío «Navegación».",
+   "dlc": true
+  },
+  "39": {
+   "how": "Expansión/actualización: completa el desafío «Natación».",
+   "dlc": true
+  },
+  "40": {
+   "how": "Expansión/actualización: completa todos los desafíos de Gestión.",
+   "dlc": true
+  },
+  "41": {
+   "how": "Expansión/actualización: gana todos los desafíos del Jardín de las Pruebas (serie de jefes).",
+   "dlc": true
+  }
+ },
+ "factions": {
+  "1000131": {
+   "intro": "La Casa Celeste gobierna Hernand. Sus misiones no forman una sola cadena, sino ramas separadas. Dentro de cada rama, sigue el orden. Los carteles de recompensa están en el tablón de forajidos de Hernand.",
+   "order": [
+    "Forajidos de Hernand: captura a los objetivos de los carteles (vivos se pagan mejor). Empieza por los que están cerca de la ciudad.",
+    "Reina de la Ciudadela del Hiladodeseda: derrota a la Reina Araña en el Castillo de Arboria; después haz «Fábrica abandonada».",
+    "Fábrica abandonada: restaura las 8 estaciones de producción y fabrica un elixir perfecto. Si no sale perfecto, revisa las estaciones en vez de empezar de nuevo.",
+    "Los Sabuesos Infernales: despeja el Fuerte de Bosquinferno cuando puedas llegar.",
+    "Portón norte de Hernand / Lobo legendario: investiga los ataques de lobos en el portón norte.",
+    "Saúco helado: derrota al jefe en Fuertecepa. No te vayas justo después del combate: vuelve a donde cayó y recoge la lanza que dejó.",
+    "Animales legendarios: gánate la confianza del cazador y sigue las pistas hasta el final de la rama.",
+    "Cazador enmascarado: derrota al jefe en el Castillo de Caída del Dragón y termina la continuación."
+   ],
+   "tip": "Si el diario se queda por debajo del total, termina la continuación activa de cada rama, registra la zona del jefe, avanza en la historia principal y descansa o vuelve a cargar la partida."
+  }
+ }
+}

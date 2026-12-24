@@ -163,7 +163,7 @@ def achievements(locale: str = "pt-BR", account_id: str | None = None) -> dict:
                 disp = bit.get("display") or {}
                 name = disp.get("name") or {}
                 desc = disp.get("desc") or {}
-                pick = lambda d: d.get(lang) or d.get("english") or next(iter(d.values()), "") if isinstance(d, dict) else str(d)
+                pick = lambda d: d.get(lang) or (d.get("spanish") if lang == "latam" else None) or d.get("english") or next(iter(d.values()), "") if isinstance(d, dict) else str(d)
                 unlocked = False
                 when = 0
                 if isinstance(ustat, dict):

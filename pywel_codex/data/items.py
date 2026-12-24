@@ -43,7 +43,45 @@ SUBCATS = {
     "ItemGroup_SubCategory_Equip_Riding": ("mount", "riding"),
     "ItemGroup_SubCategory_Equip_Tool": ("tool", "tool"),
     "ItemGroup_SubCategory_AbyssGear": ("abyss", "abyss"),
+    "ItemGroup_SubCategory_Equip_Vehicle_Wagon": ("mount", "wagon"),
+    "ItemGroup_SubCategory_Equip_Vehicle_Ship": ("mount", "ship"),
+    "ItemGroup_SubCategory_Vehicle_Special": ("mount", "atag"),
+    "ItemGroup_SubCategory_Equip_Pet_Armor": ("mount", "petgear"),
 }
+# What a home is made of: the placeable collectibles, by the game's own groups. An item sits in
+# several (Candle, Light, Deco); the first kind here that has it wins. The dye bottles are left
+# out, they belong with the dyes.
+HOME = [
+    ("structure", r"HousingV2|Collection_(Tent|Tower)|Furniture_Pavilion"),
+    ("petbed", r"Collection_Pet|Furniture_(CatTower|CatWheel|Petcushion)"),
+    ("bed", r"(Collection|Furniture)_Bed"),
+    ("seat", r"(Collection|Furniture)_Chair"),
+    ("table", r"Collection_Table"),
+    ("storage", r"Collection_(Closet|Deco_Storage|Func_Storage|Chest|WeaponBox)|Furniture(_Storage|_Closet|_Storage_Deco)?"),
+    ("carpet", r"(Collection|Furniture)_carpet"),
+    ("picture", r"Collection_Picture"),
+    ("plant", r"Collection_(FlowerPot|FlowerHanger|Garden)|Furniture_FlowerHanger"),
+    ("light", r"Collection_(Light|Candle|Lamp|streetlamp|firepot|Wall_Lamp)|Furniture_(streetlamp|firepot)"),
+    ("ware", r"Collection_(Bottle|Cup|Ceramic|Bowl)"),
+    ("craft", r"Collection_(Cook|Management|Training)|Furniture_(Cook|Crafttool|Tool|Management)"),
+    ("outdoor", r"Collection_OutdoorDeco|Furniture_(well|fountain|sotdae)|Collection_Outdoor"),
+    ("decor", r"Collection"),
+]
+_HOME_OUT = re.compile(r"^ItemGroup_Collection_(DyeWater(_Tier\d+)?|Quest_Reward(_Document)?|Other|Chest_Tier1)$", re.I)
+# goods a camp makes to sell and yard animals' boxes: placeable, but not decoration
+_NOT_HOME = re.compile(r"_product_index|^Item_AbyssArtifact|^Item_FireFly", re.I)
+# "Mount Registered" is also set on wagons in traffic, enemy ships and cannons. A mount the player can
+# keep is one of these: a steed or vehicle made for the player, or a wild animal of the journal.
+_MOUNT = re.compile(r"^Riding_(Horse_|Wagon_TwoHorseFourWheel_Player_|Player_|Big_Player_(Small_)?ship_"
+                    r"(Graymane|Demeniss|Delesyia|Hernand|PanokSeon)|ghost_Big_Ship|Wyvern_|Dragon_|(Bear|Wolf|Deer|Camel|Cucubird|"
+                    r"Warthog|AlpineIbex|CarmaBirdsaurus|Iguana)_\d|WarMachine_Unique_1$|Machine_CarmaBirdsaurus_|Underwater_Atag)"
+                    r"|^Riding_Big_Monster_ship_02$|^Animal_Marni_GolemHorse|^Animal_(White|Black|RedHare)_Horse_Wild_\d", re.I)
+_MOUNT_WILD = re.compile(r"^Animal_(?!Baby|Female|Abyss|visione).*_Wild_\d+$", re.I)
+# mounts are characters, not items: their keys are moved out of the item keys' way
+MOUNT_KEY = 2_000_000_000
+NS_CHAR_NAME = 0x30
+NS_CHAR_KIND = 0x31
+NS_CHAR_REGISTERED = 0x32  # what the game says when one joins you: "Mount Registered", "Pet Registered"…
 _WEAPON_TYPE = re.compile(r"^ItemGroup_Equip_Weapon_(?:Range_)?([A-Za-z]+)$")
 _MATERIAL = re.compile(r"^(PlateArmor|Plate|Plated|Leather|Fabric|Cloth|Chain|Mail|Scale|Fur|Silk)$", re.I)
 _SLOT_WORD = re.compile(r"^(Helm|Helmet|Hat|Hood|Armor|Cloak|Cape|Gloves|Glove|Boots|Shoes|Mask|I|II|III|IV|V)$", re.I)
@@ -154,7 +192,80 @@ def _common_words(titles: list[str]) -> str:
     return out if len(out) >= 3 else ws[0] and " ".join(ws[0])
 
 
-def extract(T, smap: dict, clean, missions: dict, knowledge: dict, log=lambda *_: None) -> dict:
+def mounts(T, smap: dict, emap: dict, clean, knowledge: dict) -> list[dict]:
+    """Every mount a player can register: the characters the game answers "Mount Registered" for.
+    Breeds come in many coats under one name, so a name is one entry holding all its characters."""
+    by_title: dict[str, dict] = {}
+    kn = {}
+    for k, v in knowledge.items():
+        if v.get("title"):
+            kn.setdefault(v["title"], (k, v))
+    for r in T.rows("characterinfo"):
+        if (emap.get((r.key << 32) | NS_CHAR_REGISTERED) or "").strip() != "Mount Registered":
+            continue
+        title = clean(smap.get((r.key << 32) | NS_CHAR_NAME, ""))
+        eng = clean(emap.get((r.key << 32) | NS_CHAR_NAME, "")) or title  # one entry per breed in every language
+        n = r.name
+        if not title or not (_MOUNT.match(n) or (_MOUNT_WILD.match(n) and (title in kn or eng in by_title))):
+            continue
+        kind = (emap.get((r.key << 32) | NS_CHAR_KIND) or "").strip()
+        slot = ("ship" if re.search(r"ship|boat", n, re.I) else "wagon" if "Wagon" in n
+                else "horse" if kind == "Animal_Horse" and not re.search("Golem|Camel|Ibex", n)
+                else "machine" if re.search(r"ATAG|Atag|Machine|WarMachine|Golem|Balloon|Plane|IronwingREN|marni", n)
+                else "beast")
+        it = by_title.get(eng)
+        if it is None:
+            it = by_title[eng] = {"key": MOUNT_KEY + r.key, "name": n, "title": title, "desc": "", "cat": "steed",
+                                    "slot": slot, "grade": 0, "chars": []}
+            if title in kn:
+                it["know"], v = kn[title]
+                it["desc"] = v.get("desc") or ""
+        it["chars"].append(r.key)
+        it["_names"] = it.get("_names", []) + [n]
+    return list(by_title.values())
+
+
+# Dropsets whose own name says how the player gets them (most others are only numbered).
+_VIA = [(re.compile(rx), code) for rx, code in (
+    (r"^Purchase_Reward_Pre_Order", "preorder"), (r"^Purchase_Reward_PS5", "ps5"), (r"^Purchase_Reward_Deluxe", "deluxe"),
+    (r"^Purchase_Reward_Ultimate", "ultimate"), (r"^Purchase_Reward_DLC", "dlc"), (r"^(Bilibili_)?Drops_", "stream"),
+    (r"_FavoriteItem_Reward", "gift"), (r"^DropSet_Operation_", "dispatch"), (r"^DropSet_Chest(Item|_)", "chest"),
+    (r"^DropSet_Character_Elite_", "elite"), (r"^DropSet_Shovel_DigGround", "dig"),
+    (r"^DropSet_(Cabinet|(PrimaryBedroom|Kitchen|Livingroom|Closet)_)", "homes"),
+)]
+# In shop stock and dropsets an entry holds its item's key twice, 50 bytes apart: 01 <key> … ff ff <key>
+_ENTRY = re.compile(rb"\x01(?=(....).{44}\xff\xff\1)", re.S)
+
+
+def _held_items(d: bytes) -> list[int]:
+    return [struct.unpack("<I", m.group(1))[0] for m in _ENTRY.finditer(d)]
+
+
+def origins(T, keys, nodes: list) -> tuple[dict, dict]:
+    """({item: [[shop type, place key | "camp" | "home" | 0]]}, {item: [other ways, as codes]})."""
+    from .sources import TOWN_NODES
+    at = {n["name"]: n["key"] for n in nodes}
+    shop, via = defaultdict(list), defaultdict(list)
+    for r in T.rows("storeinfo"):
+        p = r.name.split("_")
+        if p[0] != "Store" or len(p) < 2:
+            continue
+        rest = [x for x in p[2:] if not x.isdigit()] or [p[1]]
+        typ = {"Relic": "Relic", "Pinball": "Exchange", "ExchangeShop": "Exchange", "Shipitem": "Ship"}.get(rest[0], rest[-1])
+        numbered = len(p) > 2 and p[2].isdigit()  # "Dem_17_Owner" is one of many small sellers of a region, not in its capital
+        place = {"Camp": "camp", "Housing": "home"}.get(p[1]) or (0 if numbered else at.get(TOWN_NODES.get(p[1], ""), 0))
+        for k in _held_items(r.data):
+            if k in keys and [typ, place] not in shop[k]:
+                shop[k].append([typ, place])
+    for r in T.rows("dropsetinfo"):
+        code = next((c for rx, c in _VIA if rx.search(r.name)), None)
+        for k in _held_items(r.data) if code else ():
+            if k in keys and code not in via[k]:
+                via[k].append(code)
+    return shop, via
+
+
+def extract(T, smap: dict, clean, missions: dict, knowledge: dict, log=lambda *_: None, emap: dict | None = None, nodes=()) -> dict:
     from .extract import _key_list  # local: avoid an import cycle
 
     st_rows = T.rows("statusinfo")
@@ -164,8 +275,17 @@ def extract(T, smap: dict, clean, missions: dict, knowledge: dict, log=lambda *_
     rows = {r.key: r for r in T.rows("iteminfo")}
     keys = set(rows)
 
-    cat_of, type_of = {}, {}
+    cat_of, type_of, home = {}, {}, defaultdict(set)
+    home_rx = [(slot, re.compile(rf"^ItemGroup_({rx})(_Tier\d+|_\w+_Tier\d+)?$", re.I)) for slot, rx in HOME[:-1]] + [("decor", re.compile(r"^ItemGroup_Collection(_|$)", re.I))]
+    not_home = set()
     for g in T.rows("itemgroupinfo"):
+        if _HOME_OUT.match(g.name):
+            not_home.update(_key_list(g.data, keys, 0))
+        else:
+            for slot, rx in home_rx:
+                if rx.match(g.name):
+                    home[slot].update(_key_list(g.data, keys, 0))
+                    break
         sc = SUBCATS.get(g.name)
         m = _WEAPON_TYPE.match(g.name)
         if not sc and not m:
@@ -177,6 +297,12 @@ def extract(T, smap: dict, clean, missions: dict, knowledge: dict, log=lambda *_
         elif m and m.group(1) not in ("Shield", "OneHand", "TwoHand", "Range"):
             for k in members:
                 type_of.setdefault(k, m.group(1))
+
+    for slot, _ in HOME:
+        for k in sorted(home[slot] - not_home):
+            if _NOT_HOME.search(rows[k].name):
+                continue
+            cat_of.setdefault(k, ("home", slot))
 
     # who can hold it: each hero's equip slots list the equip types it takes (Equip_Kliff…);
     # an item names its equip type at a fixed place in its row
@@ -230,7 +356,9 @@ def extract(T, smap: dict, clean, missions: dict, knowledge: dict, log=lambda *_
         it = {"key": k, "name": r.name, "title": title,
               "desc": clean(smap.get((k << 32) | NS_ITEM_DESC, "")),
               "cat": cat, "slot": slot, "grade": d[53] if len(d) > 53 and d[53] <= 6 else 0}
-        if cat != "abyss":
+        if cat == "home":
+            pass  # furniture has no stats
+        elif cat != "abyss":
             it["lv"] = _levels(d, stat_set, noise)
             it["sockets"] = _sockets(d)
         else:  # a rune's own stats: its first value block (attack +1, defence +3…)
@@ -263,9 +391,24 @@ def extract(T, smap: dict, clean, missions: dict, knowledge: dict, log=lambda *_
             it["who"] = ["kliff"]
         elif r.name.startswith("Oongka_"):
             it["who"] = ["oongka"]
-        elif cat != "abyss" and 0 < len(who_of.get(k) or []) < 3:
+        elif cat not in ("abyss", "home") and 0 < len(who_of.get(k) or []) < 3:
             it["who"] = who_of[k]
         items.append(it)
+
+    try:
+        shop, via = origins(T, {i["key"] for i in items}, nodes)
+        for i in items:
+            if shop.get(i["key"]):
+                i["shop"] = shop[i["key"]]
+            if via.get(i["key"]):
+                i["via"] = via[i["key"]]
+    except Exception as e:
+        log(f"Lojas dos itens: indisponível ({e})")
+
+    try:
+        items += mounts(T, smap, emap or smap, clean, knowledge)
+    except Exception as e:
+        log(f"Montarias: indisponível ({e})")
 
     # sets: armour whose shown names share the same core once the piece word ("Elmo", "Luvas"…)
     # and the material ("de Placas", "de Couro"…) are taken off — what the player reads as a set
@@ -329,6 +472,55 @@ _ICON_MARK = bytes.fromhex("0000803f0000803f0000803f01000000")
 _ICON_DIR = "ui/texture/icon"
 
 
+def _norm(name: str) -> str:
+    """A picture's, item's or object's name without the prefixes that tell those three apart."""
+    s = re.sub(r"^itemicon_(prefab_)?", "", name.lower())
+    return re.sub(r"^(cd_)?(gimmick_)?(cd_)?", "", re.sub(r"^item_", "", s))
+
+
+# Furniture whose picture is filed under a name of its own (checked by eye against the item's description).
+_HOME_PIC = {
+    "legendary_animal_giant_bull": "prefab_lamp_side_legendanimal_0001",
+    "background_lamp_01": "prefab_cd_lamp_stand_candlestick_08_fx00", "background_lamp_04": "prefab_cd_lamp_stand_candlestick_10",
+    "background_lamp_08": "prefab_cd_lamp_candle_01_fx00", "background_lamp_09": "prefab_cd_lamp_candle_02_fx00",
+    "background_lamp_15": "prefab_cd_lamp_stand_candle_01_fx00", "background_lamp_16": "prefab_cd_lamp_stand_candle_02_fx00",
+    "background_lamp_17": "prefab_cd_lamp_stand_candle_03_fx00", "background_lamp_18": "prefab_cd_lamp_stand_candle_04_fx00",
+    "background_lamp_19": "prefab_cd_lamp_stand_candle_05_fx00", "background_lamp_21": "prefab_cd_lamp_stand_candle_07_fx00",
+    "background_lamp_27": "prefab_cd_lamp_stand_candlestick_06_fx00", "background_lamp_28": "prefab_cd_lamp_stand_candlestick_07_fx00",
+    "item_lamp_dungeon_firepot_01_on": "prefab_gimmick_dungeon_firepot_01_on",
+    "item_lamp_dungeon_firepot_01_on_index0001": "prefab_gimmick_dungeon_firepot_01_on_index0001",
+    "item_lamp_dungeon_firepot_01_desert_on": "prefab_gimmick_dungeon_firepot_01_desert_on",
+    "item_troll_academy_torchlight_01_on": "prefab_gimmick_lamp_troll_academy_torchlight_01_on",
+    "item_troll_academy_torchlight_01_on_housing_index0001": "prefab_gimmick_lamp_troll_academy_torchlight_01_on_housing_index0001",
+    "item_troll_academy_torchlight_01_on_housing_index0002": "prefab_gimmick_lamp_troll_academy_torchlight_01_on_housing_index0002",
+    "item_switch_firebellows_01": "prefab_gimmick_switch_bellows_0001",
+    "item_switch_firebellows_01_index0001": "prefab_gimmick_switch_bellows_0001_index0001",
+    "item_background_breakable_wood_56": "prefab_gimmick_breakable_tool_lift_01_p20",
+    "item_background_breakable_wood_56_index0001": "prefab_gimmick_breakable_tool_lift_01_p20_index0001",
+    # the basin and the fish on top are the two models of this fountain; no other item uses the picture
+    "item_fountain_statue_01": "gimmick_item_fountain_statue_02",
+    "item_farm_fan_propeller_01_combi": "prefab_gimmick_tool_fan_01_combi", "item_farm_fan_propeller_02_combi": "prefab_gimmick_tool_fan_02_combi",
+    "item_farm_fan_propeller_03_combi": "prefab_gimmick_tool_fan_03_combi",
+    "item_megastructure_carousel_01_housing": "prefab_gimmick_carousel_0001_housing",
+    "background_breakable_02": "prefab_gimmick_breakable_in_dpf_map_01", "background_breakable_wood_14": "prefab_gimmick_breakable_in_dpf_map_02",
+    "background_map_03": "prefab_gimmick_breakable_in_dpf_map_03",
+    "item_background_breakable_metal_01": "prefab_gimmick_breakable_in_dpf_armor_01",
+    "item_background_breakable_metal_02": "prefab_gimmick_breakable_in_dpf_armor_01a",
+    "item_gimmick_tool_saw_0001": "prefab_cd_t0000_saw_0001", "item_gimmick_tool_saw_0001_lv1": "prefab_cd_t0000_saw_0001",
+    "item_collection_prop_automata_0001": "gimmick_tool_automata_cymbals_decoration_0001",
+    "item_collection_prop_automata_0002": "gimmick_tool_automata_jester_decoration_0001",
+    "item_collection_prop_automata_0003": "gimmick_tool_automata_jester_decoration_0002",
+    "item_collection_prop_automata_0004": "gimmick_tool_automata_hammer_decoration_0001",
+}
+_PIC_FILLER = {"itemicon", "prefab", "gimmick", "item", "ex", "dpf", "dff", "cd", "in", "housing", "background", "tool", "prop"}
+
+
+def _pic_words(name: str) -> frozenset:
+    """The words that tell one piece of furniture from another, whatever their order ("01" and "0001" are one number)."""
+    p = name.lower().split("_")
+    return frozenset(str(int(w)) if w.isdigit() else w for i, w in enumerate(p) if w not in _PIC_FILLER or (w == "in" and i == len(p) - 1))
+
+
 def icon_names(fs, T, items: list[dict], log=lambda *_: None, img_index: dict | None = None) -> dict:
     """Set item["icon"] (a texture stem) where the game has a picture; returns {stem: entry}."""
     from ..gamefs.archive import checksum
@@ -351,6 +543,17 @@ def icon_names(fs, T, items: list[dict], log=lambda *_: None, img_index: dict | 
                 break
         by_hash.setdefault(checksum(short.encode()), stem)
         by_hash.setdefault(checksum(stem.encode()), stem)
+    portraits, by_norm, by_words, objects = {}, {}, {}, None
+    for gname in fs.group_names():
+        for d in ("ui/texture/image/horseimage", "ui/texture/image/ridingimage"):
+            try:
+                for e in fs.group(gname).dirs.get(d, []):
+                    portraits[re.sub(r"^cd_(mercenary_portrait|portrait_wagon)_", "", e.name[:-4].lower())] = (e.name[:-4].lower(), e)
+            except Exception:
+                continue
+    for stem in sorted(entries):
+        by_norm.setdefault(_norm(stem), stem)
+        by_words.setdefault(_pic_words(stem), stem)
     prefab = {}
     for gname in fs.group_names():
         try:
@@ -367,6 +570,41 @@ def icon_names(fs, T, items: list[dict], log=lambda *_: None, img_index: dict | 
     recipe_keys = sorted(k for k in (img_index or {}) if k.startswith("cd_knowledgeimage_knowledge_recipe_"))
     recipe_pre: dict = {}
     for it in items:
+        if it.get("cat") == "steed":  # the portrait the stable shows, when there is one
+            hit = next((portraits[x.lower()] for x in it.pop("_names", []) if x.lower() in portraits), None)
+            if hit:
+                it["icon"], used[hit[0]] = hit
+                n += 1
+            continue
+        if it.get("cat") == "home":  # furniture pictures carry the item's own name
+            def exact(x):
+                return by_norm.get(_norm(x)) or by_norm.get(_norm(x).replace("_housing", ""))
+
+            def loose(x):
+                w = _pic_words(x)
+                return by_words.get(w) or by_words.get(w - {"on"}) or by_words.get(w | {"on"}) or by_words.get(w - {"kwe"})
+            r = rows.get(it["key"])
+            names = [it["name"]]
+            if r is not None and len(r.data) > 101:  # the object it puts in the world, and the model that object's row names
+                if objects is None:
+                    objects = {g.key: g for g in T.rows("gimmickinfo")}
+                g = objects.get(struct.unpack_from("<I", r.data, 97)[0])
+                m = g and re.search(rb"([A-Za-z0-9_]+)\.prefab", g.data)
+                if m:
+                    model = m.group(1).decode().lower()
+                    index = re.search(r"_index\d+$", it["name"].lower())
+                    if index and not model.endswith(index.group()):
+                        names.append(model + index.group())
+                    names.append(model)
+                if g:
+                    names.append(g.name)
+            stem = "itemicon_" + _HOME_PIC.get(it["name"].lower(), "")
+            if stem not in entries:
+                stem = next((x for f in (exact, loose) for x in map(f, names) if x), None)
+            if stem:
+                it["icon"], used[stem] = stem, entries[stem]
+                n += 1
+            continue  # (a hash found by chance deeper in the row would show some other piece)
         r = rows.get(it["key"])
         if r is None:
             continue
@@ -450,23 +688,26 @@ def icon_names(fs, T, items: list[dict], log=lambda *_: None, img_index: dict | 
     return used
 
 
-def write_icons(fs, used: dict, out_dir, size: int = 80) -> int:
-    """Save each picture as a small WebP (only the missing ones)."""
+def write_icons(fs, used: dict, out_dir, size: int = 144) -> int:
+    """Save each picture as a small WebP (only the missing ones; all of them again when the size changes)."""
     import io
     from pathlib import Path
     from PIL import Image
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    mark = out_dir / "size.txt"
+    same = mark.is_file() and mark.read_text("utf-8") == str(size)
     done = 0
     for stem, e in used.items():
         f = out_dir / f"{stem}.webp"
-        if f.is_file():
+        if same and f.is_file():
             continue
         try:
             im = Image.open(io.BytesIO(fs.read(e))).convert("RGBA")
             im.thumbnail((size, size), Image.LANCZOS)
-            im.save(f, "WEBP", quality=88, method=4)
+            im.save(f, "WEBP", quality=84, method=2)
             done += 1
         except Exception:
             continue
+    mark.write_text(str(size), "utf-8")
     return done

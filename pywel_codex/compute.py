@@ -75,7 +75,8 @@ class Model:
         self.quest_by_name = {q["name"]: q for q in self.quests.values()}
         # an equipment journal entry (Knowledge_<item>) is filled in when the piece is obtained;
         # the save does not list those entries, so a piece you hold or wear counts
-        self.item_know = {it["key"]: it["know"] for it in catalog.get("items") or [] if it.get("know")}
+        self.catalog_items = catalog.get("items") or []
+        self.item_know = {it["key"]: it["know"] for it in catalog.get("items") or [] if it.get("know") and it.get("cat") not in ("home", "steed")}
         self.group_by_name = {c["name"]: c["key"] for c in catalog["chapters"]}
         self.chapter_quests: dict[int, list[int]] = {}
         for q in self.quests.values():
@@ -302,6 +303,13 @@ class Model:
                 out[cid] = done
         # learned places count as visited
         return out
+
+    def owned(self, prog: dict | None) -> list[int]:
+        """Catalog items the save shows the player holding, and the mounts registered."""
+        if not prog:
+            return []
+        held, mine = set(prog.get("held") or []), set(prog.get("mercenaries") or [])
+        return [i["key"] for i in self.catalog_items if (mine.intersection(i["chars"]) if i.get("chars") else i["key"] in held)]
 
     def overview(self, prog: dict | None, steam: dict) -> dict:
         ach = self.achievements(prog, steam)

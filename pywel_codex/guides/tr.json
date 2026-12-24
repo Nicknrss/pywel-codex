@@ -1,0 +1,211 @@
+{
+ "roadmap": [
+  {
+   "title": "1. Haritayı aç",
+   "text": "Sisi dağıtmak için her bölgenin gizli zilini çal ve bulduğun her hızlı yolculuk noktasını etkinleştir. Pailune'un ziline ancak hikâye ilerledikçe ulaşılır. Sonrasında her şey kolaylaşır."
+  },
+  {
+   "title": "2. Mühürlenmiş Abis Eserleri",
+   "text": "Meydan okumalar ancak Mühürlenmiş Abis Eserleri ile açıldıktan sonra sayılmaya başlar. Bunlar yol kenarlarındadır ve haritada gösterilmez. Onları yol gösteren ışığınla vurgula. Birikimli olanlar (mağaralar, böcekler) geriye dönük sayılır, diğerleri sayılmaz."
+  },
+  {
+   "title": "3. Hikâye ve meydan okumalar birlikte",
+   "text": "Ana hikâyeyi ilerletirken bulunduğun bölgenin meydan okumalarını da yap. Pywel Codex haritası karakterinin yakınında ne kaldığını gösterir."
+  },
+  {
+   "title": "4. Önce kaçırılabilecekler",
+   "text": "Düşman kamplarını kurtarmadan ve ödül avlarını bitirmeden önce bunlara bağlı meydan okumaları yap (Başarımlar'daki uyarılara bak). 10 özel silahı asla satma, verme ya da dönüştürme."
+  },
+  {
+   "title": "5. Oyun sonu",
+   "text": "Kampı Pailune'a taşı, epilogu oyna ve kategori başarımlarını (Uzman Kâşif ve Yenilmez Stratejist) en sona bırak. Genişlemeler ve güncellemeler 35–41 numaralı başarımları ekler."
+  }
+ ],
+ "achievements": {
+  "NoviceAdventurer": {
+   "how": "Hikâye: ana görevlerin 1. bölümünü bitirince açılır.",
+   "missable": false
+  },
+  "MasterCamper": {
+   "how": "Hikâye: 3. bölümde Uluyan Tepe'de Gri Yeleli kampını kur (“Ana Kamp” görevi).",
+   "missable": false
+  },
+  "MazeHunter": {
+   "how": "Keşif: 4 labirent meydan okumasını bitir. Her labirentin sonunda bir sandık vardır; yol gösteren ışığın girişe giden yolu gösterir.",
+   "count": 4
+  },
+  "TowerBreaker": {
+   "how": "Keşif: 8 Kule'ye tırman ve bitir. Tepeye ulaşmak için çıkıntıları ve avuç vuruşunu kullan.",
+   "count": 8
+  },
+  "StarpathNavigator": {
+   "how": "Keşif: 13 Takımyıldız'ı bitir. Doğru gözlem noktasını bul ve yıldızları gösterilen açıdan hizala.",
+   "count": 13
+  },
+  "Swordmaster": {
+   "how": "Uzmanlık: 6 kılıç meydan okuması (tek elli kılıçla vuruşlar, kombolar ve bitirişler).",
+   "count": 6
+  },
+  "Shieldmaster": {
+   "how": "Uzmanlık: 6 kalkan meydan okuması (kusursuz bloklar, hücumlar ve karşı saldırılar).",
+   "count": 6
+  },
+  "Bowmaster": {
+   "how": "Uzmanlık: 6 yay meydan okuması (kafa vuruşları, at üstünden ve uzak mesafeden atışlar).",
+   "count": 6
+  },
+  "Spearmaster": {
+   "how": "Uzmanlık: 5 mızrak meydan okuması. Yıldırım ve Bizmut mızrakları kolay kırılır ve geliştirildikten sonra bunlarla yapılan öldürmeler sayılmaz; bunları yaparken başka bir mızrak kullan.",
+   "count": 5
+  },
+  "GreatWeaponMaster": {
+   "how": "Uzmanlık: 6 iki elli silah meydan okuması.",
+   "count": 6
+  },
+  "SiegeMaster": {
+   "how": "Uzmanlık: 5 top meydan okuması. En iyi yerler sabit topçusu olan kamplar ve hisarlardır.",
+   "count": 5
+  },
+  "RapierMaster": {
+   "how": "Uzmanlık: 5 rapier ve kalkan meydan okuması.",
+   "count": 5
+  },
+  "Gunmaster": {
+   "how": "Uzmanlık: 5 ateşli silah meydan okuması.",
+   "count": 5
+  },
+  "UnbreakableFighter": {
+   "how": "Savaş: 10 Eğitim meydan okuması (silahsız dövüş, tutuşlar, kaçınmalar).",
+   "count": 10
+  },
+  "BattlefieldWarlord": {
+   "how": "Savaş: 10 Savaş meydan okuması. DİKKAT: tek top atışıyla 5 düşmanın düştüğü meydan okuma kısmen kaçırılabilir; 8. bölümdeki isyan bastırma sırasında yap.",
+   "count": 10,
+   "missable": true
+  },
+  "BrilliantTactician": {
+   "how": "Savaş: 10 Operasyon meydan okuması. DİKKAT: Operasyon 7, Pailune'daki Çakallara bağlıdır; Pailune'un kampları ve fraksiyon görevleri bitince ortadan kaybolurlar. Yeniden abluka seçeneği (Ayarlar > Oynanış) onları geri getirebilir.",
+   "count": 10,
+   "missable": true
+  },
+  "GoldenMerchant": {
+   "how": "Ticaret meydan okumaları (5): ucuza alıp pahalıya sat, ticari teslimatlar yap ve tüccar yollarını kullan.",
+   "count": 5
+  },
+  "BeastButcherer": {
+   "how": "Keşif: 7 “Yeni Güç” meydan okuması: boss canavarları yen ve ödülü al.",
+   "count": 7
+  },
+  "ShadowRuler": {
+   "how": "10 “Yasanın Üstünde” meydan okuması (hırsızlık, yankesicilik, kaçışlar). DİKKAT: önce tüm ödül avlarını bitirirsen “Arka Sokak Temizliği” imkânsız hâle gelebilir. Erken yap.",
+   "count": 10,
+   "missable": true
+  },
+  "HonorarySovereign": {
+   "how": "9 “Zorluklar ve Değişimler” meydan okumasını bitir (eski adıyla Gri Yelelilerin Yemini).",
+   "count": 9
+  },
+  "ConfidentReturnee": {
+   "how": "7. bölümden sonra “Pailune'u Yeniden İnşa Et” hattını izle: Uluyan Tepe'deki sevkiyat sorumlusuyla 6 seferi gönder ve Gri Yelelilerin “Dağınık Korlar” görevlerini bitir. Çok kaynak ister (zırh, taş, odun, yiyecek ve para). Karin Taş Ocağı'nı kurtarmak işe yarar.",
+   "missable": false
+  },
+  "SceneryPilgrim": {
+   "how": "Keşif: 60 Talihsizlik noktası. Harita bulduklarını gösterir; bitirmek için o noktaya dön.",
+   "count": 60
+  },
+  "PuzzleSolver": {
+   "how": "Keşif: Kadim Kalıntılar'ın 37 bulmacası.",
+   "count": 37
+  },
+  "LightLeader": {
+   "how": "Keşif: 16 Mabet.",
+   "count": 16
+  },
+  "UltimateWeaponCollector": {
+   "how": "10 Özel Ekipman meydan okuması. DİKKAT: parçalardan ikisi (Marni miğferi, Kuku sürümü sayılmaz, ve bir Karanlık Takip silahı) yeniden alınamaz; asla satma ya da verme.",
+   "count": 10,
+   "missable": true
+  },
+  "LegendaryTrainer": {
+   "how": "10 At meydan okuması (binekler, yarışlar, atlayışlar).",
+   "count": 10
+  },
+  "GameConqueror": {
+   "how": "5 kategorideki mini oyun meydan okumaları: Atış (2), Güç Sınavı (4), Düello (5), Yarış (1) ve Akıl Oyunları (3).",
+   "count": 15
+  },
+  "PailuneseGuardian": {
+   "how": "Hikâye: 7. bölümü bitirince açılır.",
+   "missable": false
+  },
+  "UltimateHunter": {
+   "how": "11 Avcılık meydan okuması.",
+   "count": 11
+  },
+  "NaturalGatherer": {
+   "how": "12 Yaşam meydan okuması: toplayıcılık, balıkçılık, yemek, böcekler ve 100 mağara keşfi. Birikimli olanlar geriye dönük sayılır.",
+   "count": 12
+  },
+  "ExpertStoryteller": {
+   "how": "Epilogun ilk görevine kadar tüm ana görevleri bitir.",
+   "missable": false
+  },
+  "ConqueroroftheAbysses": {
+   "how": "Keşif: 40 Abis onarım meydan okuması (Abis Kapıları ile ulaşılan yüzen adalar).",
+   "count": 40
+  },
+  "ExpertExplorer": {
+   "how": "9 keşif kategorisinin tümü: Abis (40), Talihsizlik (60), Kadim Kalıntılar (37), Labirentler (4), Mabetler (16), Kuleler (8), Takımyıldızlar (13), Efsanevi Hayvanlar (22) ve Yeni Güç (7).",
+   "count": 207
+  },
+  "TheUltimateWarrior": {
+   "how": "10 uzmanlık kategorisinin tümü: kılıç, kalkan, yay, mızrak, iki elli, top, rapier, ateşli silah, özel ekipman ve at.",
+   "count": 64,
+   "missable": true
+  },
+  "35": {
+   "how": "Genişleme/güncelleme: Damiane'in ek görevini bitir.",
+   "dlc": true
+  },
+  "36": {
+   "how": "Genişleme/güncelleme: Kliff'in ek görevini bitir.",
+   "dlc": true
+  },
+  "37": {
+   "how": "Genişleme/güncelleme: Oongka'nın ek görevi “Çelikleşmiş İrade”yi bitir.",
+   "dlc": true
+  },
+  "38": {
+   "how": "Genişleme/güncelleme: “Seyir” meydan okumasını bitir.",
+   "dlc": true
+  },
+  "39": {
+   "how": "Genişleme/güncelleme: “Yüzme” meydan okumasını bitir.",
+   "dlc": true
+  },
+  "40": {
+   "how": "Genişleme/güncelleme: tüm İşletme meydan okumalarını bitir.",
+   "dlc": true
+  },
+  "41": {
+   "how": "Genişleme/güncelleme: Sınav Bahçesi'ndeki tüm meydan okumaları kazan (boss dizisi).",
+   "dlc": true
+  }
+ },
+ "factions": {
+  "1000131": {
+   "intro": "Hernand'ı Celeste Hanesi yönetir. Görevleri tek bir zincir değil, ayrı kollardır. Her kolun içinde sırayı izle. Ödül duyuruları Hernand'ın kanun kaçakları panosundadır.",
+   "order": [
+    "Hernand'ın kanun kaçakları: duyurulardaki hedefleri yakala (canlı olanlar daha çok kazandırır). Şehre yakın olanlardan başla.",
+    "İpek Hisarı Kraliçesi: Arboria Kalesi'nde Örümcek Kraliçe'yi yen; ardından “Terk Edilmiş Fabrika”yı yap.",
+    "Terk Edilmiş Fabrika: 8 üretim istasyonunu onar ve kusursuz bir iksir üret. Kusursuz çıkmazsa baştan başlamak yerine istasyonları denetle.",
+    "Cehennem Tazıları: ulaşılabilir olunca Cehennem Ormanı Hisarı'nı temizle.",
+    "Hernand Kuzey Kapısı / Efsanevi Kurt: Kuzey Kapısı'ndaki kurt saldırılarını araştır.",
+    "Donmuş Mürverağaç: Kökhüküm'de boss'u yen. Dövüşten hemen sonra gitme: düştüğü yere dön ve geride kalan mızrağı al.",
+    "Efsanevi Hayvanlar: avcının güvenini kazan ve ipuçlarını kolun sonuna kadar izle.",
+    "Maskeli Avcı: Düşenejder Kalesi'nde boss'u yen ve devam görevini bitir."
+   ],
+   "tip": "Günlük toplamın altında kalırsa her kolun etkin devam görevini bitir, boss alanını ara, ana hikâyeyi ilerlet ve dinlen ya da oyunu yeniden yükle."
+  }
+ }
+}

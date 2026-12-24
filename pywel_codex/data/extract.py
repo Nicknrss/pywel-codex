@@ -69,7 +69,7 @@ def _name_kind(name: str) -> str:
             return kind
     return "place"
 
-CATALOG_VERSION = 23
+CATALOG_VERSION = 26
 # the story DLC: one chapter for each of the three heroes
 ENDLESS_MISSIONS = {"Mission_GreymaneCamp_Contents_RescueRefugees"}
 DLC_STORY = ("Quest_MapmakerStory_Kliff", "Quest_PoliticianStory_Damian", "Quest_EngineerStory_Oongka")
@@ -342,7 +342,7 @@ class Extractor:
         shops = sources_mod.shops(T, nodes)
         self.log("Lendo itens e equipamentos…")
         try:
-            itemdb = items_mod.extract(T, smap, clean, missions, knowledge, log=self.log)
+            itemdb = items_mod.extract(T, smap, clean, missions, knowledge, log=self.log, emap=emap, nodes=nodes)
             try:
                 self.img_index = images_mod.index(self.fs)
             except Exception:

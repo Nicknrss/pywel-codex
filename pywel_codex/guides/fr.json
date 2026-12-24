@@ -1,0 +1,211 @@
+{
+ "roadmap": [
+  {
+   "title": "1. Révéler la carte",
+   "text": "Sonne la cloche cachée de chaque région pour dissiper le brouillard et active tous les points de voyage rapide que tu trouves. Celle de Pailune n’est accessible qu’en avançant dans l’histoire. Tout le reste en devient plus facile."
+  },
+  {
+   "title": "2. Artefacts abyssaux scellés",
+   "text": "Les défis ne comptent qu’une fois débloqués par les Artefacts abyssaux scellés, posés au bord des chemins et absents de la carte. Sers-toi de ta lumière guide pour les repérer. Les défis cumulatifs (grottes, insectes) comptent rétroactivement ; les autres, non."
+  },
+  {
+   "title": "3. Histoire et défis ensemble",
+   "text": "Avance dans la campagne et fais en chemin les défis de la région où tu es. La carte de Pywel Codex montre ce qu’il reste près de ton personnage."
+  },
+  {
+   "title": "4. Les manquables d’abord",
+   "text": "Avant de libérer les camps ennemis et de finir les chasses aux primes, fais les défis qui en dépendent (vois les avertissements dans les Succès). Ne vends, ne donne et ne convertis jamais les 10 armes spéciales."
+  },
+  {
+   "title": "5. Fin de partie",
+   "text": "Déplace le camp à Pailune, joue l’épilogue et garde pour la toute fin les succès de catégorie (Explorateur éprouvé et Stratégiste inégalé). Les extensions et mises à jour ajoutent les succès 35 à 41."
+  }
+ ],
+ "achievements": {
+  "NoviceAdventurer": {
+   "how": "Histoire : se débloque à la fin du chapitre 1 des quêtes principales.",
+   "missable": false
+  },
+  "MasterCamper": {
+   "how": "Histoire : au chapitre 3, installe le camp des Crinières Grises sur la Colline hurlante (quête « Camp de base »).",
+   "missable": false
+  },
+  "MazeHunter": {
+   "how": "Exploration : termine les 4 défis de labyrinthe. Chacun a un coffre au bout ; ta lumière guide montre le chemin de l’entrée.",
+   "count": 4
+  },
+  "TowerBreaker": {
+   "how": "Exploration : escalade et termine les 8 Flèches. Sers-toi des rebords et de ta frappe de paume pour atteindre le sommet.",
+   "count": 8
+  },
+  "StarpathNavigator": {
+   "how": "Exploration : termine les 13 Constellations. Trouve le bon point de vue et aligne les étoiles sous l’angle indiqué.",
+   "count": 13
+  },
+  "Swordmaster": {
+   "how": "Maîtrise : 6 défis d’épée (coups, enchaînements et coups de grâce à l’épée à une main).",
+   "count": 6
+  },
+  "Shieldmaster": {
+   "how": "Maîtrise : 6 défis de bouclier (parades parfaites, charges et contres).",
+   "count": 6
+  },
+  "Bowmaster": {
+   "how": "Maîtrise : 6 défis d’arc (tirs à la tête, à cheval et de loin).",
+   "count": 6
+  },
+  "Spearmaster": {
+   "how": "Maîtrise : 5 défis de lance. Les lances de foudre et de bismuth se brisent facilement et, une fois améliorées, leurs éliminations ne comptent plus ; prends une autre lance pour ces défis.",
+   "count": 5
+  },
+  "GreatWeaponMaster": {
+   "how": "Maîtrise : 6 défis d’armes à deux mains.",
+   "count": 6
+  },
+  "SiegeMaster": {
+   "how": "Maîtrise : 5 défis de canon. Les camps et forts dotés d’une artillerie fixe sont le meilleur endroit.",
+   "count": 5
+  },
+  "RapierMaster": {
+   "how": "Maîtrise : 5 défis à la rapière et au bouclier.",
+   "count": 5
+  },
+  "Gunmaster": {
+   "how": "Maîtrise : 5 défis d’armes à feu.",
+   "count": 5
+  },
+  "UnbreakableFighter": {
+   "how": "Combat : les 10 défis d’Entraînement (mains nues, saisies, esquives).",
+   "count": 10
+  },
+  "BattlefieldWarlord": {
+   "how": "Combat : les 10 défis de Combat. ATTENTION : celui où 5 ennemis tombent d’un seul coup de canon est en partie manquable ; fais-le pendant la répression des rebelles au chapitre 8.",
+   "count": 10,
+   "missable": true
+  },
+  "BrilliantTactician": {
+   "how": "Combat : les 10 défis d’Opération. ATTENTION : Opération 7 dépend des Chacals de Pailune, qui disparaissent une fois les camps et les quêtes de faction de Pailune terminés. L’option de nouveau blocus (Paramètres > Jeu) peut les faire revenir.",
+   "count": 10,
+   "missable": true
+  },
+  "GoldenMerchant": {
+   "how": "Défis de commerce (5) : achète bas et vends haut, fais des livraisons et emprunte les routes marchandes.",
+   "count": 5
+  },
+  "BeastButcherer": {
+   "how": "Exploration : les 7 défis « Nouveau pouvoir » : bats les bêtes boss et récupère la récompense.",
+   "count": 7
+  },
+  "ShadowRuler": {
+   "how": "Les 10 défis « Au-dessus des lois » (vols, pickpocket, évasions). ATTENTION : « Ménage dans les ruelles » peut devenir impossible si tu finis d’abord toutes les chasses aux primes. Fais-le tôt.",
+   "count": 10,
+   "missable": true
+  },
+  "HonorarySovereign": {
+   "how": "Termine les 9 défis « Défis et changements » (anciennement le serment des Crinières Grises).",
+   "count": 9
+  },
+  "ConfidentReturnee": {
+   "how": "Après le chapitre 7, suis la série « La reconstruction de Pailune » : envoie les 6 expéditions via le responsable des déploiements sur la Colline hurlante et termine les quêtes « Braises éparpillées » des Crinières Grises. Il faut beaucoup de ressources (armures, pierre, bois, nourriture et argent). Libérer la Carrière de Karin aide.",
+   "missable": false
+  },
+  "SceneryPilgrim": {
+   "how": "Exploration : les 60 lieux Mauvaise fortune. La carte montre ceux que tu as trouvés ; retourne sur place pour les terminer.",
+   "count": 60
+  },
+  "PuzzleSolver": {
+   "how": "Exploration : les 37 énigmes des Ruines anciennes.",
+   "count": 37
+  },
+  "LightLeader": {
+   "how": "Exploration : les 16 Sanctuaires.",
+   "count": 16
+  },
+  "UltimateWeaponCollector": {
+   "how": "Les 10 défis d’Équipement spécial. ATTENTION : deux des pièces (un casque de Marni, la version de Kuku ne compte pas, et une arme de la Sombre poursuite) ne s’obtiennent qu’une fois ; ne les vends et ne les donne jamais.",
+   "count": 10,
+   "missable": true
+  },
+  "LegendaryTrainer": {
+   "how": "Les 10 défis de Cheval (montures, courses, sauts).",
+   "count": 10
+  },
+  "GameConqueror": {
+   "how": "Les défis de mini-jeux des 5 catégories : Tir (2), Test de force (4), Duel (5), Course (1) et Jeu psychologique (3).",
+   "count": 15
+  },
+  "PailuneseGuardian": {
+   "how": "Histoire : se débloque à la fin du chapitre 7.",
+   "missable": false
+  },
+  "UltimateHunter": {
+   "how": "Les 11 défis de Chasse.",
+   "count": 11
+  },
+  "NaturalGatherer": {
+   "how": "Les 12 défis de vie quotidienne : cueillette, pêche, cuisine, insectes et exploration de 100 grottes. Les cumulatifs comptent rétroactivement.",
+   "count": 12
+  },
+  "ExpertStoryteller": {
+   "how": "Termine toutes les quêtes principales, jusqu’à la première quête de l’épilogue.",
+   "missable": false
+  },
+  "ConqueroroftheAbysses": {
+   "how": "Exploration : les 40 défis de restauration de l’Abysse (îles flottantes, accessibles par les portes abyssales).",
+   "count": 40
+  },
+  "ExpertExplorer": {
+   "how": "Les 9 catégories d’exploration : Abysse (40), Mauvaise fortune (60), Ruines anciennes (37), Labyrinthes (4), Sanctuaires (16), Flèches (8), Constellations (13), Animaux légendaires (22) et Nouveau pouvoir (7).",
+   "count": 207
+  },
+  "TheUltimateWarrior": {
+   "how": "Les 10 catégories de maîtrise : épée, bouclier, arc, lance, deux mains, canon, rapière, arme à feu, équipement spécial et cheval.",
+   "count": 64,
+   "missable": true
+  },
+  "35": {
+   "how": "Extension/mise à jour : termine la quête supplémentaire de Damiane.",
+   "dlc": true
+  },
+  "36": {
+   "how": "Extension/mise à jour : termine la quête supplémentaire de Kliff.",
+   "dlc": true
+  },
+  "37": {
+   "how": "Extension/mise à jour : termine la quête supplémentaire d’Oongka, « Résolution ».",
+   "dlc": true
+  },
+  "38": {
+   "how": "Extension/mise à jour : termine le défi « Navigation ».",
+   "dlc": true
+  },
+  "39": {
+   "how": "Extension/mise à jour : termine le défi « Natation ».",
+   "dlc": true
+  },
+  "40": {
+   "how": "Extension/mise à jour : termine tous les défis de Gestion.",
+   "dlc": true
+  },
+  "41": {
+   "how": "Extension/mise à jour : gagne tous les défis du Jardin des épreuves (série de boss).",
+   "dlc": true
+  }
+ },
+ "factions": {
+  "1000131": {
+   "intro": "La Maison Céleste règne sur Hernand. Ses quêtes ne forment pas une seule chaîne, mais des branches séparées. Dans chaque branche, respecte l’ordre. Les avis de recherche sont sur le tableau des hors-la-loi de Hernand.",
+   "order": [
+    "Hors-la-loi de Hernand : capture les cibles des avis (vivantes, elles rapportent plus). Commence par celles proches de la ville.",
+    "Reine de la Citadelle de soie : bats la Reine des araignées au Château d’Arboria, puis fais « Fabrique abandonnée ».",
+    "Fabrique abandonnée : remets en marche les 8 postes de production et prépare un élixir parfait. S’il n’est pas parfait, vérifie les postes au lieu de tout recommencer.",
+    "Les Chiens de l’enfer : nettoie le Fort de Sylvartar dès qu’il est accessible.",
+    "Porte Nord de Hernand / Loup légendaire : enquête sur les attaques de loups à la Porte Nord.",
+    "Arbre ancien gelé : bats le boss à Fortracine. Ne pars pas juste après le combat : retourne là où il est tombé et ramasse la lance laissée au sol.",
+    "Animaux légendaires : gagne la confiance du chasseur et suis les pistes jusqu’au bout de la branche.",
+    "Chasseur masqué : bats le boss au Château de Dracomort et termine la suite."
+   ],
+   "tip": "Si le journal reste en dessous du total, termine la suite active de chaque branche, fouille la zone du boss, avance dans l’histoire principale, puis repose-toi ou recharge la partie."
+  }
+ }
+}

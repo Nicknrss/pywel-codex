@@ -16,7 +16,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import __version__, steam
+from . import __version__, steam, stores
 from .compute import Model
 from .live import LiveReader, supported as live_supported
 from .manual import Manual
@@ -30,6 +30,7 @@ from .updater import Updater
 
 WEB = resource("web")
 GUIDES = resource("guides")
+ACH_URL = "https://nicknrss.github.io/pywel-codex/data/achievements_{loc}.json"
 
 
 REVEAL_UNITS = 100  # the game's map clears this far around the walked trail (fitted on its map screen)
@@ -105,10 +106,8 @@ class State:
     # -- game ------------------------------------------------------------------
     def resolve_game(self) -> Path | None:
         p = self.s.get("gameDir")
-        if p and (Path(p) / "meta" / "0.papgt").is_file():
-            self.game_dir = Path(p)
-        else:
-            self.game_dir = steam.find_game_dir()
+        self.game_dir = stores.valid(p) or stores.find_game_dir()
+        if self.game_dir != (Path(p) if p else None):
             if self.game_dir:
                 self.s.set("gameDir", str(self.game_dir))
         return self.game_dir
@@ -289,8 +288,38 @@ class State:
         except Exception:
             traceback.print_exc()
             data = {"available": False, "items": [], "unlocked": 0, "total": 0}
+        if not data["items"]:  # Epic, Xbox app: no Steam record, only the list of what there is to earn
+            items = self.achievement_list(loc)
+            data = {**data, "available": False, "items": items, "total": len(items)}
         self.steam_cache = (now, loc, data)
         return data
+
+    def achievement_list(self, loc: str) -> list[dict]:
+        """Names, texts and icons of the achievements for who has no Steam: the file the project's own
+        website serves, fetched once in the background and kept."""
+        f = self.cache_dir() / f"achievements_{loc}.json"
+        try:
+            return [{**a, "unlocked": False, "time": 0} for a in json.loads(f.read_text("utf-8"))["items"]]
+        except (OSError, ValueError, KeyError):
+            pass
+        if time.time() - getattr(self, "_ach_try", 0) > 300:
+            self._ach_try = time.time()
+
+            def fetch():
+                import urllib.request
+                try:
+                    req = urllib.request.Request(ACH_URL.format(loc=loc), headers={"User-Agent": "PywelCodex"})
+                    with urllib.request.urlopen(req, timeout=20) as r:
+                        raw = r.read(4_000_000)
+                    if json.loads(raw).get("items"):
+                        f.parent.mkdir(parents=True, exist_ok=True)
+                        f.write_bytes(raw)
+                        self.steam_cache = None
+                        self.emit("progress", {})
+                except Exception:
+                    pass  # offline: tried again later
+            threading.Thread(target=fetch, daemon=True, name="achievements").start()
+        return []
 
     def fog_png(self) -> bytes | None:
         """The "reveal as you go" veil, like the game's map: a PNG (the game's region-bitmap grid,
@@ -388,6 +417,8 @@ class State:
         else:
             prog = self.manual.corrected(prog, model)
         prog = model.normalize(prog)
+        if not manual and not st["available"] and st["items"]:
+            st = self.manual.without_steam(st, model.achievements(prog, st))
         out = {
             "ready": True,
             "slot": self.progress_slot,
@@ -412,6 +443,7 @@ class State:
             out["missions"] = prog["missions"]
             out["missionPos"] = prog["missionPos"]
             out["learned"] = prog["knowledge"]
+            out["owned"] = [] if manual else model.owned(prog)
             out["discovered"] = prog["discovered"]
             out["tracked"] = model.tracked(prog)
             out["pointsDone"] = self.manual.points_done() if manual else model.points_done(prog)
@@ -576,6 +608,9 @@ def make_handler(state: State):
                 if body.get("locale") and body["locale"] != old_loc:
                     state.catalog = None
                     state.ensure_data()
+                if "saveDir" in body:
+                    state.refresh_progress(force=True)
+                    state.emit("progress", {})
                 if "lan" in body:
                     state.set_lan(bool(body["lan"]))
                 if "slot" in body:

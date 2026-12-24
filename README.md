@@ -8,7 +8,7 @@
 A live map that follows your character, the quest you are tracking with a full walkthrough, factions, challenges, the journal, wanted posters and all 41 Steam achievements. Progress is checked off from your save, and you only see what is left.
 
 **No PC? Use the [web version](https://nicknrss.github.io/pywel-codex/)** on any phone, for PS5, Xbox and PC players.<br>
-**Game text in 15 languages**, menus in English and Portuguese.
+**Everything in 15 languages**: menus, tips and the game's own texts.
 
 [![Download for Windows](https://img.shields.io/badge/Windows-Download%20setup.exe-c8402f?style=for-the-badge&logo=windows)](../../releases/latest)
 [![Linux / Steam Deck](https://img.shields.io/badge/Linux-tar.gz-d4a64a?style=for-the-badge&logo=linux&logoColor=white)](../../releases/latest)
@@ -50,11 +50,11 @@ A live map that follows your character, the quest you are tracking with a full w
 
 ## Languages
 
-Quests, items, places, characters and map names appear in the game's own words, in **15 languages**, in the app and on the site:
+The whole app and the site are in **15 languages**: menus, written tips, quests, items, places, characters and map names, with the game's own terms in each language:
 
 English · Português (Brasil) · Español (España) · Español (México) · Français · Deutsch · Italiano · Polski · Русский · Türkçe · 日本語 · 한국어 · 简体中文 · 繁體中文 · العربية
 
-The menus and the written tips are in **English and Brazilian Portuguese**; the other languages show those parts in English. Change it in **Settings → Language**. Search accepts names in all 15 languages, whichever one you use.
+Change it in **Settings → Language**. Found a phrase that sounds wrong in your language? [Open an issue](../../issues) and say how it should read. Search accepts names in all 15 languages, whichever one you use.
 
 ## Screens
 
@@ -81,7 +81,7 @@ The menus and the written tips are in **English and Brazilian Portuguese**; the 
 </tr>
 <tr>
 <td width="50%"><img src="docs/screenshots/search.png" alt="Search in any language"><br><sub><b>Search in any language</b>: typed in Japanese, answered in English.</sub></td>
-<td width="50%"><img src="docs/screenshots/themes-and-language.png" alt="Themes and language"><br><sub><b>Themes and language</b>: ten palettes, each in dark and light.</sub></td>
+<td width="50%"><img src="docs/screenshots/themes-and-language.png" alt="Themes and language"><br><sub><b>Themes and language</b>: eleven palettes, each in dark and light.</sub></td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/screenshots/map-abyss.png" alt="The Abyss"><br><sub><b>The Abyss</b>: its own map layer, with chests, gates and islands.</sub></td>
@@ -100,7 +100,7 @@ The menus and the written tips are in **English and Brazilian Portuguese**; the 
 
 | | |
 |---|---|
-| **Reads your save** | Finds your most recent save and re-reads it every time the game saves. The few categories the game does not record are listed in the [FAQ](#faq). |
+| **Reads your save** | Finds your most recent save (Steam, Epic or the Xbox app on PC) and re-reads it every time the game saves. The few categories the game does not record are listed in the [FAQ](#faq). |
 | **Tracked quest** | The quest you follow in the game sits at the top. When you switch quests, its guide opens on its own, with the current step highlighted and a map of where to go. |
 | **The game's map** | Looks like the in-game map: pale land, blue rivers and lakes, a teal sea, grey off-limits land, and thin outlines of kingdoms, territories and sea areas. It is drawn on your PC from the game's own textures and region bitmap, in high resolution (2 world units per pixel at full zoom), with vector borders that stay sharp. The expansion's islands sit where the game draws them, each with its points. 30+ categories with the game's own icons, *All / Left / Done* filters, and your character always on top. |
 | **Smooth map** | Icons are laid out once per zoom level, so they no longer flicker while you pan. Tiles for the next zoom level are fetched in the background. |
@@ -116,13 +116,13 @@ The menus and the written tips are in **English and Brazilian Portuguese**; the 
 | **Where to get it** | Each journal entry says where it is: the places its character or creature spawns (from the game's spawn tables), the map place it names, the quest that rewards it or the quest it appears in, with a map button and a link to that quest's guide. Every challenge part says what to do (for example *hit enemies 30 times with Meteor Kick within 3 minutes*) and where. When the game gives no exact spot, the guide says so and shows the area. |
 | **All quests** | Every quest in one list, inside the guide with its side panel. Each state has its own icon (tracked, in progress, not started, locked, done), with counters you can tap to filter and the quests nearest to you first. |
 | **Search** | Look up anything: an item, blueprint, mount, character, place, quest or shop, with where it is and how to get it. Type the name in any of the game's 15 languages (English, Japanese, Portuguese…) and get the result in yours. Every kind of shop (taverns, stables, saddleries, blacksmiths…) is listed with the towns that have one, nearest first. |
-| **Items and set builder** | Every weapon, armor, shield, accessory and rune read from the game, with its in-game icon (DLC items included), which characters can use it (Kliff, Damiane, Oongka, read from the game's equip rules) and a side-by-side view per character: stats at each enhancement level, armor sets, best-in-slot sorting, where to get each piece (blueprint, quest reward, location) and a set builder with runes per socket. |
+| **Items and set builder** | Every weapon, armor, shield, accessory, rune, mount and home decoration read from the game, with its in-game icon (DLC items included), which characters can use it (Kliff, Damiane, Oongka, read from the game's equip rules) and a side-by-side view per character: stats at each enhancement level, armor sets, best-in-slot sorting, where to get each piece (blueprint, quest reward, location) and a set builder with runes per socket. |
 | **Dyes** | Every dye colour with its real shades read from the game (including black), every dye recipe, which dyer applies it, the dye houses on the map and what you have already discovered. |
 | **My destinations** | Mark any point as a destination, or right-click the map to add your own named point of interest: it shows on the map and the overlay, with distance and direction. Search lists them as cards: your own points with the name you gave them, map points with what they are. The game itself is never touched. |
 | **Map that explains itself** | Click any icon to read what it is and what you can do there, the quests that happen at that spot and a button to open their guide. Optional layers show where every weapon, armor, shield, accessory and rune comes from. |
 | **Achievements** | All 41 Steam achievements, split into *In progress*, *To do* and *Unlocked*, with the icon, what to do and progress measured from the save. Missable ones come first in a compact two-per-row grid; open one to see why it is missable and every step still left, with its place on the map. Quests, challenges, exploration categories and factions that count toward an achievement show a trophy, and their page says which achievement and what to do. |
 | **Home** | 100% progress, recent achievements with date and time, total play time and last session, plus the last save. |
-| **20 themes** | Graphite, Pywel Gold, Hernand Forest, Scarlet Desert, Great Ocean, The Abyss, Pailune Snows, Delesyia Sunset, Calphade Rose and Parchment, each in dark and light (or following the system). |
+| **22 themes** | Game menus, Graphite, Pywel Gold, Hernand Forest, Scarlet Desert, Great Ocean, The Abyss, Pailune Snows, Delesyia Sunset, Calphade Rose and Parchment, each in dark and light (or following the system). |
 | **PlayStation and Xbox** | No save on the PC? The app runs a short questionnaire (story chapter, factions, challenges and trophies), and the 100% guide shows only what is left. The questionnaire goes quest by quest inside each faction and part by part inside each challenge (each labyrinth, each constellation, each Abyss Nexus), so a half-finished faction or challenge is no problem. After that, tap the circle of any quest or step, the map points and the achievements to check them off, from your phone too. On PC you can also correct what the save says: the app asks first and keeps your correction until you undo it. |
 | **Web version** | [nicknrss.github.io/pywel-codex](https://nicknrss.github.io/pywel-codex/): the whole app in your phone's browser (iPhone and Android), with no PC running. Ideal for PS5 and Xbox. Add it to your home screen and use it like an app. Progress is kept on the device, with a backup file. |
 | **Phone and overlay** | Open it on your phone over the local network with a QR code. The compact overlay sits on top of the game and follows your character. It puts the tracked quest first: the current step, its objectives, where to go and what comes next, then everything nearby. It never lets the map get too small, and you choose what it shows. |
@@ -133,7 +133,7 @@ The menus and the written tips are in **English and Brazilian Portuguese**; the 
 ## Install
 
 ### Windows
-1. Download **`PywelCodex-Setup-<version>.exe`** from [Releases](../../releases/latest) and run it.
+1. Download **`PywelCodex-Setup.exe`** from [Releases](../../releases/latest) and run it.
 2. It installs for your user only (no administrator prompt) and creates shortcuts in the Start menu and, if you want, on the desktop.
 3. On first launch the app reads the game files and draws the map. This takes about 1 to 2 minutes and only happens again when the game updates.
 
@@ -141,7 +141,7 @@ To uninstall, use Windows *Settings → Apps*. Your saves are never touched.
 
 ### Linux / Steam Deck
 ```sh
-tar xzf PywelCodex-<version>-linux-x86_64.tar.gz
+tar xzf PywelCodex-linux-x86_64.tar.gz
 cd PywelCodex && ./install.sh      # adds "Pywel Codex" to the menu
 ```
 The app finds the game in your Steam libraries (Flatpak included) and the save inside the Proton prefix (`steamapps/compatdata/3321460`). On Linux it opens in your default browser; to quit, use **Settings → Quit Pywel Codex**. To remove it: `./install.sh --remove`.
@@ -180,11 +180,13 @@ Each time it starts, the app checks the latest GitHub *release*. If there is a n
 
 **Only a few wanted criminals showed up before.** Older versions only read three of them. Wanted posters and the other quests of that kind are now read from the game files, whether or not you have picked them up. Posters hang on the notice boards of each region's towns and villages: take one, and the hunt shows up as in progress.
 
+**I bought the game on Epic or play through the Xbox app on PC.** The app looks for the game and the save of Steam, Epic and the Xbox app by itself. If it does not find yours, set the folder in **Settings → Save folder**. Without Steam, achievements are worked out from your save, and you can mark the others by hand. This support is new and was tested with sample folders, so please open an *issue* if your copy is not found.
+
 **Something was not checked off.** The game does not record some categories in the save (chests, Abyss Ruins, Sealed Artifacts). For those the app lists the places but cannot check them off.
 
 **Does it work for PlayStation or Xbox players?** Yes, with manual tracking. Consoles do not let an outside app read the save, so when the app finds no save on the PC it runs a short questionnaire: which chapter you are on (or whether you finished the story), which factions and challenges you completed and which trophies you have. From then on the 100% guide shows only what is left, and you check off the rest by tapping quests, map points and achievements. You can also open it on your phone on the same network and check things off there. Without a PC, use the [web version](https://nicknrss.github.io/pywel-codex/) right on your phone. To switch between save and manual tracking, go to **Settings → PlayStation and Xbox**.
 
-**I changed the game's language.** Change it in **Settings → Language**. The app re-reads the game's texts in the new language. See [Languages](#languages) for what is translated.
+**I changed the game's language.** Change it in **Settings → Language**. The app re-reads the game's texts in the new language. 
 
 ## How it works
 
@@ -196,6 +198,7 @@ Each time it starts, the app checks the latest GitHub *release*. If there is a n
 | Save: decryption, LZ4 and the reflected format | `pywel_codex/save/reader.py` |
 | Player progress | `pywel_codex/save/progress.py` |
 | 100% rules and achievements | `pywel_codex/compute.py` |
+| Other PC stores: Epic and the Xbox app | `pywel_codex/stores.py` |
 | Steam achievements and state | `pywel_codex/steam.py` |
 | Map (SDF layers, the region bitmap and the Great Ocean correction, since the texture stores it scaled up) | `pywel_codex/mapgen.py` |
 | Manual tracking (questionnaire, PlayStation and Xbox) | `pywel_codex/manual.py`, `pywel_codex/web/manual.js` |
@@ -208,6 +211,7 @@ Each time it starts, the app checks the latest GitHub *release*. If there is a n
 | Updates (GitHub Releases) | `pywel_codex/updater.py` |
 | Windows installer | `installer/`, `pywel_codex/winsetup.py` |
 | Interface | `pywel_codex/web/` |
+| Interface texts in the other 13 languages | `pywel_codex/web/lang/` |
 | Written guides (achievements, route, factions) | `pywel_codex/guides/` |
 
 ## Tests

@@ -5,6 +5,7 @@
 'use strict';
 
 const isManual = () => !!S.view?.manual;
+const noSteam = () => !!S.view?.steam && !S.view.steam.available && !isManual();  // a PC without Steam: Epic, Xbox app
 const manualData = () => S.status?.manual || {};
 const MAIN_CH = ['Prologue', ...Array.from({ length: 12 }, (_, i) => `Chapter_${i + 1}`), 'Epilogue'];
 

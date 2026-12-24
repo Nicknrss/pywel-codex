@@ -1,4 +1,4 @@
-"""Pywel Codex installer (built into PywelCodex-Setup-<versão>.exe by build.ps1).
+"""Pywel Codex installer (built into PywelCodex-Setup.exe by build.ps1).
 
     setup.exe                         graphical install
     setup.exe /S                      silent install to the default folder

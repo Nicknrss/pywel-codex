@@ -15,7 +15,7 @@ import shutil
 import time
 from pathlib import Path
 
-from . import __version__, steam
+from . import __version__, steam, stores
 from .data.extract import CATALOG_VERSION, build_catalog
 from .mapgen import MAP_VERSION, render
 from .settings import SUPPORTED_LOCALES, app_dir
@@ -84,7 +84,7 @@ def _seo_head() -> str:
     from html import escape
     ld = {"@context": "https://schema.org", "@type": "WebApplication", "name": "Pywel Codex", "url": SITE_URL,
           "description": DESCRIPTION, "applicationCategory": "GameApplication", "operatingSystem": "Windows, Linux, iOS, Android, Web",
-          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "inLanguage": ["en", "pt-BR"],
+          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "inLanguage": list(SUPPORTED_LOCALES),
           "author": {"@type": "Person", "name": AUTHOR, "url": "https://github.com/Nicknrss"},
           "image": SITE_URL + "og.png", "sameAs": [REPO_URL]}
     d, t = escape(DESCRIPTION), escape(TITLE)
@@ -150,7 +150,7 @@ def _index(build: str, locales: list[str], art: dict | None = None) -> str:
 
 SW = """/* Pywel Codex web: works offline once opened; map tiles are kept as they are seen. */
 const V = '%s';
-const SHELL = ['./', 'index.html', 'app.css', 'i18n.js', 'core.js', 'static.js', 'mapview.js', 'pages.js', 'items.js', 'manual.js', 'app.js',
+const SHELL = ['./', 'index.html', 'app.css', 'vollkorn-latin.woff2', 'brush.webp', 'worn.webp', 'stone.webp', 'i18n.js', 'core.js', 'static.js', 'mapview.js', 'pages.js', 'items.js', 'manual.js', 'app.js',
   'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css', 'vendor/qrcode/qrcode.js', 'icon.svg'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open('shell-' + V).then(c => c.addAll(SHELL)).catch(() => {})); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => !k.endsWith(V)).map(k => caches.delete(k)))).then(() => self.clients.claim())));
@@ -161,7 +161,7 @@ self.addEventListener('fetch', e => {
   const box = tiles ? 'map-' + V : data ? 'data-' + V : 'shell-' + V;
   if (tiles || data) {  // cache first: these only change with a new version
     e.respondWith(caches.open(box).then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }))));
-  } else {  // the app: fresh when online, cached when not
+  } else {  // the app (the language files too): fresh when online, cached when not
     e.respondWith(fetch(e.request).then(r => { if (r.ok) caches.open(box).then(c => c.put(e.request, r.clone())); return r; }).catch(() => caches.match(e.request, { ignoreSearch: true })));
   }
 });
@@ -170,7 +170,7 @@ self.addEventListener('fetch', e => {
 
 def build(out: Path, game: Path | None = None, locales: list[str] | None = None, log=print,
           google_verify: str | None = None) -> None:
-    game = game or steam.find_game_dir()
+    game = game or stores.find_game_dir()
     if not game:
         raise SystemExit("Crimson Desert não encontrado: use --game")
     locales = [l for l in (locales or SUPPORTED_LOCALES) if l in SUPPORTED_LOCALES]
@@ -242,7 +242,7 @@ def build(out: Path, game: Path | None = None, locales: list[str] | None = None,
     }, ensure_ascii=False), "utf-8")
     (out / ".nojekyll").write_text("")
     # search engines: where the site is and that it may be indexed
-    shot = ROOT / "docs" / "screenshots" / "mapa.png"
+    shot = ROOT / "docs" / "screenshots" / "map.png"
     if shot.is_file():
         shutil.copyfile(shot, out / "og.png")
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n", "utf-8")

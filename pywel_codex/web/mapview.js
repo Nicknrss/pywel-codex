@@ -223,6 +223,7 @@ function gearPoints() {
   GEAR_FOR = S.cat; GEAR = [];
   const seen = new Set();
   for (const it of S.cat.items || []) {
+    if (it.cat === 'home' || it.cat === 'steed') continue;  // not gear
     let pos = null, how = '', q = null;
     for (const mk of it.src || []) {
       const m = mission(mk), top = m && (topMission(mk) || m), qq = top && quest(top.quest);

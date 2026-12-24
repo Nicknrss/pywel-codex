@@ -1,6 +1,8 @@
 """Unit tests that run without the game; integration tests skip when it is absent."""
 
+import json
 import os
+import re
 from pathlib import Path
 
 import pytest
@@ -335,3 +337,148 @@ def test_minigame_where_links_tracks_and_teachers():
     steploc.minigame_where(quests, missions, nodes)
     assert quests[1]["where"] == [{"node": 7}, {"mission": 20}]
     assert "where" not in quests[3]
+
+
+def test_old_default_theme_moves_to_the_new_one_once(tmp_path):
+    import json
+    from pywel_codex.settings import Settings
+    f = tmp_path / "settings.json"
+    f.write_text(json.dumps({"palette": "graphite"}), "utf-8")
+    s = Settings(f)
+    assert s.get("palette") == "stone"
+    s.set("palette", "graphite")  # chosen on purpose afterwards: kept
+    assert Settings(f).get("palette") == "graphite"
+    f.write_text(json.dumps({"palette": "ocean"}), "utf-8")
+    assert Settings(f).get("palette") == "ocean"
+
+
+def test_owned_marks_and_dated_achievements(tmp_path):
+    from pywel_codex.manual import Manual
+    m = Manual(tmp_path / "manual.json")
+    m.update({"own": {"5": True, "6": False}, "achievements": ["a"]})
+    first = m.data["achAt"]["a"]
+    assert first > 0
+    m.update({"own": {"5": None}, "achievements": ["a", "b"]})
+    assert m.data["own"] == {"6": 0}
+    assert m.data["achAt"]["a"] == first and m.data["achAt"]["b"] >= first
+    st = m.steam({"items": [{"id": "a"}, {"id": "c"}]})
+    assert [i["time"] for i in st["items"]] == [first, 0]
+
+
+def test_owned_covers_items_and_registered_mounts():
+    from types import SimpleNamespace
+    from pywel_codex.compute import Model
+    me = SimpleNamespace(catalog_items=[{"key": 1}, {"key": 2}, {"key": 9, "chars": [70, 71]}, {"key": 10, "chars": [80]}])
+    assert Model.owned(me, {"held": [2], "mercenaries": [71]}) == [2, 9]
+    assert Model.owned(me, None) == []
+
+
+def test_shop_stock_and_furniture_names():
+    """Shop entries hold the key twice, 50 bytes apart; furniture names match whatever the word order."""
+    import struct
+
+    from pywel_codex.data import items as I
+
+    key = struct.pack("<I", 1004517)
+    entry = b"\x01" + key + bytes(44) + b"\xff\xff" + key
+    assert I._held_items(bytes(20) + entry + b"\x01" + key + bytes(60)) == [1004517]
+    assert I._pic_words("troll_lamp_streetlamp_01_on") == I._pic_words("itemicon_prefab_gimmick_lamp_streetlamp_0001_troll_on")
+    assert I._pic_words("Item_cattower_0003") != I._pic_words("itemicon_gimmick_item_cattower_0003_in")
+
+
+def _wgs(root, files):
+    """A made-up Xbox app storage folder: {container: {file: bytes}}."""
+    import struct
+    import uuid
+
+    s = lambda t: struct.pack("<I", len(t)) + t.encode("utf-16-le")
+    user = root / "Vendor.CrimsonDesert_abc" / "SystemAppData" / "wgs" / "000900000AAAAAAA_0000000000000000000000000BBBBBBB"
+    user.mkdir(parents=True)
+    idx = struct.pack("<II", 14, len(files)) + s("") + s("Vendor.CrimsonDesert_abc!Game") + bytes(12) + s("id") + bytes(8)
+    for name, inner in files.items():
+        g = uuid.uuid4()
+        box = user / g.hex.upper()
+        box.mkdir()
+        c = struct.pack("<II", 4, len(inner))
+        for fname, data in inner.items():
+            f = uuid.uuid4()
+            (box / f.hex.upper()).write_bytes(data)
+            c += fname.encode("utf-16-le").ljust(128, b"\0") + f.bytes_le * 2
+        (box / "container.3").write_bytes(c)
+        idx += s(name) + s(name) + s('"0x1"') + b"\x03" + bytes(4) + g.bytes_le + bytes(24)
+    (user / "containers.index").write_bytes(idx)
+    return user
+
+
+def test_saves_of_the_xbox_app(tmp_path):
+    from pywel_codex import stores
+    from pywel_codex.save.progress import list_slots
+
+    user = _wgs(tmp_path, {"slot2": {"save.save": b"SAVE" + bytes(300), "lobby.save": b"SAVE" + bytes(20)},
+                           "options": {"input": b"other"}})
+    assert stores.wgs_users(tmp_path) == [user]
+    for root in (user, user.parent):  # the account's folder, or the one around it
+        slots = list_slots(root)
+        assert [(s["slot"], s["store"], s["size"]) for s in slots] == [("slot2", "xbox", 304)]
+
+
+def test_save_folder_chosen_by_hand(tmp_path):
+    from pywel_codex.save.progress import list_slots
+
+    d = tmp_path / "anywhere" / "a1b2c3epic" / "slot0"
+    d.mkdir(parents=True)
+    (d / "save.save").write_bytes(b"SAVE" + bytes(200))
+    for root in (d, d.parent, d.parent.parent):
+        assert [s["id"] for s in list_slots(root)] == ["a1b2c3epic/slot0"]
+
+
+def test_game_folders_of_the_other_stores(tmp_path, monkeypatch):
+    import json
+
+    from pywel_codex import stores
+
+    epic = tmp_path / "Games" / "CrimsonDesert"
+    xbox = tmp_path / "drive" / "Lib" / "Crimson Desert" / "Content"
+    for g in (epic, xbox):
+        (g / "meta").mkdir(parents=True)
+        (g / "meta" / "0.papgt").write_bytes(b"x")
+    man = tmp_path / "Epic" / "EpicGamesLauncher" / "Data" / "Manifests"
+    man.mkdir(parents=True)
+    (man / "a.item").write_text(json.dumps({"DisplayName": "Crimson Desert", "InstallLocation": str(epic)}))
+    (man / "b.item").write_text(json.dumps({"DisplayName": "Another", "InstallLocation": str(tmp_path)}))
+    monkeypatch.setenv("ProgramData", str(tmp_path))
+    assert stores.epic_dirs() == [epic]
+    (tmp_path / "drive" / ".GamingRoot").write_bytes(b"RGBX\x01\0\0\0" + "Lib\0".encode("utf-16-le"))
+    assert stores.xbox_dirs([tmp_path / "drive"]) == [xbox.parent]
+    assert stores.valid(xbox.parent) == xbox and stores.valid(epic) == epic and stores.valid(tmp_path) is None
+
+
+def _ui_strings(path):
+    """key -> text of one language file (web/lang/<loc>.js)"""
+    out = {}
+    for m in re.finditer(r'^  (\w+): (".*"),?\s*$', path.read_text("utf-8"), re.M):
+        assert m[1] not in out, (path.name, m[1])
+        out[m[1]] = json.loads(m[2])
+    return out
+
+
+def test_every_language_has_every_text():
+    """The buttons of the 13 extra languages: same keys and same {placeholders} as English, and a guide file each."""
+    from pywel_codex.settings import SUPPORTED_LOCALES
+    web = Path(__file__).parent.parent / "pywel_codex" / "web"
+    guides = web.parent / "guides"
+    src = (web / "i18n.js").read_text("utf-8")
+    en = src[src.index("\n  en: {"):src.index("window.LOCALES")]
+    keys = set(re.findall(r"(?:^|, |\{ ?)\s*(\w+): ['\"`]", en, re.M))
+    holes = lambda s: sorted(re.findall(r"\{(\w+)\}", s))
+    langs = {l: _ui_strings(web / "lang" / f"{l}.js") for l in SUPPORTED_LOCALES if l not in ("pt-BR", "en")}
+    ref = langs["de"]
+    assert len(langs) == 13 and len(ref) > 750
+    assert not keys - set(ref), sorted(keys - set(ref))[:10]
+    eng = json.loads((guides / "en.json").read_text("utf-8"))
+    for loc, d in langs.items():
+        assert set(d) == set(ref), loc
+        assert all(v.strip() or k == "miss_or" for k, v in d.items()), loc
+        assert not [k for k in d if holes(d[k]) != holes(ref[k])], loc
+        g = json.loads((guides / f"{loc}.json").read_text("utf-8"))
+        assert set(g["achievements"]) == set(eng["achievements"]) and len(g["roadmap"]) == len(eng["roadmap"]), loc

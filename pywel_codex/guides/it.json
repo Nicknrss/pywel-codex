@@ -1,0 +1,211 @@
+{
+ "roadmap": [
+  {
+   "title": "1. Rivela la mappa",
+   "text": "Suona la campana nascosta di ogni regione per diradare la nebbia e attiva tutti i punti di viaggio rapido che trovi. Quella di Pailune diventa raggiungibile solo avanzando nella storia. Dopo, tutto è più facile."
+  },
+  {
+   "title": "2. Manufatti dell’Abisso sigillati",
+   "text": "Le sfide iniziano a contare solo dopo averle sbloccate con i Manufatti dell’Abisso sigillati, che si trovano lungo le strade e non sono segnati sulla mappa. Usa la tua luce guida per evidenziarli. Le sfide cumulative (grotte, insetti) contano in modo retroattivo; le altre no."
+  },
+  {
+   "title": "3. Storia e sfide insieme",
+   "text": "Porta avanti la campagna e lungo la strada fai le sfide della regione in cui sei. La mappa di Pywel Codex mostra ciò che resta vicino al tuo personaggio."
+  },
+  {
+   "title": "4. Prima ciò che si può perdere",
+   "text": "Prima di liberare gli accampamenti nemici e finire le cacce alle taglie, fai le sfide che dipendono da essi (vedi gli avvisi negli Obiettivi). Non vendere, regalare o convertire mai le 10 armi speciali."
+  },
+  {
+   "title": "5. Fase finale",
+   "text": "Sposta l’accampamento a Pailune, gioca l’epilogo e lascia per ultimi gli obiettivi di categoria (Esploratore leggendario e Stratega imbattuto). Espansioni e aggiornamenti aggiungono gli obiettivi 35–41."
+  }
+ ],
+ "achievements": {
+  "NoviceAdventurer": {
+   "how": "Storia: si sblocca quando finisci il capitolo 1 delle missioni principali.",
+   "missable": false
+  },
+  "MasterCamper": {
+   "how": "Storia: nel capitolo 3 allestisci l’accampamento dei Mantogrigio sulla Collina ululante (missione “Campo base”).",
+   "missable": false
+  },
+  "MazeHunter": {
+   "how": "Esplorazione: completa le 4 sfide dei labirinti. Ognuno ha un forziere alla fine; la tua luce guida mostra la via per l’ingresso.",
+   "count": 4
+  },
+  "TowerBreaker": {
+   "how": "Esplorazione: scala e completa le 8 Spire. Usa le sporgenze e il colpo di palmo per arrivare in cima.",
+   "count": 8
+  },
+  "StarpathNavigator": {
+   "how": "Esplorazione: completa le 13 Costellazioni. Trova il punto di osservazione giusto e allinea le stelle dall’angolo indicato.",
+   "count": 13
+  },
+  "Swordmaster": {
+   "how": "Bravura: 6 sfide di spada (colpi, combo e colpi di grazia con la spada a una mano).",
+   "count": 6
+  },
+  "Shieldmaster": {
+   "how": "Bravura: 6 sfide di scudo (parate perfette, cariche e contrattacchi).",
+   "count": 6
+  },
+  "Bowmaster": {
+   "how": "Bravura: 6 sfide di arco (colpi alla testa, a cavallo e da lontano).",
+   "count": 6
+  },
+  "Spearmaster": {
+   "how": "Bravura: 5 sfide di lancia. Le lance del fulmine e di bismuto si rompono facilmente e, una volta potenziate, le uccisioni non contano più; per queste sfide usa un’altra lancia.",
+   "count": 5
+  },
+  "GreatWeaponMaster": {
+   "how": "Bravura: 6 sfide con armi a due mani.",
+   "count": 6
+  },
+  "SiegeMaster": {
+   "how": "Bravura: 5 sfide di cannone. Gli accampamenti e i forti con artiglieria fissa sono il posto migliore.",
+   "count": 5
+  },
+  "RapierMaster": {
+   "how": "Bravura: 5 sfide di spadino e scudo.",
+   "count": 5
+  },
+  "Gunmaster": {
+   "how": "Bravura: 5 sfide con armi da fuoco.",
+   "count": 5
+  },
+  "UnbreakableFighter": {
+   "how": "Battaglia: le 10 sfide di Allenamento (lotta a mani nude, prese, schivate).",
+   "count": 10
+  },
+  "BattlefieldWarlord": {
+   "how": "Battaglia: le 10 sfide di Battaglia. ATTENZIONE: quella dei 5 nemici abbattuti con un solo colpo di cannone si può in parte perdere; falla durante la repressione dei ribelli nel capitolo 8.",
+   "count": 10,
+   "missable": true
+  },
+  "BrilliantTactician": {
+   "how": "Battaglia: le 10 sfide di Operazione. ATTENZIONE: Operazione 7 dipende dagli Sciacalli di Pailune, che spariscono una volta finiti gli accampamenti e le missioni di fazione di Pailune. L’opzione per ripristinare i blocchi (Impostazioni > Giocabilità) può farli tornare.",
+   "count": 10,
+   "missable": true
+  },
+  "GoldenMerchant": {
+   "how": "Sfide di commercio (5): compra a poco e vendi a tanto, fai consegne commerciali e usa le rotte dei mercanti.",
+   "count": 5
+  },
+  "BeastButcherer": {
+   "how": "Esplorazione: le 7 sfide “Nuovo potere”: sconfiggi le bestie boss e ritira la ricompensa.",
+   "count": 7
+  },
+  "ShadowRuler": {
+   "how": "Le 10 sfide “Al di sopra della legge” (furti, borseggi, fughe). ATTENZIONE: “Pulizia dei vicoli” può diventare impossibile se prima finisci tutte le cacce alle taglie. Falla presto.",
+   "count": 10,
+   "missable": true
+  },
+  "HonorarySovereign": {
+   "how": "Completa le 9 sfide “Sfide e cambiamenti” (in passato il giuramento dei Mantogrigio).",
+   "count": 9
+  },
+  "ConfidentReturnee": {
+   "how": "Dopo il capitolo 7 segui la serie “La ricostruzione di Pailune”: invia le 6 spedizioni tramite il responsabile degli invii sulla Collina ululante e finisci le missioni “Faville disperse” dei Mantogrigio. Servono molte risorse (armature, pietra, legno, cibo e denaro). Liberare la Cava di Karin aiuta.",
+   "missable": false
+  },
+  "SceneryPilgrim": {
+   "how": "Esplorazione: i 60 luoghi Sventura. La mappa mostra quelli trovati; per completarli torna sul posto.",
+   "count": 60
+  },
+  "PuzzleSolver": {
+   "how": "Esplorazione: i 37 enigmi delle Antiche rovine.",
+   "count": 37
+  },
+  "LightLeader": {
+   "how": "Esplorazione: i 16 Santuari.",
+   "count": 16
+  },
+  "UltimateWeaponCollector": {
+   "how": "Le 10 sfide di Equipaggiamento speciale. ATTENZIONE: due dei pezzi (un elmo di Marni, la versione di Kuku non conta, e un’arma dell’Oscuro inseguimento) non si possono ottenere di nuovo; non venderli né regalarli mai.",
+   "count": 10,
+   "missable": true
+  },
+  "LegendaryTrainer": {
+   "how": "Le 10 sfide di Cavallo (cavalcature, gare, salti).",
+   "count": 10
+  },
+  "GameConqueror": {
+   "how": "Le sfide dei minigiochi in tutte e 5 le categorie: Tiro (2), Prova di forza (4), Duello (5), Gara di corsa (1) e Giochetti mentali (3).",
+   "count": 15
+  },
+  "PailuneseGuardian": {
+   "how": "Storia: si sblocca quando finisci il capitolo 7.",
+   "missable": false
+  },
+  "UltimateHunter": {
+   "how": "Le 11 sfide di Caccia.",
+   "count": 11
+  },
+  "NaturalGatherer": {
+   "how": "Le 12 sfide di vita quotidiana: raccolta, pesca, cucina, insetti ed esplorazione di 100 grotte. Quelle cumulative contano in modo retroattivo.",
+   "count": 12
+  },
+  "ExpertStoryteller": {
+   "how": "Finisci tutte le missioni principali, fino alla prima dell’epilogo.",
+   "missable": false
+  },
+  "ConqueroroftheAbysses": {
+   "how": "Esplorazione: le 40 sfide di ripristino dell’Abisso (isole fluttuanti, raggiungibili dalle porte dell’Abisso).",
+   "count": 40
+  },
+  "ExpertExplorer": {
+   "how": "Tutte e 9 le categorie di esplorazione: Abisso (40), Sventura (60), Antiche rovine (37), Labirinti (4), Santuari (16), Spire (8), Costellazioni (13), Animali leggendari (22) e Nuovo potere (7).",
+   "count": 207
+  },
+  "TheUltimateWarrior": {
+   "how": "Tutte e 10 le categorie di bravura: spada, scudo, arco, lancia, due mani, cannone, spadino, arma da fuoco, equipaggiamento speciale e cavallo.",
+   "count": 64,
+   "missable": true
+  },
+  "35": {
+   "how": "Espansione/aggiornamento: finisci la missione aggiuntiva di Damiane.",
+   "dlc": true
+  },
+  "36": {
+   "how": "Espansione/aggiornamento: finisci la missione aggiuntiva di Kliff.",
+   "dlc": true
+  },
+  "37": {
+   "how": "Espansione/aggiornamento: finisci la missione aggiuntiva di Oongka, “Determinazione incrollabile”.",
+   "dlc": true
+  },
+  "38": {
+   "how": "Espansione/aggiornamento: completa la sfida “Navigazione”.",
+   "dlc": true
+  },
+  "39": {
+   "how": "Espansione/aggiornamento: completa la sfida “Nuoto”.",
+   "dlc": true
+  },
+  "40": {
+   "how": "Espansione/aggiornamento: completa tutte le sfide di Gestione.",
+   "dlc": true
+  },
+  "41": {
+   "how": "Espansione/aggiornamento: vinci tutte le sfide del Giardino delle Prove (serie di boss).",
+   "dlc": true
+  }
+ },
+ "factions": {
+  "1000131": {
+   "intro": "La Casata Celeste governa Hernand. Le sue missioni non sono un’unica catena, ma rami separati. In ogni ramo segui l’ordine. Gli avvisi di taglia sono sulla bacheca dei fuorilegge di Hernand.",
+   "order": [
+    "Fuorilegge di Hernand: cattura i bersagli degli avvisi (vivi valgono di più). Inizia da quelli vicini alla città.",
+    "Regina della Cittadella dei fili di seta: sconfiggi la Regina dei ragni al Castello di Arboria; poi fai “Fabbrica abbandonata”.",
+    "Fabbrica abbandonata: ripristina le 8 postazioni di produzione e crea un elisir perfetto. Se non riesce perfetto, controlla le postazioni invece di ricominciare.",
+    "I Segugi infernali: ripulisci Forte Boscoinfernale appena è raggiungibile.",
+    "Porta settentrionale di Hernand / Lupo leggendario: indaga sugli attacchi dei lupi alla porta settentrionale.",
+    "Il Divino Albero congelato: sconfiggi il boss a Fortezza Radice. Non andartene subito dopo lo scontro: torna dove è caduto e raccogli la lancia rimasta.",
+    "Animali leggendari: conquista la fiducia del cacciatore e segui gli indizi fino alla fine del ramo.",
+    "Cacciatore mascherato: sconfiggi il boss al Castello di Caduta del drago e finisci il seguito."
+   ],
+   "tip": "Se il diario resta sotto il totale, finisci il seguito attivo di ogni ramo, perquisisci la zona del boss, porta avanti la storia principale e riposa o ricarica la partita."
+  }
+ }
+}

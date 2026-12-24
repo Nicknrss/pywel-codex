@@ -41,13 +41,11 @@ jobs:
       - name: Build
         run: |
           python -m pip install -e ".[dev]"
-          VER=$(python -c "import pywel_codex; print(pywel_codex.__version__)")
           python -m PyInstaller --noconfirm --clean --name PywelCodex \
             --add-data "pywel_codex/web:web" --add-data "pywel_codex/guides:guides" run_pywel.py
           cp packaging/linux/install.sh packaging/linux/pywel-codex.desktop pywel_codex/web/icon.png dist/PywelCodex/
           chmod +x dist/PywelCodex/install.sh dist/PywelCodex/PywelCodex
-          tar -C dist -czf "PywelCodex-$VER-linux-x86_64.tar.gz" PywelCodex
-          echo "ASSET=PywelCodex-$VER-linux-x86_64.tar.gz" >> "$GITHUB_ENV"
+          tar -C dist -czf PywelCodex-linux-x86_64.tar.gz PywelCodex
       - name: Smoke test
         run: |
           ./dist/PywelCodex/PywelCodex --server --port 47333 &
@@ -57,11 +55,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: linux
-          path: ${{ env.ASSET }}
+          path: PywelCodex-linux-x86_64.tar.gz
       - name: Attach to the release
         if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          cp "$ASSET" PywelCodex-linux-x86_64.tar.gz
-          gh release upload "${{ github.event.release.tag_name }}" "$ASSET" PywelCodex-linux-x86_64.tar.gz --clobber
+        run: gh release upload "${{ github.event.release.tag_name }}" PywelCodex-linux-x86_64.tar.gz --clobber

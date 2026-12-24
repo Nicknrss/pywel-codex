@@ -1,0 +1,211 @@
+{
+ "roadmap": [
+  {
+   "title": "1. Odkryj mapę",
+   "text": "Uderz w ukryty dzwon w każdym regionie, by rozproszyć mgłę, i aktywuj każdy znaleziony punkt szybkiej podróży. Dzwon w Pailune staje się dostępny dopiero z postępem fabuły. Potem wszystko idzie łatwiej."
+  },
+  {
+   "title": "2. Zapieczętowane Artefakty Otchłani",
+   "text": "Wyzwania zaczynają się liczyć dopiero po odblokowaniu ich Zapieczętowanymi Artefaktami Otchłani, które leżą przy drogach i nie są zaznaczone na mapie. Podświetlisz je światłem przewodnim. Wyzwania zbiorcze (jaskinie, owady) liczą się wstecz, pozostałe nie."
+  },
+  {
+   "title": "3. Fabuła i wyzwania razem",
+   "text": "Idź dalej z kampanią i po drodze rób wyzwania z regionu, w którym jesteś. Mapa Pywel Codex pokazuje, co zostało w pobliżu twojej postaci."
+  },
+  {
+   "title": "4. Najpierw to, co można przegapić",
+   "text": "Zanim wyzwolisz obozy wrogów i skończysz polowania na przestępców, zrób wyzwania, które od nich zależą (zobacz ostrzeżenia w Osiągnięciach). Nigdy nie sprzedawaj, nie oddawaj ani nie przerabiaj 10 specjalnych broni."
+  },
+  {
+   "title": "5. Końcówka",
+   "text": "Przenieś obóz do Pailune, zagraj epilog i zostaw na koniec osiągnięcia zbiorcze (Doświadczony Odkrywca i Niepokonany Strateg). Dodatki i aktualizacje wprowadzają osiągnięcia 35–41."
+  }
+ ],
+ "achievements": {
+  "NoviceAdventurer": {
+   "how": "Fabuła: odblokowuje się po ukończeniu rozdziału 1 zadań głównych.",
+   "missable": false
+  },
+  "MasterCamper": {
+   "how": "Fabuła: w rozdziale 3 rozbij obóz Szarogrzywych na Wyjącym Wzgórzu (zadanie „Obozowisko”).",
+   "missable": false
+  },
+  "MazeHunter": {
+   "how": "Eksploracja: ukończ 4 wyzwania z labiryntami. Na końcu każdego jest skrzynia; światło przewodnie wskazuje drogę do wejścia.",
+   "count": 4
+  },
+  "TowerBreaker": {
+   "how": "Eksploracja: wespnij się na 8 Iglic i ukończ je. Na szczyt pomogą dostać się półki i uderzenie dłonią.",
+   "count": 8
+  },
+  "StarpathNavigator": {
+   "how": "Eksploracja: ukończ 13 Konstelacji. Znajdź właściwy punkt widokowy i ustaw gwiazdy pod wskazanym kątem.",
+   "count": 13
+  },
+  "Swordmaster": {
+   "how": "Biegłość: 6 wyzwań z mieczem (ciosy, kombinacje i dobicia mieczem jednoręcznym).",
+   "count": 6
+  },
+  "Shieldmaster": {
+   "how": "Biegłość: 6 wyzwań z tarczą (idealne bloki, szarże i kontry).",
+   "count": 6
+  },
+  "Bowmaster": {
+   "how": "Biegłość: 6 wyzwań z łukiem (trafienia w głowę, strzały z siodła i z daleka).",
+   "count": 6
+  },
+  "Spearmaster": {
+   "how": "Biegłość: 5 wyzwań z włócznią. Włócznie Pioruna i bizmutowa łatwo pękają, a po ulepszeniu zabójstwa nimi przestają się liczyć; do tych wyzwań weź inną włócznię.",
+   "count": 5
+  },
+  "GreatWeaponMaster": {
+   "how": "Biegłość: 6 wyzwań z bronią dwuręczną.",
+   "count": 6
+  },
+  "SiegeMaster": {
+   "how": "Biegłość: 5 wyzwań z działem. Najlepsze miejsca to obozy i forty ze stałą artylerią.",
+   "count": 5
+  },
+  "RapierMaster": {
+   "how": "Biegłość: 5 wyzwań z rapierem i tarczą.",
+   "count": 5
+  },
+  "Gunmaster": {
+   "how": "Biegłość: 5 wyzwań z bronią palną.",
+   "count": 5
+  },
+  "UnbreakableFighter": {
+   "how": "Bitwa: 10 wyzwań Szkolenia (walka wręcz, chwyty, uniki).",
+   "count": 10
+  },
+  "BattlefieldWarlord": {
+   "how": "Bitwa: 10 wyzwań Bitwy. UWAGA: to, w którym 5 wrogów pada od jednego strzału z działa, można częściowo przegapić; zrób je podczas tłumienia buntu w rozdziale 8.",
+   "count": 10,
+   "missable": true
+  },
+  "BrilliantTactician": {
+   "how": "Bitwa: 10 wyzwań Operacji. UWAGA: Operacja 7 zależy od Szakali z Pailune, którzy znikają po ukończeniu obozów i zadań frakcji w Pailune. Mogą wrócić dzięki opcji ponownej blokady (Ustawienia > Rozgrywka).",
+   "count": 10,
+   "missable": true
+  },
+  "GoldenMerchant": {
+   "how": "Wyzwania handlowe (5): kupuj tanio i sprzedawaj drogo, dostarczaj towary i korzystaj ze szlaków kupieckich.",
+   "count": 5
+  },
+  "BeastButcherer": {
+   "how": "Eksploracja: 7 wyzwań „Nowa moc”: pokonaj bestie-bossów i odbierz nagrodę.",
+   "count": 7
+  },
+  "ShadowRuler": {
+   "how": "10 wyzwań „Ponad prawem” (kradzieże, kradzieże kieszonkowe, ucieczki). UWAGA: „Sprzątanie zaułka” może stać się niemożliwe, jeśli najpierw ukończysz wszystkie polowania na przestępców. Zrób je wcześnie.",
+   "count": 10,
+   "missable": true
+  },
+  "HonorarySovereign": {
+   "how": "Ukończ 9 wyzwań „Wyzwania i zmiany” (dawniej Przysięga Szarogrzywych).",
+   "count": 9
+  },
+  "ConfidentReturnee": {
+   "how": "Po rozdziale 7 idź linią „Odbudowa Pailune”: wyślij 6 wypraw przez zarządcę wysyłek na Wyjącym Wzgórzu i ukończ zadania „Rozproszony żar” Szarogrzywych. Potrzeba wielu zasobów (pancerze, kamień, drewno, żywność i pieniądze). Pomaga wyzwolenie Kamieniołomu Karin.",
+   "missable": false
+  },
+  "SceneryPilgrim": {
+   "how": "Eksploracja: 60 miejsc Nieszczęście. Mapa pokazuje znalezione; wróć na miejsce, by je ukończyć.",
+   "count": 60
+  },
+  "PuzzleSolver": {
+   "how": "Eksploracja: 37 zagadek Pradawnych ruin.",
+   "count": 37
+  },
+  "LightLeader": {
+   "how": "Eksploracja: 16 Sanktuariów.",
+   "count": 16
+  },
+  "UltimateWeaponCollector": {
+   "how": "10 wyzwań Wyposażenia specjalnego. UWAGA: dwóch części (hełmu Marni, wersja Kuku się nie liczy, i broni Mrocznego Pościgu) nie da się zdobyć ponownie; nigdy ich nie sprzedawaj ani nie oddawaj.",
+   "count": 10,
+   "missable": true
+  },
+  "LegendaryTrainer": {
+   "how": "10 wyzwań z koniem (wierzchowce, wyścigi, skoki).",
+   "count": 10
+  },
+  "GameConqueror": {
+   "how": "Wyzwania z minigier we wszystkich 5 kategoriach: Strzelanie (2), Próba siły (4), Pojedynek (5), Wyścigi (1) i Gra na emocjach (3).",
+   "count": 15
+  },
+  "PailuneseGuardian": {
+   "how": "Fabuła: odblokowuje się po ukończeniu rozdziału 7.",
+   "missable": false
+  },
+  "UltimateHunter": {
+   "how": "11 wyzwań Łowiectwa.",
+   "count": 11
+  },
+  "NaturalGatherer": {
+   "how": "12 wyzwań życia codziennego: zbieractwo, wędkowanie, gotowanie, owady i zbadanie 100 jaskiń. Zbiorcze liczą się wstecz.",
+   "count": 12
+  },
+  "ExpertStoryteller": {
+   "how": "Ukończ wszystkie zadania główne aż do pierwszego zadania epilogu.",
+   "missable": false
+  },
+  "ConqueroroftheAbysses": {
+   "how": "Eksploracja: 40 wyzwań odnowy Otchłani (unoszące się wyspy, dostępne przez Bramy Otchłani).",
+   "count": 40
+  },
+  "ExpertExplorer": {
+   "how": "Wszystkie 9 kategorii eksploracji: Otchłań (40), Nieszczęście (60), Pradawne ruiny (37), Labirynty (4), Sanktuaria (16), Iglice (8), Konstelacje (13), Legendarne zwierzęta (22) i Nowa moc (7).",
+   "count": 207
+  },
+  "TheUltimateWarrior": {
+   "how": "Wszystkie 10 kategorii biegłości: miecz, tarcza, łuk, włócznia, broń dwuręczna, działo, rapier, broń palna, wyposażenie specjalne i koń.",
+   "count": 64,
+   "missable": true
+  },
+  "35": {
+   "how": "Dodatek/aktualizacja: ukończ dodatkowe zadanie Damiane.",
+   "dlc": true
+  },
+  "36": {
+   "how": "Dodatek/aktualizacja: ukończ dodatkowe zadanie Kliffa.",
+   "dlc": true
+  },
+  "37": {
+   "how": "Dodatek/aktualizacja: ukończ dodatkowe zadanie Oongki, „Determinacja”.",
+   "dlc": true
+  },
+  "38": {
+   "how": "Dodatek/aktualizacja: ukończ wyzwanie „Żegluga”.",
+   "dlc": true
+  },
+  "39": {
+   "how": "Dodatek/aktualizacja: ukończ wyzwanie „Pływanie”.",
+   "dlc": true
+  },
+  "40": {
+   "how": "Dodatek/aktualizacja: ukończ wszystkie wyzwania Zarządzania.",
+   "dlc": true
+  },
+  "41": {
+   "how": "Dodatek/aktualizacja: wygraj wszystkie wyzwania w Ogrodzie Prób (seria bossów).",
+   "dlc": true
+  }
+ },
+ "factions": {
+  "1000131": {
+   "intro": "Hernand rządzi Ród Celeste. Jego zadania nie są jednym ciągiem, lecz osobnymi gałęziami. W każdej gałęzi trzymaj się kolejności. Listy gończe wiszą na tablicy banitów w Hernand.",
+   "order": [
+    "Banici w Hernand: schwytaj osoby z listów (za żywe płacą więcej). Zacznij od tych blisko miasta.",
+    "Królowa Jedwabnej Cytadeli: pokonaj Królową Pająków w Zamku Arboria, a potem zrób „Opuszczoną fabrykę”.",
+    "Opuszczona fabryka: przywróć 8 stanowisk produkcyjnych i przygotuj doskonały eliksir. Jeśli nie wyjdzie doskonały, sprawdź stanowiska, zamiast zaczynać od nowa.",
+    "Piekielne Ogary: oczyść Fort Czarci Bór, gdy będzie dostępny.",
+    "Północna Brama Hernand / Legendarny Wilk: zbadaj ataki wilków przy Północnej Bramie.",
+    "Zamarznięte Drzewo Przodków: pokonaj bossa w Korzeniogrodzie. Nie odchodź zaraz po walce: wróć tam, gdzie padł, i podnieś pozostawioną włócznię.",
+    "Legendarne zwierzęta: zdobądź zaufanie łowcy i idź za tropami do końca gałęzi.",
+    "Zamaskowany łowca: pokonaj bossa w Zamku Smoczy Dół i ukończ dalszy ciąg."
+   ],
+   "tip": "Jeśli dziennik zatrzymuje się poniżej sumy, ukończ aktywny ciąg dalszy każdej gałęzi, przeszukaj teren bossa, idź dalej z główną fabułą i odpocznij lub wczytaj grę ponownie."
+  }
+ }
+}

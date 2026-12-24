@@ -1,0 +1,211 @@
+{
+ "roadmap": [
+  {
+   "title": "1. Die Karte aufdecken",
+   "text": "Läute in jeder Region die versteckte Glocke, um den Nebel zu lichten, und aktiviere jeden Schnellreisepunkt, den du findest. Die Glocke von Pailune ist erst im Lauf der Story erreichbar. Danach geht alles leichter."
+  },
+  {
+   "title": "2. Versiegelte Abyss-Artefakte",
+   "text": "Herausforderungen zählen erst, wenn sie durch die Versiegelten Abyss-Artefakte freigeschaltet sind. Diese liegen am Wegesrand und sind auf der Karte nicht eingezeichnet. Mach sie mit deinem leitenden Licht sichtbar. Sammelherausforderungen (Höhlen, Insekten) zählen rückwirkend, die übrigen nicht."
+  },
+  {
+   "title": "3. Story und Herausforderungen zusammen",
+   "text": "Bring die Kampagne voran und erledige unterwegs die Herausforderungen der Region, in der du gerade bist. Die Karte des Pywel Codex zeigt, was in deiner Nähe noch offen ist."
+  },
+  {
+   "title": "4. Verpassbares zuerst",
+   "text": "Bevor du feindliche Lager befreist und die Kopfgeldjagden abschließt, erledige die Herausforderungen, die davon abhängen (siehe Warnungen bei den Erfolgen). Verkaufe, verschenke oder verwandle niemals die 10 Spezialwaffen."
+  },
+  {
+   "title": "5. Endspiel",
+   "text": "Verlege das Camp nach Pailune, spiel den Epilog und hol dir ganz zum Schluss die Sammelerfolge (Erfahrener Entdecker und Unbezwingbarer Stratege). Erweiterungen und Updates bringen die Erfolge 35–41."
+  }
+ ],
+ "achievements": {
+  "NoviceAdventurer": {
+   "how": "Story: wird freigeschaltet, wenn du Kapitel 1 der Hauptquests abschließt.",
+   "missable": false
+  },
+  "MasterCamper": {
+   "how": "Story: Errichte in Kapitel 3 das Camp der Graumähnen auf dem Heulenden Hügel (Quest „Basiscamp“).",
+   "missable": false
+  },
+  "MazeHunter": {
+   "how": "Erkundung: Schließe die 4 Labyrinth-Herausforderungen ab. Am Ende jedes Labyrinths steht eine Truhe; dein leitendes Licht zeigt den Weg zum Eingang.",
+   "count": 4
+  },
+  "TowerBreaker": {
+   "how": "Erkundung: Erklimme und meistere die 8 Spitzen. Nutze Vorsprünge und deinen Handflächenstoß, um nach oben zu kommen.",
+   "count": 8
+  },
+  "StarpathNavigator": {
+   "how": "Erkundung: Schließe die 13 Sternbilder ab. Finde den richtigen Aussichtspunkt und richte die Sterne aus dem gezeigten Winkel aus.",
+   "count": 13
+  },
+  "Swordmaster": {
+   "how": "Meisterschaft: 6 Schwert-Herausforderungen (Treffer, Kombos und Todesstöße mit einem Einhandschwert).",
+   "count": 6
+  },
+  "Shieldmaster": {
+   "how": "Meisterschaft: 6 Schild-Herausforderungen (perfekte Blocks, Anstürme und Konter).",
+   "count": 6
+  },
+  "Bowmaster": {
+   "how": "Meisterschaft: 6 Bogen-Herausforderungen (Kopfschüsse, Schüsse vom Reittier und aus großer Entfernung).",
+   "count": 6
+  },
+  "Spearmaster": {
+   "how": "Meisterschaft: 5 Speer-Herausforderungen. Blitz- und Bismutspeere brechen leicht, und sobald sie verbessert sind, zählen Tötungen mit ihnen nicht mehr. Nimm dafür einen anderen Speer.",
+   "count": 5
+  },
+  "GreatWeaponMaster": {
+   "how": "Meisterschaft: 6 Herausforderungen mit Zweihandwaffen.",
+   "count": 6
+  },
+  "SiegeMaster": {
+   "how": "Meisterschaft: 5 Kanonen-Herausforderungen. Am besten eignen sich Lager und Festungen mit fest aufgestellten Geschützen.",
+   "count": 5
+  },
+  "RapierMaster": {
+   "how": "Meisterschaft: 5 Herausforderungen mit Rapier und Schild.",
+   "count": 5
+  },
+  "Gunmaster": {
+   "how": "Meisterschaft: 5 Feuerwaffen-Herausforderungen.",
+   "count": 5
+  },
+  "UnbreakableFighter": {
+   "how": "Kampf: die 10 Trainings-Herausforderungen (unbewaffneter Kampf, Griffe, Ausweichen).",
+   "count": 10
+  },
+  "BattlefieldWarlord": {
+   "how": "Kampf: die 10 Kampf-Herausforderungen. ACHTUNG: Die mit 5 Gegnern durch einen einzigen Kanonenschuss ist teilweise verpassbar; erledige sie bei der Niederschlagung der Rebellen in Kapitel 8.",
+   "count": 10,
+   "missable": true
+  },
+  "BrilliantTactician": {
+   "how": "Kampf: die 10 Operations-Herausforderungen. ACHTUNG: Operation 7 hängt von den Schakalen in Pailune ab. Sie verschwinden, sobald die Lager und Fraktionsquests von Pailune erledigt sind. Die Option zur erneuten Besetzung (Einstellungen > Gameplay) kann sie zurückbringen.",
+   "count": 10,
+   "missable": true
+  },
+  "GoldenMerchant": {
+   "how": "Handels-Herausforderungen (5): billig kaufen und teuer verkaufen, Handelswaren ausliefern und die Händlerrouten nutzen.",
+   "count": 5
+  },
+  "BeastButcherer": {
+   "how": "Erkundung: die 7 Herausforderungen „Neue Macht“. Besiege die Boss-Bestien und hol dir die Belohnung.",
+   "count": 7
+  },
+  "ShadowRuler": {
+   "how": "Die 10 Herausforderungen „Über dem Gesetz“ (Diebstahl, Taschendiebstahl, Flucht). ACHTUNG: „Der lange Arm des Gesetzes“ kann unmöglich werden, wenn du vorher alle Kopfgeldjagden abschließt. Erledige sie früh.",
+   "count": 10,
+   "missable": true
+  },
+  "HonorarySovereign": {
+   "how": "Schließe die 9 Herausforderungen „Hürden und Umbrüche“ ab (früher der Eid der Graumähnen).",
+   "count": 9
+  },
+  "ConfidentReturnee": {
+   "how": "Folge nach Kapitel 7 der Reihe „Wiederaufbau von Pailune“: Schick über die Entsendung auf dem Heulenden Hügel die 6 Expeditionen los und schließe die Quests „Verstreute Glut“ der Graumähnen ab. Das kostet viele Ressourcen (Rüstung, Stein, Holz, Nahrung und Geld). Die Befreiung vom Steinbruch Karin hilft.",
+   "missable": false
+  },
+  "SceneryPilgrim": {
+   "how": "Erkundung: die 60 Geheimen Orte. Die Karte zeigt die gefundenen; kehre an die Stelle zurück, um sie abzuschließen.",
+   "count": 60
+  },
+  "PuzzleSolver": {
+   "how": "Erkundung: die 37 Rätsel der Uralten Ruinen.",
+   "count": 37
+  },
+  "LightLeader": {
+   "how": "Erkundung: die 16 Heiligtümer.",
+   "count": 16
+  },
+  "UltimateWeaponCollector": {
+   "how": "Die 10 Herausforderungen „Spezialausrüstung“. ACHTUNG: Zwei der Teile (ein Marni-Helm, wobei die Kuku-Version nicht zählt, und eine Waffe der Dunklen Verfolgung) bekommst du kein zweites Mal. Verkaufe oder verschenke sie nie.",
+   "count": 10,
+   "missable": true
+  },
+  "LegendaryTrainer": {
+   "how": "Die 10 Pferde-Herausforderungen (Reittiere, Rennen, Sprünge).",
+   "count": 10
+  },
+  "GameConqueror": {
+   "how": "Die Minispiel-Herausforderungen in allen 5 Kategorien: Schießen (2), Kraftprobe (4), Duell (5), Rennen (1) und Gedankenspiele (3).",
+   "count": 15
+  },
+  "PailuneseGuardian": {
+   "how": "Story: wird freigeschaltet, wenn du Kapitel 7 abschließt.",
+   "missable": false
+  },
+  "UltimateHunter": {
+   "how": "Die 11 Jagd-Herausforderungen.",
+   "count": 11
+  },
+  "NaturalGatherer": {
+   "how": "Die 12 Alltags-Herausforderungen: Sammeln, Angeln, Kochen, Insekten und das Erkunden von 100 Höhlen. Die Sammelherausforderungen zählen rückwirkend.",
+   "count": 12
+  },
+  "ExpertStoryteller": {
+   "how": "Schließe alle Hauptquests bis zur ersten Quest des Epilogs ab.",
+   "missable": false
+  },
+  "ConqueroroftheAbysses": {
+   "how": "Erkundung: die 40 Herausforderungen zur Wiederherstellung des Abyss (schwebende Inseln, erreichbar durch die Abyss-Tore).",
+   "count": 40
+  },
+  "ExpertExplorer": {
+   "how": "Alle 9 Erkundungskategorien: Abyss (40), Geheime Orte (60), Uralte Ruinen (37), Labyrinthe (4), Heiligtümer (16), Spitzen (8), Sternbilder (13), Legendäre Tiere (22) und Neue Macht (7).",
+   "count": 207
+  },
+  "TheUltimateWarrior": {
+   "how": "Alle 10 Meisterschaftskategorien: Schwert, Schild, Bogen, Speer, Zweihandwaffen, Kanone, Rapier, Feuerwaffen, Spezialausrüstung und Pferd.",
+   "count": 64,
+   "missable": true
+  },
+  "35": {
+   "how": "Erweiterung/Update: Schließe die zusätzliche Quest von Damiane ab.",
+   "dlc": true
+  },
+  "36": {
+   "how": "Erweiterung/Update: Schließe die zusätzliche Quest von Kliff ab.",
+   "dlc": true
+  },
+  "37": {
+   "how": "Erweiterung/Update: Schließe die zusätzliche Quest von Oongka ab, „Geschmiedete Entschlossenheit“.",
+   "dlc": true
+  },
+  "38": {
+   "how": "Erweiterung/Update: Schließe die Herausforderung „Seefahrt“ ab.",
+   "dlc": true
+  },
+  "39": {
+   "how": "Erweiterung/Update: Schließe die Herausforderung „Schwimmen“ ab.",
+   "dlc": true
+  },
+  "40": {
+   "how": "Erweiterung/Update: Schließe alle Verwaltungs-Herausforderungen ab.",
+   "dlc": true
+  },
+  "41": {
+   "how": "Erweiterung/Update: Gewinne alle Herausforderungen im Garten der Prüfungen (Boss-Reihe).",
+   "dlc": true
+  }
+ },
+ "factions": {
+  "1000131": {
+   "intro": "Haus Celeste herrscht über Hernand. Seine Quests bilden keine einzelne Kette, sondern getrennte Zweige. Halte innerhalb jedes Zweigs die Reihenfolge ein. Die Kopfgeldausschreibungen hängen an der Tafel für Gesetzlose in Hernand.",
+   "order": [
+    "Gesetzlose in Hernand: Fang die Gesuchten auf den Plakaten (lebend gibt es mehr). Beginne mit denen nahe der Stadt.",
+    "Königin der Seidenspinnzitadelle: Besiege die Spinnenkönigin in Schloss Arboria; danach folgt „Verlassene Fabrik“.",
+    "Verlassene Fabrik: Stelle die 8 Produktionsstationen wieder her und braue ein perfektes Elixier. Gelingt es nicht perfekt, prüfe die Stationen, statt von vorn zu beginnen.",
+    "Höllenhunde: Räume die Festung Höllenforst, sobald sie erreichbar ist.",
+    "Nordtor von Hernand / Legendärer Wolf: Untersuche die Wolfsangriffe am Nordtor.",
+    "Gefrorener Hollerbaum: Besiege den Boss in der Wurzelfestung. Geh nach dem Kampf nicht gleich weg, sondern zurück zu der Stelle, an der er fiel, und heb den zurückgelassenen Speer auf.",
+    "Legendäre Tiere: Gewinne das Vertrauen des Jägers und folge den Hinweisen bis zum Ende des Zweigs.",
+    "Maskierter Jäger: Besiege den Boss auf Burg Drachensturz und schließe die Folgequest ab."
+   ],
+   "tip": "Bleibt das Tagebuch unter der Gesamtzahl stehen, schließe die aktive Folgequest jedes Zweigs ab, plündere den Bossbereich, bring die Hauptstory voran und raste oder lade das Spiel neu."
+  }
+ }
+}

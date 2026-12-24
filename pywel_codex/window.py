@@ -35,7 +35,7 @@ class Api:
             webbrowser.open(url)
 
 
-BG = {"graphite": "#151515", "gold": "#0e0c09", "forest": "#0d1410", "crimson": "#140d0c", "ocean": "#0a1218"}
+BG = {"stone": "#141513", "graphite": "#151515", "gold": "#0e0c09", "forest": "#0d1410", "crimson": "#140d0c", "ocean": "#0a1218"}
 
 
 def run_window(url: str, settings, state) -> None:

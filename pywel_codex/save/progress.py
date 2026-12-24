@@ -39,12 +39,27 @@ def proton_save_roots() -> list[Path]:
 
 
 def list_slots(root: Path | None = None) -> list[dict]:
-    """Every slot folder with a save.save, newest first."""
-    root = root or save_root()
+    """Every save slot, newest first: the folder Steam and Epic share, and the Xbox app's storage."""
+    from .. import stores
+    if root:  # chosen by hand: the save folder itself or one inside it
+        root = Path(str(root).strip().strip('"'))
+        if (root / "save.save").is_file():
+            root = root.parent.parent
+        elif any(root.glob("slot*/save.save")):
+            root = root.parent
+        boxes = [root] if (root / "containers.index").is_file() else [i.parent for i in root.glob("*/containers.index")]
+    else:
+        root, boxes = save_root(), stores.wgs_users()
     out = []
-    if not root.is_dir():
-        return out
-    for user in root.iterdir():
+    for box in boxes:
+        for s in stores.wgs_slots(box):
+            info = {"id": f"xbox-{box.name[:16]}/{s['slot']}", "user": box.name, "slot": s["slot"], "store": "xbox",
+                    "path": str(s["save"]), "mtime": s["stat"].st_mtime, "size": s["stat"].st_size,
+                    "auto": s["slot"].startswith("slot1") and len(s["slot"]) > 5}
+            if s["lobby"]:
+                info.update(_lobby(s["lobby"]))
+            out.append(info)
+    for user in root.iterdir() if root.is_dir() and not boxes or root.is_dir() and root.name == "save" else []:
         if not user.is_dir():
             continue
         for slot in user.iterdir():
@@ -150,6 +165,26 @@ def extract(body: SaveBody) -> dict:
     eq = body.first("EquipmentSaveData") or {}
     res["equipped"] = [e["_item"]["_itemKey"] for e in eq.get("_list", []) or []
                        if isinstance(e, dict) and isinstance(e.get("_item"), dict) and e["_item"].get("_itemKey")]
+
+    # everything the player holds: bags, storage, what each hero and mount wears, runes in sockets
+    held: set[int] = set()
+
+    def walk(o):
+        if isinstance(o, dict):
+            if o.get("_itemKey") and ("_itemNo" in o or "_currentEndurance" in o):
+                held.add(int(o["_itemKey"]))
+            for v in o.values():
+                if isinstance(v, (dict, list)):
+                    walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                if isinstance(v, (dict, list)):
+                    walk(v)
+
+    for tn in ("InventorySaveData", "EquipmentSaveData", "MercenaryClanSaveData"):
+        for o in body.all(tn):
+            walk(o)
+    res["held"] = sorted(held | set(items) | set(res["equipped"]))
 
     merc = body.first("MercenaryClanSaveData") or {}
     res["mercenaries"] = [m.get("_characterKey") for m in merc.get("_mercenaryDataList", []) if isinstance(m, dict)]

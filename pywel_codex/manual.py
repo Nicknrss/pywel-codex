@@ -26,6 +26,8 @@ EMPTY = {
     "overM": {},           # PC with a save: mission / step corrections
     "points": {},          # map category -> point indexes done
     "achievements": [],    # achievement ids unlocked
+    "achAt": {},           # achievement id -> when it was marked (for "latest achievements")
+    "own": {},             # item key -> 1 owned / 0 not (over what the save shows)
     "updated": 0,
 }
 
@@ -82,7 +84,7 @@ class Manual:
             for k, v in (patch or {}).items():
                 if k not in EMPTY or k == "updated":
                     continue
-                if k in ("quests", "missions", "overQ", "overM") and isinstance(v, dict):
+                if k in ("quests", "missions", "overQ", "overM", "own") and isinstance(v, dict):
                     q = dict(self.data.get(k) or {})
                     for qk, on in v.items():
                         if on is None:
@@ -98,7 +100,10 @@ class Manual:
                 elif k in ("factions", "challenges"):
                     self.data[k] = sorted({int(x) for x in v or []})
                 elif k == "achievements":
+                    old = set(self.data.get(k) or [])
                     self.data[k] = sorted({str(x) for x in v or []})
+                    at = dict(self.data.get("achAt") or {})
+                    self.data["achAt"] = {a: at.get(a) or (0 if a in old else time.time()) for a in self.data[k]}
                 elif k in ("enabled", "asked"):
                     self.data[k] = bool(v)
                 elif k in ("platform", "chapter"):
@@ -155,8 +160,17 @@ class Manual:
     def points_done(self) -> dict:
         return {k: list(v) for k, v in (self.data.get("points") or {}).items() if v}
 
+    def without_steam(self, st: dict, measured: list[dict]) -> dict:
+        """Achievements of a PC with no Steam (Epic, Xbox app): what the save shows as complete counts as
+        unlocked, the rest is marked by hand."""
+        full = {a["id"] for a in measured if a["progress"] and a["progress"][0] >= a["progress"][1]}
+        st = self.steam(st)
+        items = [{**a, "unlocked": a["unlocked"] or a["id"] in full, "fromSave": a["id"] in full} for a in st["items"]]
+        return {**st, "items": items, "unlocked": sum(i["unlocked"] for i in items), "manual": False}
+
     def steam(self, st: dict) -> dict:
         """Achievements with the manual marks applied (console players have no Steam record)."""
         on = set(self.data.get("achievements") or [])
-        items = [{**a, "unlocked": a["id"] in on, "time": 0} for a in st.get("items", [])]
+        at = self.data.get("achAt") or {}
+        items = [{**a, "unlocked": a["id"] in on, "time": at.get(a["id"]) or 0} for a in st.get("items", [])]
         return {**st, "items": items, "unlocked": sum(i["unlocked"] for i in items), "manual": True}

@@ -60,7 +60,8 @@ DEFAULTS = {
     "saveDir": None,
     "slot": "auto",
     "theme": "dark",        # mode: dark | light | system
-    "palette": "graphite",  # graphite | gold | forest | crimson | ocean
+    "palette": "stone",     # stone | graphite | gold | forest | crimson | ocean | ... (PALETTES in core.js)
+    "look": 2,              # 2: the game-menu look; older files get the new default theme once
     "autoUpdate": True,
     "skipVersion": None,
     "trackedOpen": True,    # open the guide of a newly tracked mission
@@ -88,7 +89,11 @@ class Settings:
         self.data = dict(DEFAULTS)
         if self.path.is_file():
             try:
-                self.data.update(json.loads(self.path.read_text("utf-8")))
+                saved = json.loads(self.path.read_text("utf-8"))
+                # every save writes all settings, so an old "graphite" is the former default, not a choice
+                if "look" not in saved and saved.get("palette") == "graphite":
+                    saved["palette"] = DEFAULTS["palette"]
+                self.data.update(saved)
             except (OSError, ValueError):
                 pass
         if not self.data.get("locale") or self.data["locale"] not in SUPPORTED_LOCALES:
