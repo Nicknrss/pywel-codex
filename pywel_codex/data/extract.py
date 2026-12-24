@@ -564,7 +564,7 @@ def build_catalog(game_dir: Path, locale: str, out: Path, log=print) -> dict:
         log(f"Ícones dos itens indisponíveis: {e}")
     try:  # card pictures, shared by every language
         if getattr(ex, "images_used", None):
-            images_mod.write(ex.fs, ex.img_index, ex.images_used, out.parent / "images")
+            images_mod.write(ex.fs, ex.img_index, ex.images_used, out.parent / images_mod.CACHE)
     except Exception as e:
         log(f"Imagens indisponíveis: {e}")
     return cat

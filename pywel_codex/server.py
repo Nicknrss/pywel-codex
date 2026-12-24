@@ -21,6 +21,7 @@ from .compute import Model
 from .live import LiveReader, supported as live_supported
 from .manual import Manual
 from .data import aliases as aliases_mod
+from .data import images as images_mod
 from .data.extract import CATALOG_VERSION, Extractor, build_catalog
 from .mapgen import MAP_VERSION, render
 from .save.progress import list_slots, read_progress
@@ -270,7 +271,28 @@ class State:
             self.catalog_raw = raw
             self.model = Model(cat)
         self.ensure_names(cat)
+        self.ensure_images(cat)
         return True
+
+    def ensure_images(self, cat: dict) -> None:
+        """The cards' pictures at the game's own size: written once, in the background."""
+        out = self.cache_dir() / images_mod.CACHE
+        if not self.game_dir or getattr(self, "_images_job", False):
+            return
+        used = images_mod.used_in(cat)
+        if images_mod.complete(out, used):
+            return
+        self._images_job = True
+
+        def run():
+            try:
+                fs = Extractor(self.game_dir, cat.get("locale", "pt-BR"), log=lambda *a: None).fs
+                images_mod.write(fs, images_mod.index(fs), used, out)
+            except Exception:
+                traceback.print_exc()
+            finally:
+                self._images_job = False
+        threading.Thread(target=run, daemon=True, name="images").start()
 
     def names_path(self) -> Path:
         return self.cache_dir() / "search_names.json"
@@ -655,8 +677,11 @@ def make_handler(state: State):
                         rel = p[len(pre) + 2:]
                         if ".." in rel or "/" in rel or "\\" in rel:
                             return self._send(400, b"bad path", "text/plain")
-                        state.site_file(f"{pre}/{rel}", state.cache_dir() / pre / rel)
-                        return self._file(state.cache_dir() / pre / rel, cache=86400)
+                        f = state.cache_dir() / (images_mod.CACHE if pre == "images" else pre) / rel
+                        state.site_file(f"{pre}/{rel}", f)
+                        if pre == "images" and not f.is_file():  # still being written: the old small one, not kept by the browser
+                            return self._file(state.cache_dir() / pre / rel, cache=0)
+                        return self._file(f, cache=86400)
                 if p.startswith("/map/"):
                     rel = p[len("/map/"):]
                     if ".." in rel:

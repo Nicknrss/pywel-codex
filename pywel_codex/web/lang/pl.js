@@ -105,6 +105,7 @@ I18N["pl"] = {
   road_order: "Zalecana kolejność",
   n_active: "w toku: {n}",
   see_all_on_map: "Zobacz wszystko na mapie",
+  not_counted: "Nie wlicza się do 100%, bo gra nie zapisuje ukończenia.",
   not_tracked: "Lista miejsc (gra nie zapisuje ich ukończenia)",
   explore_note: "Miejsca pochodzą z plików twojej gry. Ukończone odhaczają się z zapisu, jeśli gra je odnotowuje.",
   grp_progress: "Zadania",

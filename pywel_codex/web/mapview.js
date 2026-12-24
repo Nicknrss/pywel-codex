@@ -169,7 +169,7 @@ function mapItems() {
   }
   const activeQ = new Set(out.map(i => i.quest));
   for (const q of Object.values(cat.quests)) {
-    if (!q.title || q.meta || !q.pos || questCategory(q) === 'challenge' || activeQ.has(q.key)) continue;
+    if (!q.title || q.meta || !q.pos || (q.missions.length < 2 && !followable(q)) || questCategory(q) === 'challenge' || activeQ.has(q.key)) continue;
     if (tr && tr.quest === q.key) continue;
     const st = qStatus(q.key);
     out.push({ cat: 'quests', pos: q.pos, title: q.title, sub: [t('cat_' + questCategory(q)), t('st_' + st)].join(' · '), quest: q.key, done: st === 'done' });
@@ -180,10 +180,13 @@ function mapItems() {
     if (c.group === 'explore' || c.group === 'dlc') {
       if (c.id === 'gates') { cat.gates.forEach(g => out.push({ cat: 'gates', pos: g.pos, title: t('cat_map_gates'), done: false, generic: true })); continue; }
       const doneSet = new Set(pd[src] || []);
+      /* the 100% counts the categories whose completion the game records (its points have a mission):
+         the same total for every save, in the app and on the site */
+      const counts = (cat.points?.[src] || []).some(p => p.mission);
       (cat.points?.[src] || []).forEach((p, i) => {
         const m = p.mission && mission(p.mission);
         const sub = c.id === 'wanted' ? wantedSub(p) : p.title ? catLabel(c) : '';
-        out.push({ cat: c.id, pos: p.pos, title: p.title || catLabel(c), sub, generic: !p.title, desc: m?.desc || '', quest: p.quest, mission: p.mission, done: doneSet.has(i) || (!!p.mission && missionDone(p.mission, qDone(p.quest))), trackable: !!p.mission || (pd[src] != null) || isManual(), src, idx: i });
+        out.push({ cat: c.id, pos: p.pos, title: p.title || catLabel(c), sub, generic: !p.title, desc: m?.desc || '', quest: p.quest, mission: p.mission, done: doneSet.has(i) || (!!p.mission && missionDone(p.mission, qDone(p.quest))), counts, trackable: counts || (pd[src] != null) || isManual(), src, idx: i });
       });
     }
   }
@@ -1012,7 +1015,7 @@ function renderCard() {
   const gearHere = it.temp ? [] : gearPoints().filter(g => g.item !== it.item && Math.hypot(g.pos[0] - it.pos[0], g.pos[2] - it.pos[2]) < 30).map(g => itemBy(g.item)).filter(Boolean).slice(0, 8);
   const why = c && (t('cx_' + it.cat) !== 'cx_' + it.cat ? t('cx_' + it.cat) : t('exd_' + it.cat) !== 'exd_' + it.cat ? t('exd_' + it.cat) : '');
   // no quest of its own: the quests that happen right here
-  const near = !q && !it.temp ? Object.values(S.cat.quests).filter(x => x.title && !x.meta && x.pos && questCategory(x) !== 'challenge' && Math.hypot(x.pos[0] - it.pos[0], x.pos[2] - it.pos[2]) < 260)
+  const near = !q && !it.temp ? Object.values(S.cat.quests).filter(x => followable(x) && x.pos && questCategory(x) !== 'challenge' && Math.hypot(x.pos[0] - it.pos[0], x.pos[2] - it.pos[2]) < 260)
     .sort((a, b) => Math.hypot(a.pos[0] - it.pos[0], a.pos[2] - it.pos[2]) - Math.hypot(b.pos[0] - it.pos[0], b.pos[2] - it.pos[2])).slice(0, 3) : [];
   el.classList.remove('hidden');
   el.innerHTML = `<button class="icon-btn small close" id="cardClose">${IC.close}</button>

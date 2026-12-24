@@ -105,6 +105,7 @@ I18N["tr"] = {
   road_order: "Önerilen sıra",
   n_active: "{n} sürüyor",
   see_all_on_map: "Tümünü haritada gör",
+  not_counted: "Oyun tamamlandığını kaydetmediği için %100 toplamına dahil değildir.",
   not_tracked: "Yer listesi (oyun bunların tamamlandığını kaydetmiyor)",
   explore_note: "Yerler oyun dosyalarından gelir. Tamamlananlar, oyun kaydettiğinde kayıttan işaretlenir.",
   grp_progress: "Görevler",

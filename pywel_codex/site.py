@@ -59,6 +59,16 @@ def _catalog(game: Path, loc: str, log) -> Path:
     return p
 
 
+def _images(game: Path, catalog: Path, log) -> None:
+    from .data import images
+    from .gamefs.archive import GameFS
+    out, used = app_dir() / "cache" / images.CACHE, images.used_in(json.loads(catalog.read_text("utf-8")))
+    if not images.complete(out, used):
+        log("imagens…")
+        fs = GameFS(game)
+        images.write(fs, images.index(fs), used, out)
+
+
 def _map(game: Path, catalog: Path, log) -> Path:
     d = app_dir() / "cache" / "map"
     try:
@@ -183,7 +193,9 @@ def build(out: Path, game: Path | None = None, locales: list[str] | None = None,
     cats = {}
     for loc in locales:
         cats[loc] = _catalog(game, loc, log)
-        shutil.copyfile(cats[loc], data / f"catalog_{loc}.json")
+        cat = json.loads(cats[loc].read_text("utf-8"))
+        cat["order"] = {k: [int(x) for x in cat[k]] for k in ("quests", "knowledgeGroups")}  # browsers sort numeric keys
+        (data / f"catalog_{loc}.json").write_text(json.dumps(cat, ensure_ascii=False, separators=(",", ":")), "utf-8")
         (data / f"achievements_{loc}.json").write_text(json.dumps(_achievements(loc), ensure_ascii=False), "utf-8")
         g = GUIDES / f"{loc}.json"
         if not g.is_file():  # other languages read the English text
@@ -211,11 +223,12 @@ def build(out: Path, game: Path | None = None, locales: list[str] | None = None,
     meta.pop("fogFrame", None)
     (out / "map" / "map.json").write_text(json.dumps(meta, ensure_ascii=False), "utf-8")
 
-    for pre in ("itemicons", "images"):
-        ic = app_dir() / "cache" / pre
+    _images(game, next(iter(cats.values())), log)
+    for pre, src in (("itemicons", "itemicons"), ("images", "images512")):
+        ic = app_dir() / "cache" / src
         if ic.is_dir():
             log(f"copiando {pre}…")
-            shutil.copytree(ic, out / pre)
+            shutil.copytree(ic, out / pre, ignore=shutil.ignore_patterns(".*", "*.tmp"))
 
     art = _art(out, log)
     log("copiando o app…")

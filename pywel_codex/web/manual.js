@@ -178,12 +178,12 @@ function knowCheck(x, on) {
 function manualNext() {
   const out = [];
   for (const c of S.view?.overview?.chapters || []) {  // the next story quests, in order
-    for (const k of c.quests) { const q = quest(k); if (q && q.title && !qDone(k)) out.push({ q, why: t('cat_main') }); }
+    for (const k of c.quests) { const q = quest(k); if (q && hasStepsLeft(q) && !q.meta) out.push({ q, why: t('cat_main') }); }
     if (out.length >= 3) break;
   }
   for (const f of S.view?.factions || []) {  // factions already begun come next
     if (!f.done || f.done >= f.total) continue;
-    const k = (faction(f.key)?.quests || []).find(k => quest(k)?.title && !qDone(k));
+    const k = (faction(f.key)?.quests || []).find(k => followable(quest(k)) && hasStepsLeft(quest(k)));
     if (k) out.push({ q: quest(k), why: f.title });
     if (out.length >= 7) break;
   }

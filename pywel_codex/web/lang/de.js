@@ -105,6 +105,7 @@ I18N["de"] = {
   road_order: "Empfohlene Reihenfolge",
   n_active: "{n} laufend",
   see_all_on_map: "Alle auf der Karte ansehen",
+  not_counted: "Zählt nicht zu den 100 %, weil das Spiel nicht speichert, ob sie erledigt sind.",
   not_tracked: "Liste der Orte (das Spiel speichert nicht, ob sie erledigt sind)",
   explore_note: "Die Orte stammen aus deinen Spieldateien. Erledigte werden anhand des Spielstands abgehakt, sofern das Spiel sie speichert.",
   grp_progress: "Quests",

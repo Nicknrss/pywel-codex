@@ -265,8 +265,8 @@ function pageOverview(main) {
 const DLC_ACH = new Set(['35', '36', '37']);
 function overviewMetrics(withDlc = true) {
   const v = S.view, ov = v.overview, all = mapItems();
-  const ex = all.filter(i => CATBY[i.cat].group === 'explore' && i.trackable);
-  const exd = all.filter(i => CATBY[i.cat].group === 'dlc' && i.trackable);
+  const ex = all.filter(i => CATBY[i.cat].group === 'explore' && i.counts);
+  const exd = all.filter(i => CATBY[i.cat].group === 'dlc' && i.counts);
   const fac = (v.factions || []).reduce((a, f) => [a[0] + f.done, a[1] + f.total], [0, 0]);
   const ach = v.achievements || [];
   const achB = ach.filter(a => !DLC_ACH.has(String(a.id))), achX = ach.filter(a => DLC_ACH.has(String(a.id)));
@@ -336,6 +336,8 @@ function questCard({ q }, sub = null) {
   return cardShell({ href: `#/quests/${q.key}`, title: q.title, d, t: tot, img, emb: f ? facEmblem(f.name) : IC.book, color: '#6b6a64', sub: sub ?? (pos ? distLabel(distTo(pos)) : ''), attrs: `data-k="${q.key}"`,
     ach: isManual() ? `<span class="gc-mark" data-mq="${q.key}" role="button" tabindex="0" aria-label="${t(qDone(q.key) ? 'mm_unmark' : 'mm_mark')}">${checkFor(d, tot)}</span>` : '' });
 }
+/* a quest the player can follow: the game's files also hold internal ones, with no step to show */
+const followable = q => !!q?.title && !q.meta && (stepList(q).length > 0 || (q.missions || []).some(k => mission(k)?.endless));
 function hasStepsLeft(q) { const ms = stepList(q); return ms.length > 0 && !qDone(q.key) && ms.some(m => mState(m.key) !== DONE); }
 function nextObjectives() {
   const out = [], seen = new Set();
@@ -669,7 +671,7 @@ function facEmblem(name = '', kingdom = '', dlc = false) {
   if (/aeserion|serpent|god/.test(n)) return EMB.beast;
   return EMB.house;
 }
-const imgUrl = stem => stem ? `images/${stem}.webp` : '';
+const imgUrl = stem => stem ? `images/${stem}.webp?v=512` : '';
 function cardShell({ href, title, d, t: tt, act, img, emb, color, attrs, cls = '', sub, count, icons, ach = '' }) {
   if (count != null) return cardShell({ href, title, d: 0, t: 0, img, emb, color, attrs, cls, sub, icons, ach }).replace('<span class="gc-n">0/0</span>', `<span class="gc-n">${esc(count)}</span>`).replace(`${esc(title)}: 0/0`, `${esc(title)}: ${esc(count)}`);
   const ok = tt > 0 && d >= tt;
@@ -889,7 +891,7 @@ function guideExploreCat(id, showDone) {
     return `<details class="fold" data-id="ex${id}-${esc(g)}" open><summary>${IC.chev}<div class="grow"><b>${esc(g)}</b></div><span class="cnt">${trackable ? `${gd}/${xs.length}` : xs.length}</span></summary><div class="body"><div class="list">${xs.map(row).join('')}</div></div></details>`;
   }).join('');
   return backBar(trail) + `<div class="fac-head" style="--kd:${c.color}"><h2>${badgeHTML(c.id, 30)} ${esc(catLabel(c))}</h2><div class="under">${esc(t('grp_' + c.group))}</div><p class="muted">${t('exd_' + c.id)}</p>
-      ${trackable ? `${bar(d, items.length, 'accent')}<small>${d}/${items.length} · ${t('remaining', { n: items.length - d })}</small>` : `<small class="faint">${t('n_places', { n: items.length })} · ${t('not_tracked')}</small>`}
+      ${trackable ? `${bar(d, items.length, 'accent')}<small>${d}/${items.length} · ${t('remaining', { n: items.length - d })}</small>${items.some(i => i.counts) ? '' : `<p class="faint small">${t('not_counted')}</p>`}` : `<small class="faint">${t('n_places', { n: items.length })} · ${t('not_tracked')}</small>`}
       <div class="row-actions"><button class="btn small" data-mapcat="${c.id}">${IC.map}${t('see_all_on_map')}</button></div></div>
     ${achBannerKeys([questByName(c.quest || EX_ACHQ[c.id])?.key].filter(Boolean))}${body || `<div class="empty">${t('all_done')}</div>`}`;
 }
@@ -1763,7 +1765,7 @@ function pageSearch(main) {
     const iname = k => (k.name || '').replace(/^Knowledge_/, '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ');
     const kh = k => nameHit('k', k.key, k.title, qu);
     const know = KN.filter(k => k.title && (kh(k) || hit(iname(k)) || (q.length > 3 && normU(k.desc).includes(qu)))).sort((a, b) => (kh(b) - kh(a)) || (!!b.src - !!a.src) || a.title.length - b.title.length).slice(0, 80);
-    const qs = Object.values(S.cat.quests).filter(x => x.title && !x.meta && nameHit('q', x.key, x.title, qu)).slice(0, 30);
+    const qs = Object.values(S.cat.quests).filter(x => followable(x) && nameHit('q', x.key, x.title, qu)).slice(0, 30);
     const places = (S.cat.nodes || []).filter(n => n.title && nameHit('n', n.key, n.title, qu)).slice(0, 30);
     const facs = (S.view?.factions || []).filter(f => nameHit('q', f.key, f.title, qu)).slice(0, 10);
     const its = (S.cat.items || []).filter(i => nameHit('i', i.key, i.title, qu)).sort((a, b) => b.grade - a.grade).slice(0, 40);

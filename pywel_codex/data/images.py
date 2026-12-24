@@ -8,6 +8,9 @@ from __future__ import annotations
 import re
 
 IMG_DIR = "ui/texture/image/"
+CACHE = "images512"  # the folder in the cache; the first versions kept 300 px pictures in "images"
+WIDTH = 512  # the game's own size
+_DONE = ".complete"
 
 
 def index(fs) -> dict:
@@ -109,25 +112,54 @@ def assign(idx: dict, cat: dict) -> set:
     return used
 
 
-def write(fs, idx: dict, used: set, out_dir, width: int = 300) -> int:
+def used_in(cat: dict) -> set:
+    """The stems a catalog's cards show."""
+    rows = [*cat["quests"].values(), *cat["missions"].values(), *cat["knowledge"].values(), *cat["knowledgeGroups"].values(), *cat["factions"]]
+    rows += [tb for f in cat["factions"] for tb in f.get("tabs") or []]
+    return {r["img"] for r in rows if r.get("img")}
+
+
+def complete(out_dir, used: set) -> bool:
+    """Whether the pictures were all written; new ones of a game update ask for another round."""
+    try:
+        return (out_dir / _DONE).read_text("utf-8") == str(len(used))
+    except OSError:
+        return False
+
+
+def write(fs, idx: dict, used: set, out_dir, width: int = WIDTH) -> int:
     """Save each used picture as a WebP no wider than `width` (only the missing ones)."""
     import io
+    from concurrent.futures import ThreadPoolExecutor
     from pathlib import Path
     from PIL import Image
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    done = 0
-    for stem in sorted(used):
-        f = out_dir / f"{stem}.webp"
-        if f.is_file() or stem not in idx:
-            continue
+
+    def one(stem, raw):
         try:
-            im = Image.open(io.BytesIO(fs.read(idx[stem])))
+            im = Image.open(io.BytesIO(raw))
             im = im.convert("RGBA" if "A" in im.getbands() else "RGB")
             if im.width > width:
                 im = im.resize((width, max(1, round(im.height * width / im.width))), Image.LANCZOS)
-            im.save(f, "WEBP", quality=70, method=6)
-            done += 1
+            f = out_dir / f"{stem}.webp"
+            tmp = f.with_suffix(".tmp")
+            im.save(tmp, "WEBP", quality=80, method=4)
+            tmp.replace(f)
+            return 1
         except Exception:
-            continue
+            return 0
+
+    todo = [s for s in sorted(used) if s in idx and not (out_dir / f"{s}.webp").is_file()]
+    done = 0
+    with ThreadPoolExecutor(4) as pool:
+        for i in range(0, len(todo), 64):  # the archives are read one at a time, the encoding is shared
+            jobs = []
+            for stem in todo[i:i + 64]:
+                try:
+                    jobs.append(pool.submit(one, stem, fs.read(idx[stem])))
+                except Exception:
+                    continue
+            done += sum(j.result() for j in jobs)
+    (out_dir / _DONE).write_text(str(len(used)), "utf-8")
     return done

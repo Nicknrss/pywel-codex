@@ -105,6 +105,7 @@ I18N["it"] = {
   road_order: "Ordine consigliato",
   n_active: "{n} in corso",
   see_all_on_map: "Vedi tutto sulla mappa",
+  not_counted: "Non rientra nel totale del 100%, perché il gioco non registra se sono completati.",
   not_tracked: "Elenco dei luoghi (il gioco non registra se sono completati)",
   explore_note: "I luoghi vengono dai file del tuo gioco. Quelli completati vengono spuntati dal salvataggio quando il gioco li registra.",
   grp_progress: "Missioni",
