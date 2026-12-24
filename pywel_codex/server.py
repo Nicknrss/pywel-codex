@@ -444,6 +444,7 @@ class State:
             out["missionPos"] = prog["missionPos"]
             out["learned"] = prog["knowledge"]
             out["owned"] = [] if manual else model.owned(prog)
+            out["trust"] = {} if manual else model.trust(prog)
             out["discovered"] = prog["discovered"]
             out["tracked"] = model.tracked(prog)
             out["pointsDone"] = self.manual.points_done() if manual else model.points_done(prog)

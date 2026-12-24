@@ -127,6 +127,48 @@ function marksPatch(before, now) {
   return out;
 }
 
+/* ---------- taking the progress to the web version ----------
+   What the app shows as done (from the save, Steam and the hand marks) in the shape of the manual
+   progress. It travels in the part of the address after "#", which browsers never send to a server. */
+function progressOut() {
+  const v = S.view || {}, m = manualData(), num = o => Object.keys(o || {}).map(Number);
+  const quests = num(v.quests).filter(k => v.quests[k] === DONE && quest(k)), all = new Set(quests);
+  const missions = num(v.missions).filter(k => { const x = v.missions[k] === DONE && mission(k); return x && !all.has(x.quest) && !(x.parent && v.missions[x.parent] === DONE); });
+  const own = new Set(v.owned || []);
+  for (const [k, on] of Object.entries(m.own || {})) on ? own.add(+k) : own.delete(+k);
+  const [d, tt] = v.overview?.main || [0, 0], ones = a => Object.fromEntries(a.map(k => [k, 1]));
+  return { chapter: tt && d >= tt ? 'done' : null, quests: ones(quests), missions: ones(missions), points: v.pointsDone || {},
+    know: (v.learned || []).map(Number).filter(k => S.cat.knowledge[k]?.title), own: ones([...own]),
+    achievements: (v.achievements || []).filter(a => a.unlocked || (a.progress && a.progress[1] && a.progress[0] >= a.progress[1])).map(a => a.id) };
+}
+const deltas = a => { let p = 0; return [...a].sort((x, y) => x - y).map(k => { const d = k - p; p = k; return d; }); };
+const undeltas = a => { let p = 0; return (Array.isArray(a) ? a : []).map(d => (p += Number(d))).filter(Number.isSafeInteger); };
+async function packProgress(m) {
+  const j = JSON.stringify({ v: 1, l: locale(), c: m.chapter, q: deltas(Object.keys(m.quests).map(Number)), m: deltas(Object.keys(m.missions).map(Number)), k: deltas(m.know),
+    o: deltas(Object.keys(m.own).map(Number)), a: m.achievements, p: Object.fromEntries(Object.entries(m.points).map(([c, i]) => [c, deltas(i)])) });
+  let by = new TextEncoder().encode(j), kind = 'j';
+  if (window.CompressionStream) { by = new Uint8Array(await new Response(new Blob([by]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer()); kind = 'z'; }
+  let s = ''; for (let i = 0; i < by.length; i += 8192) s += String.fromCharCode(...by.subarray(i, i + 8192));
+  return kind + btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+async function unpackProgress(s) {
+  let by = Uint8Array.from(atob(s.slice(1).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  if (s[0] === 'z') by = new Uint8Array(await new Response(new Blob([by]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+  const j = JSON.parse(new TextDecoder().decode(by)), ones = a => Object.fromEntries(undeltas(a).map(k => [k, 1]));
+  if (j.v !== 1) throw new Error('version');
+  return { locale: j.l, chapter: j.c === 'done' ? 'done' : null, quests: ones(j.q), missions: ones(j.m), know: undeltas(j.k), own: ones(j.o),
+    achievements: (Array.isArray(j.a) ? j.a : []).map(String), points: Object.fromEntries(Object.entries(j.p || {}).map(([c, i]) => [c, undeltas(i)])) };
+}
+function saveJSON(obj, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 1)], { type: 'application/json' })); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function progressFile() { saveJSON({ app: 'pywel-codex', manual: progressOut() }, 'pywel-codex-progress.json'); }
+/* a journal entry's check: a button when the marks are the player's own */
+function knowCheck(x, on) {
+  return isManual() ? `<button class="check btnlike ${on ? 'on' : ''}" data-mk="${x.key}" aria-pressed="${on}" title="${t(on ? 'mm_unmark' : 'mm_mark')}" aria-label="${esc(x.title)}: ${t(on ? 'mm_unmark' : 'mm_mark')}"></button>` : `<span class="check ${on ? 'on' : ''}"></span>`;
+}
+
 /* ---------- what to do next, without a save ---------- */
 function manualNext() {
   const out = [];
@@ -190,6 +232,8 @@ document.addEventListener('click', e => {
   if (q) { e.preventDefault(); e.stopPropagation(); toggleMark('q', +q.dataset.mq); return; }
   const mm = e.target.closest('[data-mm]');
   if (mm) { e.preventDefault(); e.stopPropagation(); toggleMark('m', +mm.dataset.mm); return; }
+  const mk = e.target.closest('[data-mk]');
+  if (mk) { e.preventDefault(); e.stopPropagation(); const k = +mk.dataset.mk; manualSave({ know: { [k]: (S.view?.learned || []).includes(k) ? 0 : 1 } }); return; }
   const rs = e.target.closest('[data-mqreset]');
   if (rs) { e.preventDefault(); e.stopPropagation(); const k = +rs.dataset.mqreset, q2 = quest(k); const om = {}; (q2?.missions || []).forEach(m => { om[m] = null; (mission(m)?.steps || []).forEach(s => om[s] = null); }); manualSave({ overQ: { [k]: null }, overM: om }); return; }
   const p = e.target.closest('[data-mp]');

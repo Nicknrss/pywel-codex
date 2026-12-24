@@ -27,6 +27,7 @@ EMPTY = {
     "points": {},          # map category -> point indexes done
     "achievements": [],    # achievement ids unlocked
     "achAt": {},           # achievement id -> when it was marked (for "latest achievements")
+    "know": [],            # journal entries already learned
     "own": {},             # item key -> 1 owned / 0 not (over what the save shows)
     "updated": 0,
 }
@@ -97,7 +98,12 @@ class Manual:
                     for cid, idx in v.items():
                         p[str(cid)] = sorted({int(i) for i in idx or []})
                     self.data["points"] = p
-                elif k in ("factions", "challenges"):
+                elif k == "know" and isinstance(v, dict):  # journal entries, one by one
+                    ks = {int(x) for x in self.data.get("know") or []}
+                    for kk, on in v.items():
+                        (ks.add if on else ks.discard)(int(kk))
+                    self.data["know"] = sorted(ks)
+                elif k in ("factions", "challenges", "know"):
                     self.data[k] = sorted({int(x) for x in v or []})
                 elif k == "achievements":
                     old = set(self.data.get(k) or [])
@@ -144,7 +150,7 @@ class Manual:
                 for sk in (model.missions.get(mk) or {}).get("steps") or []:
                     missions[sk] = DONE
         apply_marks(model, quests, missions, {}, d.get("missions") or {})
-        return {"manual": True, "quests": quests, "missions": missions, "missionPos": {}, "knowledge": [],
+        return {"manual": True, "quests": quests, "missions": missions, "missionPos": {}, "knowledge": [int(k) for k in d.get("know") or [] if int(k) in model.knowledge],
                 "discovered": [], "tracked": None, "player": None, "character": None,
                 "stagesDone": 0, "minigames": {}, "pins": [], "items": [], "mercenaries": []}
 

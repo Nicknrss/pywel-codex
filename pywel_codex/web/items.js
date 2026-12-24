@@ -73,6 +73,7 @@ document.addEventListener('click', async e => {
   });
   const tot = $('#ownTotal'), it = itemBy(k); if (tot && it) tot.innerHTML = ownTotal((S.cat.items || []).filter(i => i.cat === S.ui.itf?.tab));
   try { const st = await api('/api/manual', { own: { [k]: val } }); S.status = { ...S.status, ...st }; } catch { toast(t('own_err')); }
+  if (S.page === 'guide' && S.arg?.[0] === 'honorary') { S.keepScroll = true; render(); }
 }, true);
 const HEROES = ['kliff', 'damian', 'oongka'];
 function whoOf(it) { return it?.who?.length ? it.who : it?.char ? [it.char] : null; }  // null: anyone

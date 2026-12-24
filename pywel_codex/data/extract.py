@@ -69,7 +69,7 @@ def _name_kind(name: str) -> str:
             return kind
     return "place"
 
-CATALOG_VERSION = 26
+CATALOG_VERSION = 27
 # the story DLC: one chapter for each of the three heroes
 ENDLESS_MISSIONS = {"Mission_GreymaneCamp_Contents_RescueRefugees"}
 DLC_STORY = ("Quest_MapmakerStory_Kliff", "Quest_PoliticianStory_Damian", "Quest_EngineerStory_Oongka")
@@ -536,6 +536,10 @@ class Extractor:
             "shops": shops,
             **itemdb,
         }
+        try:
+            cat["honorary"] = items_mod.honorary(T, smap, clean, knowledge, nodes)
+        except Exception as e:
+            self.log(f"Jubas Cinzentas Honorários indisponíveis: {e}")
         try:  # the game's pictures for cards (factions, tabs, quests, challenges, journal)
             self.img_index = getattr(self, "img_index", None) or images_mod.index(self.fs)
             self.images_used = images_mod.assign(self.img_index, cat)

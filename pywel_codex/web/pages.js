@@ -476,20 +476,21 @@ function pageQuests(main) {
 }
 
 /* ================= guide 100% ================= */
-const GUIDE_TABS = [['roadmap', 'spark'], ['story', 'book'], ['factions', 'flag'], ['challenges', 'crown'], ['explore', 'compass'], ['knowledge', 'collection'], ['quests', 'quests']];
+const GUIDE_TABS = [['roadmap', 'spark'], ['story', 'book'], ['factions', 'flag'], ['challenges', 'crown'], ['explore', 'compass'], ['knowledge', 'collection'], ['honorary', 'person'], ['quests', 'quests']];
+const guideTabs = () => GUIDE_TABS.filter(([x]) => x !== 'honorary' || S.cat?.honorary?.people?.length);
 const GUIDE_HREF = { quests: '#/quests' };
 /* the guide's tabs as a strip, on the full-width pages that belong to the guide (all quests, the journal) */
 function guideStrip(on) {
-  return `<nav class="gstrip" aria-label="${t('nav_guide')}">${GUIDE_TABS.map(([x, ic]) => `<a class="${x === on ? 'on' : ''}" href="${GUIDE_HREF[x] || '#/guide/' + x}" ${x === on ? 'aria-current="page"' : ''}>${IC[ic]}<span>${t('tab_' + x)}</span></a>`).join('')}</nav>`;
+  return `<nav class="gstrip" aria-label="${t('nav_guide')}">${guideTabs().map(([x, ic]) => `<a class="${x === on ? 'on' : ''}" href="${GUIDE_HREF[x] || '#/guide/' + x}" ${x === on ? 'aria-current="page"' : ''}>${IC[ic]}<span>${t('tab_' + x)}</span></a>`).join('')}</nav>`;
 }
 function guideNavHTML(tab, tot = guideTotals()) {
-  return `<nav class="guide-nav" aria-label="${t('nav_guide')}">${GUIDE_TABS.map(([x, ic]) => { const [d, tt] = tot[x] || [0, 0]; return `<a class="gtab ${x === tab ? 'on' : ''}" href="${GUIDE_HREF[x] || '#/guide/' + x}" ${x === tab ? 'aria-current="page"' : ''}>${IC[ic]}<span class="grow"><b>${t('tab_' + x)}</b><small>${x === 'roadmap' ? t('pct_complete', { p: Math.floor(d) }) : `${pctI(d, tt)}% · ${t('remaining', { n: fmtN(tt - d) })}`}</small></span></a>`; }).join('')}</nav>`;
+  return `<nav class="guide-nav" aria-label="${t('nav_guide')}">${guideTabs().map(([x, ic]) => { const [d, tt] = tot[x] || [0, 0]; return `<a class="gtab ${x === tab ? 'on' : ''}" href="${GUIDE_HREF[x] || '#/guide/' + x}" ${x === tab ? 'aria-current="page"' : ''}>${IC[ic]}<span class="grow"><b>${t('tab_' + x)}</b><small>${x === 'roadmap' ? t('pct_complete', { p: Math.floor(d) }) : `${pctI(d, tt)}% · ${t('remaining', { n: fmtN(tt - d) })}`}</small></span></a>`; }).join('')}</nav>`;
 }
 function guideTotals() {
   const v = S.view, ov = v.overview, m = overviewMetrics();
   const op = overallPercent(m);
   const qs = Object.values(S.cat.quests).filter(q => q.title && !q.meta && q.missions?.length && stepList(q).length > 0);
-  return { roadmap: [op, 100], story: ov.main, factions: [m[1].d, m[1].t], challenges: ov.challenges, explore: [m[3].d, m[3].t], knowledge: ov.knowledge, quests: [qs.filter(q => qDone(q.key)).length, qs.length] };
+  return { roadmap: [op, 100], story: ov.main, factions: [m[1].d, m[1].t], challenges: ov.challenges, explore: [m[3].d, m[3].t], knowledge: ov.knowledge, honorary: [honPeople().filter(p => owns(p.key)).length, HON_MAX], quests: [qs.filter(q => qDone(q.key)).length, qs.length] };
 }
 function totalBar(label, d, tt) {
   return `<div class="gtotal"><div><span>${esc(label)}</span> <b>${pctI(d, tt)}%</b></div>${bar(d, tt, 'accent')}<small>${fmtN(d)}<span>/${fmtN(tt)}</span></small></div>`;
@@ -497,7 +498,7 @@ function totalBar(label, d, tt) {
 function guideHead(tab, tot) { return `<div class="ghead"><p>${t('tabd_' + tab)}</p>${totalBar(t('tab_' + tab), ...tot[tab])}</div>`; }
 function pageGuide(main) {
   const want = { journal: 'knowledge', missions: 'quests' }[S.arg?.[0]] || S.arg?.[0];
-  const tab = GUIDE_TABS.some(([x]) => x === want) ? want : 'roadmap';
+  const tab = guideTabs().some(([x]) => x === want) ? want : 'roadmap';
   const showDone = !!S.ui.showDone;
   const tot = guideTotals();
   let body = '';
@@ -506,6 +507,7 @@ function pageGuide(main) {
   else if (tab === 'factions') body = S.arg?.[1] === 'k' ? guideKingdom(S.arg[2], showDone) : S.arg?.[1] ? guideFaction(S.arg[1], showDone) : guideFactions(showDone);
   else if (tab === 'challenges') body = S.arg?.[1] === 'g' ? guideChallengeGroup(S.arg[2], showDone) : guideChallenges(showDone);
   else if (tab === 'explore') body = S.arg?.[1] ? guideExploreCat(S.arg[1], showDone) : guideExplore(showDone);
+  else if (tab === 'honorary') body = guideHonorary();
   else body = S.arg?.[1] ? guideKnowledgeGroup(+S.arg[1], showDone) : guideKnowledge(showDone);
   main.innerHTML = `<div class="guide">${guideNavHTML(tab, tot)}
     <div class="guide-body page">
@@ -515,6 +517,7 @@ function pageGuide(main) {
       ${body}${guideFoot(tab, tot)}</div></div>`;
   const sd = $('#showDone'); if (sd) sd.onchange = e => { S.ui.showDone = e.target.checked; S.keepScroll = true; render(); };
   const kq = $('#kq'); if (kq) kq.oninput = e => { S.ui.kq = e.target.value; const p = e.target.selectionStart; S.keepScroll = true; render(); const n = $('#kq'); n.focus(); n.setSelectionRange(p, p); };
+  if (tab === 'honorary') bindHonorary(main);
   bindRows(main);
   bindFolds(main);
   mountMinis(main);
@@ -549,10 +552,10 @@ function roadRow(o) {
 }
 /* the foot of every guide tab: the tab before it and the one that follows */
 function guideFoot(tab, tot) {
-  const i = GUIDE_TABS.findIndex(([x]) => x === tab), left = GUIDE_TABS.slice(i + 1).find(([x]) => (tot[x]?.[0] || 0) < (tot[x]?.[1] || 0)), next = left || GUIDE_TABS[i + 1];
+  const tabs = guideTabs(), i = tabs.findIndex(([x]) => x === tab), left = tabs.slice(i + 1).find(([x]) => (tot[x]?.[0] || 0) < (tot[x]?.[1] || 0)), next = left || tabs[i + 1];
   const link = (e, k, c) => { if (!e) return ''; const [d, tt] = tot[e[0]] || [0, 0];
     return `<a class="gf ${c}" href="${GUIDE_HREF[e[0]] || '#/guide/' + e[0]}"><small>${t(k)}</small><b>${t('tab_' + e[0])}</b><span>${e[0] === 'roadmap' ? t('pct_complete', { p: Math.floor(d) }) : `${pctI(d, tt)}% · ${t('remaining', { n: fmtN(tt - d) })}`}</span></a>`; };
-  return `<nav class="guide-foot" aria-label="${t('nav_guide')}">${link(GUIDE_TABS[i - 1], 'guide_prev', 'prev')}${link(next, 'guide_next', 'next')}</nav>`;
+  return `<nav class="guide-foot" aria-label="${t('nav_guide')}">${link(tabs[i - 1], 'guide_prev', 'prev')}${link(next, 'guide_next', 'next')}</nav>`;
 }
 function guideRoadmap(tot) {
   const v = S.view, m = overviewMetrics();
@@ -940,6 +943,50 @@ function guideKnowledgeGroup(gk, showDone) {
     ${(g.items || []).length ? `<div class="kn-tools"><div class="searchbox">${IC.search}<input id="kq" placeholder="${t('search')}" value="${esc(S.ui.kq || '')}" aria-label="${t('search')}"></div></div>
       ${items.length ? `<div class="list">${items.map(x => knowRow(x, learned.has(x.key))).join('')}</div>` : `<div class="empty">${needle ? t('no_results') : t('all_done')}</div>`}` : ''}`;
 }
+/* ---------- Honorary Greymanes: who can join the camp at a festival ---------- */
+const HON_MAX = 100;  // the game's own limit
+const honPeople = () => S.cat?.honorary?.people || [];
+/* what they do and where, from the journal's own grouping: "Goods Vendors · Duchy of Hernand" */
+function honGroup(p) {
+  const K = S.cat.knowledgeGroups || {}, g = K[S.cat.knowledge[p.know]?.group], up = g && K[g.parent];
+  return { role: g?.title || '', region: up?.title || '' };
+}
+function honRow(p) {
+  const on = owns(p.key), k = S.cat.knowledge[p.know], g = honGroup(p), tr = S.view?.trust?.[p.char] || 0;
+  const nodes = (p.at || k?.at || []).map(nodeBy).filter(n => n?.pos);
+  // no place in the data: the quests that name them (not for short or shared names, which match anything)
+  const seen = !nodes.length && !k && p.title.length > 4 && honPeople().filter(x => x.title === p.title).length === 1 ? mentionsOf(p.title) : [];
+  const pos = nodes[0]?.pos || seen.map(o => o.pos).find(Boolean), tx = t(on ? 'hon_in' : 'hon_mark');
+  return `<div class="row hon ${on ? 'done' : ''}"><button class="check btnlike ${on ? 'on' : ''}" data-own="${p.key}" aria-pressed="${on}" title="${tx}" aria-label="${esc(p.title)}: ${t('hon_mark')}"></button>
+    <span class="hon-pic">${k?.img ? `<img src="${imgUrl(k.img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : IC.person}</span>
+    <div class="grow"><div class="t">${esc(p.title)}</div>${g.role ? `<div class="d hon-sub">${esc([g.role, g.region].filter(Boolean).join(' · '))}</div>` : ''}${k?.desc ? `<div class="d">${esc(k.desc.split('\n')[0]).slice(0, 240)}</div>` : ''}
+      ${nodes.length ? `<div class="d where">${IC.pin}<span>${nodes.slice(0, 3).map(n => `<a href="#" data-goto="${n.pos.join(',')}" data-label="${esc(p.title)}">${esc(n.title)}</a>`).join(' · ')}</span></div>` : ''}
+      ${seen.length ? `<div class="d where">${IC.quests}<span>${t('seen_in')}: ${seen.map(o => `<a href="#/quests/${o.q.key}">${esc(o.q.title)}</a>`).join(' · ')}</span></div>` : ''}
+      ${!nodes.length && !seen.length && !g.region ? `<div class="d faint">${t('hon_nowhere')}</div>` : ''}</div>
+    ${isManual() ? '' : `<div class="hon-tr"><small>${t('hon_trust')} <b>${tr}</b></small>${bar(tr, 100, 'accent')}</div>`}
+    ${pos ? `<span class="dist">${distLabel(distTo(pos))}</span>${mapBtn(pos, p.title)}${pinBtn(pos, p.title)}` : ''}</div>`;
+}
+function guideHonorary() {
+  const f = S.ui.hon || (S.ui.hon = { q: '', region: '', show: 'all' }), all = honPeople(), tr = p => S.view?.trust?.[p.char] || 0;
+  const regions = [...new Set(all.map(p => honGroup(p).region).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const q = normU(f.q), list = all.filter(p => (!q || normU(p.title).includes(q) || normU(honGroup(p).role).includes(q)) && (!f.region || honGroup(p).region === f.region)
+    && (f.show === 'all' || owns(p.key) === (f.show === 'in')));
+  const byName = (a, b) => tr(b) - tr(a) || a.title.localeCompare(b.title), out = list.filter(p => !owns(p.key)).sort(byName);
+  const groups = isManual() ? [['hon_out', out]] : [['hon_ready', out.filter(p => tr(p) >= 100)], ['hon_known', out.filter(p => tr(p) > 0 && tr(p) < 100)], ['hon_unknown', out.filter(p => !tr(p))]];
+  groups.push(['hon_in', list.filter(p => owns(p.key)).sort(byName)]);
+  const body = groups.filter(([, xs]) => xs.length).map(([k, xs]) => `<section class="hon-sec"><div class="section-title"><div><h3>${t(k)}</h3></div><span class="cnt">${xs.length}</span></div><div class="list">${xs.map(honRow).join('')}</div></section>`).join('');
+  return `<div class="hon-how"><h3>${t('hon_how')}</h3><p>${nl(S.cat.honorary.text)}</p><p class="faint small">${t('hon_note', { n: all.length, m: HON_MAX })}</p></div>
+    <div class="hon-tools"><div class="searchbox">${IC.search}<input id="honQ" placeholder="${t('search')}" value="${esc(f.q)}" aria-label="${t('search')}"></div>
+      <select class="select" id="honR" aria-label="${t('hon_regions')}"><option value="">${t('hon_regions')}</option>${regions.map(r => `<option ${r === f.region ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>
+      <select class="select" id="honS" aria-label="${t('own_filter')}">${[['all', 'all'], ['out', 'hon_out'], ['in', 'hon_in']].map(([v, l]) => `<option value="${v}" ${v === f.show ? 'selected' : ''}>${t(l)}</option>`).join('')}</select></div>
+    ${body || `<div class="empty">${t('no_results')}</div>`}`;
+}
+function bindHonorary(main) {
+  const f = S.ui.hon, re = () => { S.keepScroll = true; render(); };
+  $('#honR', main).onchange = e => { f.region = e.target.value; re(); };
+  $('#honS', main).onchange = e => { f.show = e.target.value; re(); };
+  $('#honQ', main).oninput = e => { f.q = e.target.value; const p = e.target.selectionStart; re(); const n = $('#honQ'); n.focus(); n.setSelectionRange(p, p); };
+}
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-mapcat]'); if (!b) return;
   e.preventDefault();
@@ -1165,10 +1212,24 @@ function openPhone() {
       <div class="urls">${urls.map(u => `<code>${esc(u)}</code>`).join('')}</div><p class="faint small">${t('phone_note')}</p>
       <button class="btn small ghost" id="lanOff">${t('phone_off')}</button>`
     : `<p class="muted">${t('phone_text')}</p><button class="btn primary" id="lanOn">${IC.phone}${t('phone_on')}</button><p class="faint small">${t('phone_fw')}</p>`}
-    <div class="phone-web"><b>${t('site_title')}</b><p class="faint small">${t('phone_web')}</p><code>${WEB_URL}</code><button class="btn small ghost" id="webOpen">${IC.linkOut}${t('phone_web_open')}</button></div></div>`, 'small');
+    <div class="phone-web"><b>${t('site_title')}</b><p class="faint small">${t('phone_web')}</p><code>${WEB_URL}</code><button class="btn small ghost" id="webOpen">${IC.linkOut}${t('phone_web_open')}</button><button class="btn small" id="webSend">${IC.download}${t('web_send')}</button></div></div>`, 'small');
+  $('#webSend').onclick = openToWeb;
   $('#webOpen').onclick = () => openExternal(WEB_URL);
   const b = $('#lanOn'); if (b) b.onclick = async () => { await setSetting('lan', true); S.status = await api('/api/status'); openPhone(); };
   const o = $('#lanOff'); if (o) o.onclick = async () => { await setSetting('lan', false); S.status = await api('/api/status'); openPhone(); };
+}
+
+/* the save's progress, taken to the web version: opened there by a link, or as a file */
+function openToWeb() {
+  const urls = S.status?.lan || [], on = !REMOTE && !!S.status?.settings?.lan && urls.length;
+  openModal(`<div class="phone"><h2>${t('web_send')}</h2><p class="muted">${t('web_send_d')}</p>
+    <div class="row-btns web-btns"><button class="btn primary" id="twOpen">${IC.linkOut}${t('web_open')}</button><button class="btn" id="twFile">${IC.download}${t('web_file')}</button></div>
+    ${on ? `<div class="qr">${qrSVG(urls[0] + '?toweb=1')}</div><p class="muted">${t('web_scan')}</p>` : REMOTE ? '' : `<p class="faint small">${t('web_scan_off')}</p><button class="btn small ghost" id="twLan">${IC.phone}${t('phone_on')}</button>`}
+    <div class="phone-web"><b>PlayStation · Xbox</b><p class="faint small">${t('web_console')}</p></div></div>`, 'small');
+  // through this app's own address: a link this long does not survive being handed to Windows
+  $('#twOpen').onclick = () => openExternal(location.origin + '/?toweb=1');
+  $('#twFile').onclick = progressFile;
+  const l = $('#twLan'); if (l) l.onclick = async () => { await setSetting('lan', true); S.status = await api('/api/status'); openToWeb(); };
 }
 
 /* ================= settings ================= */
@@ -1196,6 +1257,7 @@ function pageSettings(main) {
     </section>` : `<section class="set-card"><h3>${IC.phone}${t('phone')}</h3>
       <div class="form-row"><div class="lbl"><b>${t('phone_on_lbl')}</b><small>${t('phone_text')}</small></div><input type="checkbox" class="switch" id="sLan" aria-label="${t('phone_on_lbl')}" ${s.lan ? 'checked' : ''}></div>
       ${s.lan && st.lan?.length ? `<div class="qr-row"><div class="qr small">${qrSVG(st.lan[0] + '#/overview')}</div><div>${st.lan.map(x => `<code>${esc(x)}</code>`).join('<br>')}<p class="faint small">${t('phone_note')}</p></div></div>` : ''}
+      <div class="form-row"><div class="lbl"><b>${t('web_send')}</b><small>${t('web_send_d')}</small></div><button class="btn small" id="sWeb">${IC.linkOut}${t('web_send')}</button></div>
     </section>
     <section class="set-card"><h3>${IC.flag}${t('mm_title')}</h3><p class="muted">${t('mm_title_d')}</p>
       <div class="form-row"><div class="lbl"><b>${t('mm_enable')}</b><small>${t('mm_enable_d')}</small></div><input type="checkbox" class="switch" id="sMan" aria-label="${t('mm_enable')}" ${S.status?.manual?.enabled ? 'checked' : ''}></div>
@@ -1223,6 +1285,7 @@ function pageSettings(main) {
     $('#sExp').onclick = siteExport; $('#sImp').onclick = siteImport; $('#sWiz').onclick = () => openWizard();
     return;
   }
+  $('#sWeb').onclick = openToWeb;
   $('#sSlot').onchange = e => set('slot', e.target.value);
   $('#sTrk').onchange = e => set('trackedOpen', e.target.checked);
   const sl = $('#sLive'); if (sl) sl.onchange = e => set('livePosition', e.target.checked);
@@ -1425,7 +1488,7 @@ function knowRow(x, on, full = false) {
   const seen = w.seen.length ? `<div class="d where">${IC.quests}<span>${t('seen_in')}: ${w.seen.map(qlink).join(' · ')}</span></div>` : '';
   const ar = w.area ? `<div class="d where">${IC.pin}<span>${t('kn_region', { p: esc(w.area.title) })}</span></div>` : '';
   const p0 = n0?.pos || w.qs.map(o => o.m ? stepPlace(o.m, o.q).pos : questPos(o.q)).find(Boolean) || w.seen.map(o => o.pos).find(Boolean);
-  return `<div class="row ${on ? 'done' : ''}"><span class="check ${on ? 'on' : ''}"></span><div class="grow"><div class="t">${esc(x.title)}</div>${x.desc ? (full ? `<div class="d full">${nl(x.desc)}</div>` : `<div class="d">${esc(x.desc.split('\n')[0]).slice(0, 240)}</div>`) : ''}${where}${how}${seen}${ar}${!where && !how && !seen && !ar ? `<div class="d faint">${t('where_unknown')}</div>` : ''}</div>
+  return `<div class="row ${on ? 'done' : ''}">${knowCheck(x, on)}<div class="grow"><div class="t">${esc(x.title)}</div>${x.desc ? (full ? `<div class="d full">${nl(x.desc)}</div>` : `<div class="d">${esc(x.desc.split('\n')[0]).slice(0, 240)}</div>`) : ''}${where}${how}${seen}${ar}${!where && !how && !seen && !ar ? `<div class="d faint">${t('where_unknown')}</div>` : ''}</div>
     ${p0 ? `<span class="dist">${distLabel(distTo(p0))}</span>${mapBtn(p0, x.title)}${pinBtn(p0, x.title)}` : ''}</div>`;
 }
 
@@ -1433,7 +1496,7 @@ function knowRow(x, on, full = false) {
 function gearKnowRow(x, it, on) {
   const gp = gearPoints().find(g => g.item === it.key);
   const how = gp ? `<div class="d where">${IC.pin}<span>${esc(gp.sub)}${gp.quest ? ` · <a href="#/quests/${gp.quest}">${t('open_quest')}</a>` : ''}</span></div>` : `<div class="d faint">${t('it_where_none')}</div>`;
-  return `<div class="row ${on ? 'done' : ''}"><span class="check ${on ? 'on' : ''}"></span>${typeof itemIcon === 'function' ? itemIcon(it) : ''}<div class="grow"><div class="t">${esc(x.title)}</div><div class="d">${esc(typeT(it))} · ${esc(gradeT(it.grade))}${heroChips(it) ? ' ' + heroChips(it) : ''}</div>${how}</div>
+  return `<div class="row ${on ? 'done' : ''}">${knowCheck(x, on)}${typeof itemIcon === 'function' ? itemIcon(it) : ''}<div class="grow"><div class="t">${esc(x.title)}</div><div class="d">${esc(typeT(it))} · ${esc(gradeT(it.grade))}${heroChips(it) ? ' ' + heroChips(it) : ''}</div>${how}</div>
     <a class="btn small ghost" href="#/items/${it.key}">${t('it_details')}</a>${gp ? `<span class="dist">${distLabel(distTo(gp.pos))}</span>${mapBtn(gp.pos, x.title)}${pinBtn(gp.pos, x.title)}` : ''}</div>`;
 }
 

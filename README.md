@@ -124,6 +124,7 @@ Change it in **Settings → Language**. Found a phrase that sounds wrong in your
 | **Home** | 100% progress, recent achievements with date and time, total play time and last session, plus the last save. |
 | **22 themes** | Game menus, Graphite, Pywel Gold, Hernand Forest, Scarlet Desert, Great Ocean, The Abyss, Pailune Snows, Delesyia Sunset, Calphade Rose and Parchment, each in dark and light (or following the system). |
 | **PlayStation and Xbox** | No save on the PC? The app runs a short questionnaire (story chapter, factions, challenges and trophies), and the 100% guide shows only what is left. The questionnaire goes quest by quest inside each faction and part by part inside each challenge (each labyrinth, each constellation, each Abyss Nexus), so a half-finished faction or challenge is no problem. After that, tap the circle of any quest or step, the map points and the achievements to check them off, from your phone too. On PC you can also correct what the save says: the app asks first and keeps your correction until you undo it. |
+| **Honorary Greymanes** | The 238 people the game's data lets join your camp at a festival: your Trust with each, who is ready to recruit, who already joined, and where to find them when the data says so. |
 | **Web version** | [nicknrss.github.io/pywel-codex](https://nicknrss.github.io/pywel-codex/): the whole app in your phone's browser (iPhone and Android), with no PC running. Ideal for PS5 and Xbox. Add it to your home screen and use it like an app. Progress is kept on the device, with a backup file. |
 | **Phone and overlay** | Open it on your phone over the local network with a QR code. The compact overlay sits on top of the game and follows your character. It puts the tracked quest first: the current step, its objectives, where to go and what comes next, then everything nearby. It never lets the map get too small, and you choose what it shows. |
 | **Updates itself** | Each time it starts, the app checks GitHub for a new version and installs it on its own. |
@@ -163,6 +164,8 @@ Each time it starts, the app checks the latest GitHub *release*. If there is a n
 ## On your phone
 
 **Without a PC:** open the [web version](https://nicknrss.github.io/pywel-codex/) on your phone. On iPhone, *Share → Add to Home Screen*; on Android, *⋮ → Install app*. It has the guide, the map and the achievements, and what you check off is saved on the device (export a copy in **Settings** to move it to another device). Once it has been opened, it works offline too.
+
+**From your PC to the web version:** *Settings → Take my progress to the web version* opens the site with everything from your save already ticked, or saves it as a file. On a console, bring your save to the PC with the game's cross-save first (you need the game on PC too; on Xbox the digital copy includes it), save once, and keep ticking on your phone.
 
 **With the PC on:** in **Settings → Open on your phone**, turn on *Local network access* and scan the QR code with a phone on the same Wi‑Fi. The phone only reads data and has its own theme and layers; it cannot change anything.
 

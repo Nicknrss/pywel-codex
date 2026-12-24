@@ -66,6 +66,8 @@ ACHIEVEMENT_RULES: dict[str, dict] = {
 
 
 class Model:
+    people: list = []  # who can become an Honorary Greymane
+
     def __init__(self, catalog: dict):
         self.cat = catalog
         self.quests = {int(k): v for k, v in catalog["quests"].items()}
@@ -76,6 +78,7 @@ class Model:
         # an equipment journal entry (Knowledge_<item>) is filled in when the piece is obtained;
         # the save does not list those entries, so a piece you hold or wear counts
         self.catalog_items = catalog.get("items") or []
+        self.people = (catalog.get("honorary") or {}).get("people") or []
         self.item_know = {it["key"]: it["know"] for it in catalog.get("items") or [] if it.get("know") and it.get("cat") not in ("home", "steed")}
         self.group_by_name = {c["name"]: c["key"] for c in catalog["chapters"]}
         self.chapter_quests: dict[int, list[int]] = {}
@@ -305,11 +308,17 @@ class Model:
         return out
 
     def owned(self, prog: dict | None) -> list[int]:
-        """Catalog items the save shows the player holding, and the mounts registered."""
+        """Catalog items the save shows the player holding, the mounts registered and the Honorary Greymanes."""
         if not prog:
             return []
         held, mine = set(prog.get("held") or []), set(prog.get("mercenaries") or [])
-        return [i["key"] for i in self.catalog_items if (mine.intersection(i["chars"]) if i.get("chars") else i["key"] in held)]
+        return [i["key"] for i in self.catalog_items if (mine.intersection(i["chars"]) if i.get("chars") else i["key"] in held)] \
+            + [p["key"] for p in self.people if p["char"] in mine]
+
+    def trust(self, prog: dict | None) -> dict[int, int]:
+        """Trust (0-100) with the people who can become Honorary Greymanes."""
+        t = (prog or {}).get("trust") or {}
+        return {p["char"]: t[p["char"]] for p in self.people if t.get(p["char"])}
 
     def overview(self, prog: dict | None, steam: dict) -> dict:
         ach = self.achievements(prog, steam)

@@ -188,6 +188,11 @@ def extract(body: SaveBody) -> dict:
 
     merc = body.first("MercenaryClanSaveData") or {}
     res["mercenaries"] = [m.get("_characterKey") for m in merc.get("_mercenaryDataList", []) if isinstance(m, dict)]
+
+    # Trust with each person, 0 to 100
+    fr = body.first("FriendlySaveData") or {}
+    res["trust"] = {x["_characterKey"]: int((x.get("_levelData") or {}).get("_exp") or 0)
+                    for x in fr.get("_friendlyDataList") or [] if isinstance(x, dict) and x.get("_characterKey")}
     return res
 
 

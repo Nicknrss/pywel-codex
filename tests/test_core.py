@@ -368,7 +368,7 @@ def test_owned_marks_and_dated_achievements(tmp_path):
 def test_owned_covers_items_and_registered_mounts():
     from types import SimpleNamespace
     from pywel_codex.compute import Model
-    me = SimpleNamespace(catalog_items=[{"key": 1}, {"key": 2}, {"key": 9, "chars": [70, 71]}, {"key": 10, "chars": [80]}])
+    me = SimpleNamespace(people=[], catalog_items=[{"key": 1}, {"key": 2}, {"key": 9, "chars": [70, 71]}, {"key": 10, "chars": [80]}])
     assert Model.owned(me, {"held": [2], "mercenaries": [71]}) == [2, 9]
     assert Model.owned(me, None) == []
 
@@ -494,3 +494,20 @@ def test_installer_speaks_every_language():
         assert all("{" not in text(loc, k) for k in KEYS if k != "fail"), loc
     assert [match_locale(x) for x in ("en-US", "de-AT", "pt-PT", "zh-Hant-HK", "zh-CN", "es-MX", "nl-NL")] == \
         ["en", "de", "pt-BR", "zh-TW", "zh-CN", "es-MX", "en"]
+
+
+def test_honorary_greymanes_recruited_and_trust():
+    from pywel_codex.compute import Model
+    m = Model.__new__(Model)
+    m.catalog_items, m.people = [], [{"key": 2_000_000_050, "char": 50}, {"key": 2_000_000_051, "char": 51}]
+    prog = {"mercenaries": [50, 7], "trust": {50: 100, 51: 5, 7: 100}}
+    assert m.owned(prog) == [2_000_000_050]
+    assert m.trust(prog) == {50: 100, 51: 5}
+
+
+def test_manual_journal_marks(tmp_path):
+    from pywel_codex.manual import Manual
+    m = Manual(tmp_path / "manual.json")
+    m.update({"know": {"5": 1, "3": 1}})
+    m.update({"know": {"5": 0, "9": 1}})
+    assert Manual(tmp_path / "manual.json").data["know"] == [3, 9]

@@ -42,6 +42,7 @@ def run_window(url: str, settings, state) -> None:
     import os
     import webview
     api = Api(url, settings)
+    webview.settings["ALLOW_DOWNLOADS"] = True  # saving the progress file asks where to put it
     bg = "#f3f1ec" if settings.get("theme") == "light" else BG.get(settings.get("palette"), "#151515")
     main = webview.create_window(APP_NAME, url, js_api=api, width=1440, height=900, min_size=(980, 640),
                                  background_color=bg)

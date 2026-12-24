@@ -81,6 +81,7 @@ _MOUNT_WILD = re.compile(r"^Animal_(?!Baby|Female|Abyss|visione).*_Wild_\d+$", r
 MOUNT_KEY = 2_000_000_000
 NS_CHAR_NAME = 0x30
 NS_CHAR_KIND = 0x31
+NS_ADVICE = 0x195  # a tutorial card: its title, then its text
 NS_CHAR_REGISTERED = 0x32  # what the game says when one joins you: "Mount Registered", "Pet Registered"…
 _WEAPON_TYPE = re.compile(r"^ItemGroup_Equip_Weapon_(?:Range_)?([A-Za-z]+)$")
 _MATERIAL = re.compile(r"^(PlateArmor|Plate|Plated|Leather|Fabric|Cloth|Chain|Mail|Scale|Fur|Silk)$", re.I)
@@ -223,6 +224,76 @@ def mounts(T, smap: dict, emap: dict, clean, knowledge: dict) -> list[dict]:
         it["chars"].append(r.key)
         it["_names"] = it.get("_names", []) + [n]
     return list(by_title.values())
+
+
+CH_KNOW, CH_COMPANY = 109, 229  # in a character's row: its journal entry, and the kind of companion it can become
+GUEST_WORKER = 73                # mercenaryinfo "Mercenary_GuestWorker": what the game calls an Honorary Greymane
+
+
+_POST = re.compile(rb"funcnpc_interaction.{0,80}?([A-Z][A-Za-z0-9_]{5,60})", re.S)
+
+
+def _posts(T, chars: set[int]) -> dict[int, set[str]]:
+    """The shop routines each character runs, by name (Shop_Dem_HayroofFarm): they say where it stands."""
+    rx = re.compile(b"|".join(re.escape(struct.pack("<I", k)) for k in chars), re.S)
+    out = defaultdict(set)
+    for r in T.rows("stageinfo"):
+        if not r.name.startswith("Shop_"):
+            continue
+        n = Counter(struct.unpack("<I", m.group())[0] for m in rx.finditer(r.data))
+        for k, c in n.items():
+            if c > 1:  # named as the actor and as the one to talk to
+                out[k].add(r.name)
+                m = _POST.search(r.data)
+                if m:
+                    out[k].add(m.group(1).decode())
+    return out
+
+
+def honorary(T, smap: dict, clean, knowledge: dict, nodes=()) -> dict | None:
+    """Everyone the game's data lets join the camp as an Honorary Greymane, with the game's own words about it.
+    The three people the patch notes name (Uriel, Grano, Varke) and Matthias are all of this kind."""
+    if not any(r.key == GUEST_WORKER and r.name == "Mercenary_GuestWorker" for r in T.rows("mercenaryinfo")):
+        return None  # a game version from before the festivals, or with other row numbers
+    people = []
+    for r in T.rows("characterinfo"):
+        if len(r.data) <= CH_COMPANY or r.data[CH_COMPANY] != GUEST_WORKER:
+            continue
+        title = clean(smap.get((r.key << 32) | NS_CHAR_NAME, ""))
+        if not title:
+            continue
+        p = {"key": MOUNT_KEY + r.key, "char": r.key, "name": r.name, "title": title}
+        k = struct.unpack_from("<I", r.data, CH_KNOW)[0]
+        if k in knowledge:
+            p["know"] = k
+        people.append(p)
+    # where they are: a map place their own name, journal entry or shop is named after
+    place = {}
+    for n in nodes:
+        s = re.sub(r"^Node_[A-Za-z]+_", "", n["name"]).lower()
+        if len(s) >= 6 and n.get("title") and n.get("pos"):
+            place.setdefault(s, n["key"])
+    posts = _posts(T, {p["char"] for p in people}) if people else {}
+    for p in people:
+        kn = knowledge.get(p.get("know")) or {}
+        # spawn tables hold no townspeople: the places guessed from them were other rows with the same number
+        kn.pop("at", None)
+        for nm in sorted({p["name"], kn.get("name") or ""} | posts.get(p["char"], set())):
+            ts = nm.lower().split("_")
+            hit = next((place[q] for w in range(len(ts), 0, -1) for i in range(len(ts) - w + 1)
+                        if (q := "_".join(ts[i:i + w])) in place), None)
+            if hit:
+                p["at"] = [hit]
+                if kn:
+                    kn["at"] = [hit]
+                break
+    advice = {r.name: r.key for r in T.rows("gameadviceinfo")}
+
+    def words(name: str, ns: int) -> str:
+        return clean(smap.get((advice.get(name, 0) << 32) | ns, ""))
+    if not people:
+        return None
+    return {"title": words("Advice_Hire_Matthias", NS_ADVICE), "text": words("Advice_Festival_Guide", NS_ADVICE + 1), "people": people}
 
 
 # Dropsets whose own name says how the player gets them (most others are only numbered).
