@@ -69,7 +69,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: macos-14, cpu: AppleSilicon}
+          - {os: macos-15, cpu: AppleSilicon}
           - {os: macos-15-intel, cpu: Intel}
     runs-on: ${{ matrix.os }}
     steps:
