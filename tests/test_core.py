@@ -558,3 +558,25 @@ def test_people_and_pieces_all_have_a_picture():
     assert _piece("cd_phm_00_cloak_00_0342_s") == _piece("cd_phm_00_cloak_00_0342_t")
     assert _piece("cd_m0001_00_samuel_cloak_0001_v") == _piece("cd_phm_m0001_00_samuel_cloak_0001_v")
     assert all(len(w) == 4 and (w[0] or w[1]) and w[3] in (0, 1, 2, 3) for w in WHERE.values())
+
+
+def test_parts_of_wagons_and_ships_find_their_picture():
+    from pywel_codex.data.items import _part_pics
+    assert "itemicon_prefab_gimmick_docking_wagon_seat_0003" in _part_pics("Item_Wagon_Base_Seat_0003")
+    assert "itemicon_prefab_gimmick_docking_wagon_trunk_0002" in _part_pics("Item_wagon_base_0002")
+    assert "itemicon_prefab_gimmick_docking_wagon_wheel_f_0004" in _part_pics("Item_wagon_wheel_0004")
+    assert "itemicon_prefab_gimmick_bigship_sterndeco_0007" in _part_pics("item_bigship_sterndecor_0007")
+    assert _part_pics("item_bigship_bowdeco_0002")[0] == "itemicon_prefab_gimmick_ship_bowdeco_0002"
+
+
+def test_a_busy_start_refuses_no_request():
+    import socket
+    from http.server import BaseHTTPRequestHandler
+    from pywel_codex.server import Server
+    srv = Server(("127.0.0.1", 0), BaseHTTPRequestHandler)  # listening, nobody answering yet
+    try:
+        socks = [socket.create_connection(srv.server_address, timeout=5) for _ in range(24)]
+        for s in socks:
+            s.close()
+    finally:
+        srv.server_close()

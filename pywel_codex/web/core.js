@@ -77,6 +77,13 @@ const dateTime = sec => new Date(sec * 1000).toLocaleString(locale(), { dateStyl
 function distLabel(d) { return d == null ? '' : d >= 1000 ? `${(d / 1000).toLocaleString(locale(), { maximumFractionDigits: 1 })} km` : `${fmtN(d)} m`; }
 
 async function api(path, body) {
+  if (!body) {  // reading is safe to repeat: a busy PC can refuse a request, and the first ones build the page
+    for (let i = 0; i < 5; i++) {
+      try { const r = await fetch(path); if (r.ok) return await r.json(); if (r.status < 500) throw Object.assign(new Error(r.status + ' ' + path), { final: true }); }
+      catch (e) { if (e.final) throw e; }
+      await new Promise(done => setTimeout(done, 300 * 2 ** i));
+    }
+  }
   const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
   if (!r.ok) throw new Error(r.status + ' ' + path);
   return r.json();
@@ -362,6 +369,7 @@ function setScene() {
   i.classList.toggle('far', !home); sc.classList.toggle('on', !!url);
 }
 function render() {
+  window.PYWEL_BOOTED = true;  // index.html and window.py start over when this never comes
   renderNav(); renderLive(); renderJob(); renderUpdate();
   const main = $('#main');
   main.classList.toggle('full', S.page === 'map' || S.page === 'overlay');

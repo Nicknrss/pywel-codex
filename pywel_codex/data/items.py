@@ -229,8 +229,26 @@ def mounts(T, smap: dict, emap: dict, clean, knowledge: dict) -> list[dict]:
 
 
 # a helmet that comes with its pack, and pictures the game's files lack (kept on the website, see server.site_file)
-_SAME_PIC = {"Oongka_Rocket_Helm": "cd_phm_00_bag_0057"}
+_SAME_PIC = {"Oongka_Rocket_Helm": "prefab_cd_phm_00_bag_0057",
+             "Item_ship_cannon_0009_TurtleShip": "prefab_gimmick_turtleship_head_0001",
+             "Item_ship_cannon_0010_TurtleShip": "prefab_gimmick_turtleship_head_0002",
+             "item_bigship_bowdeco_0002": "prefab_gimmick_ship_bowdeco_0002",  # the medium one of the same design
+             "Mine_BackPack_II": "prefab_cd_phm_00_bag_0021",
+             # bare hands: described as plain leather gloves, shown as nothing
+             "Item_Fist_Kliff": "kliff_south_leather_gloves", "Item_Fist_Damian": "prefab_cd_phw_01_hand_0009",
+             "Item_Fist_Oongka": "oongka_leather_gloves_ii"}
 WEB_ICONS = {"Legendary_Abyss_OneHandCannon": "web_sior_blaster"}
+
+
+def _part_pics(name: str) -> list[str]:
+    """The pictures a part of a wagon or ship can have: the model that is put on the vehicle."""
+    n = name.lower()
+    b = re.sub(r"^item_", "", n)
+    w = re.sub(r"^wagon_base_(?=seat|lantern)", "docking_wagon_", b)
+    w = re.sub(r"^wagon_base_(?=\d)", "docking_wagon_trunk_", w)
+    w = re.sub(r"^wagon_wheel", "docking_wagon_wheel_f", w)
+    return ([f"itemicon_{_SAME_PIC[name]}"] if name in _SAME_PIC else []) + [
+        f"itemicon_{n}", f"itemicon_prefab_gimmick_{w}", f"itemicon_prefab_gimmick_{b.replace('decor', 'deco')}", n]
 
 
 def _piece(prefab: str) -> str:
@@ -700,7 +718,7 @@ def icon_names(fs, T, items: list[dict], log=lambda *_: None, img_index: dict | 
     for gname in fs.group_names():  # base game and DLC packs (DLC items keep their icons in the pack)
         try:
             for e in fs.group(gname).dirs.get(_ICON_DIR, []):
-                if e.name.lower().endswith(".dds"):
+                if e.name.lower().endswith(".dds") and "t9999_empty" not in e.name.lower():  # that one is a blank square
                     entries[e.name[:-4].lower()] = e
         except Exception:
             continue
@@ -804,6 +822,17 @@ def icon_names(fs, T, items: list[dict], log=lambda *_: None, img_index: dict | 
         r = rows.get(it["key"])
         if r is None:
             continue
+        if it.get("slot") in ("wagon", "ship") or it["name"] in _SAME_PIC:  # parts: the row only names a blank picture
+            stem = next((s for s in _part_pics(it["name"]) if s in entries), None)
+            if stem:
+                it["icon"], used[stem] = stem, entries[stem]
+                n += 1
+                continue
+            stem = f"cd_knowledgeimage_knowledge_recipe_{it['name'].lower()}"
+            if stem in (img_index or {}):
+                it["icon"], used[stem] = stem, img_index[stem]
+                n += 1
+                continue
         i = r.data.find(_ICON_MARK)
         h = struct.unpack_from("<I", r.data, i + 16)[0] if 0 <= i and i + 20 <= len(r.data) else None
         stem = by_hash.get(h)
@@ -861,8 +890,8 @@ def icon_names(fs, T, items: list[dict], log=lambda *_: None, img_index: dict | 
             used[it["icon"]] = entries[it["icon"]]
             n += 1
         if not it.get("icon"):  # the same piece under a slightly different name, or made for another pet
-            stem = "itemicon_prefab_" + _SAME_PIC.get(it["name"], "")
-            for o in range(0, len(r.data) - 3) if stem not in entries else ():
+            stem = ""
+            for o in range(0, len(r.data) - 3):
                 p = prefab.get(struct.unpack_from("<I", r.data, o)[0])
                 if o != 81 and p and not p.startswith("cd_t0"):
                     stem = twins.get(_piece(p)) or twins.get(re.sub(r"_\d+$", "", _piece(p))) or ""

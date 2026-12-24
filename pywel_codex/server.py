@@ -490,7 +490,7 @@ class State:
         if on and not self.lan_httpd and self.handler:
             for port in (self.lan_port(), 0):
                 try:
-                    srv = ThreadingHTTPServer(("0.0.0.0", port), self.handler)
+                    srv = Server(("0.0.0.0", port), self.handler)
                     break
                 except OSError:
                     srv = None
@@ -592,6 +592,11 @@ def lan_urls(port: int) -> list[str]:
     except OSError:
         pass
     return urls
+
+
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+    request_queue_size = 128  # with the usual 5, a busy PC had the window's first files refused: a black screen
 
 
 def make_handler(state: State):
@@ -827,9 +832,9 @@ def start(settings: Settings) -> tuple[ThreadingHTTPServer, State]:
     port = int(settings.get("port") or 0)
     state.handler = make_handler(state)
     try:
-        httpd = ThreadingHTTPServer((host, port), state.handler)
+        httpd = Server((host, port), state.handler)
     except OSError:
-        httpd = ThreadingHTTPServer((host, 0), state.handler)
+        httpd = Server((host, 0), state.handler)
     httpd.daemon_threads = True
     settings.data["port"] = httpd.server_address[1]
     threading.Thread(target=httpd.serve_forever, daemon=True, name="http").start()

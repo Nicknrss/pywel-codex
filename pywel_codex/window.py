@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import threading
+import time
+
 from . import APP_NAME
 
 
@@ -38,12 +41,66 @@ class Api:
 BG = {"stone": "#141513", "graphite": "#151515", "gold": "#0e0c09", "forest": "#0d1410", "crimson": "#140d0c", "ocean": "#0a1218"}
 
 
+def _watch_start(main, url: str, waits=(12, 15, 20)) -> None:
+    """Make sure the page appears: load it again if it did not, and in the browser as a last resort."""
+    hooked = False
+    for wait in waits:
+        end = time.time() + wait
+        while time.time() < end:
+            time.sleep(1)
+            try:
+                if not hooked:
+                    hooked = _on_crash(main)
+                if main.evaluate_js("!!window.PYWEL_BOOTED"):
+                    return
+            except Exception:  # not loaded yet, or the engine did not start
+                continue
+        try:
+            main.load_url(url)
+        except Exception:
+            pass
+    import webbrowser
+    webbrowser.open(url)
+
+
+def _on_crash(main) -> bool:
+    """The engine's page process can die (memory, graphics driver, a heavy game): draw the page again."""
+    import os
+    if os.name != "nt":
+        return True
+    view = main.native.browser.webview
+
+    def failed(sender, args):
+        kind = str(args.ProcessFailedKind)
+        if "RenderProcess" in kind and "Frame" not in kind or "GpuProcess" in kind:
+            try:
+                sender.Reload()
+            except Exception:
+                pass
+
+    def hook():
+        if view.CoreWebView2 is None:
+            return False
+        view.CoreWebView2.ProcessFailed += failed
+        return True
+
+    from System import Func, Object
+    done = []
+    main.native.Invoke(Func[Object](lambda: done.append(hook())))
+    return bool(done and done[0])
+
+
 def run_window(url: str, settings, state) -> None:
     import os
     import webview
     api = Api(url, settings)
     webview.settings["ALLOW_DOWNLOADS"] = True  # saving the progress file asks where to put it
     bg = "#f3f1ec" if settings.get("theme") == "light" else BG.get(settings.get("palette"), "#151515")
+    if os.name == "nt":  # keep drawing under other windows: some came back black after being covered
+        os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = " ".join(filter(None, (
+            os.environ.get("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"),
+            "--disable-features=ElasticOverscroll,CalculateNativeWinOcclusion",
+            "--disable-backgrounding-occluded-windows --disable-renderer-backgrounding")))
     main = webview.create_window(APP_NAME, url, js_api=api, width=1440, height=900, min_size=(980, 640),
                                  background_color=bg)
 
@@ -68,4 +125,5 @@ def run_window(url: str, settings, state) -> None:
     state.on_show = show
     state.windowed = True
     main.events.closed += lambda: os._exit(0)
+    threading.Thread(target=_watch_start, args=(main, url), daemon=True, name="start").start()
     webview.start(gui="edgechromium" if os.name == "nt" else None, debug=False)
