@@ -831,6 +831,8 @@ I18N["fr"] = {
   hon_trust: "Confiance",
   hon_regions: "Toutes les régions",
   hon_near: "(quelque part en ville)",
+  hon_near2: "(dans les environs)",
+  hon_near3: "(marchand itinérant, sans lieu fixe)",
   hon_nowhere: "Les données du jeu n'indiquent pas où trouver cette personne.",
   web_send: "Emporter ma progression sur la version web",
   web_send_d: "Ouvre la version web avec tout ce que l'application a lu dans ta sauvegarde déjà coché. Ensuite, continue à cocher là-bas.",

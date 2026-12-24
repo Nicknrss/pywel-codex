@@ -831,6 +831,8 @@ I18N["pl"] = {
   hon_trust: "Zaufanie",
   hon_regions: "Wszystkie regiony",
   hon_near: "(gdzieś w mieście)",
+  hon_near2: "(w okolicy)",
+  hon_near3: "(wędrowny kupiec, bez stałego miejsca)",
   hon_nowhere: "Dane gry nie podają miejsca.",
   web_send: "Przenieś mój postęp do wersji web",
   web_send_d: "Otwiera wersję web, w której wszystko odczytane z twojego zapisu jest już odhaczone. Potem po prostu odhaczaj dalej tam.",

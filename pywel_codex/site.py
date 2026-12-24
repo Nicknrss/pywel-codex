@@ -225,6 +225,12 @@ def build(out: Path, game: Path | None = None, locales: list[str] | None = None,
     (out / "map" / "map.json").write_text(json.dumps(meta, ensure_ascii=False), "utf-8")
 
     _images(game, next(iter(cats.values())), log)
+    from .data.items import WEB_ICONS
+    for name in WEB_ICONS.values():  # pictures that only the website has: carried over from the live one
+        f = app_dir() / "cache" / "itemicons" / f"{name}.webp"
+        if not f.is_file():
+            import urllib.request
+            f.write_bytes(urllib.request.urlopen(f"{SITE_URL}itemicons/{name}.webp", timeout=30).read())
     for pre, src in (("itemicons", "itemicons"), ("images", "images512")):
         ic = app_dir() / "cache" / src
         if ic.is_dir():

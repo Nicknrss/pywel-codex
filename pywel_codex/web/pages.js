@@ -970,11 +970,14 @@ function honRow(p) {
   // no place in the data: the quests that name them (not for short or shared names, which match anything)
   const pq = !nodes.length && p.quest && quest(p.quest);
   const seen = pq ? [{ q: pq, pos: questPos(pq) }] : !nodes.length && !k && p.title.length > 4 && honPeople().filter(x => x.title === p.title).length === 1 ? mentionsOf(p.title) : [];
-  const pos = nodes[0]?.pos || seen.map(o => o.pos).find(Boolean), tx = t(on ? 'hon_in' : 'hon_mark');
+  const step = p.mission && S.cat.missions[p.mission], atQ = step ? quest(step.quest) : p.quest && quest(p.quest);
+  if (atQ && nodes.length) seen.splice(0, seen.length, { q: { key: atQ.key, title: step?.title || atQ.title }, pos: null });
+  const img = k?.img || p.img;
+  const pos = p.pos || nodes[0]?.pos || seen.map(o => o.pos).find(Boolean), tx = t(on ? 'hon_in' : 'hon_mark');
   return `<div class="row hon ${on ? 'done' : ''}"><button class="check btnlike ${on ? 'on' : ''}" data-own="${p.key}" aria-pressed="${on}" title="${tx}" aria-label="${esc(p.title)}: ${t('hon_mark')}"></button>
-    <span class="hon-pic">${k?.img ? `<img src="${imgUrl(k.img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : IC.person}</span>
+    <span class="hon-pic">${img ? `<img src="${imgUrl(img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : IC.person}</span>
     <div class="grow"><div class="t">${esc(p.title)}</div>${g.role ? `<div class="d hon-sub">${esc([g.role, g.region].filter(Boolean).join(' · '))}</div>` : ''}${k?.desc ? `<div class="d">${esc(k.desc.split('\n')[0]).slice(0, 240)}</div>` : ''}
-      ${nodes.length ? `<div class="d where">${IC.pin}<span>${nodes.slice(0, 3).map(n => `<a href="#" data-goto="${n.pos.join(',')}" data-label="${esc(p.title)}">${esc(n.title)}</a>`).join(' · ')}${p.near ? ` <em class="faint">${t('hon_near')}</em>` : ''}</span></div>` : ''}
+      ${nodes.length ? `<div class="d where">${IC.pin}<span>${nodes.slice(0, 3).map(n => `<a href="#" data-goto="${(p.pos || n.pos).join(',')}" data-label="${esc(p.title)}">${esc(n.title)}</a>`).join(' · ')}${p.near ? ` <em class="faint">${t(['', 'hon_near', 'hon_near2', 'hon_near3'][p.near])}</em>` : ''}</span></div>` : ''}
       ${seen.length ? `<div class="d where">${IC.quests}<span>${t('seen_in')}: ${seen.map(o => `<a href="#/quests/${o.q.key}">${esc(o.q.title)}</a>`).join(' · ')}</span></div>` : ''}
       ${!nodes.length && !seen.length && !g.region ? `<div class="d faint">${t('hon_nowhere')}</div>` : ''}</div>
     ${isManual() ? '' : `<div class="hon-tr"><small>${t('hon_trust')} <b>${tr}</b></small>${bar(tr, 100, 'accent')}</div>`}
@@ -1391,7 +1394,7 @@ function pageSettings(main) {
       <div class="form-row"><div class="lbl"><b>${t('rebuild')}</b><small>${t('rebuild_d')}</small></div><button class="btn small" id="sRebuild">${IC.refresh}${t('rebuild')}</button></div>
     </section>`}
     <section class="set-card about"><h3>${logoSVG('logo sm')}${t('about')}</h3><p>${t('about_text')}</p><p class="faint small">${t('readonly')}</p>
-      <p class="faint small">${t('credits')}${SITE_MODE ? '' : ` ${t('ps_credit')} <span dir="ltr">GarlicTransfer (earthonion), GPL-3.0. Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)</span>`}</p><div class="row-btns"><button class="btn small ghost" id="sGh">${IC.linkOut}GitHub</button>${!S.status?.windowed && !REMOTE ? `<button class="btn small ghost" id="sQuit">${IC.close}${t('quit_app')}</button>` : ''}</div></section>
+      <p class="faint small">${t('credits')}${SITE_MODE ? '' : ` ${t('ps_credit')} <span dir="ltr">GarlicTransfer (earthonion), GPL-3.0. Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)</span>`} <span dir="ltr">Honorary Greymanes: Greymane Atlas (greymane-atlas.netlify.app).</span></p><div class="row-btns"><button class="btn small ghost" id="sGh">${IC.linkOut}GitHub</button>${!S.status?.windowed && !REMOTE ? `<button class="btn small ghost" id="sQuit">${IC.close}${t('quit_app')}</button>` : ''}</div></section>
   </div>`;
   const set = (k, v) => setSetting(k, v).then(() => { applyTheme(); render(); });
   $$('[data-pal]').forEach(b => b.onclick = () => set('palette', b.dataset.pal));

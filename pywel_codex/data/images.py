@@ -45,6 +45,7 @@ def assign(idx: dict, cat: dict) -> set:
     """Add "img" to factions, faction tabs, quests, missions, knowledge and knowledge groups.
     Returns the stems used."""
     used = set()
+    people = (cat.get("honorary") or {}).get("people") or []
     cards = {p.get("know") for p in (cat.get("honorary") or {}).get("people") or []}  # entries shown with their own picture
     cards |= {i.get("know") for i in cat.get("items") or [] if i.get("cat") == "steed" and not i.get("icon")}
 
@@ -73,11 +74,15 @@ def assign(idx: dict, cat: dict) -> set:
         n = k["name"].lower()
         stem = _first(idx, f"cd_knowledgeimage_{n}", f"cd_knowledgeimage_{n.replace('knowledge_', '', 1)}")
         if not stem and k["key"] in cards:
-            stem = _first(idx, "cd_knowledgeimage_" + n.replace("knowledge_", "knowledge_animal_", 1), f"cd_knowledgeimage_{n.removesuffix('_riding')}")
+            stem = _first(idx, "cd_knowledgeimage_" + n.replace("knowledge_", "knowledge_animal_", 1), f"cd_knowledgeimage_{n.removesuffix('_riding')}",
+                          f"cd_knowledgeimage_{n.replace('_golemhorse', '_horse')}")
         if stem:
             k["img"] = stem  # written only when a card uses it (see below)
             if k["key"] in cards:
                 used.add(stem)
+    for p in people:  # those without a journal picture have a portrait under their own name
+        if not cat["knowledge"].get(p.get("know"), {}).get("img"):
+            put(p, _first(idx, f"cd_knowledgeimage_{p['name']}"))
     # journal categories: the picture of their first entry that has one
     groups = cat["knowledgeGroups"]
     for g in groups.values():
@@ -121,6 +126,7 @@ def assign(idx: dict, cat: dict) -> set:
 def used_in(cat: dict) -> set:
     """The stems a catalog's cards show."""
     rows = [*cat["quests"].values(), *cat["missions"].values(), *cat["knowledge"].values(), *cat["knowledgeGroups"].values(), *cat["factions"]]
+    rows += (cat.get("honorary") or {}).get("people") or []
     rows += [tb for f in cat["factions"] for tb in f.get("tabs") or []]
     return {r["img"] for r in rows if r.get("img")}
 

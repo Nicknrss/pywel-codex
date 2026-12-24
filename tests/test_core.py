@@ -544,3 +544,17 @@ def test_place_named_in_a_journal_entry():
     assert place_in("A ship manager of Demeniss Port.", P) == (8, False)
     assert place_in("Vera's daughter. Born and raised in Vellua.", P) == (2, False)
     assert place_in("A drunkard.", P) is None
+
+
+def test_people_and_pieces_all_have_a_picture():
+    from pywel_codex.data import images
+    from pywel_codex.data.items import _piece
+    from pywel_codex.data.whereabouts import WHERE
+    cat = {"quests": {}, "missions": {}, "knowledge": {}, "knowledgeGroups": {}, "factions": [],
+           "honorary": {"people": [{"key": 1, "char": 1, "name": "NHM_Unique_Whitman", "title": "Whitman"}]}}
+    used = images.assign({"cd_knowledgeimage_nhm_unique_whitman": None}, cat)
+    assert used == images.used_in(cat) == {"cd_knowledgeimage_nhm_unique_whitman"}  # a portrait under the character's own name
+    assert _piece("cd_m0002_00_greatdane_ub_00_0015") == _piece("cd_m0002_00_cat_ub_10_0015") != _piece("cd_m0002_00_cat_ub_00_0016")
+    assert _piece("cd_phm_00_cloak_00_0342_s") == _piece("cd_phm_00_cloak_00_0342_t")
+    assert _piece("cd_m0001_00_samuel_cloak_0001_v") == _piece("cd_phm_m0001_00_samuel_cloak_0001_v")
+    assert all(len(w) == 4 and (w[0] or w[1]) and w[3] in (0, 1, 2, 3) for w in WHERE.values())

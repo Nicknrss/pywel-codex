@@ -831,6 +831,8 @@ I18N["tr"] = {
   hon_trust: "Güven",
   hon_regions: "Tüm bölgeler",
   hon_near: "(şehrin bir yerinde)",
+  hon_near2: "(bu civarda)",
+  hon_near3: "(gezgin tüccar, sabit yeri yok)",
   hon_nowhere: "Oyun verileri yerini belirtmiyor.",
   web_send: "İlerlememi web sürümüne taşı",
   web_send_d: "Uygulamanın kaydından okuduğu her şey işaretli olarak web sürümünü açar. Sonra orada işaretlemeye devam et.",

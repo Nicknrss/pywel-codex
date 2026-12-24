@@ -19,6 +19,8 @@ import re
 import struct
 from collections import Counter, defaultdict
 
+from .whereabouts import WHERE
+
 NS_ITEM_NAME = 0x70
 NS_ITEM_DESC = 0x71
 NS_KNOW_TITLE = 0x490  # stat names are the journal entries Knowledge_<status name>
@@ -226,6 +228,18 @@ def mounts(T, smap: dict, emap: dict, clean, knowledge: dict) -> list[dict]:
     return list(by_title.values())
 
 
+# a helmet that comes with its pack, and pictures the game's files lack (kept on the website, see server.site_file)
+_SAME_PIC = {"Oongka_Rocket_Helm": "cd_phm_00_bag_0057"}
+WEB_ICONS = {"Legendary_Abyss_OneHandCannon": "web_sior_blaster"}
+
+
+def _piece(prefab: str) -> str:
+    """What a model shows, whoever wears it: cat or dog, man or creature, left or right."""
+    s = re.sub(r"_[a-z]$", "", prefab)
+    s = re.sub(r"^cd_ph[mw]_(m0001_)", r"cd_\1", s)
+    return re.sub(r"_(cat|greatdane|husky|bulldog)_(hel|ub)_\d+_", r"_pet_\2_", s)
+
+
 CH_KNOW, CH_COMPANY = 109, 229  # in a character's row: its journal entry, and the kind of companion it can become
 GUEST_WORKER = 73                # mercenaryinfo "Mercenary_GuestWorker": what the game calls an Honorary Greymane
 
@@ -288,7 +302,7 @@ def place_in(text: str, places: dict) -> tuple[int, bool] | None:
     return None
 
 
-def honorary(T, smap: dict, clean, knowledge: dict, nodes=(), quests=None, title_en=None, desc_en=None) -> dict | None:
+def honorary(T, smap: dict, clean, knowledge: dict, nodes=(), quests=None, title_en=None, desc_en=None, missions=None) -> dict | None:
     """Everyone the game's data lets join the camp as an Honorary Greymane, with the game's own words about it.
     The three people the patch notes name (Uriel, Grano, Varke) and Matthias are all of this kind."""
     if not any(r.key == GUEST_WORKER and r.name == "Mercenary_GuestWorker" for r in T.rows("mercenaryinfo")):
@@ -345,11 +359,35 @@ def honorary(T, smap: dict, clean, knowledge: dict, nodes=(), quests=None, title
             p["at"], p["near"] = [said[0]], 1
             kn["at"] = [said[0]]
             continue
+        if p["name"] in WHERE:
+            continue
         for w in p["name"].split("_")[2:]:
             qs = [q for q in (quests or {}).values() if len(w) >= 7 and w.lower() in q["name"].lower() and q.get("title") and not q.get("meta")]
             if 0 < len(qs) <= 2:
                 p["quest"] = qs[0]["key"]
                 break
+    # what players found, for those the files leave without a place or only with a town
+    spot = {n["name"]: n for n in nodes}
+    by_name = {x["name"]: (kind, x["key"]) for kind, d in (("quest", quests), ("mission", missions)) for x in (d or {}).values()}
+    for p in people:
+        w = WHERE.get(p["name"])
+        if not w:
+            continue
+        node, xz, seen, sure = w
+        n = spot.get(node) or next((n for n in nodes if n["key"] == (p.get("at") or [0])[0]), None)
+        if not n and xz:
+            n = min((n for n in nodes if n.get("pos") and n.get("title")),
+                    key=lambda n: (n["pos"][0] - xz[0]) ** 2 + (n["pos"][2] - xz[1]) ** 2, default=None)
+        if n:
+            p["at"] = [n["key"]]
+            p.pop("near", None)
+            if sure:
+                p["near"] = sure
+            if xz and n.get("pos"):
+                p["pos"] = [xz[0], n["pos"][1], xz[1]]
+        if seen in by_name:
+            kind, key = by_name[seen]  # quests and missions number themselves apart: the same key can be both
+            p[kind] = key
     advice = {r.name: r.key for r in T.rows("gameadviceinfo")}
 
     def words(name: str, ns: int) -> str:
@@ -716,6 +754,13 @@ def icon_names(fs, T, items: list[dict], log=lambda *_: None, img_index: dict | 
             continue
     rows = {r.key: r for r in T.rows("iteminfo")}
     used, n = {}, 0
+    twins: dict = {}
+    for stem in sorted(entries):
+        if stem.startswith("itemicon_prefab_cd_"):
+            k = _piece(stem.removeprefix("itemicon_prefab_"))
+            twins.setdefault(k, stem)
+            if "_m0001_" in k:  # the armour of someone with a name: its number does not matter
+                twins.setdefault(re.sub(r"_\d+$", "", k), stem)
     recipe_keys = sorted(k for k in (img_index or {}) if k.startswith("cd_knowledgeimage_knowledge_recipe_"))
     recipe_pre: dict = {}
     for it in items:
@@ -815,6 +860,20 @@ def icon_names(fs, T, items: list[dict], log=lambda *_: None, img_index: dict | 
             it["icon"] = "itemicon_abyssgear_socket_normal_001"  # the gem every abyss gear is shown as
             used[it["icon"]] = entries[it["icon"]]
             n += 1
+        if not it.get("icon"):  # the same piece under a slightly different name, or made for another pet
+            stem = "itemicon_prefab_" + _SAME_PIC.get(it["name"], "")
+            for o in range(0, len(r.data) - 3) if stem not in entries else ():
+                p = prefab.get(struct.unpack_from("<I", r.data, o)[0])
+                if o != 81 and p and not p.startswith("cd_t0"):
+                    stem = twins.get(_piece(p)) or twins.get(re.sub(r"_\d+$", "", _piece(p))) or ""
+                    if stem:
+                        break
+            if stem in entries:
+                it["icon"], used[stem] = stem, entries[stem]
+                n += 1
+            elif it["name"] in WEB_ICONS:
+                it["icon"] = WEB_ICONS[it["name"]]
+                n += 1
         if not it.get("icon") and len(r.data) > 85:  # last resort: the game's icon for its kind (backpack…)
             v = struct.unpack_from("<I", r.data, 81)[0]
             if v in by_hash:

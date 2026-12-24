@@ -243,4 +243,4 @@ GitHub Actions runs the tests on Windows and Linux and builds the Linux package 
 
 Made by **[Nicknrss](https://github.com/Nicknrss)**.
 
-MIT, except the separate PS5 program in [`ps5helper/`](ps5helper), which is GPL-3.0. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Uses Leaflet, qrcode-generator, pywebview, NumPy, Pillow and cryptography. Crimson Desert is a trademark of Pearl Abyss Corp.
+MIT, except the separate PS5 program in [`ps5helper/`](ps5helper), which is GPL-3.0. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Where some of the people who can join the camp stand comes from the players of the [Greymane Atlas](https://greymane-atlas.netlify.app). Uses Leaflet, qrcode-generator, pywebview, NumPy, Pillow and cryptography. Crimson Desert is a trademark of Pearl Abyss Corp.

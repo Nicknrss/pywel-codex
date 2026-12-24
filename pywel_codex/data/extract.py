@@ -72,7 +72,7 @@ def _name_kind(name: str) -> str:
 CATALOG_VERSION = 27
 # additions older apps can ignore: the website's data keeps the version above, so apps that take the
 # guide from there go on working; an app that has the game reads it again when this changes
-CATALOG_REV = 1
+CATALOG_REV = 2
 # the story DLC: one chapter for each of the three heroes
 ENDLESS_MISSIONS = {"Mission_GreymaneCamp_Contents_RescueRefugees"}
 DLC_STORY = ("Quest_MapmakerStory_Kliff", "Quest_PoliticianStory_Damian", "Quest_EngineerStory_Oongka")
@@ -544,7 +544,7 @@ class Extractor:
             cat["honorary"] = items_mod.honorary(
                 T, smap, clean, knowledge, nodes, quests,
                 lambda name: clean(emap.get((checksum(name.encode()) << 32) | NS_KNOW_TITLE, "")),
-                lambda name: clean(emap.get((checksum(name.encode()) << 32) | NS_KNOW_DESC, "") or emap.get((checksum(name.encode()) << 32) | NS_KNOW_DESC2, "")))
+                lambda name: clean(emap.get((checksum(name.encode()) << 32) | NS_KNOW_DESC, "") or emap.get((checksum(name.encode()) << 32) | NS_KNOW_DESC2, "")), missions)
         except Exception as e:
             self.log(f"Jubas Cinzentas Honorários indisponíveis: {e}")
         try:  # the game's pictures for cards (factions, tabs, quests, challenges, journal)

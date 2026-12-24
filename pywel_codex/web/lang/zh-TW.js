@@ -831,6 +831,8 @@ I18N["zh-TW"] = {
   hon_trust: "親密度",
   hon_regions: "所有地區",
   hon_near: "（在城中某處）",
+  hon_near2: "（在附近一帶）",
+  hon_near3: "（流動商人，無固定地點）",
   hon_nowhere: "遊戲資料中沒有註明位置。",
   web_send: "把我的進度帶到網頁版",
   web_send_d: "開啟網頁版，應用程式從存檔中讀取的內容都已勾選。之後在網頁版繼續勾選即可。",

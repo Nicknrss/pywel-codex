@@ -154,7 +154,7 @@ class State:
 
     def site_file(self, rel: str, dest: Path) -> None:
         """Bring one picture or map tile from the website the first time it is asked for."""
-        if dest.is_file() or rel in self.site_missing or not self.from_site():
+        if dest.is_file() or rel in self.site_missing or not (self.from_site() or rel.startswith("itemicons/web_")):
             return
         try:
             raw = site_get(rel, 8_000_000)
