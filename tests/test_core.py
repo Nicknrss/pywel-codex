@@ -482,3 +482,15 @@ def test_every_language_has_every_text():
         assert not [k for k in d if holes(d[k]) != holes(ref[k])], loc
         g = json.loads((guides / f"{loc}.json").read_text("utf-8"))
         assert set(g["achievements"]) == set(eng["achievements"]) and len(g["roadmap"]) == len(eng["roadmap"]), loc
+
+
+def test_installer_speaks_every_language():
+    from pywel_codex.settings import SUPPORTED_LOCALES, match_locale
+    from pywel_codex.setup_texts import _T, KEYS, LANGS, text
+    assert set(LANGS) == set(_T) == set(SUPPORTED_LOCALES)
+    for loc, row in _T.items():
+        assert len(row) == len(KEYS) and all(row), loc
+        assert "boom" in text(loc, "fail", e="boom"), loc
+        assert all("{" not in text(loc, k) for k in KEYS if k != "fail"), loc
+    assert [match_locale(x) for x in ("en-US", "de-AT", "pt-PT", "zh-Hant-HK", "zh-CN", "es-MX", "nl-NL")] == \
+        ["en", "de", "pt-BR", "zh-TW", "zh-CN", "es-MX", "en"]

@@ -133,7 +133,7 @@ Change it in **Settings → Language**. Found a phrase that sounds wrong in your
 ## Install
 
 ### Windows
-1. Download **`PywelCodex-Setup.exe`** from [Releases](../../releases/latest) and run it.
+1. Download **`PywelCodex-Setup.exe`** from [Releases](../../releases/latest) and run it. Pick your language at the top of the window: the installer and the app use it.
 2. It installs for your user only (no administrator prompt) and creates shortcuts in the Start menu and, if you want, on the desktop.
 3. On first launch the app reads the game files and draws the map. This takes about 1 to 2 minutes and only happens again when the game updates.
 

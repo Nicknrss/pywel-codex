@@ -37,12 +37,19 @@ def system_locale() -> str:
     if os.name == "nt":
         try:
             import ctypes
-            buf = ctypes.create_unicode_buffer(85)
-            if ctypes.windll.kernel32.GetUserDefaultLocaleName(buf, 85):
+            k32, buf = ctypes.windll.kernel32, ctypes.create_unicode_buffer(85)
+            # the language Windows is shown in; the regional format (dates, currency) only when that fails
+            if k32.LCIDToLocaleName(k32.GetUserDefaultUILanguage(), buf, 85, 0) or k32.GetUserDefaultLocaleName(buf, 85):
                 lang = buf.value
         except (AttributeError, OSError):
             pass
-    lang = lang.split(".")[0]
+    return match_locale(lang.split(".")[0])
+
+
+def match_locale(lang: str) -> str:
+    """The app language for a system one ("de-AT" -> "de"), English when there is none."""
+    if lang.lower().startswith("zh") and any(x in lang.lower() for x in ("tw", "hk", "mo", "hant")):
+        return "zh-TW"
     for cand in (lang, lang.split("-")[0]):
         for s in SUPPORTED_LOCALES:
             if s.lower() == cand.lower():

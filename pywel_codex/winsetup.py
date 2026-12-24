@@ -86,18 +86,23 @@ def _msg(text: str, flags: int) -> int:
     return ctypes.windll.user32.MessageBoxW(None, text, APP_NAME, flags | 0x00010000)  # MB_SETFOREGROUND
 
 
+def _t(key: str) -> str:
+    from .settings import Settings
+    from .setup_texts import text
+    return text(Settings().get("locale"), key)
+
+
 def uninstall(quiet: bool = False) -> int:
     """Called as ``PywelCodex.exe --uninstall``: remove shortcuts, the registry entry and the program folder."""
     here = Path(sys.executable).resolve().parent
     if not getattr(sys, "frozen", False) or not (here / EXE).is_file():
         print("Só a versão instalada pode ser desinstalada assim.", file=sys.stderr)
         return 1
-    if not quiet and _msg(f"Desinstalar o {APP_NAME}?", 0x4 | 0x20) != 6:  # MB_YESNO | MB_ICONQUESTION -> IDYES
+    if not quiet and _msg(_t("un_ask"), 0x4 | 0x20) != 6:  # MB_YESNO | MB_ICONQUESTION -> IDYES
         return 0
-    keep_data = True
+    keep_data, done_text = True, "" if quiet else _t("un_done")  # read before the settings go away
     if not quiet:
-        keep_data = _msg("Manter seus ajustes e o cache do mapa (para reinstalar depois sem esperar)?\n\n"
-                         "Seus saves do jogo nunca são tocados.", 0x4 | 0x20) == 6
+        keep_data = _msg(_t("un_keep"), 0x4 | 0x20) == 6
     for lnk in shortcut_paths():
         try:
             lnk.unlink()
@@ -117,5 +122,5 @@ def uninstall(quiet: bool = False) -> int:
     subprocess.Popen(f'cmd /c ping 127.0.0.1 -n 3 >nul & {rm}', creationflags=NO_WINDOW | 0x00000008,
                      close_fds=True, cwd=os.environ.get("TEMP", "C:\\"))
     if not quiet:
-        _msg(f"{APP_NAME} foi desinstalado.", 0x40)
+        _msg(done_text, 0x40)
     return 0
