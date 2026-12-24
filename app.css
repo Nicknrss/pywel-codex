@@ -1679,3 +1679,14 @@ body[data-palette][data-mode] .it[open] .faint, body[data-palette][data-mode] .i
 @media (max-width: 760px) {
   .row.hon { flex-wrap: wrap; } .row.hon > .grow { flex: 1 1 calc(100% - 120px); } .hon-tr { width: 100%; order: 5; }
 }
+
+/* the save from the Xbox cloud */
+.xb { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.xb h2 { font: 500 20px var(--serif); margin: 4px 24px 0 0; } .xb p { margin: 0; }
+.xb-code { align-self: stretch; padding: 14px; text-align: center; font: 600 32px/1.2 ui-monospace, Consolas, monospace; letter-spacing: .14em; background: var(--surface); user-select: all; }
+.xb-wait { display: flex; align-items: center; gap: 10px; }
+.xb .btn { max-width: 100%; height: auto; min-height: 36px; padding-block: 6px; white-space: normal; }
+.xb .note { align-self: stretch; } .xb .note code { display: block; margin-top: 8px; overflow-wrap: anywhere; }
+.xb-pick { align-self: stretch; display: grid; gap: 8px; } .xb-pick .btn { justify-content: flex-start; }
+.xb-offer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; } .xb-offer span { flex: 1 1 220px; }
+.first-btns { justify-content: center; }

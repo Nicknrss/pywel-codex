@@ -256,7 +256,10 @@ function openModal(html, cls = '') {
   $('#modal .modal').className = 'modal ' + cls;
   $('#modal').classList.remove('hidden');
 }
-function closeModal() { $('#modal').classList.add('hidden'); destroyMinis($('#modalBody')); }
+function closeModal() {
+  $('#modal').classList.add('hidden'); destroyMinis($('#modalBody'));
+  if (S.stale) { S.stale = false; if (S.page !== 'map' && S.page !== 'overlay') { S.keepScroll = true; render(); } }
+}
 
 /* the steps of the game reading are written in Portuguese by the server: other languages get the general line */
 const jobStep = j => (j?.step && locale().startsWith('pt') ? j.step : t('building'));
@@ -289,6 +292,7 @@ function renderLive() {
     tp.onclick = () => { location.hash = '#/quests/' + tq.key; };
   } else tp.classList.add('hidden');
 }
+const jobError = e => ({ 'game-not-found': t('no_game'), 'site-version': t('site_version'), offline: t('xb_e_net') })[e] || e;
 function renderJob() {
   const j = S.status?.job, on = j && j.running;
   $('#job').classList.toggle('hidden', !on && !j?.error);
@@ -297,7 +301,7 @@ function renderJob() {
     $('#jobText').textContent = jobStep(j) + (mapping ? ' — ' + t(S.mapMeta ? 'map_wait_old' : 'map_wait_new') : '');
     $('#jobBar').style.width = Math.round((j.pct || 0) * 100) + '%';
   }
-  else if (j?.error) { $('#jobText').textContent = j.error === 'game-not-found' ? t('no_game') : j.error; $('#jobBar').style.width = '0'; }
+  else if (j?.error) { $('#jobText').textContent = jobError(j.error); $('#jobBar').style.width = '0'; }
 }
 function renderUpdate() {
   const u = S.status?.update, el = $('#updateBar');
@@ -365,7 +369,7 @@ function render() {
   destroyMinis(main);
   const loading = (S.status?.catalog && !S.cat) || (S.cat && !S.view && S.page !== 'settings');
   if (loading) { main.innerHTML = `<div class="loading">${logoSVG('logo xl spin')}<p>${t(SITE_MODE ? 'loading_site' : 'loading')}</p><p class="sig">made by <b>Nicknrss</b></p></div>`; return; }
-  if (!S.cat) { main.innerHTML = firstRun(); if (S.page === 'settings' && S.status) pageSettings(main); return; }
+  if (!S.cat) { main.innerHTML = firstRun(); const ng = $('#ngBtn'); if (ng) ng.onclick = () => useSite(true); if (S.page === 'settings' && S.status) pageSettings(main); return; }
   const fn = { overview: pageOverview, map: pageMap, guide: pageGuide, quests: pageQuests, achievements: pageAchievements, collection: pageCollection, search: pageSearch, items: pageItems, settings: pageSettings, overlay: pageOverlay }[S.page];
   const keep = S.keepScroll ? scroller().scrollTop : null;
   try { fn(main); } catch (e) { console.error(e); main.innerHTML = `<div class="page"><div class="empty"><h2>⚠</h2><p>${esc(e.message)}</p></div></div>`; }
@@ -380,9 +384,16 @@ function render() {
 function firstRun() {
   const st = S.status, err = st?.job?.error;
   return `<div class="page narrow"><div class="empty first">${logoSVG('logo xl')}
-    <h2>${err ? t('first_err') : t('first_title')}</h2><p>${err ? esc(err === 'game-not-found' ? t('no_game') : err) : t('first_text')}</p>
+    <h2>${err === 'game-not-found' ? 'Pywel Codex' : err ? t('first_err') : t('first_title')}</h2><p>${err ? esc(jobError(err)) : t(S.status?.settings?.siteData && !st?.game?.found ? 'ng_d' : 'first_text')}</p>
     ${!err ? `<div class="first-bar"><i style="width:${Math.round((st?.job?.pct || 0) * 100)}%"></i></div><p class="faint">${esc(st?.job?.running ? jobStep(st.job) : '')}</p>` : ''}
-    ${err && !REMOTE ? `<a class="btn primary" href="#/settings">${IC.settings}${t('nav_settings')}</a>` : ''}</div></div>`;
+    ${err && !REMOTE ? `<div class="row-btns first-btns"><a class="btn primary" href="#/settings">${IC.settings}${t('nav_settings')}</a>
+      ${st?.game?.found ? '' : `<button class="btn" id="ngBtn">${IC.download}${t('ng_btn')}</button>`}</div>${st?.game?.found ? '' : `<p class="faint">${t('ng_d')}</p>`}` : ''}</div></div>`;
+}
+/* no game on this PC: the guide and the map come from the web version */
+async function useSite(on) {
+  await setSetting('siteData', on);
+  if (on) S.status = await api('/api/rebuild', {});
+  render();
 }
 function bindRows(root) {
   $$('[data-quest]', root).forEach(el => el.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); location.hash = '#/quests/' + el.dataset.quest; }));

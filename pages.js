@@ -1232,6 +1232,80 @@ function openToWeb() {
   const l = $('#twLan'); if (l) l.onclick = async () => { await setSetting('lan', true); S.status = await api('/api/status'); openToWeb(); };
 }
 
+/* the player's save, from the Xbox cloud: sign in on Microsoft's site with a code, then it is downloaded */
+let XB_TIMER = null;
+async function openXbox() { renderXbox(await api('/api/xbox', {})); }
+function renderXbox(x) {
+  clearTimeout(XB_TIMER);
+  const busy = ['wait', 'code', 'read'].includes(x.step), err = x.step === 'error';
+  const act = a => async () => renderXbox(await api('/api/xbox', { action: a }));
+  const wait = txt => `<p class="xb-wait" role="status"><span class="spinner"></span>${txt}</p>`;
+  const start = `<button class="btn ${x.signed ? 'ghost' : 'primary'}" id="xbStart">${t('xb_start')}</button>`;
+  let body;
+  if (x.step === 'code') body = `<p>${t('xb_type')}</p><div class="xb-code" dir="ltr">${esc(x.code)}</div>
+      <button class="btn primary" id="xbOpen">${IC.linkOut}${t('xb_open')}</button><code dir="ltr">${esc(x.url)}</code>${wait(t('xb_wait'))}`;
+  else if (busy) body = wait(t('xb_read') + (x.of ? ` <span class="num">${x.n}/${x.of}</span>` : ''));
+  else body = `${x.step === 'done' ? `<div class="note ok"><b>${t('xb_done', { n: x.slots.length })}</b></div>` : ''}
+      ${err ? `<div class="note warn" role="alert">${t('xb_e_' + x.error)}${x.detail ? `<code dir="ltr">${esc(x.detail)}</code>` : ''}</div>` : ''}
+      ${x.signed ? '' : `<p>${t('xb_how')}</p><p>${t('xb_priv')}</p><p class="muted">${t('xb_name')}</p>`}
+      <div class="row-btns">${x.signed ? `<button class="btn primary" id="xbSync">${IC.refresh}${t('xb_sync')}</button>` : start}
+        ${x.step === 'done' ? `<button class="btn" id="xbWeb">${IC.phone}${t('web_send')}</button>` : ''}
+        ${x.signed ? `<button class="btn ghost" id="xbOut">${t('xb_out')}</button>` : ''}</div>
+      ${x.signed && S.status?.platform === 'windows' ? `<p class="faint small">${t('xb_out_d')}</p>` : ''}`;
+  openModal(`<div class="xb"><h2>${t('xb_title')} <span class="badge">${t('xb_test')}</span></h2><p class="muted">${t('xb_d')}</p>${body}</div>`, 'small');
+  const on = (id, f) => { const b = $(id); if (b) b.onclick = f; };
+  on('#xbStart', act('start')); on('#xbSync', act('sync')); on('#xbOut', act('forget'));
+  on('#xbOpen', () => openExternal(x.url)); on('#xbWeb', openToWeb);
+  if (busy) XB_TIMER = setTimeout(async function again() {
+    if ($('#modal').classList.contains('hidden') || !$('.xb')) return;  // closed: it goes on by itself
+    let y; try { y = await api('/api/xbox', {}); } catch { XB_TIMER = setTimeout(again, 3000); return; }
+    if ($('#modal').classList.contains('hidden') || !$('.xb')) return;
+    if (JSON.stringify(y) !== JSON.stringify(x)) { if (y.step === 'done') S.status = await api('/api/status'); renderXbox(y); } else XB_TIMER = setTimeout(again, 1500);
+  }, 1200);
+}
+
+/* the player's save, from their PS5: over the home network, opened by GarlicSaves */
+let PS_TIMER = null;
+async function openPs5() { renderPs5(await api('/api/ps5', {})); }
+function renderPs5(x) {
+  clearTimeout(PS_TIMER);
+  const busy = !['idle', 'done', 'error'].includes(x.step), wait = txt => `<p class="xb-wait" role="status"><span class="spinner"></span>${txt}</p>`;
+  const num = (a, b, u = '') => b ? ` <span class="num" dir="ltr">${a}/${b}${u}</span>` : '';
+  const act = (action, more) => async () => renderPs5(await api('/api/ps5', { action, ...more }));
+  const pick = (title, rows) => `<p><b>${title}</b></p><div class="xb-pick">${rows.map(([v, n]) => `<button class="btn" data-pick="${esc(v)}">${esc(n)}</button>`).join('')}</div>`;
+  let body;
+  if (!x.supported) body = `<div class="note">${t('ps_win')}</div>`;
+  else if (x.step === 'code') body = `<p>${t('ps_type')}</p><div class="xb-code" dir="ltr">${esc(x.code)}</div>
+      <button class="btn primary" id="psOpen">${IC.linkOut}${t('xb_open')}</button>${wait(t('xb_wait'))}`;
+  else if (x.step === 'pair') body = `${x.again ? `<div class="note warn" role="alert">${t('ps_again')}</div>` : ''}<p><b>${t('ps_pair')}</b></p><p>${t('ps_pair_d')}</p>${wait(t('ps_pair_w'))}`;
+  else if (x.step === 'power') body = `<div class="note warn" role="alert"><b>${t('ps_power')}</b></div>${wait(t('ps_wait'))}`;
+  else if (x.step === 'consoles') body = pick(t('ps_which'), x.consoles.map(c => [c.host, `${c.name} · ${c.host}`]));
+  else if (x.step === 'pick') body = pick(t('ps_who'), x.users.map(u => [u.id, u.name]));
+  else if (x.step === 'read') body = wait(t('ps_read') + num(x.n, x.of, ' MB'));
+  else if (x.step === 'decrypt') body = wait(t('ps_dec') + num(x.n, x.of)) + (x.pos ? `<p class="faint small">${t('ps_queue', { n: x.pos })}</p>` : '');
+  else if (busy) body = wait(t(x.step === 'find' ? 'ps_find' : 'ps_wait'));
+  else body = `${x.step === 'done' ? `<div class="note ok"><b>${t('xb_done', { n: x.slots.length })}</b>${x.missed ? ` ${t('ps_missed', { n: x.missed })}` : ''}</div>` : ''}
+      ${x.step === 'error' ? `<div class="note warn" role="alert">${t((['net', 'expired', 'format'].includes(x.error) ? 'xb_e_' : 'ps_e_') + x.error)}${x.detail ? `<code dir="ltr">${esc(x.detail)}</code>` : ''}</div>` : ''}
+      <p>${t('ps_how')}</p>${x.signed ? '' : `<p>${t('ps_priv')}</p><p class="muted">${t('ps_safe')}</p>`}
+      <div class="row-btns"><button class="btn primary" id="psStart">${x.signed ? IC.refresh + t('xb_sync') : IC.search + t('ps_start')}</button>
+        ${x.step === 'done' ? `<button class="btn" id="psWeb">${IC.phone}${t('web_send')}</button>` : ''}
+        ${x.signed ? `<button class="btn ghost" id="psOut">${t('xb_out')}</button>` : ''}</div>
+      ${x.signed ? `<p class="faint small">${t('ps_out_d')}</p>` : ''}`;
+  if (busy && x.supported) body += `<button class="btn ghost small" id="psStop">${t('cancel')}</button>`;
+  openModal(`<div class="xb ps"><h2>${t('ps_title')} <span class="badge">${t('xb_test')}</span></h2><p class="muted">${t('ps_d')}</p>${body}</div>`, 'small');
+  const on = (id, f) => { const b = $(id); if (b) b.onclick = f; };
+  on('#psStart', act('start')); on('#psOut', act('forget')); on('#psStop', act('cancel'));
+  on('#psOpen', () => openExternal(x.url)); on('#psWeb', openToWeb);
+  $$('.ps [data-pick]').forEach(b => b.onclick = x.step === 'pick' ? act('pick', { user: b.dataset.pick }) : act('start', { host: b.dataset.pick }));
+  if (busy && x.supported) PS_TIMER = setTimeout(async function again() {
+    const open = () => !$('#modal').classList.contains('hidden') && $('.ps');
+    if (!open()) return;  // closed: it goes on by itself
+    let y; try { y = await api('/api/ps5', {}); } catch { PS_TIMER = setTimeout(again, 3000); return; }
+    if (!open()) return;
+    if (JSON.stringify(y) !== JSON.stringify(x)) { if (y.step === 'done') S.status = await api('/api/status'); renderPs5(y); } else PS_TIMER = setTimeout(again, 1000);
+  }, 700);
+}
+
 /* ================= settings ================= */
 function pageSettings(main) {
   const st = S.status, s = st?.settings || {}, slots = st?.slots || [], u = st?.update || {};
@@ -1271,10 +1345,13 @@ function pageSettings(main) {
     <section class="set-card"><h3>${IC.save}${t('game_data')}</h3>
       <div class="form-row"><div class="lbl"><b>${t('game_dir')}</b><small>${esc(st?.game?.dir || t('no_game'))}</small></div><input class="select wide" id="sGame" placeholder="${st?.platform === 'linux' ? '~/.local/share/Steam/steamapps/common/Crimson Desert' : 'C:\\…\\steamapps\\common\\Crimson Desert'}" value="${esc(s.gameDir || '')}"></div>
       <div class="form-row"><div class="lbl"><b>${t('save_dir')}</b><small>${t('save_dir_d')}</small></div><input class="select wide" id="sSaves" aria-label="${t('save_dir')}" placeholder="${esc((slots[0]?.path || '').replace(/[\\/][^\\/]+[\\/][^\\/]+[\\/][^\\/]+$/, '') || t('auto'))}" value="${esc(s.saveDir || '')}"></div>
+      <div class="form-row"><div class="lbl"><b>${t('xb_title')} <span class="badge">${t('xb_test')}</span></b><small>${t('xb_d')}</small></div><button class="btn small" id="sXbox">${IC.download}${t('xb_title')}</button></div>
+      <div class="form-row"><div class="lbl"><b>${t('ps_title')} <span class="badge">${t('xb_test')}</span></b><small>${t('ps_d')}</small></div><button class="btn small" id="sPs5">${IC.download}${t('ps_title')}</button></div>
+      ${st?.game?.found ? '' : `<div class="form-row"><div class="lbl"><b>${t('ng_btn')}</b><small>${t('ng_d')}</small></div><input type="checkbox" class="switch" id="sSite" aria-label="${t('ng_btn')}" ${s.siteData ? 'checked' : ''}></div>`}
       <div class="form-row"><div class="lbl"><b>${t('rebuild')}</b><small>${t('rebuild_d')}</small></div><button class="btn small" id="sRebuild">${IC.refresh}${t('rebuild')}</button></div>
     </section>`}
     <section class="set-card about"><h3>${logoSVG('logo sm')}${t('about')}</h3><p>${t('about_text')}</p><p class="faint small">${t('readonly')}</p>
-      <p class="faint small">${t('credits')}</p><div class="row-btns"><button class="btn small ghost" id="sGh">${IC.linkOut}GitHub</button>${!S.status?.windowed && !REMOTE ? `<button class="btn small ghost" id="sQuit">${IC.close}${t('quit_app')}</button>` : ''}</div></section>
+      <p class="faint small">${t('credits')}${SITE_MODE ? '' : ` ${t('ps_credit')} <span dir="ltr">GarlicTransfer (earthonion), GPL-3.0. Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)</span>`}</p><div class="row-btns"><button class="btn small ghost" id="sGh">${IC.linkOut}GitHub</button>${!S.status?.windowed && !REMOTE ? `<button class="btn small ghost" id="sQuit">${IC.close}${t('quit_app')}</button>` : ''}</div></section>
   </div>`;
   const set = (k, v) => setSetting(k, v).then(() => { applyTheme(); render(); });
   $$('[data-pal]').forEach(b => b.onclick = () => set('palette', b.dataset.pal));
@@ -1286,6 +1363,9 @@ function pageSettings(main) {
     return;
   }
   $('#sWeb').onclick = openToWeb;
+  $('#sXbox').onclick = openXbox;
+  $('#sPs5').onclick = openPs5;
+  const si = $('#sSite'); if (si) si.onchange = e => useSite(e.target.checked);
   $('#sSlot').onchange = e => set('slot', e.target.value);
   $('#sTrk').onchange = e => set('trackedOpen', e.target.checked);
   const sl = $('#sLive'); if (sl) sl.onchange = e => set('livePosition', e.target.checked);

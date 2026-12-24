@@ -51,7 +51,9 @@ function renderWizard() {
     const opt = (id, ic, sub) => `<button class="wz-opt ${w.platform === id ? 'on' : ''}" data-plat="${id}">${ic}<span><b>${t('plat_' + id)}</b><small>${sub}</small></span></button>`;
     body = `<h2>${t('wz_title')}</h2><p class="muted">${S.status?.slot ? t('wz_intro_save') : t(SITE_MODE ? 'wz_intro_site' : 'wz_intro')}</p>
       <div class="wz-opts">${opt('ps5', IC.play, t('plat_console_d'))}${opt('xbox', IC.play, t('plat_console_d'))}${opt('pc', IC.save, t('plat_pc_d'))}</div>
-      ${w.platform === 'pc' ? `<div class="note">${t('wz_pc_note')}</div>` : ''}`;
+      ${w.platform === 'pc' ? `<div class="note">${t('wz_pc_note')}</div>` : ''}
+      ${w.platform === 'xbox' && !SITE_MODE && !REMOTE ? `<div class="note xb-offer"><span>${t('xb_d')}</span><button class="btn small" id="wzXbox">${IC.download}${t('xb_title')}</button></div>` : ''}
+      ${w.platform === 'ps5' && !SITE_MODE && !REMOTE && S.status?.platform === 'windows' ? `<div class="note xb-offer"><span>${t('ps_d')}</span><button class="btn small" id="wzPs5">${IC.download}${t('ps_title')}</button></div>` : ''}`;
   } else if (step === 'story') {
     body = `<h2>${t('wz_story')}</h2><p class="muted">${t('wz_story_d')}</p>
       <div class="wz-opts two"><button class="wz-opt ${w.finished ? 'on' : ''}" data-fin="1">${IC.crown}<span><b>${t('wz_story_yes')}</b><small>${t('wz_story_yes_d')}</small></span></button>
@@ -92,6 +94,8 @@ function renderWizard() {
       <span class="spacer"></span>${step === 'platform' && w.platform === 'pc' ? `<button class="btn" id="wzPc">${IC.settings}${t('wz_pc_settings')}</button>` : ''}
       <button class="btn primary" id="wzNext" ${canNext ? '' : 'disabled'}>${last ? IC.check + t('wz_finish') : t('wz_next')}</button></div></div>`, 'wide wz-modal');
   const box = $('#modalBody');
+  const xb = $('#wzXbox', box); if (xb) xb.onclick = openXbox;
+  const ps = $('#wzPs5', box); if (ps) ps.onclick = openPs5;
   $$('[data-plat]', box).forEach(b => b.onclick = () => { w.platform = b.dataset.plat; renderWizard(); });
   $$('[data-fin]', box).forEach(b => b.onclick = () => { w.finished = b.dataset.fin === '1'; if (w.finished) w.chapter = 'done'; else if (w.chapter === 'done') w.chapter = null; renderWizard(); });
   $$('[data-ch]', box).forEach(b => b.onclick = () => { w.chapter = b.dataset.ch; renderWizard(); });
