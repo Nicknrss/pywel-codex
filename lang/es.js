@@ -952,5 +952,9 @@ I18N["es"] = {
   rp_note: "El informe se abre ya rellenado en GitHub, donde lo revisas y lo envías. Hace falta una cuenta gratuita y el informe es público.",
   rp_send: "Abrir en GitHub",
   rp_copy: "Copiar informe",
-  rp_copied: "Informe copiado"
+  rp_copied: "Informe copiado",
+  nw_title: "Novedad: ya puedes informar de errores",
+  nw_text: "¿Has encontrado una misión, un lugar o un objeto incorrecto? Pulsa «{b}» en el paso de la misión o en la ficha del objeto y cuéntanos qué está mal.",
+  nw_note: "El informe se abre ya rellenado en GitHub: solo tienes que revisarlo y enviarlo, con una cuenta gratuita. Cada informe ayuda a corregir la guía para todos.",
+  nw_ok: "Entendido"
 };

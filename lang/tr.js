@@ -952,5 +952,9 @@ I18N["tr"] = {
   rp_note: "Bildirim GitHub'da doldurulmuş olarak açılır; orada kontrol edip gönderirsin. Ücretsiz bir hesap gerekir ve bildirim herkese açıktır.",
   rp_send: "GitHub'da aç",
   rp_copy: "Bildirimi kopyala",
-  rp_copied: "Bildirim kopyalandı"
+  rp_copied: "Bildirim kopyalandı",
+  nw_title: "Yeni: artık hataları bildirebilirsin",
+  nw_text: "Yanlış bir görev, yer veya eşya mı buldun? Görev adımında veya eşya sayfasında “{b}” düğmesine tıkla ve neyin yanlış olduğunu anlat.",
+  nw_note: "Bildirim GitHub'da doldurulmuş olarak açılır: ücretsiz bir hesapla kontrol edip göndermen yeterli. Her bildirim rehberin herkes için düzeltilmesine yardımcı olur.",
+  nw_ok: "Anladım"
 };

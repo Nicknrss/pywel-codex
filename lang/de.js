@@ -952,5 +952,9 @@ I18N["de"] = {
   rp_note: "Die Meldung öffnet sich ausgefüllt auf GitHub, wo du sie prüfst und abschickst. Du brauchst ein kostenloses Konto, und die Meldung ist öffentlich.",
   rp_send: "Auf GitHub öffnen",
   rp_copy: "Meldung kopieren",
-  rp_copied: "Meldung kopiert"
+  rp_copied: "Meldung kopiert",
+  nw_title: "Neu: Fehler melden",
+  nw_text: "Stimmt eine Quest, ein Ort oder ein Gegenstand nicht? Klicke beim Questschritt oder beim Gegenstand auf „{b}“ und sag uns, was nicht stimmt.",
+  nw_note: "Die Meldung öffnet sich ausgefüllt auf GitHub: nur prüfen und abschicken, mit einem kostenlosen Konto. Jede Meldung hilft, den Guide für alle zu verbessern.",
+  nw_ok: "Verstanden"
 };

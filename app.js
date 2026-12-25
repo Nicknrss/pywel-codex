@@ -98,7 +98,7 @@ function connect() {
   es.addEventListener('live', e => { try { onLive(JSON.parse(e.data).player); } catch (err) { console.error(err); } });
   es.addEventListener('status', e => { try { S.status = { ...S.status, job: JSON.parse(e.data).job }; } catch {} renderJob(); if (!S.cat) renderBlank(); });
   es.addEventListener('game', e => { try { S.status.gameRunning = JSON.parse(e.data).running; } catch {} quiet(); autoUpdate(); });
-  es.addEventListener('catalog', async () => { await loadStatus(); await loadCatalog(); await loadView(); render(); maybeAskManual(); });
+  es.addEventListener('catalog', async () => { await loadStatus(); await loadCatalog(); await loadView(); render(); maybeAskManual(); news(); });
   es.addEventListener('map', async () => { await loadStatus(); await loadMapMeta(); destroyMap(); render(); });
   es.addEventListener('update', e => {
     try { S.status.update = JSON.parse(e.data); } catch {}
@@ -154,7 +154,7 @@ async function boot() {
   if (!SITE_MODE && S.view?.ready && new URLSearchParams(location.search).has('toweb')) { location.replace(WEB_URL + '#import=' + await packProgress(progressOut())); return; }
   route();
   if (!new URLSearchParams(location.search).has('static')) notice();
-  if (!(SITE_MODE && await siteIncoming())) maybeAskManual();
+  if (!(SITE_MODE && await siteIncoming())) { maybeAskManual(); news(); }
   if (new URLSearchParams(location.search).has('static') || SITE_MODE) return;  // screenshots / printing, the web version
   connect();
   quiet(); window.addEventListener('focus', quiet); window.addEventListener('blur', quiet);
@@ -163,7 +163,7 @@ async function boot() {
     if (!(S.status?.job?.running || !S.cat || !S.mapMeta)) return;
     try { await loadStatus(); } catch { return; }
     renderJob();
-    if (S.status.catalog && !S.cat) { await loadCatalog(); await loadView(); await loadMapMeta(); render(); maybeAskManual(); }
+    if (S.status.catalog && !S.cat) { await loadCatalog(); await loadView(); await loadMapMeta(); render(); maybeAskManual(); news(); }
     else if (S.status.map && !S.mapMeta) { await loadMapMeta(); render(); }
     else if (!S.cat) renderBlank();
   }, 2000);

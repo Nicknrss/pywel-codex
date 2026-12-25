@@ -952,5 +952,9 @@ I18N["pl"] = {
   rp_note: "Zgłoszenie otworzy się wypełnione na GitHubie, gdzie je sprawdzisz i wyślesz. Potrzebne jest darmowe konto, a zgłoszenie jest publiczne.",
   rp_send: "Otwórz na GitHubie",
   rp_copy: "Kopiuj zgłoszenie",
-  rp_copied: "Skopiowano zgłoszenie"
+  rp_copied: "Skopiowano zgłoszenie",
+  nw_title: "Nowość: możesz zgłaszać błędy",
+  nw_text: "Zadanie, miejsce lub przedmiot się nie zgadza? Kliknij „{b}” przy kroku zadania lub na karcie przedmiotu i napisz, co jest nie tak.",
+  nw_note: "Zgłoszenie otworzy się wypełnione na GitHubie: wystarczy je sprawdzić i wysłać, z darmowego konta. Każde zgłoszenie pomaga poprawić przewodnik dla wszystkich.",
+  nw_ok: "Rozumiem"
 };
