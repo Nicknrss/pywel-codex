@@ -952,5 +952,9 @@ I18N["fr"] = {
   rp_note: "Le signalement s'ouvre déjà rempli sur GitHub, où vous le vérifiez et l'envoyez. Il faut un compte gratuit, et le signalement est public.",
   rp_send: "Ouvrir sur GitHub",
   rp_copy: "Copier le signalement",
-  rp_copied: "Signalement copié"
+  rp_copied: "Signalement copié",
+  nw_title: "Nouveau : signalez les erreurs",
+  nw_text: "Une quête, un lieu ou un objet est faux ? Cliquez sur « {b} » à l'étape de la quête ou sur la fiche de l'objet et dites-nous ce qui ne va pas.",
+  nw_note: "Le signalement s'ouvre déjà rempli sur GitHub : il suffit de le vérifier et de l'envoyer, avec un compte gratuit. Chaque signalement aide à corriger le guide pour tout le monde.",
+  nw_ok: "Compris"
 };

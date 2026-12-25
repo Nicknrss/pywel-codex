@@ -952,5 +952,9 @@ I18N["it"] = {
   rp_note: "La segnalazione si apre già compilata su GitHub, dove la controlli e la invii. Serve un account gratuito e la segnalazione è pubblica.",
   rp_send: "Apri su GitHub",
   rp_copy: "Copia segnalazione",
-  rp_copied: "Segnalazione copiata"
+  rp_copied: "Segnalazione copiata",
+  nw_title: "Novità: ora puoi segnalare gli errori",
+  nw_text: "Hai trovato una missione, un luogo o un oggetto sbagliato? Fai clic su “{b}” nel passo della missione o nella scheda dell'oggetto e dicci cosa non va.",
+  nw_note: "La segnalazione si apre già compilata su GitHub: basta controllarla e inviarla, con un account gratuito. Ogni segnalazione aiuta a correggere la guida per tutti.",
+  nw_ok: "Ho capito"
 };
