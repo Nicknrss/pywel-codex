@@ -964,5 +964,6 @@ I18N["pl"] = {
   mm_found_t: "Znaleziono twój zapis, ale nie jest używany",
   mm_found_d: "Aplikacja pokazuje tylko to, co zaznaczono ręcznie. Użyj zapisu, aby zobaczyć prawdziwy postęp.",
   mm_use_save: "Użyj mojego zapisu",
-  sv_part: "Część zapisu nie została rozpoznana, więc może brakować części postępu. Resztę odczytano. Zgłoś to, abyśmy mogli to naprawić."
+  sv_part: "Część zapisu nie została rozpoznana, więc może brakować części postępu. Resztę odczytano. Zgłoś to, abyśmy mogli to naprawić.",
+  gd_site: "Nie udało się w pełni odczytać plików tej gry (może to inna wersja). Przewodnik pochodzi ze strony Pywel Codex."
 };

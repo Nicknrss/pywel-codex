@@ -384,3 +384,64 @@ def test_a_save_without_quests_says_so(tmp_path):
         progress.read_progress(str(f))
     with pytest.raises(ValueError, match="bad"):
         savefile.take(f.read_bytes())
+
+
+@pytest.mark.parametrize("how", ["empty", "error"])
+def test_a_game_that_is_not_read_whole_uses_the_website_guide(home, tmp_path, monkeypatch, how):
+    """Another version of the game gave an empty guide, and everything said 0% with the save read."""
+    from pywel_codex import server
+    from pywel_codex.data.extract import CATALOG_VERSION, fingerprint
+    from pywel_codex.settings import Settings
+    game = tmp_path / "game"
+    (game / "meta").mkdir(parents=True)
+    (game / "meta" / "0.papgt").write_bytes(b"old")
+    cat = lambda loc: {"version": CATALOG_VERSION, "rev": 99, "locale": loc, "fingerprint": fingerprint(game), "quests": {}, "missions": {},
+                       "knowledge": {}, "knowledgeGroups": {}, "chapters": []}
+    ran = []
+
+    def run(task, args, **kw):
+        ran.append(task)
+        if how == "error":
+            raise RuntimeError("unknown layout")
+        Path(args["out"]).parent.mkdir(parents=True, exist_ok=True)
+        Path(args["out"]).write_text(json.dumps(cat("game")), "utf-8")
+        return True
+    monkeypatch.setattr(builder, "run", run)
+    monkeypatch.setattr(gentle, "game_running", lambda: False)
+    monkeypatch.setattr(stores, "valid", lambda p: game)
+    monkeypatch.setattr(server, "site_get", lambda rel, *a: json.dumps(
+        {"version": server.MAP_VERSION} if rel == "map/map.json" else cat("site")).encode() if rel.endswith("map.json") or "catalog_" in rel else None)
+
+    def built(st, **kw):
+        st.ensure_data(**kw)
+        for _ in range(100):
+            if not st.job["running"]:
+                return
+            time.sleep(0.05)
+    st = server.State(Settings(home / "s.json"))
+    built(st)
+    assert ran == ["catalog"] and st.catalog["locale"] == "site" and not st.job["error"] and st.status()["game"]["unread"]
+    again = server.State(Settings(home / "s.json"))  # the next start does not read the game again
+    built(again)
+    assert ran == ["catalog"] and again.catalog["locale"] == "site"
+    (game / "meta" / "0.papgt").write_bytes(b"updated game")  # an updated game gets another chance
+    built(again)
+    assert ran == ["catalog"] * 2
+
+
+def test_an_empty_questionnaire_does_not_hide_a_save(home, monkeypatch):
+    from pywel_codex import server
+    from pywel_codex.settings import Settings
+    slots = []
+    monkeypatch.setattr(server, "list_slots", lambda root=None: slots)
+    st = server.State(Settings(home / "s.json"))
+    st.manual.update({"enabled": True, "asked": True, "platform": "pc"})
+    st.drop_empty_answers()
+    assert st.manual.data["enabled"]  # no save: the questionnaire stays
+    slots.append({"id": "1/slot0"})
+    st.manual.update({"quests": {"10": 1}})
+    st.drop_empty_answers()
+    assert st.manual.data["enabled"]  # something was marked by hand: the player decides
+    st.manual.data["quests"] = {}
+    st.drop_empty_answers()
+    assert not st.manual.data["enabled"]

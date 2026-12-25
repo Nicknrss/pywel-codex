@@ -964,5 +964,6 @@ I18N["fr"] = {
   mm_found_t: "Votre sauvegarde a été trouvée, mais elle n'est pas utilisée",
   mm_found_d: "L'application n'affiche que ce que vous avez coché à la main. Utilisez la sauvegarde pour voir votre vraie progression.",
   mm_use_save: "Utiliser ma sauvegarde",
-  sv_part: "Une partie de votre sauvegarde n'a pas été reconnue : il peut manquer un peu de progression. Le reste a été lu. Signalez-le pour que nous puissions corriger."
+  sv_part: "Une partie de votre sauvegarde n'a pas été reconnue : il peut manquer un peu de progression. Le reste a été lu. Signalez-le pour que nous puissions corriger.",
+  gd_site: "Les fichiers de ce jeu n'ont pas pu être lus entièrement (peut-être une autre version). Le guide vient du site de Pywel Codex."
 };

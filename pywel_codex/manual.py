@@ -67,6 +67,10 @@ def apply_marks(model: Model, quests: dict, missions: dict, qmarks: dict, mmarks
 
 
 class Manual:
+    def has_marks(self) -> bool:
+        """Whether the player answered or marked anything."""
+        return any(self.data.get(k) for k in EMPTY if k not in ("enabled", "asked", "platform", "updated"))
+
     def __init__(self, path: Path):
         self.path = path
         self._lock = threading.Lock()

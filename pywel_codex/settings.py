@@ -77,6 +77,7 @@ DEFAULTS = {
     "gameDir": None,
     "saveDir": None,
     "slot": "auto",
+    "badGame": None,        # the game version whose files gave no whole guide: the website's is used
     "siteData": False,      # no game on this PC: guide data and map come from the project's website
     "theme": "dark",        # mode: dark | light | system
     "palette": "stone",     # stone | graphite | gold | forest | crimson | ocean | ... (PALETTES in core.js)

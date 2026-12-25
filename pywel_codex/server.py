@@ -92,6 +92,17 @@ def veil_png(fog, leaf_png) -> bytes | None:
     return buf.getvalue()
 
 
+def sound(model: Model) -> bool:
+    """Whether the game's files gave a whole guide. Another version of the game can read "fine" and come out
+    empty, and then every page says 0% whatever is in the save."""
+    try:
+        o = model.overview(None, {"available": False, "items": [], "unlocked": 0, "total": 0})
+        return o["main"][1] >= 20 and o["challenges"][1] >= 200 and o["knowledge"][1] >= 2000
+    except Exception:
+        traceback.print_exc()
+        return False
+
+
 class State:
     """Everything the server knows; guarded by one lock."""
 
@@ -107,6 +118,7 @@ class State:
         self.progress_mtime = 0.0
         self.progress_error: str | None = None
         self.job = {"running": False, "step": "", "pct": 0.0, "error": None, "waiting": False}
+        self.poor = False  # the catalog made from this game is not whole
         self.build_now = False  # the player asked to read the game's files with the game open
         self.listeners: list[queue.Queue] = []
         self.steam_cache: tuple[float, str, dict] | None = None
@@ -124,6 +136,11 @@ class State:
         self.windowed = False
         self._game_was = False
         self.live = LiveReader(settings, self._on_live) if live_supported() else None
+
+    def drop_empty_answers(self) -> None:
+        """At the start: a questionnaire with nothing in it must not hide a save that is there."""
+        if self.manual.data.get("enabled") and not self.manual.has_marks() and self.current_slot():
+            self.use_save()
 
     def _on_live(self, pos: dict | None) -> None:
         self.emit("live", {"player": pos})
@@ -154,7 +171,11 @@ class State:
 
     # -- no game on this PC: the website's copy of the data -----------------------
     def from_site(self) -> bool:
-        return not self.game_dir and bool(self.s.get("siteData"))
+        return not self.own_game() and bool(self.s.get("siteData") or self.game_dir)
+
+    def own_game(self) -> Path | None:
+        """The installed game, unless its files could not be read whole (until it is updated or read again by hand)."""
+        return self.game_dir if self.game_dir and self.s.get("badGame") != fingerprint(self.game_dir) else None
 
     def map_from_site(self) -> bool:
         try:
@@ -261,7 +282,7 @@ class State:
             return False
         try:
             meta = json.loads(mj.read_text("utf-8"))
-            return meta.get("version") == MAP_VERSION and not (meta.get("site") and self.game_dir)
+            return meta.get("version") == MAP_VERSION and not (meta.get("site") and self.own_game())
         except (OSError, ValueError):
             return False
 
@@ -272,7 +293,8 @@ class State:
     def load_catalog(self, stale: bool = False) -> bool:
         """`stale`: one of an older game version, or in another language, is better than none while the right
         one waits its turn."""
-        p = self.catalog_path()
+        self.poor = False
+        p, game = self.catalog_path(), self.own_game()
         if not p.is_file():
             if not stale:
                 return False
@@ -287,13 +309,21 @@ class State:
             return False
         if cat.get("version") != CATALOG_VERSION:
             return False
-        fresh = p == self.catalog_path() and (not self.game_dir or cat.get("fingerprint") == fingerprint(self.game_dir))
+        fresh = p == self.catalog_path() and (not game or cat.get("fingerprint") == fingerprint(game))
         if not fresh and not stale:
+            return False
+        try:
+            model = Model(cat)
+        except Exception:
+            traceback.print_exc()
+            model = None
+        if not model or (game and not sound(model)):
+            self.poor = True
             return False
         with self.lock:
             self.catalog = cat
             self.catalog_raw = raw
-            self.model = Model(cat)
+            self.model = model
         if fresh:
             self.ensure_extras(cat)
         return True
@@ -301,7 +331,7 @@ class State:
     def ensure_extras(self, cat: dict) -> None:
         """The cards' pictures at the game's own size and every language's names for search: made once per
         game version, in the background, with the game closed."""
-        if not self.game_dir or getattr(self, "_extras_job", False):
+        if not self.own_game() or getattr(self, "_extras_job", False):
             return
         out = self.cache_dir() / images_mod.CACHE
         todo = [] if images_mod.complete(out, images_mod.used_in(cat)) else [("images", out)]
@@ -336,6 +366,8 @@ class State:
             self.job.update(error="game-not-found")
             self.emit("status", self.status())
             return
+        if force:
+            self.s.set("badGame", None)  # asked by hand: the game gets another chance
         need_cat = force or not self.load_catalog()
         if not need_cat and self.from_site() and (self.catalog or {}).get("rev", 0) < CATALOG_REV and not getattr(self, "_rev_asked", False):
             need_cat = self._rev_asked = True  # the website may have more by now: asked once per run
@@ -369,8 +401,17 @@ class State:
                         self.job["step"] = msg
                         self.emit("status", self.status())
                     loc, path = self.s.get("locale"), self.catalog_path()
-                    heavy("catalog", {"locale": loc, "out": str(path)}, log=log)
-                    self.load_catalog() or self.load_catalog(stale=True)
+                    try:
+                        heavy("catalog", {"locale": loc, "out": str(path)}, log=log)
+                        self.load_catalog() or self.poor or self.load_catalog(stale=True)
+                        bad = self.poor
+                    except RuntimeError:  # the reader gave up on these files
+                        traceback.print_exc()
+                        bad = True
+                    if bad:  # another version of the game: the website has the whole guide
+                        self.s.set("badGame", fingerprint(self.game_dir))
+                        self._data_from_site(True, not self.map_ready())
+                        return
                     self.job["pct"] = 0.4
                     self.emit("catalog", {})
                     self.refresh_progress(force=True)
@@ -554,7 +595,8 @@ class State:
         sl = self.current_slot()
         return {
             "version": __version__,
-            "game": {"dir": str(self.game_dir) if self.game_dir else None, "found": bool(self.game_dir)},
+            "game": {"dir": str(self.game_dir) if self.game_dir else None, "found": bool(self.game_dir),
+                     "unread": bool(self.game_dir) and not self.own_game()},
             "catalog": bool(self.catalog),
             "map": self.map_usable(),
             "mapStale": not self.map_ready(),
@@ -898,6 +940,7 @@ def make_handler(state: State):
 def start(settings: Settings) -> tuple[ThreadingHTTPServer, State]:
     state = State(settings)
     state.resolve_game()
+    state.drop_empty_answers()
     state.load_catalog() or state.load_catalog(stale=True)  # an older one is shown while the new one is made
     # the save is read by the watch thread (about a second): the window opens at once and fills in
     host = "127.0.0.1"
