@@ -462,9 +462,10 @@ function pageQuests(main) {
     if (f.cat === 'faction' && !needle) { $('#qlist').innerHTML = questsByCard(f, sel, want); bindCardList(); return; }
     const groups = QST_ORDER.map(k => [k, []]);
     for (const q of qs) { const k = qKind(q); if (want(k)) groups[QST_ORDER.indexOf(k)][1].push(q); }
+    const story = new Map((S.view?.overview?.chapters || []).flatMap(c => c.quests).map((k, i) => [k, i + 1]));  // the story in the game's own order
     const sorter = f.sort === 'name' ? (a, b) => a.title.localeCompare(b.title, locale())
       : f.sort === 'near' ? (a, b) => (distTo(questPos(a)) ?? 1e9) - (distTo(questPos(b)) ?? 1e9)
-      : (a, b) => (questCategory(a) === 'main' ? 0 : 1) - (questCategory(b) === 'main' ? 0 : 1) || (distTo(questPos(a)) ?? 1e9) - (distTo(questPos(b)) ?? 1e9);
+      : (a, b) => (questCategory(a) === 'main' ? 0 : 1) - (questCategory(b) === 'main' ? 0 : 1) || (story.get(a.key) ?? 0) - (story.get(b.key) ?? 0) || (distTo(questPos(a)) ?? 1e9) - (distTo(questPos(b)) ?? 1e9);
     let html = '';
     for (const [k, list] of groups) {
       if (!list.length) continue;
