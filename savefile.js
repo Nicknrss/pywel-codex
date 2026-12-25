@@ -83,12 +83,14 @@ const SaveFile = (() => {
   }
 
   /* ---- the body: types, table of contents, objects ---- */
-  const FAIL = {};
+  /* something this reader does not know; `out`: what was read up to there (save/reader.py) */
+  class Fail extends Error {}
+  const soft = e => e instanceof Fail || e instanceof RangeError;
   class Body {
     constructor(b) {
       if (b[0] !== 0xff || b[1] !== 0xff || b[2] !== 4 || b[3] !== 0) throw err('bad', 'unexpected body');
       this.b = b; this.v = new DataView(b.buffer, b.byteOffset, b.byteLength); this.types = []; this.toc = [];
-      this.schema(); this.cache = {};
+      this.partial = new Set(); this.schema(); this.cache = {};
     }
     schema() {
       const v = this.v, at = { p: 0x0E };
@@ -129,42 +131,87 @@ const SaveFile = (() => {
         try {
           let n = this.v.getUint16(off, true); if (n < 1 || n > 16) n = Math.max(1, Math.ceil(td.fields.length / 8));
           out = this.walk(td, off + 2, n, off + 2 + n + 4, off + size)[0];
-        } catch (e) { if (e !== FAIL && !(e instanceof RangeError)) throw e; }
+        } catch (e) { if (!soft(e)) throw e; out = e.out || null; this.skipped = true; }
+        if (this.skipped) this.partial.add(name);
+        this.skipped = false;
         break;
       }
       return this.cache[name] = out;
     }
     walk(td, mask, mlen, cur, limit) {
-      const b = this.b, v = this.v, out = {};
+      const out = {};
+      try { return [out, this.fields(out, td, mask, mlen, cur, limit)]; }
+      catch (e) { if (!soft(e)) throw e; const f = new Fail(); f.out = out; throw f; }  // what came before is good
+    }
+    /* every element closes with its own length: its end is found without understanding it */
+    resync(payload, limit, same) {
+      const v = this.v, end = Math.min(limit - 3, payload + (1 << 20));
+      for (let c = payload + 4; c < end; c++) if (v.getUint32(c, true) === c - payload && (same == null || this.classAt(c + 4, limit) === same)) return c + 4;
+      return null;
+    }
+    /* the next whole element of a list after a broken one: same class, and its length adds up */
+    next(cur, limit, same) {
+      if (same == null) return null;
+      this.strict = true;
+      try {
+        for (let p = cur + 1, end = Math.min(limit - 18, cur + (1 << 20)); p < end; p++) {
+          if (this.b[p + 1] || this.classAt(p, limit) !== same) continue;
+          try { this.locator(p, limit, 4); return p; } catch (e) { if (!soft(e)) throw e; }
+        }
+      } finally { this.strict = false; }
+      return null;
+    }
+    classAt(p, limit) {
+      if (p + 18 > limit) return null;
+      const n = this.v.getUint16(p, true); return n >= 1 && n <= 16 ? this.v.getUint16(p + 2 + n, true) : null;
+    }
+    fields(out, td, mask, mlen, cur, limit) {
+      const b = this.b, v = this.v;
       for (let i = 0; i < td.fields.length; i++) {
         const f = td.fields[i], k = f.kind, on = (i >> 3) < mlen && b[mask + (i >> 3)] >> (i & 7) & 1;
-        if (!on) { if (k === 3 || k === 6 || k === 7) { if (cur >= limit || b[cur] !== 1) throw FAIL; cur++; } continue; }
-        if (k === 0 || k === 2) { if (!f.size || cur + f.size > limit) throw FAIL; out[f.name] = this.scalar(cur, f); cur += f.size; }
-        else if (k === 1) { const e = cur + 4 + v.getUint32(cur, true) * f.size; if (e > limit) throw FAIL; cur = e; }  // texts
+        if (!on) { if (k === 3 || k === 6 || k === 7) { if (cur >= limit || b[cur] !== 1) throw new Fail(); cur++; } continue; }
+        if (k === 0 || k === 2) { if (!f.size || cur + f.size > limit) throw new Fail(); out[f.name] = this.scalar(cur, f); cur += f.size; }
+        else if (k === 1) { const e = cur + 4 + v.getUint32(cur, true) * f.size; if (e > limit) throw new Fail(); cur = e; }  // texts
         else if (k === 3) {
-          if (cur + 5 > limit || b[cur] !== 0) throw FAIL;
-          const n = v.getUint32(cur + 1, true), ds = cur + 5, de = ds + n * f.size; if (n >= 0x10000 || de > limit) throw FAIL;
+          if (cur + 5 > limit || b[cur] !== 0) throw new Fail();
+          const n = v.getUint32(cur + 1, true), ds = cur + 5, de = ds + n * f.size; if (n >= 0x10000 || de > limit) throw new Fail();
           const a = out[f.name] = []; for (let j = ds; j < de; j += f.size) a.push(this.scalar(j, f));
           cur = de;
-        } else if (k === 4 || k === 5) [out[f.name], cur] = this.locator(cur, limit, k);
+        } else if (k === 4 || k === 5) { try { [out[f.name], cur] = this.locator(cur, limit, k); } catch (e) { if (e.out) out[f.name] = e.out; throw e; } }
         else if (k === 6 || k === 7) {
-          if (cur + 18 > limit || b[cur] !== 0) throw FAIL;
+          if (cur + 18 > limit || b[cur] !== 0) throw new Fail();
           const n = b[cur + 1] | b[cur + 2] << 8 | b[cur + 3] << 16 || v.getUint32(cur + 4, true); cur += 18;
-          const a = out[f.name] = []; for (let j = 0; j < n; j++) { const r = this.locator(cur, limit, 4); a.push(r[0]); cur = r[1]; }
-        } else throw FAIL;
+          const a = out[f.name] = []; let same = this.classAt(cur, limit), lost = false;
+          for (let j = 0; j < n; j++) {
+            const at = this.classAt(cur, limit); let r;
+            if (lost && at !== same) break;  // more than one was skipped: this is what follows the list
+            try { r = this.locator(cur, limit, 4, j < n - 1); same = at; } catch (e) {
+              if (!soft(e)) throw e;
+              if (e.out) a.push(e.out);
+              const after = this.strict ? null : this.next(cur, limit, same);
+              if (after == null) throw e;
+              cur = after; lost = this.skipped = true; continue;
+            }
+            a.push(r[0]); cur = r[1];
+          }
+        } else throw new Fail();
       }
-      return [out, cur];
+      return cur;
     }
-    locator(cur, limit, kind) {
+    locator(cur, limit, kind, more) {
       const v = this.v; let p = cur;
-      if (kind === 5) { let d = 0; for (; d < 9; d++) { const n = cur + d + 2 <= limit ? v.getUint16(cur + d, true) : 0; if (n >= 1 && n <= 16) break; } if (d === 9) throw FAIL; p = cur + d; }
-      if (p + 18 > limit) throw FAIL;
-      const n = v.getUint16(p, true); if (n < 1 || n > 16) throw FAIL;
-      const td = this.types[v.getUint16(p + 2 + n, true)], payload = p + 2 + n + 2 + 1 + 12;
-      if (!td || payload + 8 > limit) throw FAIL;
-      const [obj, c] = this.walk(td, p + 2, n, payload + 4, limit);
-      if (c + 4 > limit || v.getUint32(c, true) !== c - payload) throw FAIL;
-      return [obj, c + 4];
+      if (kind === 5) { let d = 0; for (; d < 9; d++) { const n = cur + d + 2 <= limit ? v.getUint16(cur + d, true) : 0; if (n >= 1 && n <= 16) break; } if (d === 9) throw new Fail(); p = cur + d; }
+      if (p + 18 > limit) throw new Fail();
+      const n = v.getUint16(p, true); if (n < 1 || n > 16) throw new Fail();
+      const cls = v.getUint16(p + 2 + n, true), td = this.types[cls], payload = p + 2 + n + 2 + 1 + 12;
+      if (!td || payload + 8 > limit) throw new Fail();
+      let obj, c, fail = null;
+      try { [obj, c] = this.walk(td, p + 2, n, payload + 4, limit); } catch (e) { if (!soft(e)) throw e; fail = e; obj = e.out; }
+      if (!fail && c + 4 <= limit && v.getUint32(c, true) === c - payload) return [obj, c + 4];
+      const end = this.strict ? null : this.resync(payload, limit, more ? cls : null);
+      if (end == null) { fail = fail || new Fail(); fail.out = obj; throw fail; }
+      this.skipped = true;
+      return [obj, end];
     }
   }
 
@@ -175,6 +222,7 @@ const SaveFile = (() => {
     const quests = {}, missions = {}, items = new Set(), held = new Set();
     for (const x of list(q, '_questStateList')) if ('_questKey' in x) quests[x._questKey] = x._state || 0;
     for (const x of list(q, '_missionStateList')) if ('_key' in x) missions[x._key] = x._state || 0;
+    if (!Object.keys(quests).length && !Object.keys(missions).length) throw err('bad', 'no quests were found in it');  // never a silent 0%
     const inv = body.first('InventorySaveData'), eq = body.first('EquipmentSaveData'), merc = body.first('MercenaryClanSaveData');
     for (const bag of list(inv, '_inventorylist')) for (const it of list(bag, '_itemList')) if (it?._itemKey) items.add(it._itemKey);
     for (const e of list(eq, '_list')) if (e?._item?._itemKey) items.add(e._item._itemKey);
@@ -184,12 +232,14 @@ const SaveFile = (() => {
       for (const k in o) if (o[k] && typeof o[k] === 'object') walk(o[k]);
     };
     for (const o of [inv, eq, merc]) if (o) walk(o);
-    return {
+    const res = {
       quests, missions, know: list(body.first('KnowledgeSaveData'), '_list').filter(x => '_key' in x).map(x => x._key),
       discovered: list(body.first('DiscoveredLevelGimmickSceneObjectSaveData'), '_discoveredLevelGimmickSceneObjectSaveDataList')
         .map(x => ({ type: x._levelGimmickSceneObjectInfoKey, pos: x._fogPivotPosition, done: !!x._isCompleted })),
       items, held: new Set([...held, ...items]), mercs: new Set(list(merc, '_mercenaryDataList').map(m => m?._characterKey)),
     };
+    res.partial = [...body.partial];
+    return res;
   }
 
   /* ---- compute.py: normalize, points_done, owned; then the shape of progressOut() ---- */

@@ -1,5 +1,5 @@
 /* Pywel Codex web: works offline once opened; map tiles are kept as they are seen. */
-const V = '202612250530';
+const V = '202612250642';
 const SHELL = ['./', 'index.html', 'app.css', 'vollkorn-latin.woff2', 'brush.webp', 'worn.webp', 'stone.webp', 'i18n.js', 'core.js', 'savefile.js', 'static.js', 'mapview.js', 'pages.js', 'items.js', 'manual.js', 'report.js', 'app.js',
   'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css', 'vendor/qrcode/qrcode.js', 'icon.svg'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open('shell-' + V).then(c => c.addAll(SHELL)).catch(() => {})); });

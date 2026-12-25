@@ -235,6 +235,8 @@ function manualAchBtn(a) {
 function manualBanner() {
   if (!isManual()) return '';
   const m = manualData();
+  if (!SITE_MODE && S.status?.slot) return `<div class="manual-bar found">${IC.save}<div class="grow"><b>${t('mm_found_t')}</b><span>${t('mm_found_d')}</span></div>
+    <button class="btn primary" data-usesave>${IC.check}${t('mm_use_save')}</button></div>`;
   return `<div class="manual-bar">${IC.flag}<div class="grow"><b>${t('mm_on', { p: t('plat_' + (m.platform || 'ps5')) })}</b><span>${t('mm_on_d')}</span></div>
     <button class="btn small" data-wizard>${IC.refresh}${t('mm_redo')}</button></div>`;
 }
@@ -264,5 +266,6 @@ document.addEventListener('click', e => {
     manualSave({ achievements: [...on] });
     return;
   }
+  if (e.target.closest('[data-usesave]')) { e.preventDefault(); manualSave({ enabled: false, asked: true }); return; }
   if (e.target.closest('[data-wizard]')) { e.preventDefault(); openWizard(); }
 }, true);

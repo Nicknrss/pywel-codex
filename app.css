@@ -1741,3 +1741,4 @@ body.quiet *, body.quiet *::before, body.quiet *::after { animation: none !impor
 .rp-here { white-space: normal; align-items: flex-start; }
 .rp-here input { flex: none; }
 .rp-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.manual-bar.found { border-color: var(--warn); flex-wrap: wrap; } .manual-bar.found .grow { flex: 1 1 260px; }
