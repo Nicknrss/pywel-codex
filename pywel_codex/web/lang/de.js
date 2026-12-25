@@ -963,5 +963,6 @@ I18N["de"] = {
   no_game_mac: "Auf dem Mac braucht die App den Spielordner nicht: Guide und Karte kommen aus der Webversion, und dein Spielstand wird von selbst gefunden.",
   mm_found_t: "Dein Spielstand wurde gefunden, wird aber nicht verwendet",
   mm_found_d: "Die App zeigt nur, was du von Hand markiert hast. Verwende den Spielstand, um deinen echten Fortschritt zu sehen.",
-  mm_use_save: "Meinen Spielstand verwenden"
+  mm_use_save: "Meinen Spielstand verwenden",
+  sv_part: "Ein Teil deines Spielstands wurde nicht erkannt, daher kann etwas Fortschritt fehlen. Der Rest wurde gelesen. Melde es, damit wir es beheben können."
 };

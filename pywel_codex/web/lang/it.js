@@ -963,5 +963,6 @@ I18N["it"] = {
   no_game_mac: "Su Mac l'app non ha bisogno della cartella del gioco: la guida e la mappa arrivano dalla versione web e il tuo salvataggio viene trovato da solo.",
   mm_found_t: "Il tuo salvataggio è stato trovato, ma non è in uso",
   mm_found_d: "L'app mostra solo ciò che hai segnato a mano. Usa il salvataggio per vedere i tuoi progressi reali.",
-  mm_use_save: "Usa il mio salvataggio"
+  mm_use_save: "Usa il mio salvataggio",
+  sv_part: "Una parte del salvataggio non è stata riconosciuta, quindi potrebbe mancare qualche progresso. Il resto è stato letto. Segnalalo così possiamo correggere."
 };

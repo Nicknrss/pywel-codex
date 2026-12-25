@@ -278,5 +278,14 @@ def fog_grid(body: SaveBody):
         return None
 
 
+NEEDED = {"QuestSaveData", "KnowledgeSaveData", "DiscoveredLevelGimmickSceneObjectSaveData", "InventorySaveData", "EquipmentSaveData",
+          "MercenaryClanSaveData"}  # what the progress is made of
+
+
 def read_progress(path: str | Path) -> dict:
-    return extract(load(path))
+    body = load(path)
+    res = extract(body)
+    if not res["quests"] and not res["missions"]:  # never a silent 0%
+        raise SaveError("no quests were found in it")
+    res["partial"] = sorted(body.partial & NEEDED)
+    return res

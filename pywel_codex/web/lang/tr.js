@@ -963,5 +963,6 @@ I18N["tr"] = {
   no_game_mac: "Mac'te uygulamanın oyun klasörüne ihtiyacı yoktur: rehber ve harita web sürümünden gelir, kaydın da kendiliğinden bulunur.",
   mm_found_t: "Kaydın bulundu ama kullanılmıyor",
   mm_found_d: "Uygulama yalnızca elle işaretlediklerini gösteriyor. Gerçek ilerlemeni görmek için kaydı kullan.",
-  mm_use_save: "Kaydımı kullan"
+  mm_use_save: "Kaydımı kullan",
+  sv_part: "Kaydının bir kısmı tanınamadı, bu yüzden bazı ilerlemeler eksik olabilir. Geri kalanı okundu. Düzeltebilmemiz için bildir."
 };

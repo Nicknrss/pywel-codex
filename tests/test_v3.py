@@ -345,3 +345,42 @@ def test_a_chosen_save_replaces_the_questionnaire(home, monkeypatch):
         assert send(theme="dark") is True
     finally:
         httpd.shutdown()
+
+
+def odd_save(broken_last=False):
+    """Three quests; the second has a field of a kind no reader knows, between its key and its state."""
+    def elem(cls, payload, mask=b"\x03"):
+        return struct.pack("<H", 1) + mask + struct.pack("<HB", cls, 0) + bytes(12) + bytes(4) + payload + U32(4 + len(payload))
+    els = [elem(1, U32(10, 5)), elem(1, U32(11) + b"\x07" * 9 + U32(5), b"\x05"), elem(1, U32(12, 5))]
+    if broken_last:
+        els[2] = els[2][:-4] + U32(999999)
+    quests = b"\x00" + bytes([3, 0, 0]) + bytes(14) + b"".join(els)
+    return save_file(body([
+        ("QuestSaveData", [("_questStateList", "object", 6, 0)], b"\x01", quests),
+        ("QuestState", [("_questKey", "uint32", 0, 4), ("_state", "uint32", 0, 4), ("_new", "mystery", 9, 4)], b"\x00", b"")]))
+
+
+@pytest.mark.parametrize("broken_last", [False, True])
+def test_an_unknown_part_of_a_save_does_not_lose_the_rest(tmp_path, broken_last):
+    f = tmp_path / "save.save"
+    f.write_bytes(odd_save(broken_last))
+    p = progress.read_progress(str(f))
+    assert p["quests"] == {10: 5, 11: 0, 12: 5} and p["partial"] == ["QuestSaveData"]
+    f2 = tmp_path / "ok.save"
+    f2.write_bytes(small_save())
+    assert progress.read_progress(str(f2))["partial"] == []
+    node = shutil.which("node")
+    if node:
+        js = ("const S=require(process.argv[1]),b=new Uint8Array(require('fs').readFileSync(process.argv[2]));"
+              "S.read(b).then(p=>console.log(JSON.stringify([p.quests,p.partial])))")
+        r = subprocess.run([node, "-e", js, str(WEB / "savefile.js"), str(f)], capture_output=True, text=True)
+        assert json.loads(r.stdout or "null") == [{"10": 5, "11": 0, "12": 5}, ["QuestSaveData"]], r.stderr
+
+
+def test_a_save_without_quests_says_so(tmp_path):
+    f = tmp_path / "save.save"
+    f.write_bytes(save_file(body([("QuestSaveData", [("_a", "uint32", 0, 4)], b"\x01", U32(1))])))
+    with pytest.raises(reader.SaveError, match="no quests"):
+        progress.read_progress(str(f))
+    with pytest.raises(ValueError, match="bad"):
+        savefile.take(f.read_bytes())

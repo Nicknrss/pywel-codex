@@ -963,5 +963,6 @@ I18N["es-MX"] = {
   no_game_mac: "En Mac la aplicación no necesita la carpeta del juego: la guía y el mapa vienen de la versión web, y tu partida guardada se encuentra sola.",
   mm_found_t: "Se encontró tu partida guardada, pero no se está usando",
   mm_found_d: "La aplicación solo muestra lo que marcaste a mano. Usa la partida guardada para ver tu progreso real.",
-  mm_use_save: "Usar mi partida guardada"
+  mm_use_save: "Usar mi partida guardada",
+  sv_part: "Una parte de tu partida guardada no se reconoció, así que puede faltar algo de progreso. El resto se leyó. Repórtalo para que podamos corregirlo."
 };

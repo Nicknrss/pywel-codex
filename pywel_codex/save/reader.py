@@ -78,7 +78,11 @@ class TypeDef:
 
 
 class _Fail(Exception):
-    pass
+    """Something this reader does not know. ``out``: what was read up to there."""
+    out: dict | None = None
+
+
+_SOFT = (_Fail, struct.error, IndexError)
 
 
 def _scalar(b: bytes, f: FieldDef) -> Any:
@@ -115,13 +119,19 @@ class SaveBody:
         self.toc: list[tuple[int, int, int]] = []
         self._parse_schema()
         self.objects: list[dict] = []
+        self.partial: set[str] = set()  # objects with a part that could not be read
         for cls, off, size in self.toc:
             if cls >= len(self.types):
                 continue
             try:
                 obj = self._block(off, off + size, self.types[cls])
-            except (_Fail, struct.error, IndexError):
-                obj = {"_type": self.types[cls].name, "_error": True}
+            except _SOFT as e:
+                obj = {**(getattr(e, "out", None) or {}), "_type": self.types[cls].name, "_error": True}
+                self.partial.add(obj["_type"])
+            else:
+                if self._skipped:
+                    self.partial.add(obj["_type"])
+            self._skipped = False
             self.objects.append(obj)
 
     # -- schema / toc ------------------------------------------------------
@@ -173,6 +183,48 @@ class SaveBody:
             self.toc.append((cls, off, size))
 
     # -- decoding ------------------------------------------------------------
+    _skipped = False
+    _strict = False
+
+    def _resync(self, payload: int, limit: int, same: int | None) -> int | None:
+        """Where an element with something unknown in it ends. Every element closes with its own length, so its end
+        can be found without understanding it. `same`: the class of the next element of the list."""
+        b, at, step = self.raw, payload + 4, 4096
+        while at + 4 <= limit:
+            stop = min(at + step, limit - 3)
+            for c in range(at, stop):
+                if b[c] == (c - payload) & 0xFF and struct.unpack_from("<I", b, c)[0] == c - payload:
+                    if same is None or self._class_at(c + 4, limit) == same:
+                        return c + 4
+            at, step = stop, step * 2
+            if at - payload > 1 << 20:
+                break
+        return None
+
+    def _next(self, cur: int, limit: int, same: int | None) -> int | None:
+        """The next whole element of a list after a broken one: same class, and its length adds up."""
+        if same is None:
+            return None
+        self._strict = True
+        try:
+            for p in range(cur + 1, min(limit - 18, cur + (1 << 20))):
+                if self.raw[p + 1] or self._class_at(p, limit) != same:
+                    continue
+                try:
+                    self._locator(p, limit, 4)
+                    return p
+                except _SOFT:
+                    continue
+        finally:
+            self._strict = False
+        return None
+
+    def _class_at(self, p: int, limit: int) -> int | None:
+        if p + 18 > limit:
+            return None
+        n = struct.unpack_from("<H", self.raw, p)[0]
+        return struct.unpack_from("<H", self.raw, p + 2 + n)[0] if 1 <= n <= 16 else None
+
     def _block(self, start: int, end: int, td: TypeDef) -> dict:
         b = self.raw
         mbc = struct.unpack_from("<H", b, start)[0]
@@ -184,8 +236,16 @@ class SaveBody:
         return obj
 
     def _walk(self, td: TypeDef, mask: bytes, cur: int, limit: int) -> tuple[dict, int]:
-        b = self.raw
         out: dict[str, Any] = {"_type": td.name}
+        try:
+            return out, self._fields(out, td, mask, cur, limit)
+        except _SOFT as e:
+            fail = _Fail()
+            fail.out = out  # what came before the unknown part is good
+            raise fail from e
+
+    def _fields(self, out: dict, td: TypeDef, mask: bytes, cur: int, limit: int) -> int:
+        b = self.raw
         for i, f in enumerate(td.fields):
             present = i // 8 < len(mask) and (mask[i // 8] >> (i % 8)) & 1
             k = f.kind
@@ -224,7 +284,12 @@ class SaveBody:
                 out[f.name] = [_scalar(b[j:j + f.size], f) for j in range(ds, de, f.size)]
                 cur = de
             elif k in (4, 5):
-                child, cur = self._locator(cur, limit, k)
+                try:
+                    child, cur = self._locator(cur, limit, k)
+                except _Fail as e:
+                    if e.out:
+                        out[f.name] = e.out
+                    raise
                 out[f.name] = child
             elif k in (6, 7):
                 if cur + 18 > limit or b[cur] != 0:
@@ -234,16 +299,29 @@ class SaveBody:
                 else:
                     n = b[cur + 1] | (b[cur + 2] << 8) | (b[cur + 3] << 16)
                 cur += 18
-                items = []
-                for _ in range(n):
-                    child, cur = self._locator(cur, limit, 4)
+                items = out[f.name] = []
+                same, lost = self._class_at(cur, limit), False
+                for j in range(n):
+                    at = self._class_at(cur, limit)
+                    if lost and at != same:
+                        break  # more than one was skipped: this is what follows the list
+                    try:
+                        child, cur = self._locator(cur, limit, 4, j < n - 1)
+                        same = at
+                    except _Fail as e:
+                        if e.out:
+                            items.append(e.out)
+                        after = None if self._strict else self._next(cur, limit, same)
+                        if after is None:
+                            raise
+                        cur, lost, self._skipped = after, True, True
+                        continue
                     items.append(child)
-                out[f.name] = items
             else:
                 raise _Fail
-        return out, cur
+        return cur
 
-    def _locator(self, cur: int, limit: int, kind: int) -> tuple[dict | None, int]:
+    def _locator(self, cur: int, limit: int, kind: int, more: bool = False) -> tuple[dict | None, int]:
         b = self.raw
         body = cur
         if kind == 5:
@@ -266,10 +344,20 @@ class SaveBody:
             raise _Fail
         td = self.types[tidx]
         payload = wrapper_end
-        obj, c = self._walk(td, mask, payload + 4, limit)
-        if c + 4 > limit or struct.unpack_from("<I", b, c)[0] != c - payload:
-            raise _Fail
-        return obj, c + 4
+        fail = None
+        try:
+            obj, c = self._walk(td, mask, payload + 4, limit)
+        except _Fail as e:
+            obj, fail = e.out, e
+        if fail is None and c + 4 <= limit and struct.unpack_from("<I", b, c)[0] == c - payload:
+            return obj, c + 4
+        end = None if self._strict else self._resync(payload, limit, tidx if more else None)
+        if end is None:
+            fail = fail or _Fail()
+            fail.out = obj
+            raise fail
+        self._skipped = True
+        return obj, end
 
     # -- helpers -------------------------------------------------------------
     def first(self, type_name: str) -> dict | None:

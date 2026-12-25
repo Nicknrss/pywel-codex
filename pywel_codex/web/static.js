@@ -273,6 +273,7 @@ async function siteSave(bytes) {
   const inc = SaveFile.marks(p, cat, siteModel), items = (await siteJSON(`data/achievements_${siteLocale()}.json`).catch(() => ({}))).items || [];
   inc.achievements = siteModel.achievements(p, { items }).filter(a => a.progress && a.progress[1] && a.progress[0] >= a.progress[1]).map(a => a.id);
   if (!siteHasMarks(siteManual())) { closeModal(); await siteTake(inc, false); } else siteAsk(inc);
+  if (p.partial.length) toast(`${IC.flag}<div><span>${t('sv_part')}</span></div>`, { ms: 30000, action: t('rp_btn'), onAction: () => openReport('page', 0) });
 }
 async function siteTake(inc, add) {
   const now = siteManual(), out = { ...MANUAL_EMPTY, platform: now.platform, asked: true, enabled: true };

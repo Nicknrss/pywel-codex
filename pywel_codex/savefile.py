@@ -10,6 +10,7 @@ import time
 from pathlib import Path
 
 from .gentle import read_shared
+from .save.progress import extract
 from .save.reader import SaveBody, SaveError, decrypt
 from .xbox import cloud_dir
 
@@ -21,13 +22,17 @@ BOX = "file"
 def take(raw: bytes) -> str:
     """Check the file and keep it in place of the previous one. Returns the slot's name; ValueError("bad" | "lobby")."""
     try:
-        names = {o.get("_type") for o in SaveBody(decrypt(raw)).objects}
+        body = SaveBody(decrypt(raw))
+        names = {o.get("_type") for o in body.objects}
+        prog = extract(body) if "QuestSaveData" in names else {}
     except (SaveError, ValueError, IndexError, KeyError, OverflowError) as e:
         raise ValueError("bad") from e
     except Exception as e:  # struct errors of a damaged file
         raise ValueError("bad") from e
     if "QuestSaveData" not in names:
         raise ValueError("lobby" if "LobbySaveData" in names else "bad")
+    if not prog["quests"] and not prog["missions"]:
+        raise ValueError("bad")  # not "Save read" and then 0%
     dest, new = cloud_dir(BOX), cloud_dir(BOX + ".new")
     shutil.rmtree(new, ignore_errors=True)
     (new / "slot0").mkdir(parents=True)

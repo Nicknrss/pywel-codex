@@ -428,6 +428,10 @@ class State:
         except (SaveError, OSError, ValueError) as e:
             self.progress_error = str(e)
             return False
+        except Exception as e:  # a save unlike any known one: said on screen, not a 0% without a reason
+            traceback.print_exc()
+            self.progress_error = f"{type(e).__name__}: {e}"[:200]
+            return False
         with self.lock:
             self.progress = prog
             self.progress_slot = sl["id"]
@@ -559,6 +563,7 @@ class State:
             "slots": list_slots(Path(self.s.get("saveDir")) if self.s.get("saveDir") else None),
             "settings": self.s.data,
             "saveError": self.progress_error,
+            "savePartial": bool(self.progress and self.progress.get("partial")),
             "loadingSave": bool(sl) and self.progress is None and not self.progress_error,
             "manual": self.manual.data,
             "lan": lan_urls(self.lan_httpd.server_address[1]) if self.lan_httpd else [],

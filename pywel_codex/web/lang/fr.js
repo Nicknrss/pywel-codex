@@ -963,5 +963,6 @@ I18N["fr"] = {
   no_game_mac: "Sur Mac, l'application n'a pas besoin du dossier du jeu : le guide et la carte viennent de la version web, et votre sauvegarde est trouvée toute seule.",
   mm_found_t: "Votre sauvegarde a été trouvée, mais elle n'est pas utilisée",
   mm_found_d: "L'application n'affiche que ce que vous avez coché à la main. Utilisez la sauvegarde pour voir votre vraie progression.",
-  mm_use_save: "Utiliser ma sauvegarde"
+  mm_use_save: "Utiliser ma sauvegarde",
+  sv_part: "Une partie de votre sauvegarde n'a pas été reconnue : il peut manquer un peu de progression. Le reste a été lu. Signalez-le pour que nous puissions corriger."
 };
