@@ -960,5 +960,8 @@ I18N["de"] = {
   rp_ask: "Stimmt der Ort auf der Karte oder etwas an dieser Quest nicht?",
   rp_which: "Welcher Schritt?",
   rp_whole: "Die ganze Quest",
-  no_game_mac: "Auf dem Mac braucht die App den Spielordner nicht: Guide und Karte kommen aus der Webversion, und dein Spielstand wird von selbst gefunden."
+  no_game_mac: "Auf dem Mac braucht die App den Spielordner nicht: Guide und Karte kommen aus der Webversion, und dein Spielstand wird von selbst gefunden.",
+  mm_found_t: "Dein Spielstand wurde gefunden, wird aber nicht verwendet",
+  mm_found_d: "Die App zeigt nur, was du von Hand markiert hast. Verwende den Spielstand, um deinen echten Fortschritt zu sehen.",
+  mm_use_save: "Meinen Spielstand verwenden"
 };

@@ -960,5 +960,8 @@ I18N["tr"] = {
   rp_ask: "Haritadaki yer veya bu görevdeki bir şey yanlış mı?",
   rp_which: "Hangi adım?",
   rp_whole: "Görevin tamamı",
-  no_game_mac: "Mac'te uygulamanın oyun klasörüne ihtiyacı yoktur: rehber ve harita web sürümünden gelir, kaydın da kendiliğinden bulunur."
+  no_game_mac: "Mac'te uygulamanın oyun klasörüne ihtiyacı yoktur: rehber ve harita web sürümünden gelir, kaydın da kendiliğinden bulunur.",
+  mm_found_t: "Kaydın bulundu ama kullanılmıyor",
+  mm_found_d: "Uygulama yalnızca elle işaretlediklerini gösteriyor. Gerçek ilerlemeni görmek için kaydı kullan.",
+  mm_use_save: "Kaydımı kullan"
 };

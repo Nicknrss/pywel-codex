@@ -960,5 +960,8 @@ I18N["pl"] = {
   rp_ask: "Miejsce na mapie lub coś w tym zadaniu się nie zgadza?",
   rp_which: "Który krok?",
   rp_whole: "Całe zadanie",
-  no_game_mac: "Na Macu aplikacja nie potrzebuje folderu gry: przewodnik i mapa pochodzą z wersji internetowej, a zapis gry zostaje znaleziony samoczynnie."
+  no_game_mac: "Na Macu aplikacja nie potrzebuje folderu gry: przewodnik i mapa pochodzą z wersji internetowej, a zapis gry zostaje znaleziony samoczynnie.",
+  mm_found_t: "Znaleziono twój zapis, ale nie jest używany",
+  mm_found_d: "Aplikacja pokazuje tylko to, co zaznaczono ręcznie. Użyj zapisu, aby zobaczyć prawdziwy postęp.",
+  mm_use_save: "Użyj mojego zapisu"
 };

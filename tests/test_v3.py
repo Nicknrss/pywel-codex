@@ -318,3 +318,30 @@ def test_secure_connections_find_certificates(tmp_path, monkeypatch):
     paths.update(cafile=None, capath=str(tmp_path))  # an empty folder is as good as none
     trust_store()
     assert os.environ.pop("SSL_CERT_FILE") == "bundle.pem"
+
+
+def test_a_chosen_save_replaces_the_questionnaire(home, monkeypatch):
+    """The questionnaire was answered, then the save folder set: the save was found and all stayed at 0%."""
+    import threading
+    import urllib.request
+    from pywel_codex import server
+    from pywel_codex.settings import Settings
+    slots = []
+    monkeypatch.setattr(server, "list_slots", lambda root=None: slots)
+    monkeypatch.setattr(server.State, "refresh_progress", lambda self, force=False: False)
+    st = server.State(Settings(home / "s.json"))
+    httpd = server.Server(("127.0.0.1", 0), server.make_handler(st))
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+
+    def send(**kw):
+        st.manual.update({"enabled": True})
+        req = urllib.request.Request(f"http://127.0.0.1:{httpd.server_address[1]}/api/settings", json.dumps(kw).encode(), {"Content-Type": "application/json"})
+        return json.loads(urllib.request.urlopen(req, timeout=10).read())["manual"]["enabled"]
+    try:
+        assert send(saveDir="C:/nothing") is True  # no save there: the marks stay on screen
+        slots.append({"id": "1/slot0", "slot": "slot0", "path": "x", "mtime": 1})
+        assert send(saveDir="C:/saves") is False
+        assert send(slot="1/slot0") is False
+        assert send(theme="dark") is True
+    finally:
+        httpd.shutdown()

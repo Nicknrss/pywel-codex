@@ -238,6 +238,7 @@ function pageOverview(main) {
     </header>
     ${SITE_MODE ? consoleNote() : ''}
     ${st?.saveError ? `<div class="note warn">${esc(t('save_err', { e: st.saveError }))}</div>` : ''}
+    ${isManual() && !SITE_MODE && sl ? manualBanner() : ''}
     ${!sl && !isManual() ? `<div class="note">${t('no_save')}</div>` : ''}
     ${S.status?.loadingSave ? `<div class="note" role="status">${IC.refresh}<span>${t('loading_save')}</span></div>` : ''}
     ${v.steam && !v.steam.available ? `<div class="note">${t('steam_off')}</div>` : ''}

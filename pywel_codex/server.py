@@ -128,6 +128,11 @@ class State:
     def _on_live(self, pos: dict | None) -> None:
         self.emit("live", {"player": pos})
 
+    def use_save(self) -> None:
+        """The save takes over from the questionnaire; the marks stay."""
+        if self.manual.data.get("enabled"):
+            self.manual.update({"enabled": False, "asked": True})
+
     def _on_console(self, box: str, names: list[str], asked: bool) -> None:
         """Saves came from the Xbox cloud or a PS5: show the newest of them, when the player asked for it."""
         ids = {f"{box}-cloud/{n}" for n in names}
@@ -138,8 +143,7 @@ class State:
             if cur["id"] not in ids:
                 # the PC's own saves stay out of the way; with none, "most recent" lets them in if they show up later
                 self.s.set("slot", mine[0]["id"] if every[0] is not mine[0] or any("-cloud/" not in x["id"] for x in every) else "auto")
-            if self.manual.data.get("enabled"):  # the save takes over from the questionnaire; the marks stay
-                self.manual.update({"enabled": False, "asked": True})
+            self.use_save()
         elif not names and str(self.s.get("slot")).startswith(f"{box}-cloud/"):
             self.s.set("slot", "auto")
         if names and not self.game_dir and not self.resolve_game() and not self.s.get("siteData"):
@@ -802,6 +806,10 @@ def make_handler(state: State):
                 if body.get("locale") and body["locale"] != old_loc:
                     state.load_catalog() or state.load_catalog(stale=True)  # the old language stays on screen meanwhile
                     state.ensure_data()
+                # a save folder or a save picked by hand is what the player wants to see: with the questionnaire
+                # still on, the save was found and everything stayed at 0%
+                if (body.get("saveDir") or body.get("slot")) and state.current_slot():
+                    state.use_save()
                 if "saveDir" in body:
                     state.refresh_progress(force=True)
                     state.emit("progress", {})
