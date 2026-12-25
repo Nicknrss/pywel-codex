@@ -41,7 +41,10 @@ function reportAbout(kind, key) {
   }
   if (kind === 'page') {
     const nk = 'nav_' + (S.page === 'quests' ? 'guide' : S.page), nm = t(nk);
-    return { ...base, name: 'page_' + S.page, title: nm === nk ? S.page : nm, hash: location.hash.slice(0, 120), shown: null, near: '' };
+    const v = S.view || {}, qs = Object.values(v.quests || {}), st = S.status || {};
+    const read = { save: st.slot ? st.slot.store || 'pc' : null, quests: qs.length, done: qs.filter(x => x === 5).length, manual: !!v.manual, guide: Object.keys(S.cat.quests || {}).length,
+      game: !!st.game?.found, unread: !!st.game?.unread, total: v.overview?.percent ?? null, ...(st.saveError ? { err: String(st.saveError).slice(0, 80) } : {}) };  // numbers only: no folder, no name
+    return { ...base, read, name: 'page_' + S.page, title: nm === nk ? S.page : nm, hash: location.hash.slice(0, 120), shown: null, near: '' };
   }
   const m = mission(key), q = m && (quest(m.quest) || questOfMission(m.key));
   if (!m) return null;

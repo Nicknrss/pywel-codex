@@ -964,5 +964,6 @@ I18N["es-MX"] = {
   mm_found_t: "Se encontró tu partida guardada, pero no se está usando",
   mm_found_d: "La aplicación solo muestra lo que marcaste a mano. Usa la partida guardada para ver tu progreso real.",
   mm_use_save: "Usar mi partida guardada",
-  sv_part: "Una parte de tu partida guardada no se reconoció, así que puede faltar algo de progreso. El resto se leyó. Repórtalo para que podamos corregirlo."
+  sv_part: "Una parte de tu partida guardada no se reconoció, así que puede faltar algo de progreso. El resto se leyó. Repórtalo para que podamos corregirlo.",
+  gd_site: "Los archivos de este juego no se pudieron leer por completo (quizá sea otra versión). La guía viene del sitio web de Pywel Codex."
 };

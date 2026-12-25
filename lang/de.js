@@ -964,5 +964,6 @@ I18N["de"] = {
   mm_found_t: "Dein Spielstand wurde gefunden, wird aber nicht verwendet",
   mm_found_d: "Die App zeigt nur, was du von Hand markiert hast. Verwende den Spielstand, um deinen echten Fortschritt zu sehen.",
   mm_use_save: "Meinen Spielstand verwenden",
-  sv_part: "Ein Teil deines Spielstands wurde nicht erkannt, daher kann etwas Fortschritt fehlen. Der Rest wurde gelesen. Melde es, damit wir es beheben können."
+  sv_part: "Ein Teil deines Spielstands wurde nicht erkannt, daher kann etwas Fortschritt fehlen. Der Rest wurde gelesen. Melde es, damit wir es beheben können.",
+  gd_site: "Die Dateien dieses Spiels konnten nicht vollständig gelesen werden (vielleicht eine andere Version). Der Guide kommt von der Pywel-Codex-Website."
 };

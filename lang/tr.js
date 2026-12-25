@@ -964,5 +964,6 @@ I18N["tr"] = {
   mm_found_t: "Kaydın bulundu ama kullanılmıyor",
   mm_found_d: "Uygulama yalnızca elle işaretlediklerini gösteriyor. Gerçek ilerlemeni görmek için kaydı kullan.",
   mm_use_save: "Kaydımı kullan",
-  sv_part: "Kaydının bir kısmı tanınamadı, bu yüzden bazı ilerlemeler eksik olabilir. Geri kalanı okundu. Düzeltebilmemiz için bildir."
+  sv_part: "Kaydının bir kısmı tanınamadı, bu yüzden bazı ilerlemeler eksik olabilir. Geri kalanı okundu. Düzeltebilmemiz için bildir.",
+  gd_site: "Bu oyunun dosyaları tam olarak okunamadı (başka bir sürüm olabilir). Rehber Pywel Codex web sitesinden geliyor."
 };
