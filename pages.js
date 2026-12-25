@@ -11,9 +11,11 @@ function currentMissionKey(q) {
 /* ---- where and with whom, for every step ---- */
 function nearestNode(pos, max = 3500) {
   if (!pos) return null;
-  let best = null, bd = max * max;
+  // the islands of the sky lie over the kingdoms: a place on the ground below is not where the step is
+  const up = inAbyss(pos); if (up) max = Math.min(max, 350);
+  let best = up ? { title: t('layer_abyss'), pos } : null, bd = max * max;
   for (const n of S.cat.nodes || []) {
-    if (!n.title || !n.pos) continue;
+    if (!n.title || !n.pos || inAbyss(n.pos) !== up) continue;
     const d = (n.pos[0] - pos[0]) ** 2 + (n.pos[2] - pos[2]) ** 2;
     if (d < bd) { bd = d; best = n; }
   }
@@ -460,9 +462,10 @@ function pageQuests(main) {
     if (f.cat === 'faction' && !needle) { $('#qlist').innerHTML = questsByCard(f, sel, want); bindCardList(); return; }
     const groups = QST_ORDER.map(k => [k, []]);
     for (const q of qs) { const k = qKind(q); if (want(k)) groups[QST_ORDER.indexOf(k)][1].push(q); }
+    const story = new Map((S.view?.overview?.chapters || []).flatMap(c => c.quests).map((k, i) => [k, i + 1]));  // the story in the game's own order
     const sorter = f.sort === 'name' ? (a, b) => a.title.localeCompare(b.title, locale())
       : f.sort === 'near' ? (a, b) => (distTo(questPos(a)) ?? 1e9) - (distTo(questPos(b)) ?? 1e9)
-      : (a, b) => (questCategory(a) === 'main' ? 0 : 1) - (questCategory(b) === 'main' ? 0 : 1) || (distTo(questPos(a)) ?? 1e9) - (distTo(questPos(b)) ?? 1e9);
+      : (a, b) => (questCategory(a) === 'main' ? 0 : 1) - (questCategory(b) === 'main' ? 0 : 1) || (story.get(a.key) ?? 0) - (story.get(b.key) ?? 0) || (distTo(questPos(a)) ?? 1e9) - (distTo(questPos(b)) ?? 1e9);
     let html = '';
     for (const [k, list] of groups) {
       if (!list.length) continue;
@@ -1038,7 +1041,7 @@ function pageAchievements(main) {
     const qs = (a.quests || []).map(quest).filter(Boolean);
     const rows = qs.flatMap(q => questMissions(q).filter(m => !missionDone(m.key, qDone(q.key))).map(m => {
       const pl = stepPlace(m, q), pos = pl.pos, wh = pl.wh;
-      return `<div class="row"><span class="check"></span><div class="grow"><div class="t">${esc(missionTitle(m))}</div><div class="d">${esc(q.title)}${m.desc ? ' · ' + esc(m.desc.split('\n')[0]) : ''}</div>${!m.desc && partGoal(m, q) ? `<div class="d goal">${IC.target}<span>${esc(partGoal(m, q))}</span></div>` : ''}${wh?.length ? `<div class="d where">${IC.pin}<span>${wh.map(n => esc(n.title)).join(' · ')}</span></div>` : pos ? `<div class="d where">${IC.pin}<span>${esc(nearestNode(pos, 3000)?.title || regionAt(pos[0], pos[2])?.title || '')}${regionAt(pos[0], pos[2])?.chain?.length > 1 ? ' · ' + esc(regionAt(pos[0], pos[2]).chain.slice(1).join(' · ')) : ''}</span></div>` : ''}${reqBox(q.req, true)}</div>${pos ? `<span class="dist">${distLabel(distTo(pos))}</span>${mapBtn(pos, missionTitle(m))}${pinBtn(pos, missionTitle(m))}` : ''}<a class="btn small ghost" href="#/quests/${q.key}">${t('open_quest')}</a></div>`;
+      return `<div class="row"><span class="check"></span><div class="grow"><div class="t">${esc(missionTitle(m))}</div><div class="d">${esc(q.title)}${m.desc ? ' · ' + esc(m.desc.split('\n')[0]) : ''}</div>${!m.desc && partGoal(m, q) ? `<div class="d goal">${IC.target}<span>${esc(partGoal(m, q))}</span></div>` : ''}${wh?.length ? `<div class="d where">${IC.pin}<span>${wh.map(n => esc(n.title)).join(' · ')}</span></div>` : pos ? `<div class="d where">${IC.pin}<span>${esc(nearestNode(pos, 3000)?.title || regionAt(pos[0], pos[2])?.title || '')}${!inAbyss(pos) && regionAt(pos[0], pos[2])?.chain?.length > 1 ? ' · ' + esc(regionAt(pos[0], pos[2]).chain.slice(1).join(' · ')) : ''}</span></div>` : ''}${reqBox(q.req, true)}</div>${pos ? `<span class="dist">${distLabel(distTo(pos))}</span>${mapBtn(pos, missionTitle(m))}${pinBtn(pos, missionTitle(m))}` : ''}<a class="btn small ghost" href="#/quests/${q.key}">${t('open_quest')}</a></div>`;
     }));
     return rows.length ? `<div class="list miss-list">${rows.join('')}</div>` : '';
   };

@@ -202,7 +202,7 @@ function mapItems() {
 /* a point's name in lists: generic points (a chest, a gate…) are named after the place they are at */
 const PLACE_CACHE = new Map();
 function placeName(pos) {
-  const k = Math.round(pos[0]) + ',' + Math.round(pos[2]);
+  const k = Math.round(pos[0]) + ',' + Math.round(pos[2]) + (inAbyss(pos) ? '^' : '');
   if (!PLACE_CACHE.has(k)) PLACE_CACHE.set(k, nearestNode(pos, 2500)?.title || regionAt(pos[0], pos[2])?.title || '');
   return PLACE_CACHE.get(k);
 }
