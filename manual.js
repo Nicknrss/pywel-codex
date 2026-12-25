@@ -198,6 +198,12 @@ function manualQuestBtn(q) {
   const fix = !isManual() && corrected('q', q.key);
   return `<button class="btn small ${d ? 'ghost' : 'primary'}" data-mq="${q.key}" aria-pressed="${d}">${IC.check}${t(d ? 'mm_unmark' : 'mm_mark')}</button>${fix ? `<button class="btn small ghost" data-mqreset="${q.key}" title="${t('fix_reset_d')}">${IC.refresh}${t('fix_reset')}</button>` : ''}`;
 }
+/* a map point that is one part of a quest (one nexus of them all): marks that part, not the quest */
+function manualMissionBtn(mk, q) {
+  if (!mission(mk) || (q && (q.missions || []).length < 2)) return manualQuestBtn(q);
+  const d = missionDone(mk, qDone(q?.key));
+  return `<button class="btn small ${d ? 'ghost' : 'primary'}" data-mm="${mk}" aria-pressed="${d}">${IC.check}${t(d ? 'mm_unmark' : 'mm_mark')}</button>`;
+}
 /* a step's check: a button that marks it done / not done */
 function stepCheck(m, done) {
   const fix = !isManual() && corrected('m', m.key);

@@ -956,5 +956,9 @@ I18N["de"] = {
   nw_title: "Neu: Fehler melden",
   nw_text: "Stimmt eine Quest, ein Ort oder ein Gegenstand nicht? Klicke beim Questschritt oder beim Gegenstand auf „{b}“ und sag uns, was nicht stimmt.",
   nw_note: "Die Meldung öffnet sich ausgefüllt auf GitHub: nur prüfen und abschicken, mit einem kostenlosen Konto. Jede Meldung hilft, den Guide für alle zu verbessern.",
-  nw_ok: "Verstanden"
+  nw_ok: "Verstanden",
+  rp_ask: "Stimmt der Ort auf der Karte oder etwas an dieser Quest nicht?",
+  rp_which: "Welcher Schritt?",
+  rp_whole: "Die ganze Quest",
+  no_game_mac: "Auf dem Mac braucht die App den Spielordner nicht: Guide und Karte kommen aus der Webversion, und dein Spielstand wird von selbst gefunden."
 };

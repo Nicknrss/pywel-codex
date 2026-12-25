@@ -1036,8 +1036,8 @@ function renderCard() {
     ${near.length ? `<div class="mc-near"><div class="eyebrow">${t('quests_here')}</div>${near.map(x => `<button class="mc-q" data-quest="${x.key}">${IC.quests}<span class="grow">${esc(x.title)}<small>${esc(t('cat_' + questCategory(x)))} · ${esc(t('st_' + qStatus(x.key)))}</small></span>${IC.chev}</button>`).join('')}</div>` : ''}
     <div class="mc-meta">${it.temp ? '' : it.done ? `<span class="badge ok">${IC.check}${t(c.group === 'places' ? 'known' : 'st_done')}</span>` : c.group === 'places' ? `<span class="badge">${t('unknown')}</span>` : it.trackable === false ? '' : `<span class="badge warn">${t('remaining_one')}</span>`}
       ${d != null ? `<span class="badge">${IC.compass}${distLabel(d)}</span>` : ''}${reg?.chain?.length > 1 ? `<span class="faint">${esc(reg.chain.slice(1).join(' · '))}</span>` : ''}</div>
-    <div class="mc-actions">${it.mission ? manualQuestBtn(q) : manualPointBtn(it)}${!it.mission && it.cat === 'quests' ? manualQuestBtn(q) : ''}${q ? `<button class="btn small primary" data-quest="${q.key}">${IC.quests}${t('open_guide')}</button>` : ''}
-      ${pinBtn(it.pos, it.title, it.temp && it.cat === 'pin')}<button class="btn small" id="cardCenter">${IC.target}${t('center')}</button></div>`;
+    <div class="mc-actions">${it.mission ? manualMissionBtn(it.mission, q) : manualPointBtn(it)}${!it.mission && it.cat === 'quests' ? manualQuestBtn(q) : ''}${q ? `<button class="btn small primary" data-quest="${q.key}">${IC.quests}${t('open_guide')}</button>` : ''}
+      ${pinBtn(it.pos, it.title, it.temp && it.cat === 'pin')}<button class="btn small" id="cardCenter">${IC.target}${t('center')}</button>${it.cat === 'pin' ? '' : reportBtn('map', 0)}</div>`;
   $('#cardClose').onclick = () => { S.mapSel = null; renderCard(); S.mapLayer?.schedule(); };
   const pl = $('#pinLabel'); if (pl) { pl.oninput = () => { const b = el.querySelector('[data-pin]'); if (b) b.dataset.label = pl.value.trim() || t('cat_map_pin'); }; setTimeout(() => pl.focus(), 30); }
   $('#cardCenter').onclick = () => S.map.setView([it.pos[2], it.pos[0]], Math.max(S.map.getZoom(), 5));
@@ -1105,6 +1105,8 @@ function renderMapSide() {
 function refreshMap() {
   if (!S.map) return;
   S.mapAll = mapItems();
+  const sel = S.mapSel;  // the open card shows the point as it is now
+  if (sel && !sel.temp) S.mapSel = S.mapAll.find(i => i.cat === sel.cat && i.title === sel.title && i.mission === sel.mission && i.idx === sel.idx && i.pos.join() === sel.pos.join()) || sel;
   S.mapLayer?.setItems(filteredItems());
   updatePlayer(S.map, S.follow);
   if (S.page === 'map') { if (!$('#mapQ') || document.activeElement !== $('#mapQ')) renderMapSide(); renderCard(); wantedHint(); }

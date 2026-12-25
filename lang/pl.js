@@ -956,5 +956,9 @@ I18N["pl"] = {
   nw_title: "Nowość: możesz zgłaszać błędy",
   nw_text: "Zadanie, miejsce lub przedmiot się nie zgadza? Kliknij „{b}” przy kroku zadania lub na karcie przedmiotu i napisz, co jest nie tak.",
   nw_note: "Zgłoszenie otworzy się wypełnione na GitHubie: wystarczy je sprawdzić i wysłać, z darmowego konta. Każde zgłoszenie pomaga poprawić przewodnik dla wszystkich.",
-  nw_ok: "Rozumiem"
+  nw_ok: "Rozumiem",
+  rp_ask: "Miejsce na mapie lub coś w tym zadaniu się nie zgadza?",
+  rp_which: "Który krok?",
+  rp_whole: "Całe zadanie",
+  no_game_mac: "Na Macu aplikacja nie potrzebuje folderu gry: przewodnik i mapa pochodzą z wersji internetowej, a zapis gry zostaje znaleziony samoczynnie."
 };

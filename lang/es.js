@@ -956,5 +956,9 @@ I18N["es"] = {
   nw_title: "Novedad: ya puedes informar de errores",
   nw_text: "¿Has encontrado una misión, un lugar o un objeto incorrecto? Pulsa «{b}» en el paso de la misión o en la ficha del objeto y cuéntanos qué está mal.",
   nw_note: "El informe se abre ya rellenado en GitHub: solo tienes que revisarlo y enviarlo, con una cuenta gratuita. Cada informe ayuda a corregir la guía para todos.",
-  nw_ok: "Entendido"
+  nw_ok: "Entendido",
+  rp_ask: "¿El lugar en el mapa o algo de esta misión es incorrecto?",
+  rp_which: "¿En qué paso?",
+  rp_whole: "Toda la misión",
+  no_game_mac: "En Mac la aplicación no necesita la carpeta del juego: la guía y el mapa vienen de la versión web, y tu partida guardada se encuentra sola."
 };
