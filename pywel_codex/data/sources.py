@@ -123,6 +123,16 @@ def _u32s(d: bytes):
             yield from struct.unpack_from(f"<{n}I", d, a)
 
 
+# a reward in a mission row: the dropset's key, two zeros, two empty strings, then -1
+_REWARD = re.compile(rb"(....)\0{8}(?:\x73\xe1\xc5\xea){2}\xff{4}", re.S)
+
+
+def rewards(d: bytes) -> list[int]:
+    """The dropsets a mission row hands out. (Any other number in it can look like a dropset's key:
+    conditions, stages and missions count from the same start.)"""
+    return list(dict.fromkeys(k for m in _REWARD.finditer(d) if (k := struct.unpack("<I", m.group(1))[0])))
+
+
 def knowledge_sources(T, knowledge: dict, missions: dict, nodes: list, log=lambda *_: None) -> None:
     """Add 'src' (missions that grant it) and 'at' (map nodes where it lives) to knowledge entries."""
     know_by_name = {v["name"]: k for k, v in knowledge.items()}
@@ -138,7 +148,7 @@ def knowledge_sources(T, knowledge: dict, missions: dict, nodes: list, log=lambd
         if r.key not in missions:
             continue
         seen = set()
-        for v in _u32s(r.data[4:]):
+        for v in rewards(r.data):
             k = drop_to_know.get(v)
             if k is not None and k not in seen:
                 seen.add(k)

@@ -4,6 +4,14 @@ Gathered by hand from what players published: the Greymane Atlas (https://greyma
 community list it links to, and the quests each person appears in. character: (map place, spot, quest or
 mission they appear in, how sure). A spot is the x and z of the map."""
 
+# gear that waits in one chest of the world: no quest hands it out and no level file names it.
+# item: the map place its chest is in (the game's own names tie them: DropSet_Beam_OneHandSword_MayaTemple and
+# MayaRuins; only the 8th of those ruins, south of Carcano Island, has a cave with chests, where players find it)
+FOUND_AT = {
+    "Beam_OneHandSword": "Node_MayaRuins_0008",
+    "Beam_TwoHandSword": "Node_Garden_of_Trials",
+}
+
 CITY, REGION, ROAMS = 1, 2, 3  # somewhere in the town, somewhere around, or travelling with no fixed spot
 
 WHERE = {

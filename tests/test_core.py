@@ -648,3 +648,42 @@ def test_bells_are_where_they_ring():
     for b in bells:
         m = c["missions"][str(b["mission"])]
         assert m["pos"] == b["pos"] and m["posFrom"] == "point" and "at" not in m.get("loc", {})
+
+
+def test_a_reward_is_not_any_number_that_looks_like_one():
+    """Conditions and dropsets count from the same start: only the reward field of a mission row counts."""
+    import struct
+    from pywel_codex.data.sources import rewards
+    empty = bytes.fromhex("73e1c5ea")
+    row = struct.pack("<I", 1007509) + empty + b"\0" * 9 + struct.pack("<I", 1007510) + b"\0" * 8 + empty + b"\0" * 4
+    assert rewards(row) == []
+    assert rewards(row + struct.pack("<I", 1013408) + b"\0" * 8 + empty * 2 + b"\xff" * 4 + b"\0" * 12) == [1013408]
+
+
+def test_a_stage_is_where_its_sequence_puts_things():
+    import struct
+    from pywel_codex.data.steploc import seq_place
+    at = lambda *p: b"\1\2\3" + struct.pack("<3f", *p)
+    d = at(-7124, 455, -5703) + at(14.3, -0.4, -44.5) + at(-7130, 450, -5710) + at(-11851, 691, -1269)
+    x, y, z = seq_place(d)
+    assert abs(x + 7127) < 5 and abs(z + 5706) < 5  # the busiest spot, not the lone one nor the interior's own numbers
+    assert seq_place(b"\0" * 64) is None
+
+
+def test_steps_are_where_the_game_marks_them():
+    import os
+    from pywel_codex.data.markers import MARKERS
+    assert len(MARKERS) > 500 and all(-20000 < x < 8000 and -20000 < z < 8000 for x, _, z in MARKERS.values())
+    f = Path(os.environ.get("PYWEL_TEST_CATALOG") or "none")
+    if not f.is_file():
+        pytest.skip("no catalog built here")
+    c = json.loads(f.read_text("utf-8"))
+    nodes = {n["name"]: n for n in c["nodes"]}
+    near = lambda a, b, r: (a[0] - b[0]) ** 2 + (a[2] - b[2]) ** 2 < r * r
+    snake = next(q for q in c["quests"].values() if q["name"] == "Quest_Node_Del_SnakeTemple_Boss_Block")
+    assert near(snake["pos"], nodes["Node_Del_SnakeTemple"]["pos"], 300)
+    items = {i["name"]: i for i in c["items"]}
+    lumen = items["Beam_OneHandSword"]
+    assert lumen["at"] == [nodes["Node_MayaRuins_0008"]["key"]] and not lumen.get("src")
+    got = [c["missions"][str(k)]["name"] for k in items["Legendary_Dragon_OneHandSword"]["src"]]
+    assert got and all("SnakeTemple" in n for n in got)

@@ -14,7 +14,11 @@ from __future__ import annotations
 import re
 import struct
 
+import numpy as np
+
+from .. import gentle
 from . import points as points_mod
+from .markers import MARKERS
 
 _RX = {
     "stage": re.compile(r"(?:StageKey|CompleteStage)\((\w+)\)"),
@@ -43,14 +47,89 @@ def _conds(d: bytes, cond: dict) -> list[str]:
     return out
 
 
-def resolve(fs, T, missions: dict, quests: dict, nodes: list, knowledge: dict, items_by_name: dict, stage_rows, f3, log=lambda *_: None) -> None:
+# ---- where a stage is played ----
+# A quest's stage row says which quest it belongs to (u32, 42 bytes before the row's end) and which
+# sequence plays it ("cd_seq_quest_…"); that sequence's file holds the world position of all it places.
+# (The u32 at byte 80 is not a mission key: only the spawns of animals and passers-by match one, by chance.)
+STAGE_QUEST = -42
+SEQ_DIR = "sequencer/binary__/stageseq/"
+PATH_DIR = "sequencer/pathbinary__/stageseq/"  # the route someone (or a ship) follows, for sequences that place nothing
+_RX_SEQ = re.compile(rb"cd_seq_[A-Za-z0-9_]+")
+_RX_CROWD = re.compile(r"(?:levelsequencerspawn|cd_seq)_", re.I)
+
+
+def seq_place(d: bytes) -> list[float] | None:
+    """The middle of the busiest spot (120 m around) among the world positions in a sequence file."""
+    found = []
+    for a in range(4):
+        n = (len(d) - a) // 4
+        if n < 3:
+            continue
+        f = np.frombuffer(d, "<f4", n, a)
+        with np.errstate(invalid="ignore", over="ignore"):
+            x, y, z = f[:-2], f[1:-1], f[2:]
+            # the world lies west of -2000 (the sea of the expansion goes on east, all of it south of -2400); interiors count from 0
+            ok = ((x < -2000) | ((x < 8000) & (z < -2400))) & (x > -20000) & (y > 20) & (y < 3500) & (z > -20000) & (z < 8000) & (np.abs(z) > 1)
+        found.append(np.stack([x[ok], y[ok], z[ok]], axis=1))
+    if not found:
+        return None
+    p = np.concatenate(found).astype(float)
+    if not len(p):
+        return None
+    if len(p) > 400:
+        p = p[::len(p) // 400 + 1]
+    near = np.hypot(p[:, None, 0] - p[None, :, 0], p[:, None, 2] - p[None, :, 2]) < 120
+    return [round(float(c), 1) for c in p[near[near.sum(1).argmax()]].mean(axis=0)]
+
+
+def stage_places(fs, stage_rows, names: set[str]) -> dict[str, tuple[int, list[float]]]:
+    """{stage: (its quest, where it is played)} for the stages asked for."""
+    seqs: dict[str, list] = {}
+    for r in stage_rows:
+        if r.name not in names or _RX_CROWD.match(r.name) or len(r.data) < 60:
+            continue
+        m = _RX_SEQ.search(r.data)
+        if m:
+            q = struct.unpack_from("<I", r.data, len(r.data) + STAGE_QUEST)[0]
+            seqs.setdefault(m.group().decode().lower(), []).append((r.name, q))
+    out, routes = {}, {}
+    for gname in fs.group_names():
+        try:
+            g = fs.group(gname)
+        except Exception:
+            continue
+        for dd, es in g.dirs.items():
+            if not dd.startswith((SEQ_DIR, PATH_DIR)):
+                continue
+            for e in es:
+                stem, _, ext = e.name.lower().rpartition(".")
+                if ext not in ("paseq", "paschedulepath") or stem not in seqs:
+                    continue
+                gentle.checkpoint()
+                try:
+                    d = fs.read(e)
+                    if ext == "paschedulepath":
+                        way = points_mod.seq_path(d)
+                        p = [round(float(c), 1) for c in np.median(np.array(way), axis=0)] if way else None
+                    else:
+                        p = seq_place(d)
+                except (OSError, ValueError, KeyError, struct.error):
+                    continue
+                if p:
+                    (out if ext == "paseq" else routes).update({nm: (q, p) for nm, q in seqs[stem]})
+    return {**routes, **out}
+
+
+_SERIES = re.compile(r"_(?:CitizenStory|MerchantStory|Daily|FinaleStory|FriendStory|Research|Wanted)$")
+
+
+def _stem(name: str) -> str:
+    return name.removeprefix("Mission_")
+
+
+def resolve(fs, T, missions: dict, quests: dict, nodes: list, knowledge: dict, items_by_name: dict, stage_rows, title_en=None, node_en=None, log=lambda *_: None) -> None:
     cond = {r.key: r.name for r in T.rows("conditioninfo")}
     rows = {r.key: r for r in T.rows("missioninfo")}
-    stage_pos = {}
-    for r in stage_rows:
-        p = f3(r.data, 24) if len(r.data) >= 36 else None
-        if p:
-            stage_pos[r.name] = p
     node_by_key = {n["key"]: n for n in nodes}
     node_low = {}
     for n in nodes:
@@ -76,6 +155,23 @@ def resolve(fs, T, missions: dict, quests: dict, nodes: list, knowledge: dict, i
         for c in cs:
             for lv in _RX["level"].findall(c):
                 want_levels.add(lv.lower())
+    named = {s for cs in parsed.values() for c in cs for s in _RX["stage"].findall(c)}
+    named |= {r.name for r in stage_rows if r.name.startswith("Minigame_")}
+    # a mission's own stages are named like it: Mission_X -> X, X_Start, X_Battle…
+    stems = {_stem(m["name"]) for m in missions.values() if not m.get("parent")}
+    own_stage: dict[tuple, list] = {}
+    for r in stage_rows:
+        if _RX_CROWD.match(r.name) or len(r.data) < 60:
+            continue
+        parts = r.name.split("_")
+        for n in range(len(parts), 1, -1):
+            if (stem := "_".join(parts[:n])) in stems:
+                q = struct.unpack_from("<I", r.data, len(r.data) + STAGE_QUEST)[0]
+                own_stage.setdefault((stem, q), []).append((len(parts) - n, r.name))
+                named.add(r.name)
+                break
+    stages = stage_places(fs, stage_rows, named)
+    stage_pos = {n: p for n, (_, p) in stages.items()}
     level_pos = {}
     if want_levels:
         for gname in fs.group_names():
@@ -94,7 +190,7 @@ def resolve(fs, T, missions: dict, quests: dict, nodes: list, knowledge: dict, i
                         except Exception:
                             continue
                         c = points_mod._centroid(pts) if pts else None
-                        if c:
+                        if c and not (abs(c[0]) < 1500 and abs(c[2]) < 1500):  # an interior with its own coordinates
                             level_pos[stem] = c
 
     def node_for(token: str):
@@ -119,6 +215,7 @@ def resolve(fs, T, missions: dict, quests: dict, nodes: list, knowledge: dict, i
         if not cs:
             continue
         loc: dict = {}
+        how = "cond"
         text = " ".join(cs)
         q = quests.get(m["quest"]) or {}
         par = missions.get(m["parent"]) if m.get("parent") else None
@@ -130,8 +227,8 @@ def resolve(fs, T, missions: dict, quests: dict, nodes: list, knowledge: dict, i
             return bool(toks(label) & mine) or near(pos, ref)
 
         for nm in _RX["stage"].findall(text):
-            if nm in stage_pos and trusted(nm, stage_pos[nm]):
-                loc.setdefault("pos", stage_pos[nm])
+            if nm in stages and stages[nm][0] == m["quest"]:  # a stage of another quest is a coincidence
+                loc["pos"], how = stage_pos[nm], "stage"
                 break
         if "pos" not in loc:
             for lv in _RX["level"].findall(text):
@@ -184,12 +281,55 @@ def resolve(fs, T, missions: dict, quests: dict, nodes: list, knowledge: dict, i
                         break
                 if "pos" in loc:
                     break
+        if how == "cond" and "_Wanted_" in m["name"]:  # its notice hangs on many boards; the criminal has a route of its own
+            loc.pop("pos", None)
+            loc.pop("at", None)
         if loc:
             m["loc"] = loc
             if not m.get("pos") and loc.get("pos"):
                 m["pos"] = list(loc["pos"])
-                m["posFrom"] = "cond"
+                m["posFrom"] = how
                 got += 1
+    # a step whose own words name one place of the map ("Defeat the enemies around Bellanor Beacon") is there
+    if title_en and node_en:
+        words: dict[str, list] = {}
+        for n in nodes:
+            t = node_en(n["name"]) if n.get("pos") else ""
+            if len(t) >= 6:
+                words.setdefault(t, []).append(n)
+        only = {t: ns[0] for t, ns in words.items() if len(ns) == 1}
+        rx = re.compile(r"\b(" + "|".join(sorted(map(re.escape, only), key=len, reverse=True)) + r")\b") if only else None
+        for m in missions.values():
+            if not rx or m.get("posFrom") == "stage" or (m.get("pos") and m.get("posFrom") != "cond"):
+                continue
+            t = title_en(m["name"])
+            said = {t} & set(only) if not m.get("parent") else set(rx.findall(t))
+            if len(said) == 1:
+                n = only[said.pop()]
+                m["pos"], m["posFrom"] = list(n["pos"]), "text"
+                m.setdefault("loc", {})["at"] = [n["key"]]
+    # what the game itself marked on the map, where its files say nothing or something else
+    for m in missions.values():
+        if m["name"] in MARKERS:
+            m["pos"], m["posFrom"] = list(MARKERS[m["name"]]), "marker"
+            m.get("loc", {}).pop("at", None)
+    # a mission is where its first placed step is, rather than at a place its conditions or name mention
+    for m in missions.values():
+        if m.get("posFrom") in ("stage", "marker", "text") or (m.get("pos") and m.get("posFrom") != "cond"):
+            continue
+        st = [missions[s] for s in m.get("steps") or () if s in missions]
+        for sure in (("stage", "marker"), ("text",), ("cond",)):
+            s = next((s for s in st if s.get("pos") and s.get("posFrom") in sure), None)
+            if s:
+                break
+        if s:
+            m["pos"], m["posFrom"] = list(s["pos"]), "step"
+            m.get("loc", {}).pop("at", None)
+        elif not m.get("parent"):
+            nm = next((n for _, n in sorted(own_stage.get((_stem(m["name"]), m["quest"]), [])) if n in stage_pos), None)
+            if nm:
+                m["pos"], m["posFrom"] = list(stage_pos[nm]), "stage"
+                m.get("loc", {}).pop("at", None)
     # still nothing: the place in the mission's own name (Mission_HernandCastle_StrongSteed -> Hernand Castle)
     by_name = 0
     titled: dict = {}
@@ -207,6 +347,8 @@ def resolve(fs, T, missions: dict, quests: dict, nodes: list, knowledge: dict, i
             m.setdefault("loc", {}).setdefault("at", [same[0]["key"]])
             by_name += 1
             continue
+        if _SERIES.search((quests.get(m["quest"]) or {}).get("name", "")):
+            continue  # a collection of tales is named after the capital: its parts are anywhere in the kingdom
         parts = re.sub(r"^(?:Mission|Challenge)_", "", m["name"]).split("_")
         if parts and parts[0] in ("Her", "Dem", "Del", "Kwe", "Cri", "Crim", "Node"):
             parts = parts[1:]
@@ -220,6 +362,13 @@ def resolve(fs, T, missions: dict, quests: dict, nodes: list, knowledge: dict, i
                 m.setdefault("loc", {}).setdefault("at", [nd["key"]])
                 by_name += 1
                 break
+    # a place its conditions mention, far from where the step turned out to be, is not where to go
+    for m in missions.values():
+        loc = m.get("loc") or {}
+        if m.get("pos") and loc.get("at") and not loc.get("mini"):
+            loc["at"] = [a for a in loc["at"] if near(m["pos"], (node_by_key.get(a) or {}).get("pos"), 1500)]
+            if not loc["at"]:
+                del loc["at"]
     log(f"Locais das etapas: +{got} pelas condições, +{by_name} pelo nome")
 
 

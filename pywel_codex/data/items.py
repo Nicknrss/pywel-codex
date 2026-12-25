@@ -19,7 +19,8 @@ import re
 import struct
 from collections import Counter, defaultdict
 
-from .whereabouts import WHERE
+from .sources import rewards
+from .whereabouts import FOUND_AT, WHERE
 
 NS_ITEM_NAME = 0x70
 NS_ITEM_DESC = 0x71
@@ -557,26 +558,29 @@ def extract(T, smap: dict, clean, missions: dict, knowledge: dict, log=lambda *_
         log(f"Quem equipa: indisponível ({e})")
 
     know_by_name = {v["name"]: k for k, v in knowledge.items()}
+    node_of = {n["name"]: n["key"] for n in nodes}
     # rewards: dropsets that hand out an item
-    rx = re.compile(r"^Item\((\d+),")
+    rx = re.compile(r"^Item\((\w+),")
+    key_of = {r.name: k for k, r in rows.items()}
     drop_item = {}
     for r in T.rows("dropsetinfo"):
         mm = rx.match(r.name)
-        if mm and int(mm.group(1)) in cat_of:
-            drop_item[r.key] = int(mm.group(1))
+        if mm:
+            k = int(mm.group(1)) if mm.group(1).isdigit() else key_of.get(mm.group(1))
+            held = [k]
+        elif r.name.startswith("DropSet_"):  # a bundle, or a pick of several
+            held = _held_items(r.data)
+        else:
+            continue
+        held = [k for k in held if k in cat_of]
+        if held:
+            drop_item[r.key] = held
     src = defaultdict(list)
     for r in T.rows("missioninfo"):
         if r.key not in missions:
             continue
-        d = r.data[4:]
-        seen = set()
-        for a in range(4):
-            cnt = (len(d) - a) // 4
-            for v in struct.unpack_from(f"<{cnt}I", d, a):
-                it = drop_item.get(v)
-                if it is not None and it not in seen:
-                    seen.add(it)
-                    src[it].append(r.key)
+        for it in dict.fromkeys(k for v in rewards(r.data) for k in drop_item.get(v, ())):
+            src[it].append(r.key)
 
     items = []
     for k, (cat, slot) in cat_of.items():
@@ -614,6 +618,8 @@ def extract(T, smap: dict, clean, missions: dict, knowledge: dict, log=lambda *_
         kk = know_by_name.get("Knowledge_" + r.name)
         if kk:
             it["know"] = kk
+        if r.name in FOUND_AT and FOUND_AT[r.name] in node_of:
+            it["at"] = [node_of[FOUND_AT[r.name]]]
         if src.get(k):
             it["src"] = src[k][:6]
         # a hero's own pieces carry the hero's name; otherwise the equip type says who can hold it
