@@ -939,5 +939,18 @@ I18N["ko"] = {
   browse: "찾아보기…",
   dl_mac: "Mac용 다운로드",
   mac_open: "Apple의 유료 서명이 없어 처음에는 macOS가 앱을 차단합니다. 시스템 설정의 개인정보 보호 및 보안을 열고 ‘그래도 열기’를 클릭하세요.",
-  cs_mac: "Mac에서는 Steam 버전과 App Store 버전 모두 세이브를 자동으로 찾습니다."
+  cs_mac: "Mac에서는 Steam 버전과 App Store 버전 모두 세이브를 자동으로 찾습니다.",
+  rp_btn: "오류 신고",
+  rp_title: "오류 신고",
+  rp_what: "무엇이 잘못되었나요?",
+  rp_place: "지도의 위치가 틀림",
+  rp_none: "위치가 없음",
+  rp_text: "텍스트 또는 아이템이 틀림",
+  rp_other: "기타",
+  rp_right: "올바른 내용은 무엇인가요? (선택)",
+  rp_here: "지금 올바른 위치에 있음: 마지막 저장의 캐릭터 위치 보내기",
+  rp_note: "내용이 채워진 신고가 GitHub에서 열리며, 확인한 뒤 보내면 됩니다. 무료 계정이 필요하고 신고는 공개됩니다.",
+  rp_send: "GitHub에서 열기",
+  rp_copy: "신고 복사",
+  rp_copied: "신고를 복사했습니다"
 };

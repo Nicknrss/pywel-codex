@@ -939,5 +939,18 @@ I18N["es-MX"] = {
   browse: "Examinar…",
   dl_mac: "Descargar para Mac",
   mac_open: "La primera vez, macOS bloquea la app porque no tiene la firma de pago de Apple. Abre Configuración del Sistema, Privacidad y seguridad, y haz clic en Abrir de todos modos.",
-  cs_mac: "En una Mac, la partida se encuentra sola, en la versión de Steam y en la de App Store."
+  cs_mac: "En una Mac, la partida se encuentra sola, en la versión de Steam y en la de App Store.",
+  rp_btn: "Reportar error",
+  rp_title: "Reportar un error",
+  rp_what: "¿Qué está mal?",
+  rp_place: "El lugar en el mapa está mal",
+  rp_none: "Falta el lugar",
+  rp_text: "El texto o el objeto está mal",
+  rp_other: "Otra cosa",
+  rp_right: "¿Qué es lo correcto? (opcional)",
+  rp_here: "Estoy en el lugar correcto: enviar la posición de mi personaje en la última partida guardada",
+  rp_note: "El reporte se abre ya llenado en GitHub, donde lo revisas y lo envías. Se necesita una cuenta gratuita y el reporte es público.",
+  rp_send: "Abrir en GitHub",
+  rp_copy: "Copiar reporte",
+  rp_copied: "Reporte copiado"
 };

@@ -38,7 +38,7 @@ function stepHints(m) {
   if (l.who && KN(l.who)?.title && isPerson(KN(l.who))) {
     // where to find the person: the place they stand nearest this step (or nearest you)
     const k = KN(l.who), at = stepPlace(m).pos;
-    const ns = knowWhere(k).nodes;
+    const ns = knowWhere(k).nodes.filter(n => !at || Math.hypot(n.pos[0] - at[0], n.pos[2] - at[2]) < 1500);
     // the person's own places, nearest this step; else the step's spot, which is where you meet them
     const n = at ? (ns.slice().sort((a, b) => Math.hypot(a.pos[0] - at[0], a.pos[2] - at[2]) - Math.hypot(b.pos[0] - at[0], b.pos[2] - at[2]))[0]
       || { pos: at, title: nearestNode(at, 900)?.title || regionAt(at[0], at[2])?.title || '' }) : ns[0];
@@ -67,7 +67,7 @@ function knAnyByTitle(title) {
 }
 function stepPlace(m, q, hint) {
   const own = S.view?.missionPos?.[m.key] || m.pos || hint;
-  if (own) return { pos: own, approx: m.posFrom === 'name' };
+  if (own) return { pos: own, approx: m.posFrom === 'name' || m.posFrom === 'near' };
   const subs = (m.steps || []).map(mission).filter(Boolean);
   const wh = whereByTitle(missionTitle(m)) || subs.map(x => whereByTitle(x.title)).find(Boolean);
   if (wh?.length) return { pos: wh[0].pos, wh };
@@ -75,10 +75,12 @@ function stepPlace(m, q, hint) {
   if (sp) return { pos: sp.pos || S.view.missionPos[sp.key] };
   // a creature or person the step is named after (a legendary animal…): where the game spawns it
   const kn = knByTitle(missionTitle(m));
-  if (kn) { const ns = knowWhere(kn).nodes; if (ns.length) return { pos: ns[0].pos, wh: ns.slice(0, 3) }; }
+  if (kn) { const ns = knowWhere(kn).nodes; if (ns.length) return { pos: ns[0].pos, wh: ns.slice(0, 3), approx: true }; }
   const kn2 = knAnyByTitle(missionTitle(m));
   for (const mk of kn2?.src || []) { const o = mission(mk); const op = o && o.key !== m.key && (S.view?.missionPos?.[o.key] || o.pos); if (op) return { pos: op, approx: true }; }
   q = q || quest(m.quest) || questOfMission(m.key);
+  // a collection (tales of a region, legendary animals, mini-games…): the others are somewhere else entirely
+  if (q && (seriesKind(q) || /^(Challenge_|Contents_)/.test(q.name) || (q.missions || []).length > 12)) return { pos: null };
   if (q) {
     const ms = (q.missions || []).map(mission).filter(Boolean), i = ms.findIndex(x => x.key === m.key);
     const at = x => { if (!x) return null; const o = S.view?.missionPos?.[x.key] || x.pos; if (o) return o; const subs = (x.steps || []).map(mission).filter(Boolean);
@@ -186,6 +188,7 @@ function questGuide(q, opts = {}) {
         ${wp ? `<div class="d wp-tip">${t('wp_' + wp)}</div>` : ''}
         ${!md ? reqBox(m.req, true) + stepHints(m) : ''}
         ${m.desc ? `<p class="tl-desc">${nl(m.desc)}</p>` : ''}
+        ${opts.compact ? '' : reportBtn('mission', m.key)}
         ${subs.length ? `<ul class="substeps">${subs.map(s => { const sd = missionDone(s.key, md); const sc = !sd && s.key === subCur; return `<li class="${sd ? 'done' : sc ? 'cur' : ''}">${stepCheck(s, sd)}<span class="grow">${esc(s.title)}${sc ? `<span class="here">${t('you_are_here')}</span>` : ''}${!sd ? stepHints(s) : ''}</span>${!sd && s.pos && !opts.noMap ? `<span class="dist">${distLabel(distTo(s.pos))}</span>${mapBtn(s.pos, s.title)}` : ''}</li>`; }).join('')}</ul>` : ''}
       </div></li>`;
   }).join('');

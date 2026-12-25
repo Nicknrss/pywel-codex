@@ -125,6 +125,8 @@ function itemWhere(it) {
   const buy = itemShops(it);
   if (buy) out.unshift(`<div class="iw"><b>${IC.pin}${t('it_buy')}</b><div>${buy}</div></div>`);
   if (it.via?.length) out.push(`<div class="iw"><b>${IC.spark}${t('it_ways')}</b><div>${it.via.map(v => `<div>${esc(t('via_' + v))}</div>`).join('')}</div></div>`);
+  const at = (it.at || []).map(nodeBy).filter(n => n?.pos);
+  if (at.length) out.unshift(`<div class="iw"><b>${IC.pin}${t('found_at')}</b><div>${at.map(n => `<a href="#" data-goto="${n.pos.join(',')}" data-label="${esc(it.title)}">${esc(n.title)}</a> <span class="faint">${distLabel(distTo(n.pos))}</span>`).join(' · ')}</div></div>`);
   const kn = it.know && S.cat.knowledge[it.know];
   if (kn) {
     const w = knowWhere(kn);
@@ -145,6 +147,7 @@ function itemDetail(it) {
     ${set ? `<div class="it-set">${IC.layers}<span>${t('it_set')}: <b>${esc(set.title)}</b> — ${set.items.map(itemBy).filter(Boolean).map(p => `<a href="#/items/${p.key}">${esc(t('slot_' + p.slot))}</a>`).join(' · ')}</span></div>` : ''}
     ${table}
     <div class="qg-sec">${t('it_how')}</div>${itemWhere(it)}
+    ${reportBtn('item', it.key)}
     ${!['abyss', 'tool', 'home', 'steed', 'mount'].includes(it.cat) ? `<button class="btn small" data-build-add="${it.key}">${IC.plus || '+'}${t('it_add_build')}</button>` : ''}`;
 }
 function itemRow(it, lv) {

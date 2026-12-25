@@ -939,5 +939,18 @@ I18N["pl"] = {
   browse: "Przeglądaj…",
   dl_mac: "Pobierz na Maca",
   mac_open: "Za pierwszym razem macOS zablokuje aplikację, bo nie ma płatnego podpisu Apple. Otwórz Ustawienia systemowe, Prywatność i ochrona, i kliknij Otwórz mimo to.",
-  cs_mac: "Na Macu zapis jest znajdowany automatycznie, w wersji ze Steama i z App Store."
+  cs_mac: "Na Macu zapis jest znajdowany automatycznie, w wersji ze Steama i z App Store.",
+  rp_btn: "Zgłoś błąd",
+  rp_title: "Zgłoś błąd",
+  rp_what: "Co się nie zgadza?",
+  rp_place: "Miejsce na mapie jest błędne",
+  rp_none: "Brakuje miejsca",
+  rp_text: "Tekst lub przedmiot jest błędny",
+  rp_other: "Coś innego",
+  rp_right: "Jak powinno być? (opcjonalnie)",
+  rp_here: "Jestem we właściwym miejscu: wyślij pozycję mojej postaci z ostatniego zapisu",
+  rp_note: "Zgłoszenie otworzy się wypełnione na GitHubie, gdzie je sprawdzisz i wyślesz. Potrzebne jest darmowe konto, a zgłoszenie jest publiczne.",
+  rp_send: "Otwórz na GitHubie",
+  rp_copy: "Kopiuj zgłoszenie",
+  rp_copied: "Skopiowano zgłoszenie"
 };

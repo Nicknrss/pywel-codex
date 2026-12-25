@@ -233,6 +233,7 @@ function gearPoints() {
       const p = m?.pos || top?.pos || qq?.pos;
       if (p) { pos = p; q = qq; how = t('reward_of') + ': ' + (qq?.title || missionTitle(m) || ''); break; }
     }
+    if (it.at) { const n = it.at.map(nodeBy).find(x => x?.pos); if (n) { pos = n.pos; how = t('found_at') + ': ' + n.title; } }
     if (!pos && it.know) { const kn = S.cat.knowledge[it.know]; const n = kn && (kn.at || []).map(nodeBy).find(x => x?.pos); if (n) { pos = n.pos; how = t('found_at') + ': ' + n.title; } }
     if (!pos && it.recipe) { const kn = S.cat.knowledge[it.recipe]; const n = kn && (kn.at || []).map(nodeBy).find(x => x?.pos); if (n) { pos = n.pos; how = t('it_craft') + ': ' + (kn.title || '') + ' · ' + n.title; } }
     if (!pos) continue;
