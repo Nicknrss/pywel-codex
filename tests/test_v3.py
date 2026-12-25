@@ -445,3 +445,66 @@ def test_an_empty_questionnaire_does_not_hide_a_save(home, monkeypatch):
     st.manual.data["quests"] = {}
     st.drop_empty_answers()
     assert not st.manual.data["enabled"]
+
+
+def test_the_xbox_requests_use_certificates_set_after_the_app_loaded(tmp_path, monkeypatch):
+    """On a Mac the certificates are only known after trust_store(); the opener was made before, and always failed."""
+    import datetime
+    import http.server
+    import ipaddress
+    import ssl
+    import threading
+    import urllib.request
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from pywel_codex import ps5, xbox
+    key, now = ec.generate_private_key(ec.SECP256R1()), datetime.datetime.now(datetime.timezone.utc)
+    name, day = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, "test")]), datetime.timedelta(days=1)
+    pub = key.public_key()
+    cert = (x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(pub).serial_number(1)
+            .not_valid_before(now - day).not_valid_after(now + day)
+            .add_extension(x509.SubjectAlternativeName([x509.IPAddress(ipaddress.ip_address("127.0.0.1"))]), False)
+            .add_extension(x509.BasicConstraints(True, None), True)
+            .add_extension(x509.SubjectKeyIdentifier.from_public_key(pub), False)
+            .add_extension(x509.KeyUsage(True, False, False, False, False, True, True, False, False), True)
+            .sign(key, hashes.SHA256()))
+    pem = tmp_path / "c.pem"
+    pem.write_bytes(cert.public_bytes(serialization.Encoding.PEM))
+    (tmp_path / "k.pem").write_bytes(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), http.server.SimpleHTTPRequestHandler)
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    ctx.load_cert_chain(pem, tmp_path / "k.pem")
+    srv.socket = ctx.wrap_socket(srv.socket, server_side=True)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    url = f"https://127.0.0.1:{srv.server_address[1]}/nothing"
+    try:
+        for mod in (xbox, ps5):
+            monkeypatch.delenv("SSL_CERT_FILE", raising=False)
+            with pytest.raises(OSError, match="CERTIFICATE"):
+                mod._open(urllib.request.Request(url), timeout=5)
+            monkeypatch.setenv("SSL_CERT_FILE", str(pem))
+            with pytest.raises(urllib.request.HTTPError) as e:  # reached: there is just no such page
+                mod._open(urllib.request.Request(url), timeout=5)
+            assert e.value.code == 404
+    finally:
+        srv.shutdown()
+
+
+def test_only_the_conditions_a_quest_names_are_requirements():
+    from pywel_codex.data.steploc import prerequisites
+
+    class Row:
+        def __init__(self, key, name, data=b""):
+            self.key, self.name, self.data = key, name, data
+    named = lambda k: bytes(4) + U32(k, 8)
+    tables = {
+        "conditioninfo": [Row(101, "CompleteQuest(Quest_A), parserType:4"), Row(102, "!CompleteQuest(Quest_C)"), Row(103, "CompleteMission(M_A1)"),
+                          Row(104, "CompleteMission(M_A2)"), Row(105, "CompleteQuest(Quest_A) || Knowledge(K)")],
+        "questinfo": [Row(1, "Quest_A"), Row(2, "Quest_B", U32(101) + b"\x01" * 8 + named(102) + named(103) + named(105)),
+                      Row(3, "Quest_C", b"\x07" * 3 + named(104)), Row(4, "Quest_D", named(101))],
+        "missioninfo": [Row(11, "M_A1"), Row(12, "M_A2")]}
+    T = type("T", (), {"rows": staticmethod(tables.get)})
+    quests = {k: {"name": n, "title": n, "missions": ms} for k, n, ms in ((1, "Quest_A", [11, 12]), (2, "Quest_B", []), (3, "Quest_C", []), (4, "Quest_D", []))}
+    prerequisites(T, quests, {11: {"title": "x"}, 12: {"title": "y"}})
+    assert {k: q.get("req") for k, q in quests.items()} == {1: None, 2: None, 3: [1], 4: [1]}

@@ -391,68 +391,42 @@ def resolve(fs, T, missions: dict, quests: dict, nodes: list, knowledge: dict, i
     log(f"Locais das etapas: +{got} pelas condições, +{by_name} pelo nome")
 
 
-_REF = re.compile(r"(!?)Complete(Quest|Mission|SubMission)\((\w+)")
+_REF = re.compile(r"(!?)Complete(Quest|Mission)\((\w+)\)")
+_COND = re.compile(rb"(?=\0\0\0\0(....)\x08\0\0\0)", re.S)  # how a quest's row names a condition: 0, its key, 8
 
 
 def prerequisites(T, quests: dict, missions: dict, log=lambda *_: None) -> None:
-    """What must be done before a quest (q["req"]) or one of its parts (m["req"]): the positive
-    CompleteQuest / CompleteMission / CompleteSubMission terms of the conditions its rows point at.
-    A row's bytes are scanned for condition keys; values that are the quest's own keys are skipped,
-    and only references to *other* quests are kept, so a stray match is very unlikely."""
+    """What must be done before a quest, q["req"]: the conditions of its row that ask for another quest, or for
+    another quest's last mission. Only where the row really names a condition: their keys are the same numbers as
+    those of missions and much else, and a search for the bare number made the first quest of the game wait for
+    four late ones (more than half of what it found was refuted by real saves)."""
     import struct
     C = {r.key: r.name for r in T.rows("conditioninfo")}
-    Qr = {r.key: r for r in T.rows("questinfo")}
-    Mr = {r.key: r for r in T.rows("missioninfo")}
-    qn = {r.name: k for k, r in Qr.items()}
-    mq = {}
-    for qk, q in quests.items():
-        for mk in q.get("missions") or []:
-            mq[mk] = qk
-            for sk in (missions.get(mk) or {}).get("steps") or []:
-                mq[sk] = qk
-    mn = {r.name: k for k, r in Mr.items()}
-
-    def refs(row, own, qk, head=320):
-        out = []
-        d = row.data
-        for o in range(0, min(len(d), head) - 3):  # the row's own header; later bytes are inner records
-            v = struct.unpack_from("<I", d, o)[0]
-            if v in own or v not in C:
-                continue
-            for neg, kind, name in _REF.findall(C[v]):
-                if neg:
-                    continue
-                tq = qn.get(name) if kind == "Quest" else mq.get(mn.get(name))
-                if tq and tq != qk and tq in solid and tq not in out:
-                    out.append(tq)
-        return out
-
-    # a prerequisite is a real quest of its own size (collections of tales and challenges hold hundreds of
-    # missions, so a stray byte would hit them too often)
+    rows = {r.key: r for r in T.rows("questinfo")}
+    qn = {r.name: k for k, r in rows.items()}
+    mn = {r.name: r.key for r in T.rows("missioninfo")}
     skip = ("Challenge_", "Contents_", "Schedule_", "Shop_")
-    solid = {k for k, q in quests.items() if q.get("title") and not q["name"].startswith(skip)
-             and len(q.get("missions") or []) <= 12 and "BackGround" not in q["name"]}
-    nq = nm = 0
-    for qk, q in quests.items():
-        if qk not in solid and not q["name"].startswith("Challenge_"):
-            continue
-        ms = q.get("missions") or []
-        own = {qk, *ms}
-        for mk in ms:
-            own.update((missions.get(mk) or {}).get("steps") or [])
-        req = refs(Qr[qk], own, qk) if qk in Qr else []
-        if ms and ms[0] in Mr:
-            req += [x for x in refs(Mr[ms[0]], own, qk) if x not in req]
+    solid = {k for k, q in quests.items() if q.get("title") and not q["name"].startswith(skip) and "Schedule" not in q["name"]}
+    last = {}
+    for qk in solid:
+        ms = [m for m in quests[qk].get("missions") or [] if (missions.get(m) or {}).get("title")]
+        if ms:
+            last[ms[-1]] = qk
+    n = 0
+    for qk in solid & set(rows):
+        req = []
+        for m in _COND.finditer(rows[qk].data):
+            cond = C.get(struct.unpack("<I", m.group(1))[0], "")
+            if "||" in cond:
+                continue
+            for neg, kind, name in _REF.findall(cond):
+                t = qn.get(name) if kind == "Quest" else last.get(mn.get(name))
+                if not neg and t in solid and t != qk and t not in req:
+                    req.append(t)
         if req:
-            q["req"] = req
-            nq += 1
-        for mk in ms[1:]:
-            if mk in Mr and mk in missions:
-                r2 = [x for x in refs(Mr[mk], own, qk) if x not in req]
-                if r2:
-                    missions[mk]["req"] = r2
-                    nm += 1
-    log(f"Pré-requisitos: {nq} missões, {nm} etapas")
+            quests[qk]["req"] = req
+            n += 1
+    log(f"Pré-requisitos: {n} missões")
 
 
 # where a mini-game can be played or learned, for the game's mini-game entries that carry no place

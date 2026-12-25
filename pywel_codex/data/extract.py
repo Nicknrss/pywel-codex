@@ -72,7 +72,7 @@ def _name_kind(name: str) -> str:
 CATALOG_VERSION = 27
 # additions older apps can ignore: the website's data keeps the version above, so apps that take the
 # guide from there go on working; an app that has the game reads it again when this changes
-CATALOG_REV = 7
+CATALOG_REV = 8
 # the story DLC: one chapter for each of the three heroes
 ENDLESS_MISSIONS = {"Mission_GreymaneCamp_Contents_RescueRefugees"}
 DLC_STORY = ("Quest_MapmakerStory_Kliff", "Quest_PoliticianStory_Damian", "Quest_EngineerStory_Oongka")

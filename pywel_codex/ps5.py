@@ -31,13 +31,12 @@ from urllib.parse import urlsplit
 
 from . import __version__
 from .settings import app_dir
-from .xbox import MAX_TOTAL, Trip, XboxError as TripError, _NoRedirect, keep, unwrap
+from .xbox import MAX_TOTAL, Trip, XboxError as TripError, _open, keep, unwrap
 
 SERVICE = "https://garlicsaves.com"
 TITLES = {"PPSA25286"}  # Crimson Desert, the same everywhere
 CHUNK = 10 << 20
 MAX_SAVES = 12          # the newest ones; each is a job in the service's queue
-_open = urllib.request.build_opener(_NoRedirect).open
 
 
 def scrub(text: str) -> str:

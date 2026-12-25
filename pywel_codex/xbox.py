@@ -84,7 +84,10 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-_open = urllib.request.build_opener(_NoRedirect).open
+def _open(req, timeout: float):
+    """The opener is made when it is used, not when the app is loading: it reads the certificates at once, and on a
+    Mac they are only known after `trust_store()`. Made too early, every Xbox request said "no internet"."""
+    return urllib.request.build_opener(_NoRedirect).open(req, timeout=timeout)
 
 
 def request(method: str, url: str, headers: dict, body: bytes | None = None) -> tuple[int, bytes]:
@@ -102,7 +105,8 @@ def request(method: str, url: str, headers: dict, body: bytes | None = None) -> 
     except urllib.error.HTTPError as e:
         return e.code, e.read(1 << 16)
     except (OSError, ValueError) as e:
-        raise XboxError("net", type(e).__name__) from None
+        why = getattr(e, "reason", None)
+        raise XboxError("net", f"{type(e).__name__} {type(why).__name__ if isinstance(why, Exception) else ''} {u.hostname}".replace("  ", " ")) from None
 
 
 def _json(data: bytes) -> dict:

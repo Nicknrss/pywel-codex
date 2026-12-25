@@ -65,6 +65,9 @@ ACHIEVEMENT_RULES: dict[str, dict] = {
 }
 
 
+SKY = 1500  # above every mountain, below every island of the Abyss
+
+
 class Model:
     people: list = []  # who can become an Honorary Greymane
 
@@ -228,7 +231,10 @@ class Model:
             return math.hypot(pos[0] - px, pos[2] - pz)
 
         nodes = []
+        up = (p.get("y") or 0) > SKY
         for n in self.cat["nodes"]:
+            if (n["pos"][1] > SKY) != up:
+                continue  # under the islands of the sky, or over the player's head
             d = dist(n["pos"])
             if d <= radius and n["title"]:
                 nodes.append({"key": n["key"], "title": n["title"], "pos": n["pos"], "dist": round(d),

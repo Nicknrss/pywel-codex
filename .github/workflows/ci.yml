@@ -55,6 +55,11 @@ jobs:
           curl -fs http://127.0.0.1:47333/ | grep -q "Pywel"
           curl -fs -X POST -H "Content-Type: application/json" -d "{}" http://127.0.0.1:47333/api/update/check > update.json
           cat update.json; grep -q '"error": null' update.json; grep -q '"latest": "' update.json
+          # the Xbox sign-in reaches Microsoft with the app's own certificates (it only asks for a code)
+          curl -fs -X POST -H "Content-Type: application/json" -d '{"action":"start"}' http://127.0.0.1:47333/api/xbox > /dev/null
+          for i in $(seq 1 35); do curl -fs -X POST -H "Content-Type: application/json" -d '{}' http://127.0.0.1:47333/api/xbox > xbox.json; grep -q '"step": "wait"' xbox.json || break; sleep 1; done
+          grep -o '"step": "[a-z]*"\|"error": "[a-z]*"\|"detail": "[^"]*"' xbox.json; if grep -q '"error": "net"\|"step": "wait"' xbox.json; then exit 1; fi
+          curl -fs -X POST -H "Content-Type: application/json" -d '{"action":"cancel"}' http://127.0.0.1:47333/api/xbox > /dev/null
           sudo mv /usr/lib/ssl.off /usr/lib/ssl
           kill %1
       - uses: actions/upload-artifact@v4
@@ -105,6 +110,11 @@ jobs:
           grep -q '"catalog": true' status.json; grep -q '"map": true' status.json
           grep -q '"id": "111/slot0"' status.json; grep -q '"id": "222/slot0"' status.json
           curl -fs http://127.0.0.1:47333/ | grep -q "Pywel"
+          # the Xbox sign-in reaches Microsoft with the app's own certificates (it only asks for a code)
+          curl -fs -X POST -H "Content-Type: application/json" -d '{"action":"start"}' http://127.0.0.1:47333/api/xbox > /dev/null
+          for i in $(seq 1 35); do curl -fs -X POST -H "Content-Type: application/json" -d '{}' http://127.0.0.1:47333/api/xbox > xbox.json; grep -q '"step": "wait"' xbox.json || break; sleep 1; done
+          grep -o '"step": "[a-z]*"\|"error": "[a-z]*"\|"detail": "[^"]*"' xbox.json; if grep -q '"error": "net"\|"step": "wait"' xbox.json; then exit 1; fi
+          curl -fs -X POST -H "Content-Type: application/json" -d '{"action":"cancel"}' http://127.0.0.1:47333/api/xbox > /dev/null
           kill $pid
           # the window itself
           "$app" --port 47334 > window.log 2>&1 & pid=$!
