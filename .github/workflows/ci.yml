@@ -48,9 +48,14 @@ jobs:
           tar -C dist -czf PywelCodex-linux-x86_64.tar.gz PywelCodex
       - name: Smoke test
         run: |
-          ./dist/PywelCodex/PywelCodex --server --port 47333 &
+          # as on a player's PC, which may keep its certificates elsewhere: nothing where this machine has them
+          sudo mv /usr/lib/ssl /usr/lib/ssl.off
+          env -u SSL_CERT_FILE -u SSL_CERT_DIR ./dist/PywelCodex/PywelCodex --server --port 47333 &
           for i in $(seq 1 20); do curl -fs http://127.0.0.1:47333/api/status && break; sleep 1; done
           curl -fs http://127.0.0.1:47333/ | grep -q "Pywel"
+          curl -fs -X POST -H "Content-Type: application/json" -d "{}" http://127.0.0.1:47333/api/update/check > update.json
+          cat update.json; grep -q '"error": null' update.json; grep -q '"latest": "' update.json
+          sudo mv /usr/lib/ssl.off /usr/lib/ssl
           kill %1
       - uses: actions/upload-artifact@v4
         with:
@@ -86,9 +91,19 @@ jobs:
         run: |
           hdiutil attach PywelCodex-macOS-${{ matrix.cpu }}.dmg -mountpoint /tmp/pc -nobrowse
           app="/tmp/pc/Pywel Codex.app/Contents/MacOS/Pywel Codex"
+          # a player's Mac: no certificates where this machine's Python keeps them, and a save of each store
+          ca=$(python -c "import ssl; print(ssl.get_default_verify_paths().openssl_cafile)")
+          sudo mv "$ca" "$ca.off"
+          if python -c "import urllib.request as u; u.urlopen('https://github.com', timeout=20)" 2>/dev/null; then echo "certificates still found"; exit 1; fi
+          st="$HOME/Library/Application Support/Pearl Abyss/CD/save/111/slot0"
+          as="$HOME/Library/Containers/com.pearlabyss.CrimsonDesert/Data/Library/Application Support/Pearl Abyss/CD/save/222/slot0"
+          mkdir -p "$st" "$as"; echo SAVE > "$st/save.save"; echo SAVE > "$as/save.save"
           "$app" --server --port 47333 > server.log 2>&1 & pid=$!
-          for i in $(seq 1 40); do curl -fs http://127.0.0.1:47333/api/status > status.json && break; sleep 1; done
-          cat server.log; grep -q '"platform": "macos"' status.json
+          # with no game folder to read, the guide and the map come from the website
+          for i in $(seq 1 90); do curl -fs http://127.0.0.1:47333/api/status > status.json && grep -q '"catalog": true' status.json && grep -q '"map": true' status.json && break; sleep 1; done
+          cat server.log; head -c 1500 status.json; grep -q '"platform": "macos"' status.json
+          grep -q '"catalog": true' status.json; grep -q '"map": true' status.json
+          grep -q '"id": "111/slot0"' status.json; grep -q '"id": "222/slot0"' status.json
           curl -fs http://127.0.0.1:47333/ | grep -q "Pywel"
           kill $pid
           # the window itself

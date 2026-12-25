@@ -956,5 +956,9 @@ I18N["fr"] = {
   nw_title: "Nouveau : signalez les erreurs",
   nw_text: "Une quête, un lieu ou un objet est faux ? Cliquez sur « {b} » à l'étape de la quête ou sur la fiche de l'objet et dites-nous ce qui ne va pas.",
   nw_note: "Le signalement s'ouvre déjà rempli sur GitHub : il suffit de le vérifier et de l'envoyer, avec un compte gratuit. Chaque signalement aide à corriger le guide pour tout le monde.",
-  nw_ok: "Compris"
+  nw_ok: "Compris",
+  rp_ask: "Le lieu sur la carte ou un élément de cette quête est faux ?",
+  rp_which: "À quelle étape ?",
+  rp_whole: "Toute la quête",
+  no_game_mac: "Sur Mac, l'application n'a pas besoin du dossier du jeu : le guide et la carte viennent de la version web, et votre sauvegarde est trouvée toute seule."
 };

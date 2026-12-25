@@ -956,5 +956,9 @@ I18N["tr"] = {
   nw_title: "Yeni: artık hataları bildirebilirsin",
   nw_text: "Yanlış bir görev, yer veya eşya mı buldun? Görev adımında veya eşya sayfasında “{b}” düğmesine tıkla ve neyin yanlış olduğunu anlat.",
   nw_note: "Bildirim GitHub'da doldurulmuş olarak açılır: ücretsiz bir hesapla kontrol edip göndermen yeterli. Her bildirim rehberin herkes için düzeltilmesine yardımcı olur.",
-  nw_ok: "Anladım"
+  nw_ok: "Anladım",
+  rp_ask: "Haritadaki yer veya bu görevdeki bir şey yanlış mı?",
+  rp_which: "Hangi adım?",
+  rp_whole: "Görevin tamamı",
+  no_game_mac: "Mac'te uygulamanın oyun klasörüne ihtiyacı yoktur: rehber ve harita web sürümünden gelir, kaydın da kendiliğinden bulunur."
 };

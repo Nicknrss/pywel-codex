@@ -298,3 +298,23 @@ def test_reports_are_read_and_grouped():
     assert [(n, len(x)) for n, x in g] == [("Mission_X_0", 2), ("#3", 1), ("#4", 1)]
     first = g[0][1][0]
     assert first["right"] == "By the bridge" and first["shown"] == [-1, 2, -3] and first["here"] is None and "\x1b" not in first["title"]
+
+
+def test_secure_connections_find_certificates(tmp_path, monkeypatch):
+    """A player's Mac has none where the machine that built the app keeps them (issue 2)."""
+    import ssl
+    from types import SimpleNamespace as NS
+    from pywel_codex.__main__ import trust_store
+    monkeypatch.delenv("SSL_CERT_FILE", raising=False)
+    monkeypatch.setitem(sys.modules, "certifi", NS(where=lambda: "bundle.pem"))
+    paths = {"cafile": "there.pem", "capath": None}
+    monkeypatch.setattr(ssl, "get_default_verify_paths", lambda: NS(**paths))
+    if os.name == "nt":
+        trust_store()
+        assert "SSL_CERT_FILE" not in os.environ  # Windows has its own store
+        monkeypatch.setattr(os, "name", "posix")
+    trust_store()
+    assert "SSL_CERT_FILE" not in os.environ
+    paths.update(cafile=None, capath=str(tmp_path))  # an empty folder is as good as none
+    trust_store()
+    assert os.environ.pop("SSL_CERT_FILE") == "bundle.pem"

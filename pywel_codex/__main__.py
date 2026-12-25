@@ -12,6 +12,23 @@ from .server import start
 from .settings import Settings
 
 
+def trust_store() -> None:
+    """Off Windows the bundled OpenSSL looks for the system's certificates where the machine that built the app
+    keeps them. On a player's Mac there is nothing there, and every secure connection failed as "no internet"."""
+    import os
+    import ssl
+    if os.name == "nt" or os.environ.get("SSL_CERT_FILE"):
+        return
+    p = ssl.get_default_verify_paths()
+    try:
+        if p.cafile or (p.capath and any(os.scandir(p.capath))):
+            return
+    except OSError:
+        pass
+    import certifi
+    os.environ["SSL_CERT_FILE"] = certifi.where()  # read by OpenSSL each time a connection is prepared
+
+
 def _already_running(port) -> bool:
     """A second launch brings the open copy to the front instead of starting another one."""
     if not port:
@@ -43,6 +60,7 @@ def main(argv: list[str] | None = None) -> int:
         from .winsetup import uninstall
         return uninstall(args.quiet)
 
+    trust_store()
     settings = Settings()
     if args.port:
         settings.data["port"] = args.port

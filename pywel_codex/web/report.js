@@ -7,21 +7,56 @@ const RP_KINDS = ['place', 'none', 'text', 'other'];
 const RP_EN = { place: 'Wrong place on the map', none: 'No place shown', text: 'Wrong text or item', other: 'Something else' };
 
 function reportBtn(kind, key) {
-  return `<button class="btn small ghost rp-btn" data-report="${kind}:${key}" title="${t('rp_title')}">${IC.flag}<span>${t('rp_btn')}</span></button>`;
+  return `<button class="btn small rp-btn" data-report="${kind}:${key}" title="${t('rp_title')}">${IC.flag}<span>${t('rp_btn')}</span></button>`;
 }
+/* on every quest, before its steps */
+function reportBar(q) { return `<div class="rp-bar">${IC.flag}<span class="grow">${t('rp_ask')}</span>${reportBtn('quest', q.key)}</div>`; }
 function reportPlace(p) { return p ? nearestNode(p, 2500)?.title || regionAt(p[0], p[2])?.title || '' : ''; }
+/* the button of the top bar: about what is on screen */
+function reportHere() {
+  const k = S.arg?.[0], num = k && /^\d+$/.test(k) ? +k : null;
+  if (S.page === 'map' && S.mapSel && S.mapSel.cat !== 'pin') return ['map', 0];
+  if (S.page === 'quests' && num && quest(num)) return ['quest', num];
+  if (S.page === 'items' && num && itemBy(num)) return ['item', num];
+  return ['page', 0];
+}
 /* what the report says by itself: internal names, which are the same in every language */
 function reportAbout(kind, key) {
   const base = { v: 1, app: S.status?.version || (SITE_MODE ? 'web' : ''), lang: locale(), kind };
+  const at = pos => ({ shown: pos ? pos.map(Math.round) : null, near: reportPlace(pos) });
   if (kind === 'item') {
-    const it = itemBy(key), g = it && gearPoints().find(x => x.item === it.key);
-    return it && { ...base, name: it.name, title: it.title, shown: g ? g.pos.map(Math.round) : null, near: (it.at || []).map(nodeBy).find(n => n?.pos)?.title || (g ? reportPlace(g.pos) : '') };
+    const it = itemBy(key), g = it && gearPoints().find(x => x.item === it.key), n = it && (it.at || []).map(nodeBy).find(n => n?.pos);
+    return it && { ...base, name: it.name, title: it.title, ...at(g?.pos || n?.pos), ...(n ? { near: n.title } : {}) };
+  }
+  if (kind === 'quest') {
+    const q = quest(key);
+    return q && { ...base, name: q.name, title: '', quest: q.name, questTitle: q.title, ...at(questPos(q)) };
+  }
+  if (kind === 'map') {
+    const it = S.mapSel; if (!it) return null;
+    const m = it.mission && mission(it.mission), q = it.quest && quest(it.quest), gi = it.item && itemBy(it.item);
+    const n = !m && !q && !gi && (S.cat.nodes || []).find(n => n.title === it.title && n.pos && Math.hypot(n.pos[0] - it.pos[0], n.pos[2] - it.pos[2]) < 5);
+    const a = at(it.pos), cat = catLabel(CATBY[it.cat]) || it.cat;
+    return { ...base, name: m?.name || gi?.name || q?.name || n?.name || `map_${it.cat}`, title: it.title && it.title !== q?.title ? it.title : cat, quest: q?.name || '', questTitle: q?.title || '', layer: it.cat, ...(it.idx != null ? { idx: it.idx } : {}), ...a };
+  }
+  if (kind === 'page') {
+    const nk = 'nav_' + (S.page === 'quests' ? 'guide' : S.page), nm = t(nk);
+    return { ...base, name: 'page_' + S.page, title: nm === nk ? S.page : nm, hash: location.hash.slice(0, 120), shown: null, near: '' };
   }
   const m = mission(key), q = m && (quest(m.quest) || questOfMission(m.key));
   if (!m) return null;
   const pos = (wantedPoint(m.key) || stepPlace(m, q)).pos;
-  return { ...base, name: m.name, title: missionTitle(m) || '', quest: q?.name || '', questTitle: q?.title || '',
-    shown: pos ? pos.map(Math.round) : null, from: S.view?.missionPos?.[m.key] ? 'save' : m.posFrom || '', near: reportPlace(pos) };
+  return { ...base, name: m.name, title: missionTitle(m) || '', quest: q?.name || '', questTitle: q?.title || '', from: S.view?.missionPos?.[m.key] ? 'save' : m.posFrom || '', ...at(pos) };
+}
+/* the steps of a quest to choose from; parts with the same name are told apart by their place */
+function reportSteps(q) {
+  const ms = questMissions(q).filter(m => missionTitle(m)), seen = {};
+  ms.forEach(m => { const n = missionTitle(m); seen[n] = (seen[n] || 0) + 1; });
+  return ms.flatMap((m, i) => {
+    const n = missionTitle(m), pl = seen[n] > 1 ? reportPlace(m.pos) : '';
+    const subs = ms.length > 60 ? [] : (m.steps || []).map(mission).filter(x => x?.title && x.title !== n);
+    return [[m.key, `${i + 1}. ${n}${pl ? ' · ' + pl : ''}`], ...subs.map(x => [x.key, '\u2003' + x.title])];
+  });
 }
 function reportURL(about, what, right, here) {
   const data = { ...about, what, ...(here ? { here } : {}) };
@@ -33,19 +68,24 @@ function reportURL(about, what, right, here) {
   return `${REPO_URL}/issues/new?${p}`;
 }
 function openReport(kind, key) {
-  const a = reportAbout(kind, Number(key)); if (!a) return;
-  const pl = S.view?.player, here = pl && Number.isFinite(pl.x) && Number.isFinite(pl.z) ? [pl.x, pl.y || 0, pl.z].map(Math.round) : null;
-  openModal(`<button class="icon-btn close" id="rpClose" aria-label="${t('close')}">${IC.close}</button>
-    <h2>${t('rp_title')}</h2>
-    <p class="muted">${esc([a.questTitle, a.title].filter(Boolean).join(' › '))}</p>
-    ${a.near ? `<div class="d where">${IC.pin}<span>${esc(a.near)}</span></div>` : ''}
-    <fieldset class="rp-kinds"><legend>${t('rp_what')}</legend>${RP_KINDS.map((k, i) => `<label><input type="radio" name="rpk" value="${k}" ${(a.shown ? 0 : 1) === i ? 'checked' : ''}>${t('rp_' + k)}</label>`).join('')}</fieldset>
+  if (kind === 'here') [kind, key] = reportHere();
+  key = Number(key);
+  if (!S.cat) { openExternal(`${REPO_URL}/issues/new?template=wrong-place.yml`); return; }  // no guide yet: the empty form
+  let a = reportAbout(kind, key); if (!a) return;
+  const steps = kind === 'quest' ? reportSteps(quest(key)) : [];
+  const pl = S.view?.player, here = kind !== 'page' && pl && Number.isFinite(pl.x) && Number.isFinite(pl.z) ? [pl.x, pl.y || 0, pl.z].map(Math.round) : null;
+  const kinds = kind === 'page' ? ['text', 'other'] : RP_KINDS;
+  const head = () => `${esc([a.questTitle, a.title].filter(Boolean).join(' › '))}`, spot = () => a.near ? `${IC.pin}<span>${esc(a.near)}</span>` : '';
+  openModal(`<h2>${t('rp_title')}</h2>
+    <p class="muted" id="rpHead">${head()}</p><div class="d where" id="rpSpot">${spot()}</div>
+    ${steps.length > 1 ? `<label class="rp-right">${t('rp_which')}<select class="select" id="rpStep"><option value="">${t('rp_whole')}</option>${steps.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select></label>` : ''}
+    <fieldset class="rp-kinds"><legend>${t('rp_what')}</legend>${kinds.map((k, i) => `<label><input type="radio" name="rpk" value="${k}" ${(kind === 'page' ? 1 : a.shown ? 0 : 1) === i ? 'checked' : ''}>${t('rp_' + k)}</label>`).join('')}</fieldset>
     <label class="rp-right">${t('rp_right')}<textarea id="rpText" rows="3" maxlength="1000"></textarea></label>
     ${here ? `<label class="toggle rp-here"><input type="checkbox" id="rpHere">${t('rp_here')}</label>` : ''}
     <p class="faint small">${t('rp_note')}</p>
     <div class="rp-acts"><button class="btn primary" id="rpSend">${t('rp_send')}</button><button class="btn" id="rpCopy">${t('rp_copy')}</button></div>`, 'small');
+  const st = $('#rpStep'); if (st) st.onchange = () => { a = (st.value ? reportAbout('mission', Number(st.value)) : reportAbout(kind, key)) || a; $('#rpHead').innerHTML = head(); $('#rpSpot').innerHTML = spot(); };
   const url = () => reportURL(a, document.querySelector('[name=rpk]:checked').value, $('#rpText').value.trim(), $('#rpHere')?.checked ? here : null);
-  $('#rpClose').onclick = closeModal;
   $('#rpSend').onclick = () => { openExternal(url()); closeModal(); };
   $('#rpCopy').onclick = async () => {
     const p = new URL(url()).searchParams, text = [p.get('title'), p.get('what'), p.get('right'), p.get('data')].filter(Boolean).join('\n');
