@@ -939,5 +939,18 @@ I18N["de"] = {
   browse: "Durchsuchen…",
   dl_mac: "Für Mac herunterladen",
   mac_open: "Beim ersten Mal blockiert macOS die App, weil ihr Apples kostenpflichtige Signatur fehlt. Öffne Systemeinstellungen, Datenschutz & Sicherheit, und klicke auf „Dennoch öffnen“.",
-  cs_mac: "Auf dem Mac wird der Spielstand von selbst gefunden, bei der Steam- und der App-Store-Version."
+  cs_mac: "Auf dem Mac wird der Spielstand von selbst gefunden, bei der Steam- und der App-Store-Version.",
+  rp_btn: "Fehler melden",
+  rp_title: "Einen Fehler melden",
+  rp_what: "Was stimmt nicht?",
+  rp_place: "Der Ort auf der Karte ist falsch",
+  rp_none: "Der Ort fehlt",
+  rp_text: "Der Text oder der Gegenstand ist falsch",
+  rp_other: "Etwas anderes",
+  rp_right: "Was ist richtig? (optional)",
+  rp_here: "Ich bin am richtigen Ort: Position meiner Figur aus dem letzten Spielstand senden",
+  rp_note: "Die Meldung öffnet sich ausgefüllt auf GitHub, wo du sie prüfst und abschickst. Du brauchst ein kostenloses Konto, und die Meldung ist öffentlich.",
+  rp_send: "Auf GitHub öffnen",
+  rp_copy: "Meldung kopieren",
+  rp_copied: "Meldung kopiert"
 };

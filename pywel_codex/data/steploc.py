@@ -19,6 +19,7 @@ import numpy as np
 from .. import gentle
 from . import points as points_mod
 from .markers import MARKERS
+from .whereabouts import ANIMALS, WHERE
 
 _RX = {
     "stage": re.compile(r"(?:StageKey|CompleteStage)\((\w+)\)"),
@@ -330,6 +331,24 @@ def resolve(fs, T, missions: dict, quests: dict, nodes: list, knowledge: dict, i
             if nm:
                 m["pos"], m["posFrom"] = list(stage_pos[nm]), "stage"
                 m.get("loc", {}).pop("at", None)
+    # "Linda's Request": where Linda stands, found by hand (the spots checked against the game's markers were exact)
+    stands = {}
+    for name, (_, xz, _, sure) in WHERE.items():
+        if xz and not sure:
+            stands.setdefault(re.sub(r"_\d+$", "", name.split("_Unique_")[-1]).lower(), xz)
+    by_place = {n["name"]: n for n in nodes if n.get("pos")}
+    for m in missions.values():
+        if m.get("pos") or m.get("parent"):
+            continue
+        q = (quests.get(m["quest"]) or {}).get("name", "")
+        xz = stands.get(m["name"].rsplit("_", 1)[-1].lower()) if _SERIES.search(q) else None
+        if xz:
+            m["pos"], m["posFrom"] = [xz[0], 0, xz[1]], "person"
+            for s in (m.get("steps") or [])[:1]:
+                if s in missions and not missions[s].get("pos"):
+                    missions[s]["pos"], missions[s]["posFrom"] = list(m["pos"]), "person"
+        elif ANIMALS.get(m["name"]) in by_place:
+            m["pos"], m["posFrom"] = list(by_place[ANIMALS[m["name"]]]["pos"]), "near"
     # still nothing: the place in the mission's own name (Mission_HernandCastle_StrongSteed -> Hernand Castle)
     by_name = 0
     titled: dict = {}

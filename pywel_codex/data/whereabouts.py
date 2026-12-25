@@ -12,6 +12,25 @@ FOUND_AT = {
     "Beam_TwoHandSword": "Node_Garden_of_Trials",
 }
 
+# legendary animals roam, and no file of the game says where: the map place players' guides name (PowerPyx,
+# Method, Patchcrazy), left out where they disagree. Shown as approximate.
+ANIMALS = {
+    "Mission_Legendanimal_Whitehorse": "Node_Kwe_SnowleafHaven",
+    "Mission_Legendanimal_Blackhorse": "Node_Dem_WisdomTower",
+    "Mission_Legendanimal_Redhorse": "Node_Dem_SanctumOfRenunciation",
+    "Mission_Legendanimal_GoldenTench": "Node_Her_SunsetVillage",
+    "Mission_Legendanimal_GoldenCarp": "Node_Kwe_SnowleafHaven",
+    "Mission_Legendanimal_Coelacanth": "Node_Del_SanctumOfDevotion",
+    "Mission_Legendanimal_SilverFangs": "Node_Her_HowlingCave",
+    "Mission_Legendanimal_Whitebear": "Node_Kwe_IceArrowCave",
+    "Mission_Legendanimal_WhiteCrocodile": "Node_Dem_SanctumOfRenunciation",
+    "Mission_Legendanimal_Giantbull": "Node_Kwe_FrostStay",
+    "Mission_Legendanimal_Purewhitedeer": "Node_Her_SanctumOfSolace",
+    "Mission_Legendanimal_Vineddeer": "Node_Dem_SouthernDivineTree",
+    "Mission_Legendanimal_Whitelion": "Node_Crim_VarniaGate",
+    "Mission_Legendanimal_Phoenix": "Node_Crim_Merchant_Oasis",
+}
+
 CITY, REGION, ROAMS = 1, 2, 3  # somewhere in the town, somewhere around, or travelling with no fixed spot
 
 WHERE = {

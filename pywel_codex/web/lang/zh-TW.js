@@ -939,5 +939,18 @@ I18N["zh-TW"] = {
   browse: "瀏覽…",
   dl_mac: "下載 Mac 版",
   mac_open: "由於沒有 Apple 的付費簽章，macOS 首次會封鎖此應用程式。請開啟「系統設定」中的「隱私權與安全性」，然後按一下「強制打開」。",
-  cs_mac: "在 Mac 上，Steam 版和 App Store 版的存檔都會自動找到。"
+  cs_mac: "在 Mac 上，Steam 版和 App Store 版的存檔都會自動找到。",
+  rp_btn: "回報錯誤",
+  rp_title: "回報錯誤",
+  rp_what: "哪裡不對？",
+  rp_place: "地圖上的位置錯誤",
+  rp_none: "缺少位置",
+  rp_text: "文字或物品有誤",
+  rp_other: "其他",
+  rp_right: "正確的是什麼？（選填）",
+  rp_here: "我就在正確的位置：傳送最近存檔中的角色位置",
+  rp_note: "回報會在 GitHub 上開啟並已填好，由你確認後送出。需要免費帳號，回報內容是公開的。",
+  rp_send: "在 GitHub 上開啟",
+  rp_copy: "複製回報",
+  rp_copied: "已複製回報"
 };

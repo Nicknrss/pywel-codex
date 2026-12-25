@@ -67,7 +67,7 @@ function knAnyByTitle(title) {
 }
 function stepPlace(m, q, hint) {
   const own = S.view?.missionPos?.[m.key] || m.pos || hint;
-  if (own) return { pos: own, approx: m.posFrom === 'name' };
+  if (own) return { pos: own, approx: m.posFrom === 'name' || m.posFrom === 'near' };
   const subs = (m.steps || []).map(mission).filter(Boolean);
   const wh = whereByTitle(missionTitle(m)) || subs.map(x => whereByTitle(x.title)).find(Boolean);
   if (wh?.length) return { pos: wh[0].pos, wh };
@@ -188,6 +188,7 @@ function questGuide(q, opts = {}) {
         ${wp ? `<div class="d wp-tip">${t('wp_' + wp)}</div>` : ''}
         ${!md ? reqBox(m.req, true) + stepHints(m) : ''}
         ${m.desc ? `<p class="tl-desc">${nl(m.desc)}</p>` : ''}
+        ${opts.compact ? '' : reportBtn('mission', m.key)}
         ${subs.length ? `<ul class="substeps">${subs.map(s => { const sd = missionDone(s.key, md); const sc = !sd && s.key === subCur; return `<li class="${sd ? 'done' : sc ? 'cur' : ''}">${stepCheck(s, sd)}<span class="grow">${esc(s.title)}${sc ? `<span class="here">${t('you_are_here')}</span>` : ''}${!sd ? stepHints(s) : ''}</span>${!sd && s.pos && !opts.noMap ? `<span class="dist">${distLabel(distTo(s.pos))}</span>${mapBtn(s.pos, s.title)}` : ''}</li>`; }).join('')}</ul>` : ''}
       </div></li>`;
   }).join('');

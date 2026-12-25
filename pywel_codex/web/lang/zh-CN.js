@@ -939,5 +939,18 @@ I18N["zh-CN"] = {
   browse: "浏览…",
   dl_mac: "下载 Mac 版",
   mac_open: "由于没有 Apple 的付费签名，macOS 首次会阻止该应用。请打开“系统设置”中的“隐私与安全性”，然后点击“仍要打开”。",
-  cs_mac: "在 Mac 上，Steam 版和 App Store 版的存档都会自动找到。"
+  cs_mac: "在 Mac 上，Steam 版和 App Store 版的存档都会自动找到。",
+  rp_btn: "报告错误",
+  rp_title: "报告错误",
+  rp_what: "哪里不对？",
+  rp_place: "地图上的位置错误",
+  rp_none: "缺少位置",
+  rp_text: "文字或物品有误",
+  rp_other: "其他",
+  rp_right: "正确的是什么？（可选）",
+  rp_here: "我就在正确的位置：发送最近存档中的角色位置",
+  rp_note: "报告会在 GitHub 上打开并已填好，由你检查后提交。需要免费账号，报告是公开的。",
+  rp_send: "在 GitHub 上打开",
+  rp_copy: "复制报告",
+  rp_copied: "已复制报告"
 };

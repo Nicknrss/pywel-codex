@@ -939,5 +939,18 @@ I18N["fr"] = {
   browse: "Parcourir…",
   dl_mac: "Télécharger pour Mac",
   mac_open: "La première fois, macOS bloque l’appli, car elle n’a pas la signature payante d’Apple. Ouvre Réglages Système, Confidentialité et sécurité, puis clique sur Ouvrir quand même.",
-  cs_mac: "Sur Mac, la sauvegarde est trouvée toute seule, pour la version Steam comme pour celle de l’App Store."
+  cs_mac: "Sur Mac, la sauvegarde est trouvée toute seule, pour la version Steam comme pour celle de l’App Store.",
+  rp_btn: "Signaler une erreur",
+  rp_title: "Signaler une erreur",
+  rp_what: "Qu'est-ce qui ne va pas ?",
+  rp_place: "Le lieu sur la carte est faux",
+  rp_none: "Le lieu manque",
+  rp_text: "Le texte ou l'objet est faux",
+  rp_other: "Autre chose",
+  rp_right: "Quelle est la bonne information ? (facultatif)",
+  rp_here: "Je suis au bon endroit : envoyer la position de mon personnage dans la dernière sauvegarde",
+  rp_note: "Le signalement s'ouvre déjà rempli sur GitHub, où vous le vérifiez et l'envoyez. Il faut un compte gratuit, et le signalement est public.",
+  rp_send: "Ouvrir sur GitHub",
+  rp_copy: "Copier le signalement",
+  rp_copied: "Signalement copié"
 };

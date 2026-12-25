@@ -283,3 +283,18 @@ def test_the_web_version_ships_the_save_reader():
     from pywel_codex import site
     html = site._index("1", ["en"])
     assert html.index("core.js") < html.index("savefile.js") < html.index("static.js")
+
+
+def test_reports_are_read_and_grouped():
+    import importlib.util
+    f = Path(__file__).parent.parent / "tools" / "reports.py"
+    spec = importlib.util.spec_from_file_location("reports", f)
+    r = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(r)
+    body = lambda d, right="": f"### What is wrong\n\nWrong place on the map\n\n### What is right\n\n{right or '_No response_'}\n\n### Details from the app\n\n```json\n{d}\n```"
+    ok = json.dumps({"v": 1, "name": "Mission_X_0", "what": "place", "shown": [-1, 2, -3], "here": [-9, 0, "x"]})
+    g = r.grouped([{"number": 1, "title": "a\x1b[2J", "body": body(ok, "By the bridge")}, {"number": 2, "title": "b", "body": body(ok)},
+                   {"number": 3, "title": "by hand", "body": "no form at all"}, {"number": 4, "title": "c", "body": body("[1")}])
+    assert [(n, len(x)) for n, x in g] == [("Mission_X_0", 2), ("#3", 1), ("#4", 1)]
+    first = g[0][1][0]
+    assert first["right"] == "By the bridge" and first["shown"] == [-1, 2, -3] and first["here"] is None and "\x1b" not in first["title"]

@@ -147,6 +147,7 @@ function itemDetail(it) {
     ${set ? `<div class="it-set">${IC.layers}<span>${t('it_set')}: <b>${esc(set.title)}</b> — ${set.items.map(itemBy).filter(Boolean).map(p => `<a href="#/items/${p.key}">${esc(t('slot_' + p.slot))}</a>`).join(' · ')}</span></div>` : ''}
     ${table}
     <div class="qg-sec">${t('it_how')}</div>${itemWhere(it)}
+    ${reportBtn('item', it.key)}
     ${!['abyss', 'tool', 'home', 'steed', 'mount'].includes(it.cat) ? `<button class="btn small" data-build-add="${it.key}">${IC.plus || '+'}${t('it_add_build')}</button>` : ''}`;
 }
 function itemRow(it, lv) {

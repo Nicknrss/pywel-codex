@@ -939,5 +939,18 @@ I18N["tr"] = {
   browse: "Gözat…",
   dl_mac: "Mac için indir",
   mac_open: "İlk seferde macOS uygulamayı engeller, çünkü Apple’ın ücretli imzası yok. Sistem Ayarları, Gizlilik ve Güvenlik bölümünü aç ve Yine de Aç’a tıkla.",
-  cs_mac: "Mac’te kayıt, hem Steam hem App Store sürümünde kendiliğinden bulunur."
+  cs_mac: "Mac’te kayıt, hem Steam hem App Store sürümünde kendiliğinden bulunur.",
+  rp_btn: "Hata bildir",
+  rp_title: "Hata bildir",
+  rp_what: "Yanlış olan ne?",
+  rp_place: "Haritadaki yer yanlış",
+  rp_none: "Yer eksik",
+  rp_text: "Metin veya eşya yanlış",
+  rp_other: "Başka bir şey",
+  rp_right: "Doğrusu nedir? (isteğe bağlı)",
+  rp_here: "Doğru yerdeyim: karakterimin son kayıttaki konumunu gönder",
+  rp_note: "Bildirim GitHub'da doldurulmuş olarak açılır; orada kontrol edip gönderirsin. Ücretsiz bir hesap gerekir ve bildirim herkese açıktır.",
+  rp_send: "GitHub'da aç",
+  rp_copy: "Bildirimi kopyala",
+  rp_copied: "Bildirim kopyalandı"
 };

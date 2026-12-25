@@ -1,0 +1,22 @@
+name: Wrong place, text or item
+description: Something in the guide or on the map does not match the game. The app's "Report" button fills this in.
+labels: ["guide-report"]
+body:
+  - type: input
+    id: what
+    attributes:
+      label: What is wrong
+      placeholder: Wrong place on the map
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: What is right
+      description: Where it really is, or what it should say. Any language. A screenshot of the game's map helps.
+  - type: textarea
+    id: data
+    attributes:
+      label: Details from the app
+      description: Filled in by the app. If it is empty, write the quest and the step.
+      render: json
