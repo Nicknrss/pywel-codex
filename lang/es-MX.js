@@ -971,5 +971,7 @@ I18N["es-MX"] = {
   lv_before: "Antes de esta misión: termina {q}. Después habla con {p} donde vive, hazle regalos hasta que su confianza llegue a 100 y coquetea con ella cada día. La carta con el lugar de la cita solo llega cuando el vínculo ha crecido.",
   hero_save: "Posición de tu última partida guardada. Para que el mapa te siga mientras juegas, activa el tiempo real.",
   hero_live: "Activar",
-  rp_pasted: "Se copió el texto del reporte. Si el formulario se abre vacío, solo pégalo."
+  rp_pasted: "Se copió el texto del reporte. Si el formulario se abre vacío, solo pégalo.",
+  lv_closed: "Cerrada: elegiste a {p}. Solo puedes casarte con una bruja, así que esta misión cuenta como completada.",
+  lv_closed_b: "Cerrada"
 };

@@ -971,5 +971,7 @@ I18N["tr"] = {
   lv_before: "Bu görevden önce {q} görevini bitir. Sonra {p} ile yaşadığı yerde konuş, güveni 100 olana kadar hediye ver ve her gün flört et. Buluşma yerini bildiren mektup ancak bağınız güçlenince gelir.",
   hero_save: "Son kaydındaki konum. Oynarken haritanın seni takip etmesi için gerçek zamanı aç.",
   hero_live: "Aç",
-  rp_pasted: "Bildirimin metni kopyalandı. Form boş açılırsa yapıştırman yeterli."
+  rp_pasted: "Bildirimin metni kopyalandı. Form boş açılırsa yapıştırman yeterli.",
+  lv_closed: "Kapandı: seçimin {p}. Yalnızca bir cadıyla evlenebilirsin, bu yüzden bu görev tamamlanmış sayılır.",
+  lv_closed_b: "Kapandı"
 };

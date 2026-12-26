@@ -971,5 +971,7 @@ I18N["de"] = {
   lv_before: "Vor dieser Quest: Schließe {q} ab. Sprich dann mit {p} dort, wo sie wohnt, schenke ihr etwas, bis ihr Vertrauen 100 erreicht, und flirte jeden Tag mit ihr. Der Brief mit dem Treffpunkt kommt erst, wenn eure Bindung gewachsen ist.",
   hero_save: "Position aus deinem letzten Spielstand. Damit dir die Karte beim Spielen folgt, schalte Echtzeit ein.",
   hero_live: "Einschalten",
-  rp_pasted: "Der Text der Meldung wurde kopiert. Falls das Formular leer ist, füge ihn einfach ein."
+  rp_pasted: "Der Text der Meldung wurde kopiert. Falls das Formular leer ist, füge ihn einfach ein.",
+  lv_closed: "Abgeschlossen: Du hast {p} gewählt. Du kannst nur eine Hexe heiraten, daher zählt diese Quest als erledigt.",
+  lv_closed_b: "Entfällt"
 };

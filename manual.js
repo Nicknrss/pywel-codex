@@ -137,8 +137,8 @@ function marksPatch(before, now) {
    progress. It travels in the part of the address after "#", which browsers never send to a server. */
 function progressOut() {
   const v = S.view || {}, m = manualData(), num = o => Object.keys(o || {}).map(Number);
-  const quests = num(v.quests).filter(k => v.quests[k] === DONE && quest(k)), all = new Set(quests);
-  const missions = num(v.missions).filter(k => { const x = v.missions[k] === DONE && mission(k); return x && !all.has(x.quest) && !(x.parent && v.missions[x.parent] === DONE); });
+  const quests = num(v.quests).filter(k => v.quests[k] === DONE && quest(k) && !closedBy(k)), all = new Set([...quests, ...num(v.closed)]);
+  const missions = num(v.missions).filter(k => { const x = v.missions[k] === DONE && mission(k); return x && !all.has(x.quest ?? mission(x.parent)?.quest) && !(x.parent && v.missions[x.parent] === DONE); });
   const own = new Set(v.owned || []);
   for (const [k, on] of Object.entries(m.own || {})) on ? own.add(+k) : own.delete(+k);
   const [d, tt] = v.overview?.main || [0, 0], ones = a => Object.fromEntries(a.map(k => [k, 1]));
@@ -192,20 +192,24 @@ function manualNext() {
 
 /* ---------- quick marks (everyone: consoles mark by hand, PC corrects its save) ---------- */
 const corrected = (kind, k) => (manualData()[kind === 'q' ? 'overQ' : 'overM'] || {})[k] != null;
+/* a witch's love story that ended because another was chosen: nothing to mark, it follows that choice */
+const closedBy = qk => S.view?.closed?.[qk];
 function manualQuestBtn(q) {
-  if (!q) return '';
+  if (!q || closedBy(q.key)) return '';
   const d = qDone(q.key);
   const fix = !isManual() && corrected('q', q.key);
   return `<button class="btn small ${d ? 'ghost' : 'primary'}" data-mq="${q.key}" aria-pressed="${d}">${IC.check}${t(d ? 'mm_unmark' : 'mm_mark')}</button>${fix ? `<button class="btn small ghost" data-mqreset="${q.key}" title="${t('fix_reset_d')}">${IC.refresh}${t('fix_reset')}</button>` : ''}`;
 }
 /* a map point that is one part of a quest (one nexus of them all): marks that part, not the quest */
 function manualMissionBtn(mk, q) {
+  if (q && closedBy(q.key)) return '';
   if (!mission(mk) || (q && (q.missions || []).length < 2)) return manualQuestBtn(q);
   const d = missionDone(mk, qDone(q?.key));
   return `<button class="btn small ${d ? 'ghost' : 'primary'}" data-mm="${mk}" aria-pressed="${d}">${IC.check}${t(d ? 'mm_unmark' : 'mm_mark')}</button>`;
 }
 /* a step's check: a button that marks it done / not done */
 function stepCheck(m, done) {
+  if (closedBy(m.quest ?? mission(m.parent)?.quest)) return '<span class="check on"></span>';
   const fix = !isManual() && corrected('m', m.key);
   return `<button class="check btnlike ${done ? 'on' : ''} ${fix ? 'fixed' : ''}" data-mm="${m.key}" aria-pressed="${done}" title="${t(done ? 'mm_unmark' : 'mm_mark')}${fix ? ' · ' + t('fix_badge') : ''}" aria-label="${esc((m.title || '') + ': ' + t(done ? 'mm_unmark' : 'mm_mark'))}"></button>`;
 }
