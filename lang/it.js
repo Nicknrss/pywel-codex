@@ -965,5 +965,11 @@ I18N["it"] = {
   mm_found_d: "L'app mostra solo ciò che hai segnato a mano. Usa il salvataggio per vedere i tuoi progressi reali.",
   mm_use_save: "Usa il mio salvataggio",
   sv_part: "Una parte del salvataggio non è stata riconosciuta, quindi potrebbe mancare qualche progresso. Il resto è stato letto. Segnalalo così possiamo correggere.",
-  gd_site: "I file di questo gioco non sono stati letti del tutto (forse è un'altra versione). La guida arriva dal sito di Pywel Codex."
+  gd_site: "I file di questo gioco non sono stati letti del tutto (forse è un'altra versione). La guida arriva dal sito di Pywel Codex.",
+  only_now: "Solo ciò che è disponibile ora",
+  lv_one: "Puoi sposare solo una delle quattro streghe. Scegli prima di fare la proposta: il matrimonio mette fine alla storia con le altre tre.",
+  lv_before: "Prima di questa missione: completa {q}. Poi parla con {p} dove vive, falle regali finché la fiducia non arriva a 100 e corteggiala ogni giorno. La lettera con il luogo dell'incontro arriva solo quando il legame è cresciuto.",
+  hero_save: "Posizione dell'ultimo salvataggio. Per farti seguire dalla mappa mentre giochi, attiva il tempo reale.",
+  hero_live: "Attiva",
+  rp_pasted: "Il testo della segnalazione è stato copiato. Se il modulo si apre vuoto, basta incollarlo."
 };

@@ -225,14 +225,40 @@ async function siteView() {
   const st = { available: true, items, unlocked: items.filter(i => i.unlocked).length, total: items.length, manual: true };
   const prog = manualProgress(siteModel, m);
   const pts = {}; for (const [k, v] of Object.entries(m.points || {})) if (v?.length) pts[k] = v;
+  const place = lsGet('place', {}), heroes = place.heroes || [], hero = lsGet('settings', {}).hero;
   return {
     ready: true, slot: null, mtime: 0, manual: true, play: {},
     overview: siteModel.overview(prog, st), achievements: siteModel.achievements(prog, st), challenges: siteModel.challenges(prog),
     factions: siteModel.factions(prog), knowledge: siteModel.knowledgeSummary(prog),
     steam: { available: true, unlocked: st.unlocked, total: st.total },
-    player: null, character: null, nearby: { nodes: [], missions: [] }, quests: prog.quests, missions: prog.missions,
+    player: heroes.find(h => h.id === hero) || heroes[0] || null, heroes, fog: place.fog ? 'site:' + place.at : null, character: null, nearby: { nodes: [], missions: [] }, quests: prog.quests, missions: prog.missions,
     missionPos: {}, learned: prog.know, owned: [], discovered: [], tracked: null, pointsDone: pts,
   };
+}
+/* the veil over what the save has not walked yet: server.py veil_png() */
+async function siteVeil() {
+  const text = lsGet('place', {}).fog; if (!text) return null;
+  const im = new Image(); im.src = 'map/regions.png?v=' + S.mapMeta.version; await im.decode();
+  const g0 = Object.assign(document.createElement('canvas'), { width: im.width, height: im.height }).getContext('2d', { willReadFrequently: true });
+  g0.drawImage(im, 0, 0);
+  const land = g0.getImageData(0, 0, im.width, im.height).data, N = SaveFile.FOG_N, walked = SaveFile.fogCells(text), B = S.mapMeta.bounds;
+  // grown by 5 cells (100 units), as the game clears around the trail: along the rows, then down the columns
+  const grow = (src, a, b) => { const out = new Uint8Array(N * N); for (let i = 0; i < N; i++) { let last = -99; for (let k = 0; k < N + 5; k++) { if (k < N && src[i * b + k * a]) last = k; const j = k - 5; if (j >= 0 && last >= j - 5) out[i * b + j * a] = 1; } } return out; };
+  const near = grow(grow(walked, 1, N), N, 1), [x0, z0] = FOG_FRAME, W = im.width, H = im.height;
+  const c = Object.assign(document.createElement('canvas'), { width: N, height: N }), g = c.getContext('2d'), d = g.createImageData(N, N);
+  for (let y = 0; y < N; y++) {
+    const py = Math.floor((B[1][0] - (z0 - (y + .5) * 20)) / (B[1][0] - B[0][0]) * H); if (py < 0 || py >= H) continue;
+    for (let x = 0; x < N; x++) {
+      const i = y * N + x; if (near[i]) continue;
+      const px = Math.floor((x0 + (x + .5) * 20 - B[0][1]) / (B[1][1] - B[0][1]) * W), k = (py * W + px) * 4;
+      if (px >= 0 && px < W && (land[k] || land[k + 1])) d.data[i * 4 + 3] = 255;
+    }
+  }
+  g.putImageData(d, 0, 0);
+  // soft edges without canvas filters, which Safari lacks: half the size and back
+  const s = Object.assign(document.createElement('canvas'), { width: N / 2, height: N / 2 }); s.getContext('2d').drawImage(c, 0, 0, N / 2, N / 2);
+  g.clearRect(0, 0, N, N); g.imageSmoothingEnabled = true; g.drawImage(s, 0, 0, N, N);
+  return c;
 }
 api = async function (path, body) {
   const url = new URL(path, location.href), p = url.pathname.replace(/^.*\/api\//, '/api/');
@@ -286,6 +312,7 @@ async function siteTake(inc, add) {
   out.chapter = inc.chapter || (add ? now.chapter : null);
   out.updated = Date.now() / 1000;
   lsSet('manual', out);
+  if (inc.fog || inc.heroes?.length || !add) lsSet('place', { fog: inc.fog || null, heroes: inc.heroes || [], at: Date.now() });
   const st = lsGet('settings', {});
   if (!st.locale && SITE_LOCALES.includes(inc.locale)) { lsSet('settings', { ...st, locale: inc.locale }); location.reload(); return; }
   await loadStatus(); await loadView(); render();

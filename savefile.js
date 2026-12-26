@@ -215,6 +215,41 @@ const SaveFile = (() => {
     }
   }
 
+  /* the map fog, at 20 world units a cell: lengths of the runs not walked / walked, as text small enough to keep */
+  const FOG_N = 1744;
+  function fogOf(f) {
+    const c = f?._codeList, l = f?._lengthList; if (!c?.length || c.length !== l?.length) return null;
+    const row = FOG_N / 4, by = new Uint8Array(row * FOG_N * 2); let o = 0;
+    for (let i = 0; i < c.length && o < by.length; i++) { by.fill(c[i], o, o + l[i]); o += l[i]; }
+    if (o < by.length) return null;
+    const out = []; let on = 0, n = 0;
+    const put = v => { while (v > 127) { out.push(v & 127 | 128); v >>>= 7; } out.push(v); };
+    for (let y = 0; y < FOG_N; y++) for (let x = 0; x < FOG_N; x++) {
+      const at = 2 * y * row + (x >> 2), w = (by[at] | by[at + row]) >> 2 * (x & 3) & 3 ? 1 : 0;
+      if (w !== on) { put(n); n = 0; on = w; } n++;
+    }
+    put(n);
+    let s = ''; for (const b of out) s += String.fromCharCode(b);
+    return btoa(s);
+  }
+  function fogCells(text) {
+    const b = Uint8Array.from(atob(text), x => x.charCodeAt(0)), cells = new Uint8Array(FOG_N * FOG_N); let o = 0, on = 0;
+    for (let i = 0; i < b.length;) { let v = 0, k = 0, x; do { x = b[i++]; v |= (x & 127) << k; k += 7; } while (x & 128); if (on) cells.fill(1, o, o + v); o += v; on ^= 1; }
+    return cells;
+  }
+  function heroesOf(body, clan) {
+    const tr = body.first('TransformSaveData'), fs = tr?._fieldSaveDataList || [], cur = fs.find(f => f?._fieldInfoKey === tr._lastfieldInfoKey) || fs[0], out = [];
+    if (cur?._position) {
+      const [x, y, z] = cur._position, r = cur._rotation, yaw = r?.length === 4 ? Math.atan2(2 * (r[3] * r[1] + r[0] * r[2]), 1 - 2 * (r[1] * r[1] + r[2] * r[2])) * 180 / Math.PI : 0;
+      out.push({ x, y, z, yaw, id: 'kliff' });
+    }
+    for (const m of clan?._mercenaryDataList || []) {
+      const id = { 4: 'damian', 6: 'oongka' }[m?._characterKey], p = m?._spawnPosition;
+      if (id && p?.length === 3 && p.some(Boolean)) out.push({ x: p[0], y: p[1], z: p[2], yaw: (m._spawnYaw || 0) * 180 / Math.PI, id });
+    }
+    return out;
+  }
+
   /* ---- what the pages use: save/progress.py extract() ---- */
   function extract(body) {
     const q = body.first('QuestSaveData'), list = (o, k) => (o && o[k]) || [];
@@ -238,6 +273,7 @@ const SaveFile = (() => {
         .map(x => ({ type: x._levelGimmickSceneObjectInfoKey, pos: x._fogPivotPosition, done: !!x._isCompleted })),
       items, held: new Set([...held, ...items]), mercs: new Set(list(merc, '_mercenaryDataList').map(m => m?._characterKey)),
     };
+    res.fog = fogOf(body.first('FogSaveData')?._fogRLESaveData); res.heroes = heroesOf(body, merc);
     res.partial = [...body.partial];
     return res;
   }
@@ -280,8 +316,8 @@ const SaveFile = (() => {
     const missions = nums(p.missions).filter(k => { const m = p.missions[k] === DONE && cat.missions[k]; return m && !all.has(m.quest) && !(m.parent && p.missions[m.parent] === DONE); });
     const [d, tt] = model ? model.chapters(p).reduce((s, c) => [s[0] + c.done, s[1] + c.total], [0, 0]) : [0, 0];
     return { chapter: tt && d >= tt ? 'done' : null, quests: ones(quests), missions: ones(missions), points: pointsDone(p, cat),
-      know: p.know.filter(k => cat.knowledge[k]?.title), own: ones(owned(p, cat)) };
+      know: p.know.filter(k => cat.knowledge[k]?.title), own: ones(owned(p, cat)), fog: p.fog, heroes: p.heroes };
   }
-  return { decrypt, read: async bytes => extract(new Body(await decrypt(bytes))), marks };
+  return { decrypt, read: async bytes => extract(new Body(await decrypt(bytes))), marks, fogCells, FOG_N };
 })();
 if (typeof module !== 'undefined') module.exports = SaveFile;

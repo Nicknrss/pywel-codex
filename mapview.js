@@ -446,12 +446,14 @@ function loadBorders() {
   }).catch(() => {});
 }
 /* "as you progress": areas the save's map fog has not touched are greyed like the game's locked land */
+const FOG_FRAME = [-23579, 16410, 11301, -18470];  // the grid of the save's map fog in the world; a map from the website does not carry it
 const VEIL = { key: null, img: null, tinted: {} };
 function veilCanvas(style) {
   const key = S.view?.fog;
   if (!key) return null;
   if (VEIL.key !== key) {
     VEIL.key = key; VEIL.img = null; VEIL.tinted = {};
+    if (SITE_MODE) { siteVeil().then(c => { if (c && VEIL.key === key) { VEIL.img = c; S.mapLayer?.schedule(); } }).catch(console.error); return null; }
     const im = new Image();
     im.onload = () => { if (VEIL.key === key) { VEIL.img = im; S.mapLayer?.schedule(); } };
     im.src = 'api/fog.png?k=' + encodeURIComponent(key);
@@ -653,7 +655,7 @@ const MarkerCanvas = L.Layer.extend({
     const z = map.getZoom(), o = this.o, pref = o.prefs();
     const surface = map._style !== 'abyss';
     if (surface && pref.reveal === 'progress' && !this.o.noBorders) {
-      const vc = veilCanvas(map._style), F = S.mapMeta?.fogFrame;
+      const vc = veilCanvas(map._style), F = S.mapMeta?.fogFrame || FOG_FRAME;
       if (vc && F) {  // F: [x0, z0, x1, z1] of the game's region bitmap
         const a = map.latLngToContainerPoint([F[1], F[0]]), b = map.latLngToContainerPoint([F[3], F[2]]);
         g.imageSmoothingEnabled = true; g.drawImage(vc, a.x, a.y, b.x - a.x, b.y - a.y);
@@ -834,7 +836,7 @@ const MarkerCanvas = L.Layer.extend({
 /* ---------- map creation ---------- */
 function mapPrefs() {
   const ml = S.status?.settings?.mapLayers || {};
-  return { cats: ml.cats || {}, style: ml.v4 && ml.style ? ml.style : 'game',  /* v4: the game-drawn map replaced the old styles */ names: ml.names !== false, regions: ml.regions !== false, status: ml.status || 'remaining', reveal: ml.reveal === 'all' ? 'all' : 'progress' };  /* like the game: what you have walked is lit */
+  return { cats: ml.cats || {}, style: ml.v4 && ml.style ? ml.style : 'game',  /* v4: the game-drawn map replaced the old styles */ names: ml.names !== false, regions: ml.regions !== false, status: ml.status || 'remaining', onlyNow: ml.onlyNow === true, reveal: ml.reveal === 'all' ? 'all' : 'progress' };  /* like the game: what you have walked is lit */
 }
 function saveMapPrefs(p) { const ml = { ...(S.status?.settings?.mapLayers || {}), ...p, v4: true }; setSetting('mapLayers', ml); }
 function catOn(id) { const p = mapPrefs().cats; return p[id] ?? CATBY[id].on; }
@@ -891,8 +893,10 @@ function drawHeroPick() {
   const box = $('#heroPop'); if (!box || box.classList.contains('hidden')) return;
   const hs = heroChoices(), me = S.view?.player?.id;
   if (!hs.length) { box.classList.add('hidden'); return; }
-  box.innerHTML = `<small>${t('follow')}</small>` + hs.map(h => { const on = S.follow && h.id === me; return `<button data-hero="${h.id}" class="${on ? 'on' : ''}" aria-pressed="${on}">${esc(t('char_' + h.id))}</button>`; }).join('');
-  $$('#heroPop button').forEach(b => b.onclick = () => pickHero(b.dataset.hero));
+  box.innerHTML = `<small>${t('follow')}</small>` + hs.map(h => { const on = S.follow && h.id === me; return `<button data-hero="${h.id}" class="${on ? 'on' : ''}" aria-pressed="${on}">${esc(t('char_' + h.id))}</button>`; }).join('')
+    + (S.status?.platform === 'windows' && !S.status.settings?.livePosition && !REMOTE ? `<p>${t('hero_save')}</p><button id="heroLive">${t('hero_live')}</button>` : '');
+  if ($('#heroLive')) $('#heroLive').onclick = () => { openHeroPick(false); location.hash = '#/settings'; setTimeout(() => $('#sLive')?.scrollIntoView({ block: 'center' }), 400); };
+  $$('#heroPop [data-hero]').forEach(b => b.onclick = () => pickHero(b.dataset.hero));
 }
 async function pickHero(id) {
   const same = S.view?.player?.id === id;
@@ -950,9 +954,19 @@ function mountMinis(root) {
 }
 
 /* ---------- map page ---------- */
+/* "only what is available now": hides what belongs to a story chapter still ahead, or to a quest whose requirements are open */
+const chapterNo = key => (S.cat?.chapters || []).findIndex(c => c.key === key && /^(Prologue|Chapter_\d+|Epilogue)$/.test(c.name));
+function availableNow(it) {
+  if (it.pin || it.done || it.cat === 'tracked' || it.cat === 'active') return true;
+  const q = it.quest ? quest(it.quest) : it.mission ? quest(mission(it.mission)?.quest) : null;
+  if (!q || ['active', 'tracking', 'done'].includes(qKind(q))) return true;
+  const at = chapterNo(q.group), now = chapterNo(S.view?.overview?.currentChapter?.key);
+  return !(at >= 0 && now >= 0 && at > now) && qKind(q) !== 'blocked';
+}
+function nowItems() { const all = S.mapAll || []; return mapPrefs().onlyNow ? all.filter(availableNow) : all; }
 function filteredItems() {
   const pr = mapPrefs();
-  const items = S.mapAll || [];
+  const items = nowItems();
   const style = S.map?._style || pr.style;
   return items.filter(it => catOn(it.cat) && onLayer(it, style) && (pr.status === 'all' || (pr.status === 'done' ? it.done : !it.done)));
 }
@@ -975,7 +989,7 @@ function pageMap(main) {
         <div class="hero-pop hidden" id="heroPop"></div>
         <button class="tool ${pr.names ? 'on' : ''}" id="tNames" title="${t('names')}"><b>Aa</b></button>
         <button class="tool ${pr.regions ? 'on' : ''}" id="tRegions" title="${t('regions')}">${IC.compass}</button>
-        ${SITE_MODE ? '' : `<button class="tool ${pr.reveal === 'progress' ? 'on' : ''}" id="tReveal" title="${t('reveal_progress')}">${IC.eye}</button>`}
+        ${SITE_MODE && !S.view?.fog ? '' : `<button class="tool ${pr.reveal === 'progress' ? 'on' : ''}" id="tReveal" title="${t('reveal_progress')}">${IC.eye}</button>`}
         <span class="tool-sep"></span>
         <button class="tool" id="tIn" title="+"><b>+</b></button>
         <button class="tool" id="tOut" title="−"><b>−</b></button>
@@ -1095,7 +1109,7 @@ function setSide(hidden) {
 function renderMapSide() {
   const el = $('#side'); if (!el) return;
   const pr = mapPrefs(), style = S.map?._style || pr.style;
-  const all = (S.mapAll || []).filter(it => onLayer(it, style));  // counts follow the layer on screen
+  const every = nowItems(), all = every.filter(it => onLayer(it, style));  // counts follow the layer on screen
   const tab = S.ui.mapTab || 'layers';
   const counts = {};
   for (const it of all) { const k = counts[it.cat] || (counts[it.cat] = [0, 0]); k[1]++; if (it.done) k[0]++; }
@@ -1104,7 +1118,7 @@ function renderMapSide() {
   const q = (S.ui.mapQ || '').trim().toLowerCase();
   let body = '';
   if (q) {
-    const res = (S.mapAll || []).filter(it => it.title && it.title.toLowerCase().includes(q)).slice(0, 80);  // every layer
+    const res = every.filter(it => it.title && it.title.toLowerCase().includes(q)).slice(0, 80);  // every layer
     body = `<div class="side-list">${res.map((it, i) => `<button class="side-row" data-res="${i}">${badgeHTML(it.cat, 22)}<span class="grow"><b>${esc(it.title)}</b><small>${esc(catLabel(it.cat))}</small></span>${it.done ? `<span class="ok-dot">${IC.check}</span>` : ''}<span class="dist">${distLabel(distTo(it.pos))}</span></button>`).join('') || `<div class="faint pad">${t('no_results')}</div>`}</div>`;
     S.ui.mapRes = res;
   } else if (tab === 'near') {
@@ -1128,13 +1142,17 @@ function renderMapSide() {
         ${cats.map(c => { const [d, tt] = counts[c.id]; const on = catOn(c.id); const trackable = c.group !== 'progress' && (c.group === 'places' || all.some(i => i.cat === c.id && i.trackable !== false)); return `<label class="side-cat ${on ? 'on' : ''}"><input type="checkbox" data-cat="${c.id}" ${on ? 'checked' : ''}>${badgeHTML(c.id, 24)}<span class="grow">${esc(catLabel(c))}</span><span class="cnt">${trackable ? `${d}/${tt}` : tt}</span></label>`; }).join('')}</div>`;
     }).join('');
   }
+  const sb = $('.side-body', el), kept = sb && sb.dataset.v === tab + '|' + q ? sb.scrollTop : 0;  // drawn again after every save: stay where the player was
   el.innerHTML = `<div class="side-head"><button class="icon-btn side-close" id="sideClose" title="${t('close')}" aria-label="${t('close')}">${IC.close}</button><div class="side-prog"><div><span class="eyebrow">${t('shown_progress')}</span><b>${fmtN(sd)} / ${fmtN(shown.length)}</b></div>${bar(sd, shown.length)}</div>
     <div class="searchbox">${IC.search}<input id="mapQ" placeholder="${t('map_search')}" value="${esc(S.ui.mapQ || '')}"></div>
     <div class="seg full" id="statusSeg">${['all', 'remaining', 'done_f'].map(s => `<button data-st="${s}" class="${(pr.status === s || (s === 'done_f' && pr.status === 'done') || (s === 'remaining' && pr.status === 'remaining')) ? 'on' : ''}">${t('mf_' + s)}</button>`).join('')}</div>
+    <label class="side-now"><span class="grow">${t('only_now')}</span><input type="checkbox" class="switch" id="onlyNow" ${pr.onlyNow ? 'checked' : ''}></label>
     ${q ? '' : `<div class="tabs mini"><button class="tab ${tab === 'layers' ? 'on' : ''}" data-tab="layers">${IC.layers}${t('layers')}</button><button class="tab ${tab === 'near' ? 'on' : ''}" data-tab="near">${IC.compass}${t('nearby')}</button></div>`}</div>
-    <div class="side-body">${body}${!q && tab === 'layers' ? `<p class="faint small pad">${t('map_rclick')}</p>` : ''}</div>
+    <div class="side-body" data-v="${esc(tab + '|' + q)}">${body}${!q && tab === 'layers' ? `<p class="faint small pad">${t('map_rclick')}</p>` : ''}</div>
     ${!q && tab === 'layers' ? `<div class="side-foot"><button class="btn small ghost" id="allOn">${t('show_all')}</button><button class="btn small ghost" id="allOff">${t('hide_all')}</button></div>` : ''}`;
   $('#sideClose').onclick = () => setSide(true);
+  if (kept) $('.side-body', el).scrollTop = kept;
+  $('#onlyNow').onchange = e => { saveMapPrefs({ onlyNow: e.target.checked }); S.mapLayer.setItems(filteredItems()); renderMapSide(); };
   const inp = $('#mapQ');
   inp.oninput = e => { S.ui.mapQ = e.target.value; const pos = e.target.selectionStart; renderMapSide(); const n = $('#mapQ'); n.focus(); n.setSelectionRange(pos, pos); };
   $$('#statusSeg button').forEach(b => b.onclick = () => { const st = b.dataset.st === 'done_f' ? 'done' : b.dataset.st; saveMapPrefs({ status: st }); S.mapLayer.setItems(filteredItems()); renderMapSide(); });

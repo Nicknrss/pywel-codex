@@ -61,6 +61,8 @@ function reportSteps(q) {
     return [[m.key, `${i + 1}. ${n}${pl ? ' · ' + pl : ''}`], ...subs.map(x => [x.key, '\u2003' + x.title])];
   });
 }
+/* laid out as GitHub lays out the form: tools/reports.py reads both */
+function reportText(p) { return `### What is wrong\n\n${p.get('what')}\n\n### What is right\n\n${p.get('right') || '_No response_'}\n\n### Details from the app\n\n\`\`\`json\n${p.get('data')}\n\`\`\``; }
 function reportURL(about, what, right, here) {
   const data = { ...about, what, ...(here ? { here } : {}) };
   const p = new URLSearchParams({
@@ -68,7 +70,10 @@ function reportURL(about, what, right, here) {
     title: `[${what}] ${[about.questTitle, about.title].filter(Boolean).join(' › ')}`.slice(0, 200),
     what: RP_EN[what], right: right.slice(0, 1000), data: JSON.stringify(data),
   });
-  return `${REPO_URL}/issues/new?${p}`;
+  // where GitHub shows a plain box instead of the form (its phone app, for one), the text is already in it
+  const url = `${REPO_URL}/issues/new?${p}`; p.set('body', reportText(p));
+  const full = `${REPO_URL}/issues/new?${p}`;
+  return full.length < 7500 ? full : url;
 }
 function openReport(kind, key) {
   if (kind === 'here') [kind, key] = reportHere();
@@ -89,9 +94,13 @@ function openReport(kind, key) {
     <div class="rp-acts"><button class="btn primary" id="rpSend">${t('rp_send')}</button><button class="btn" id="rpCopy">${t('rp_copy')}</button></div>`, 'small');
   const st = $('#rpStep'); if (st) st.onchange = () => { a = (st.value ? reportAbout('mission', Number(st.value)) : reportAbout(kind, key)) || a; $('#rpHead').innerHTML = head(); $('#rpSpot').innerHTML = spot(); };
   const url = () => reportURL(a, document.querySelector('[name=rpk]:checked').value, $('#rpText').value.trim(), $('#rpHere')?.checked ? here : null);
-  $('#rpSend').onclick = () => { openExternal(url()); closeModal(); };
+  $('#rpSend').onclick = async () => {
+    const u = url();  // never written twice: a copy stays on the clipboard
+    try { await navigator.clipboard.writeText(reportText(new URL(u).searchParams)); toast(t('rp_pasted'), { ms: 12000 }); } catch { /* no clipboard here */ }
+    openExternal(u); closeModal();
+  };
   $('#rpCopy').onclick = async () => {
-    const p = new URL(url()).searchParams, text = [p.get('title'), p.get('what'), p.get('right'), p.get('data')].filter(Boolean).join('\n');
+    const p = new URL(url()).searchParams, text = p.get('title') + '\n\n' + reportText(p);
     try { await navigator.clipboard.writeText(text); toast(t('rp_copied')); }
     catch { $('#rpText').value = text; $('#rpText').select(); }  // no clipboard here: the text, ready to copy by hand
   };

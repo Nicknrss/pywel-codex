@@ -965,5 +965,11 @@ I18N["fr"] = {
   mm_found_d: "L'application n'affiche que ce que vous avez coché à la main. Utilisez la sauvegarde pour voir votre vraie progression.",
   mm_use_save: "Utiliser ma sauvegarde",
   sv_part: "Une partie de votre sauvegarde n'a pas été reconnue : il peut manquer un peu de progression. Le reste a été lu. Signalez-le pour que nous puissions corriger.",
-  gd_site: "Les fichiers de ce jeu n'ont pas pu être lus entièrement (peut-être une autre version). Le guide vient du site de Pywel Codex."
+  gd_site: "Les fichiers de ce jeu n'ont pas pu être lus entièrement (peut-être une autre version). Le guide vient du site de Pywel Codex.",
+  only_now: "Seulement ce qui est disponible",
+  lv_one: "Vous ne pouvez épouser qu'une seule des quatre sorcières. Choisissez avant de faire votre demande : le mariage met fin à la romance avec les trois autres.",
+  lv_before: "Avant cette quête : terminez {q}. Parlez ensuite à {p} là où elle vit, offrez-lui des cadeaux jusqu'à 100 de confiance et flirtez avec elle chaque jour. La lettre indiquant le lieu du rendez-vous n'arrive qu'une fois votre lien renforcé.",
+  hero_save: "Position de votre dernière sauvegarde. Pour que la carte vous suive pendant que vous jouez, activez le temps réel.",
+  hero_live: "Activer",
+  rp_pasted: "Le texte du signalement a été copié. Si le formulaire s'ouvre vide, collez-le."
 };

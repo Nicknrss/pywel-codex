@@ -965,5 +965,11 @@ I18N["de"] = {
   mm_found_d: "Die App zeigt nur, was du von Hand markiert hast. Verwende den Spielstand, um deinen echten Fortschritt zu sehen.",
   mm_use_save: "Meinen Spielstand verwenden",
   sv_part: "Ein Teil deines Spielstands wurde nicht erkannt, daher kann etwas Fortschritt fehlen. Der Rest wurde gelesen. Melde es, damit wir es beheben können.",
-  gd_site: "Die Dateien dieses Spiels konnten nicht vollständig gelesen werden (vielleicht eine andere Version). Der Guide kommt von der Pywel-Codex-Website."
+  gd_site: "Die Dateien dieses Spiels konnten nicht vollständig gelesen werden (vielleicht eine andere Version). Der Guide kommt von der Pywel-Codex-Website.",
+  only_now: "Nur jetzt Verfügbares",
+  lv_one: "Du kannst nur eine der vier Hexen heiraten. Entscheide dich vor dem Antrag: Die Heirat beendet die Romanze mit den anderen drei.",
+  lv_before: "Vor dieser Quest: Schließe {q} ab. Sprich dann mit {p} dort, wo sie wohnt, schenke ihr etwas, bis ihr Vertrauen 100 erreicht, und flirte jeden Tag mit ihr. Der Brief mit dem Treffpunkt kommt erst, wenn eure Bindung gewachsen ist.",
+  hero_save: "Position aus deinem letzten Spielstand. Damit dir die Karte beim Spielen folgt, schalte Echtzeit ein.",
+  hero_live: "Einschalten",
+  rp_pasted: "Der Text der Meldung wurde kopiert. Falls das Formular leer ist, füge ihn einfach ein."
 };

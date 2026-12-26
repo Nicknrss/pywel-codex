@@ -965,5 +965,11 @@ I18N["tr"] = {
   mm_found_d: "Uygulama yalnızca elle işaretlediklerini gösteriyor. Gerçek ilerlemeni görmek için kaydı kullan.",
   mm_use_save: "Kaydımı kullan",
   sv_part: "Kaydının bir kısmı tanınamadı, bu yüzden bazı ilerlemeler eksik olabilir. Geri kalanı okundu. Düzeltebilmemiz için bildir.",
-  gd_site: "Bu oyunun dosyaları tam olarak okunamadı (başka bir sürüm olabilir). Rehber Pywel Codex web sitesinden geliyor."
+  gd_site: "Bu oyunun dosyaları tam olarak okunamadı (başka bir sürüm olabilir). Rehber Pywel Codex web sitesinden geliyor.",
+  only_now: "Yalnızca şu an mevcut olanlar",
+  lv_one: "Dört cadıdan yalnızca biriyle evlenebilirsin. Teklif etmeden önce seç: evlilik diğer üçüyle olan romantizmi bitirir.",
+  lv_before: "Bu görevden önce {q} görevini bitir. Sonra {p} ile yaşadığı yerde konuş, güveni 100 olana kadar hediye ver ve her gün flört et. Buluşma yerini bildiren mektup ancak bağınız güçlenince gelir.",
+  hero_save: "Son kaydındaki konum. Oynarken haritanın seni takip etmesi için gerçek zamanı aç.",
+  hero_live: "Aç",
+  rp_pasted: "Bildirimin metni kopyalandı. Form boş açılırsa yapıştırman yeterli."
 };
