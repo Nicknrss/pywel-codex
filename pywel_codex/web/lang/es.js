@@ -967,11 +967,13 @@ I18N["es"] = {
   sv_part: "Una parte de tu partida guardada no se ha reconocido, así que puede faltar algo de progreso. El resto se ha leído. Infórmanos para que podamos corregirlo.",
   gd_site: "Los archivos de este juego no se han podido leer por completo (quizá sea otra versión). La guía viene de la web de Pywel Codex.",
   only_now: "Solo lo disponible ahora",
-  lv_one: "Solo puedes casarte con una de las cuatro brujas. Elige antes de pedírselo: el matrimonio termina el romance con las otras tres.",
+  lv_one: "Antes de casarte: solo puedes tener una esposa a la vez, y la tienda de la bruja cierra mientras estén casados. El divorcio reabre la tienda, pero ya no podrás conquistar a esa bruja en esta partida. Compra antes lo que necesites.",
   lv_before: "Antes de esta misión: termina {q}. Después habla con {p} donde vive, hazle regalos hasta que su confianza llegue a 100 y coquetea con ella cada día. La carta con el lugar de la cita solo llega cuando el vínculo ha crecido.",
   hero_save: "Posición de tu última partida guardada. Para que el mapa te siga mientras juegas, activa el tiempo real.",
   hero_live: "Activar",
   rp_pasted: "Se copió el texto del reporte. Si el formulario se abre vacío, solo pégalo.",
-  lv_closed: "Cerrada: elegiste a {p}. Solo puedes casarte con una bruja, así que esta misión cuenta como completada.",
-  lv_closed_b: "Cerrada"
+  lv_closed: "Opcional: ya te casaste con {p}. En el juego esta misión sigue abierta, pero para hacerla hay que divorciarse, y no hay vuelta atrás. Por eso la guía no la cuenta como pendiente.",
+  lv_closed_b: "Opcional",
+  lv_open: "Quiero hacer también las demás",
+  lv_close: "No contar las demás como pendientes"
 };

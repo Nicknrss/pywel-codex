@@ -967,11 +967,13 @@ I18N["it"] = {
   sv_part: "Una parte del salvataggio non è stata riconosciuta, quindi potrebbe mancare qualche progresso. Il resto è stato letto. Segnalalo così possiamo correggere.",
   gd_site: "I file di questo gioco non sono stati letti del tutto (forse è un'altra versione). La guida arriva dal sito di Pywel Codex.",
   only_now: "Solo ciò che è disponibile ora",
-  lv_one: "Puoi sposare solo una delle quattro streghe. Scegli prima di fare la proposta: il matrimonio mette fine alla storia con le altre tre.",
+  lv_one: "Prima di sposarti: puoi avere una sola moglie alla volta e il negozio della strega resta chiuso durante il matrimonio. Il divorzio riapre il negozio, ma non potrai più conquistare quella strega in questo salvataggio. Compra prima ciò che ti serve.",
   lv_before: "Prima di questa missione: completa {q}. Poi parla con {p} dove vive, falle regali finché la fiducia non arriva a 100 e corteggiala ogni giorno. La lettera con il luogo dell'incontro arriva solo quando il legame è cresciuto.",
   hero_save: "Posizione dell'ultimo salvataggio. Per farti seguire dalla mappa mentre giochi, attiva il tempo reale.",
   hero_live: "Attiva",
   rp_pasted: "Il testo della segnalazione è stato copiato. Se il modulo si apre vuoto, basta incollarlo.",
-  lv_closed: "Chiusa: hai scelto {p}. Puoi sposare una sola strega, quindi questa missione conta come completata.",
-  lv_closed_b: "Chiusa"
+  lv_closed: "Facoltativa: hai già sposato {p}. Nel gioco questa missione resta aperta, ma per farla devi divorziare e non si torna indietro. Per questo la guida non la conta come mancante.",
+  lv_closed_b: "Facoltativa",
+  lv_open: "Voglio fare anche le altre",
+  lv_close: "Non contare le altre come mancanti"
 };

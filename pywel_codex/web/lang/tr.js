@@ -967,11 +967,13 @@ I18N["tr"] = {
   sv_part: "Kaydının bir kısmı tanınamadı, bu yüzden bazı ilerlemeler eksik olabilir. Geri kalanı okundu. Düzeltebilmemiz için bildir.",
   gd_site: "Bu oyunun dosyaları tam olarak okunamadı (başka bir sürüm olabilir). Rehber Pywel Codex web sitesinden geliyor.",
   only_now: "Yalnızca şu an mevcut olanlar",
-  lv_one: "Dört cadıdan yalnızca biriyle evlenebilirsin. Teklif etmeden önce seç: evlilik diğer üçüyle olan romantizmi bitirir.",
+  lv_one: "Evlenmeden önce: aynı anda yalnızca bir eşin olabilir ve evliyken cadının dükkânı kapalıdır. Boşanmak dükkânı yeniden açar, ama bu kayıtta o cadının gönlünü bir daha kazanamazsın. İhtiyacın olanları önce satın al.",
   lv_before: "Bu görevden önce {q} görevini bitir. Sonra {p} ile yaşadığı yerde konuş, güveni 100 olana kadar hediye ver ve her gün flört et. Buluşma yerini bildiren mektup ancak bağınız güçlenince gelir.",
   hero_save: "Son kaydındaki konum. Oynarken haritanın seni takip etmesi için gerçek zamanı aç.",
   hero_live: "Aç",
   rp_pasted: "Bildirimin metni kopyalandı. Form boş açılırsa yapıştırman yeterli.",
-  lv_closed: "Kapandı: seçimin {p}. Yalnızca bir cadıyla evlenebilirsin, bu yüzden bu görev tamamlanmış sayılır.",
-  lv_closed_b: "Kapandı"
+  lv_closed: "İsteğe bağlı: zaten evlisin, eşin {p}. Oyunda bu görev açık kalır, ama yapmak için boşanman gerekir ve geri dönüşü yoktur. Bu yüzden rehber onu eksik saymaz.",
+  lv_closed_b: "İsteğe bağlı",
+  lv_open: "Diğerlerini de yapmak istiyorum",
+  lv_close: "Diğerlerini eksik sayma"
 };

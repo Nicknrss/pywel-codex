@@ -93,8 +93,11 @@ class Model:
         return prog["quests"].get(qk) == DONE
 
     def one_wedding(self, prog: dict) -> dict:
-        """Only one of the four witches can be married, and the save leaves the other three in progress for good:
-        once one love story is done, the others are over too. "closed" says which, and who was chosen."""
+        """One wife at a time: another witch's love story takes a divorce that cannot be undone. Once one is done
+        the others are optional and do not count as missing, unless the player asks for them (loveOpen).
+        "closed" says which, and who was married."""
+        if prog.get("loveOpen"):
+            return prog
         love = [q for q in self.quests.values() if "_LoveStory_" in q["name"]]
         chosen = next((q["key"] for q in love if prog["quests"].get(q["key"]) == DONE), None)
         over = [q for q in love if chosen and prog["quests"].get(q["key"]) != DONE]

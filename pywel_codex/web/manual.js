@@ -192,7 +192,7 @@ function manualNext() {
 
 /* ---------- quick marks (everyone: consoles mark by hand, PC corrects its save) ---------- */
 const corrected = (kind, k) => (manualData()[kind === 'q' ? 'overQ' : 'overM'] || {})[k] != null;
-/* a witch's love story that ended because another was chosen: nothing to mark, it follows that choice */
+/* a witch's love story left optional because another was married: nothing to mark until the player asks for it */
 const closedBy = qk => S.view?.closed?.[qk];
 function manualQuestBtn(q) {
   if (!q || closedBy(q.key)) return '';
@@ -249,6 +249,8 @@ document.addEventListener('click', e => {
   if (q) { e.preventDefault(); e.stopPropagation(); toggleMark('q', +q.dataset.mq); return; }
   const mm = e.target.closest('[data-mm]');
   if (mm) { e.preventDefault(); e.stopPropagation(); toggleMark('m', +mm.dataset.mm); return; }
+  const lv = e.target.closest('[data-love]');
+  if (lv) { e.preventDefault(); e.stopPropagation(); manualSave({ loveOpen: lv.dataset.love === '1' }); return; }
   const mk = e.target.closest('[data-mk]');
   if (mk) { e.preventDefault(); e.stopPropagation(); const k = +mk.dataset.mk; manualSave({ know: { [k]: (S.view?.learned || []).includes(k) ? 0 : 1 } }); return; }
   const rs = e.target.closest('[data-mqreset]');

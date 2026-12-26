@@ -665,6 +665,8 @@ class State:
             st = self.manual.steam(st)
         else:
             prog = self.manual.corrected(prog, model)
+        if prog and self.manual.data.get("loveOpen"):
+            prog = {**prog, "loveOpen": True}
         prog = model.normalize(prog)
         if not manual and not st["available"] and st["items"]:
             st = self.manual.without_steam(st, model.achievements(prog, st))

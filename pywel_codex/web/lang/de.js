@@ -967,11 +967,13 @@ I18N["de"] = {
   sv_part: "Ein Teil deines Spielstands wurde nicht erkannt, daher kann etwas Fortschritt fehlen. Der Rest wurde gelesen. Melde es, damit wir es beheben können.",
   gd_site: "Die Dateien dieses Spiels konnten nicht vollständig gelesen werden (vielleicht eine andere Version). Der Guide kommt von der Pywel-Codex-Website.",
   only_now: "Nur jetzt Verfügbares",
-  lv_one: "Du kannst nur eine der vier Hexen heiraten. Entscheide dich vor dem Antrag: Die Heirat beendet die Romanze mit den anderen drei.",
+  lv_one: "Vor der Hochzeit: Du kannst nur eine Ehefrau zur selben Zeit haben, und der Laden der Hexe ist während der Ehe geschlossen. Eine Scheidung öffnet den Laden wieder, aber du kannst diese Hexe in diesem Spielstand nicht mehr erobern. Kaufe vorher, was du brauchst.",
   lv_before: "Vor dieser Quest: Schließe {q} ab. Sprich dann mit {p} dort, wo sie wohnt, schenke ihr etwas, bis ihr Vertrauen 100 erreicht, und flirte jeden Tag mit ihr. Der Brief mit dem Treffpunkt kommt erst, wenn eure Bindung gewachsen ist.",
   hero_save: "Position aus deinem letzten Spielstand. Damit dir die Karte beim Spielen folgt, schalte Echtzeit ein.",
   hero_live: "Einschalten",
   rp_pasted: "Der Text der Meldung wurde kopiert. Falls das Formular leer ist, füge ihn einfach ein.",
-  lv_closed: "Abgeschlossen: Du hast {p} gewählt. Du kannst nur eine Hexe heiraten, daher zählt diese Quest als erledigt.",
-  lv_closed_b: "Entfällt"
+  lv_closed: "Optional: Du hast bereits {p} geheiratet. Im Spiel bleibt diese Quest offen, aber dafür musst du dich scheiden lassen, und es gibt kein Zurück. Deshalb zählt sie im Guide nicht als fehlend.",
+  lv_closed_b: "Optional",
+  lv_open: "Ich will auch die anderen machen",
+  lv_close: "Die anderen nicht als fehlend zählen"
 };

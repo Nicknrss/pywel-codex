@@ -31,6 +31,7 @@ EMPTY = {
     "achAt": {},           # achievement id -> when it was marked (for "latest achievements")
     "know": [],            # journal entries already learned
     "own": {},             # item key -> 1 owned / 0 not (over what the save shows)
+    "loveOpen": False,     # married to one witch, and wants the other three love stories counted all the same
     "updated": 0,
 }
 
@@ -71,7 +72,7 @@ def apply_marks(model: Model, quests: dict, missions: dict, qmarks: dict, mmarks
 class Manual:
     def has_marks(self) -> bool:
         """Whether the player answered or marked anything."""
-        return any(self.data.get(k) for k in EMPTY if k not in ("enabled", "asked", "platform", "updated"))
+        return any(self.data.get(k) for k in EMPTY if k not in ("enabled", "asked", "platform", "loveOpen", "updated"))
 
     def __init__(self, path: Path):
         self.path = path
@@ -121,7 +122,7 @@ class Manual:
                     self.data[k] = sorted({str(x) for x in v or []})
                     at = dict(self.data.get("achAt") or {})
                     self.data["achAt"] = {a: at.get(a) or (0 if a in old else time.time()) for a in self.data[k]}
-                elif k in ("enabled", "asked"):
+                elif k in ("enabled", "asked", "loveOpen"):
                     self.data[k] = bool(v)
                 elif k in ("platform", "chapter"):
                     self.data[k] = str(v) if v else None
