@@ -32,6 +32,7 @@ DEFAULT_OFFSET = 0x70B9688   # found on the December 2026 build; recalibrated wh
 CAMERA_PTR, CAMERA_POS, CAMERA_FWD = 0x6EF33A0, 0xC80, 0xC90
 TICK = 0.33                  # seconds between reads while attached
 SETTLE = 45                  # seconds a just opened game is left alone: it is loading
+SEARCHES = 3                 # searches of its memory in one run of the game, at most
 PIECE = 1 << 20              # the search for a lost position reads this much at a time, with a pause between
 WORLD = 40000.0              # |x|, |z| of anything inside the playable world (Abyss included)
 
@@ -225,7 +226,7 @@ class LiveReader:
         self.s.set("liveOffsets", saved)
         return True
 
-    def saw_save(self, player: dict | None, mtime: float) -> None:
+    def saw_save(self, player: dict | None, mtime: float, heroes: list[dict] | None = None) -> None:
         """The save changed: if the game is running and the position global is lost, a fresh
         save is the moment the character stands exactly at the saved position."""
         if not player or not self.h:
@@ -237,9 +238,11 @@ class LiveReader:
         if time.time() - mtime > 20:
             return
         cur = self._xyz(self.offset) if self.offset is not None else None
-        if cur and abs(cur[0] - player["x"]) < 50 and abs(cur[2] - player["z"]) < 50:
+        # any of the characters: playing as Damiane, only Kliff was compared, the position never "matched" and the
+        # game's memory was searched again after every save
+        if cur and any(abs(cur[0] - h["x"]) < 50 and abs(cur[2] - h["z"]) < 50 for h in [player, *(heroes or [])]):
             return
-        if self._searches >= 8:  # not where this version of the game keeps it: stop looking
+        if self._searches >= SEARCHES:  # not where this version of the game keeps it: stop looking
             return
         self._searches += 1
         self.calibrate(player["x"], player["y"], player["z"])

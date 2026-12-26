@@ -486,7 +486,7 @@ class State:
                 if self.refresh_progress():
                     self.emit("progress", {"slot": self.progress_slot, "mtime": self.progress_mtime})
                     if self.live and self.progress:
-                        self.live.saw_save(self.progress.get("player"), self.progress_mtime)
+                        self.live.saw_save(self.progress.get("player"), self.progress_mtime, self.progress.get("heroes"))
             except Exception:
                 traceback.print_exc()
             running = gentle.game_running()
@@ -653,11 +653,16 @@ class State:
             "manual": manual,
             "play": self.play_data(),
         }
+        crew = [] if manual else (prog or {}).get("heroes") or []
+        mine = next((h for h in crew if h["id"] == self.s.get("hero")), None)
         lp = self.live_player()
+        if mine and not lp:  # in real time it is always the one being played
+            prog = {**prog, "player": mine}
         if prog and lp:
             prog = {**prog, "player": {**(prog.get("player") or {}), **lp}}
         if prog:
             out["player"] = prog.get("player")
+            out["heroes"] = crew
             out["character"] = prog.get("character")
             out["nearby"] = model.nearby(prog, float(self.s.get("nearbyRadius") or 1500))
             out["quests"] = prog["quests"]

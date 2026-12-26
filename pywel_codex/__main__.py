@@ -17,7 +17,22 @@ def trust_store() -> None:
     keeps them. On a player's Mac there is nothing there, and every secure connection failed as "no internet"."""
     import os
     import ssl
-    if os.name == "nt" or os.environ.get("SSL_CERT_FILE"):
+    if os.name == "nt":
+        # Windows only fetches a root certificate when one of its own programs asks for it: a site that opens in the
+        # browser could fail here (GarlicSaves, #5). The bundled list is added to the system's, never in its place
+        import certifi
+        system = ssl.create_default_context
+
+        def both(*a, **k):
+            ctx = system(*a, **k)
+            try:
+                ctx.load_verify_locations(certifi.where())
+            except OSError:
+                pass
+            return ctx
+        ssl._create_default_https_context = both
+        return
+    if os.environ.get("SSL_CERT_FILE"):
         return
     p = ssl.get_default_verify_paths()
     try:

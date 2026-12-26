@@ -31,7 +31,7 @@ from urllib.parse import urlsplit
 
 from . import __version__
 from .settings import app_dir
-from .xbox import MAX_TOTAL, Trip, XboxError as TripError, _open, keep, unwrap
+from .xbox import MAX_TOTAL, Trip, XboxError as TripError, _open, keep, unwrap, why
 
 SERVICE = "https://garlicsaves.com"
 TITLES = {"PPSA25286"}  # Crimson Desert, the same everywhere
@@ -68,7 +68,7 @@ class Garlic:
         except urllib.error.HTTPError as e:
             return e.code, dict(e.headers or {}), e.read(1 << 16)
         except (OSError, ValueError) as e:
-            raise TripError("net", type(e).__name__) from None
+            raise TripError("net", why(e, urlsplit(SERVICE).hostname)) from None
 
     def nap(self, s: float) -> None:
         if self.stop.wait(s):

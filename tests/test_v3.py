@@ -508,3 +508,51 @@ def test_only_the_conditions_a_quest_names_are_requirements():
     quests = {k: {"name": n, "title": n, "missions": ms} for k, n, ms in ((1, "Quest_A", [11, 12]), (2, "Quest_B", []), (3, "Quest_C", []), (4, "Quest_D", []))}
     prerequisites(T, quests, {11: {"title": "x"}, 12: {"title": "y"}})
     assert {k: q.get("req") for k, q in quests.items()} == {1: None, 2: None, 3: [1], 4: [1]}
+
+
+def test_the_map_shows_who_is_being_played():
+    class Body:
+        objects = ()
+
+        def all(self, n):
+            return []
+
+        def __init__(self, focus):
+            self.d = {
+                "TransformSaveData": {"_lastfieldInfoKey": 1, "_fieldSaveDataList": [{"_fieldInfoKey": 1, "_position": [1.0, 2.0, 3.0], "_rotation": [0, 0, 0, 1]}]},
+                "MercenaryClanSaveData": {"_lastFocusCharacterKey": focus, "_mercenaryDataList": [
+                    None, {"_characterKey": 4, "_spawnPosition": [10.0, 20.0, 30.0], "_spawnYaw": 0.0}, {"_characterKey": 6}, {"_characterKey": 30070, "_spawnPosition": [5.0, 5.0, 5.0]}]}}
+
+        def first(self, n):
+            return self.d.get(n)
+    kliff, dam = progress.extract(Body(1)), progress.extract(Body(4))
+    assert kliff["player"]["id"] == "kliff" and kliff["player"]["x"] == 1.0 and [h["id"] for h in kliff["heroes"]] == ["kliff", "damian"]
+    assert dam["player"]["id"] == "damian" and dam["player"]["x"] == 10.0
+    assert progress.extract(Body(6))["player"]["id"] == "kliff"  # played, but the save has no place for them
+    assert "player" not in progress.extract(type("B", (Body,), {"first": lambda s, n: None})(1))
+
+
+def test_real_time_does_not_search_the_game_again_when_another_character_is_played(monkeypatch):
+    from pywel_codex import live
+    r = live.LiveReader({}, lambda p: None)
+    r.h, r.offset, ran = 1, 5, []
+    monkeypatch.setattr(r, "calibrate", lambda *a: ran.append(a))
+    monkeypatch.setattr(r, "_xyz", lambda off: (10.0, 20.0, 30.0))
+    kliff, dam = {"x": 5000.0, "y": 0, "z": 0}, {"x": 11.0, "y": 20, "z": 31.0}
+    r.saw_save(kliff, time.time(), [kliff, dam])
+    assert not ran
+    for i in range(9):  # really lost: a few tries, not one per save for ever
+        r.saw_save(kliff, time.time() + i / 100, [kliff])
+    assert len(ran) == live.SEARCHES == 3
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows")
+def test_the_bundled_certificates_are_added_to_those_of_windows(monkeypatch):
+    import ssl
+    from pywel_codex.__main__ import trust_store
+    monkeypatch.setattr(ssl, "_create_default_https_context", ssl.create_default_context)
+    names = lambda c: {dict(x[0] for x in a["subject"]).get("commonName") for a in c.get_ca_certs() if a.get("subject")}
+    before = names(ssl.create_default_context())
+    trust_store()
+    now = names(ssl._create_default_https_context())
+    assert before <= now and {"ISRG Root X1", "ISRG Root X2"} <= now and ssl._create_default_https_context().verify_mode == ssl.CERT_REQUIRED

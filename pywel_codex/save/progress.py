@@ -168,6 +168,21 @@ def _yaw(q) -> float:
     return math.degrees(math.atan2(2 * (w * y + x * z), 1 - 2 * (y * y + z * z)))
 
 
+HEROES = {1: "kliff", 4: "damian", 6: "oongka"}  # character keys of the three who can be played
+
+
+def heroes(kliff: dict | None, clan: dict) -> list[dict]:
+    """Where each playable character stands. The save's own transform is Kliff's, whoever is being played;
+    the others are in the clan's list, with the place they stand in."""
+    out = [{**kliff, "id": "kliff"}] if kliff else []
+    for m in clan.get("_mercenaryDataList") or []:
+        hero, pos = HEROES.get((m or {}).get("_characterKey")), (m or {}).get("_spawnPosition")
+        if hero and hero != "kliff" and isinstance(pos, list) and len(pos) == 3 and any(pos):
+            out.append({"x": pos[0], "y": pos[1], "z": pos[2], "yaw": math.degrees(m.get("_spawnYaw") or 0.0),
+                        "field": m.get("_spawnFieldInfoKey"), "id": hero})
+    return out
+
+
 def extract(body: SaveBody) -> dict:
     """Pull every progress signal the tracker uses out of a save body."""
     res: dict = {"ok": True}
@@ -178,6 +193,12 @@ def extract(body: SaveBody) -> dict:
     if cur and cur.get("_position"):
         x, y, z = cur["_position"]
         res["player"] = {"x": x, "y": y, "z": z, "yaw": _yaw(cur.get("_rotation")), "field": cur.get("_fieldInfoKey")}
+
+    clan = body.first("MercenaryClanSaveData") or {}
+    res["heroes"] = heroes(res.get("player"), clan)
+    playing = HEROES.get(clan.get("_lastFocusCharacterKey"))
+    if res["heroes"]:  # no place known for the one being played: Kliff's, as before
+        res["player"] = next((h for h in res["heroes"] if h["id"] == playing), res["heroes"][0])
 
     cs = body.first("CharacterStatusSaveData") or {}
     res["character"] = {"key": cs.get("_characterKey"), "level": cs.get("_level"),

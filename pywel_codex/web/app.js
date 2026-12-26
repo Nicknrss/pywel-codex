@@ -16,6 +16,7 @@ async function loadCatalog() {
   if (!S.status?.catalog) { S.cat = null; return; }
   S.cat = await api('/api/catalog');
   try { S.guides = await api('/api/guides?locale=' + encodeURIComponent(locale())); } catch { S.guides = null; }
+  await fixPins().catch(console.error);
 }
 async function loadMapMeta() {
   if (!S.status?.map) { S.mapMeta = null; return; }

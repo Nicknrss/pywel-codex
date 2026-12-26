@@ -79,6 +79,12 @@ class XboxError(Exception):
 # Requests
 # --------------------------------------------------------------------------
 
+def why(e: Exception, host: str) -> str:
+    """What stopped a connection, for a bug report: "URLError SSLCertVerificationError garlicsaves.com"."""
+    r = getattr(e, "reason", None)
+    return " ".join(x for x in (type(e).__name__, type(r).__name__ if isinstance(r, Exception) else "", host) if x)
+
+
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *a, **k):
         return None
@@ -105,8 +111,7 @@ def request(method: str, url: str, headers: dict, body: bytes | None = None) -> 
     except urllib.error.HTTPError as e:
         return e.code, e.read(1 << 16)
     except (OSError, ValueError) as e:
-        why = getattr(e, "reason", None)
-        raise XboxError("net", f"{type(e).__name__} {type(why).__name__ if isinstance(why, Exception) else ''} {u.hostname}".replace("  ", " ")) from None
+        raise XboxError("net", why(e, u.hostname)) from None
 
 
 def _json(data: bytes) -> dict:
