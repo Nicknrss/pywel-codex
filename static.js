@@ -21,7 +21,7 @@ function siteLocale() {
 const SITE_DEFAULTS = { theme: 'dark', palette: 'stone', trackedOpen: true, spoilers: false, mapLayers: {}, overlay: {}, followPlayer: false, nearbyRadius: 1500 };
 function siteSettings() { return { ...SITE_DEFAULTS, ...lsGet('settings', {}), locale: siteLocale() }; }
 
-const MANUAL_EMPTY = { enabled: true, asked: false, platform: null, chapter: null, factions: [], challenges: [], quests: {}, missions: {}, points: {}, achievements: [], achAt: {}, know: [], own: {}, loveOpen: false, updated: 0 };
+const MANUAL_EMPTY = { enabled: true, asked: false, platform: null, chapter: null, factions: [], challenges: [], quests: {}, missions: {}, points: {}, achievements: [], achAt: {}, know: [], own: {}, loveSkip: false, updated: 0 };
 function siteManual() { return { ...MANUAL_EMPTY, ...lsGet('manual', {}), enabled: true }; }
 
 /* ---------- compute.py ---------- */
@@ -205,7 +205,7 @@ function manualUpdate(patch) {
       d[k] = [...new Set((v || []).map(String))].sort();
       d.achAt = Object.fromEntries(d[k].map(a => [a, at[a] || (old.has(a) ? 0 : Date.now() / 1000)]));
     }
-    else if (k === 'enabled' || k === 'asked' || k === 'loveOpen') d[k] = !!v;
+    else if (k === 'enabled' || k === 'asked' || k === 'loveSkip') d[k] = !!v;
     else if (k === 'platform' || k === 'chapter') d[k] = v ? String(v) : null;
   }
   d.updated = Date.now() / 1000;
@@ -233,7 +233,7 @@ async function siteView() {
   const m = siteManual(), on = new Set(m.achievements || []);
   const items = (achs.items || []).map(a => ({ ...a, unlocked: on.has(a.id), time: m.achAt?.[a.id] || 0 }));
   const st = { available: true, items, unlocked: items.filter(i => i.unlocked).length, total: items.length, manual: true };
-  const prog = manualProgress(siteModel, m), closed = m.loveOpen ? {} : oneWedding(siteModel, prog);
+  const prog = manualProgress(siteModel, m), closed = m.loveSkip ? oneWedding(siteModel, prog) : {};
   const pts = {}; for (const [k, v] of Object.entries(m.points || {})) if (v?.length) pts[k] = v;
   const place = lsGet('place', {}), heroes = place.heroes || [], hero = lsGet('settings', {}).hero;
   return {
@@ -312,7 +312,7 @@ async function siteSave(bytes) {
   if (p.partial.length) toast(`${IC.flag}<div><span>${t('sv_part')}</span></div>`, { ms: 30000, action: t('rp_btn'), onAction: () => openReport('page', 0) });
 }
 async function siteTake(inc, add) {
-  const now = siteManual(), out = { ...MANUAL_EMPTY, platform: now.platform, loveOpen: now.loveOpen, asked: true, enabled: true };
+  const now = siteManual(), out = { ...MANUAL_EMPTY, platform: now.platform, loveSkip: now.loveSkip, asked: true, enabled: true };
   for (const k of ['quests', 'missions', 'own']) out[k] = add ? { ...now[k], ...inc[k] } : inc[k];
   for (const k of ['achievements', 'know']) out[k] = [...new Set([...(add ? now[k] || [] : []), ...inc[k]])];
   for (const k of ['factions', 'challenges']) out[k] = add ? now[k] : [];

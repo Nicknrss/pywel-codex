@@ -1765,3 +1765,16 @@ body.quiet *, body.quiet *::before, body.quiet *::after { animation: none !impor
   .top-right > :not(.track-pill) { flex: none; }
 }
 @media (max-width: 520px) { .topbar:has(.track-pill:not(.hidden)) .brand-word { display: none; } }
+
+/* community: guides, places and notices sent by players */
+.cm-box { border: 1px solid var(--border); padding: 12px 14px; margin: 12px 0; } .cm-box > h3 { margin: 0 0 8px; }
+.cm-guide, .cm-place { margin: 0 0 12px; } .cm-guide p, .cm-place p { margin: 6px 0; line-height: 1.5; } .cm-card { max-height: 40vh; overflow: auto; }
+.cm-h { display: flex; align-items: center; gap: 8px; } .cm-h svg, .cm-guide summary svg, .cm-place summary svg { width: 16px; height: 16px; flex: none; }
+.cm-guide summary, .cm-place summary { display: flex; align-items: center; gap: 6px; min-height: 36px; cursor: pointer; font-weight: 700; color: var(--accent); }
+.cm-guide details[open] summary .chev, .cm-place details[open] summary .chev { transform: rotate(90deg); }
+.cm-guide ol, .cm-steps { padding-inline-start: 22px; } .cm-guide li, .cm-steps li { margin: 8px 0; line-height: 1.5; }
+.cm-img img { display: block; width: 100%; max-width: 520px; height: auto; margin: 8px 0; } .cm-full { max-width: 100%; height: auto; }
+.cm-home { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; } .cm-home p { flex: 1 1 260px; margin: 0; }
+.cm-form label, .cm-where, .cm-pics { display: block; margin: 12px 0; } .cm-form label > input.select, .cm-form textarea { display: block; width: 100%; margin-top: 4px; }
+.cm-form .rp-kinds label { display: flex; margin: 0; } .cm-thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; } .cm-thumbs img { width: 96px; height: 72px; object-fit: cover; display: block; }
+.cm-thumbs button:not(.btn) { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; } .cm-ask { display: flex; flex-wrap: wrap; gap: 6px; font-size: 14px; color: var(--text-2); }

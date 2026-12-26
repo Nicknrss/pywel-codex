@@ -1,0 +1,188 @@
+{
+ "v": 1,
+ "updated": 1798324570,
+ "guides": [
+  {
+   "id": "azure-moon-labyrinth",
+   "for": [
+    "Challenge_Standstone_Puzzle_HugeHintPuzzle_Pororin_0001"
+   ],
+   "pos": [
+    -11343,
+    632,
+    -4500
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Labirinto da Lua Azul-Celeste",
+    "en": "Azure Moon Labyrinth"
+   },
+   "intro": {
+    "pt-BR": "A entrada não fica no ponto de interrogação nem na caverna ao lado. A caverna é a saída: ela só abre depois do enigma. Vá ao Rancho Phoniel, a nordeste da Casa da Bruxa, e procure um pequeno barraco de madeira com uma escada para o subsolo. Leve comida: o caminho tem armadilhas.",
+    "en": "The entrance is not at the question mark, nor in the cave next to it. That cave is the exit and only opens after the puzzle. Go to Phoniel Ranch, northeast of the Witch's House, and look for a small wooden shack with a ladder going underground. Bring food: there are traps on the way."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Desça a escada e atravesse os jatos de fogo e os fossos de espinhos: espere o fogo parar ou passe pelas beiradas da parede.",
+      "en": "Go down the ladder and cross the fire jets and spike pits: wait for each jet to stop, or shimmy along the ledges."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "No fim do caminho, puxe a alavanca para abrir o portão da sala do enigma.",
+      "en": "At the end of the path, pull the lever to open the gate of the puzzle room."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "A sala tem quatro lajes com símbolos de cada lado. Cinco delas estão certas, e a ordem não importa. As pistas são os símbolos nas árvores da Floresta Pororin, mas não é preciso visitá-las.",
+      "en": "The room has four slabs with symbols on each side. Five of them are right, in any order. The clues are symbols on trees in Pororin Forest, but you do not need to visit them."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "De frente para o portão fechado, conte da esquerda para a direita. No lado dos símbolos parecidos com F, empurre a 2 e a 3.",
+      "en": "Facing the closed gate, count from left to right. On the side with the F-like symbols, push slabs 2 and 3."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "No lado dos símbolos parecidos com P, empurre a 1, a 3 e a 4. Se a laje não se mexer, use a Palma de Força.",
+      "en": "On the side with the P-like symbols, push slabs 1, 3 and 4. If a slab does not move, use Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "O portão se abre. Pegue o Artefato Abissal e saia pela porta de atalho, que dá na caverna.",
+      "en": "The gate opens. Take the Abyss Artifact and leave through the shortcut door, which leads to the cave."
+     }
+    }
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "dragon-stone-chamber",
+   "for": [
+    "Challenge_Standstone_Puzzle_HugeHintPuzzle_Dungeon_0001"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Câmara de Pedra do Dragão",
+    "en": "Dragon Stone Chamber"
+   },
+   "intro": {
+    "pt-BR": "A entrada fica em uma ravina perto do Prado do Pensador, nas terras altas de Hernand. Há murais com pistas dentro da câmara e nos arredores.",
+    "en": "The entrance is in a ravine near Thinker's Meadow, in the Hernand highlands. There are murals with clues inside the chamber and around it."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Disco da esquerda: gire 90° no sentido horário, até o sol apontar para cima.",
+      "en": "Left dial: turn it 90° clockwise, until the sun points straight up."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Símbolo do centro: gire 180°, até a linha de fora ficar à esquerda.",
+      "en": "Centre symbol: turn it 180°, until the outside line faces left."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Disco da direita: gire 90° no sentido anti-horário, até a espiral de fora ficar embaixo, à esquerda.",
+      "en": "Right dial: turn it 90° counter-clockwise, until the outside swirl is at the bottom left."
+     }
+    }
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "maze-of-dawnreach",
+   "for": [
+    "Maze_0005"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Labirinto da Aldeia do Alvorecer Escarlate",
+    "en": "Maze of Dawnreach"
+   },
+   "intro": {
+    "pt-BR": "Fica a leste de Tommaso, no Deserto Carmesim, depois do Forte Manub. Você vai precisar da Palma de Força, de preferência no nível 3.",
+    "en": "It is east of Tommaso, in the Crimson Desert, past Fort Manub. You need Force Palm, preferably at level 3."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Suba na torre mais alta, no centro. Há um baú no topo.",
+      "en": "Climb the tallest tower, in the centre. There is a chest at the top."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Vá até a plataforma onde a torre inclinada do oeste se apoia e endireite a torre com a Palma de Força. Aperte o botão lá dentro para pegar a primeira pedra gravada.",
+      "en": "Reach the platform the leaning west tower rests on and straighten it with Force Palm. Press the button inside to get the first engraved stone."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Na torre inclinada do noroeste, use a Palma de Força de nível 3 três vezes seguidas para abrir um buraco na parede. Aperte o botão de dentro para pegar a segunda pedra.",
+      "en": "On the leaning northwest tower, use level 3 Force Palm three times in a row to open a hole in the wall. Press the button inside to get the second stone."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Endireite a torre inclinada a leste da torre mais alta: ela revela a sala final.",
+      "en": "Straighten the leaning tower east of the tallest one: it reveals the last room."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Encaixe as duas pedras para concluir.",
+      "en": "Insert both stones to finish."
+     }
+    }
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "memory-laden-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_HugeHintPuzzle_Jungle_0001"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "As Ruínas Repletas de Memórias",
+    "en": "Memory-Laden Ruins"
+   },
+   "intro": {
+    "pt-BR": "Fica no norte das Colinas Beardtree, a leste das Ruínas do Pântano. A entrada está coberta por cipós.",
+    "en": "It is in the north of the Beardtree Hills, east of the Swamp Ruins. The entrance is covered in vines."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Queime os cipós da entrada concentrando a luz com o Clarão Ofuscante.",
+      "en": "Burn the vines at the entrance by concentrating light with Blinding Flash."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Nos espinhos, atire flechas nas cordas para baixar as plataformas e pule nelas. Cuidado com as armadilhas que balançam.",
+      "en": "At the spikes, shoot the ropes with arrows to drop the platforms and jump across. Watch out for the swinging traps."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Na última sala, aperte os quatro botões do lado esquerdo com a Palma de Força.",
+      "en": "In the last room, press the four buttons on the left side with Force Palm."
+     }
+    }
+   ],
+   "by": "Pywel Codex"
+  }
+ ],
+ "places": [],
+ "notices": [],
+ "fixes": {}
+}
