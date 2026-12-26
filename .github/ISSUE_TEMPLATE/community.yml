@@ -1,0 +1,22 @@
+name: New place, guide or notice
+description: Something for everyone to see in Pywel Codex. The app and the website fill this in; every one is reviewed first.
+labels: ["community"]
+body:
+  - type: input
+    id: name
+    attributes: { label: Title }
+    validations: { required: true }
+  - type: textarea
+    id: text
+    attributes: { label: Text, description: "Any language. For a guide, one step per line." }
+    validations: { required: true }
+  - type: textarea
+    id: images
+    attributes: { label: Images, description: "Paste (Ctrl+V) or drop your screenshots here: where it is on the game's map, and how it looks up close. Needed for places and guides." }
+  - type: input
+    id: spoiler
+    attributes: { label: Spoilers, placeholder: "No spoilers / puzzle solution / story / reward" }
+    validations: { required: true }
+  - type: textarea
+    id: data
+    attributes: { label: Details from the app, description: "Filled in by the app.", render: json }

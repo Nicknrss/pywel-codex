@@ -250,7 +250,7 @@ document.addEventListener('click', e => {
   const mm = e.target.closest('[data-mm]');
   if (mm) { e.preventDefault(); e.stopPropagation(); toggleMark('m', +mm.dataset.mm); return; }
   const lv = e.target.closest('[data-love]');
-  if (lv) { e.preventDefault(); e.stopPropagation(); manualSave({ loveOpen: lv.dataset.love === '1' }); return; }
+  if (lv) { e.preventDefault(); e.stopPropagation(); manualSave({ loveSkip: lv.dataset.love !== '1' }); return; }
   const mk = e.target.closest('[data-mk]');
   if (mk) { e.preventDefault(); e.stopPropagation(); const k = +mk.dataset.mk; manualSave({ know: { [k]: (S.view?.learned || []).includes(k) ? 0 : 1 } }); return; }
   const rs = e.target.closest('[data-mqreset]');

@@ -4,6 +4,7 @@ site lets anyone download theirs. It is kept next to the saves that come from a 
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import sys
 import time
@@ -40,6 +41,29 @@ def take(raw: bytes) -> str:
     shutil.rmtree(dest, ignore_errors=True)
     new.replace(dest)
     return "slot0"
+
+
+def fetch(url: str) -> bytes:
+    """The save another PC of the player's shows (Settings, "Send the save to another device"): home network only."""
+    import ipaddress
+    import urllib.request
+    from urllib.parse import parse_qs, urlparse
+    u = urlparse(url.strip())
+    ip = ipaddress.ip_address(u.hostname or "")  # ValueError: a name, not an address
+    key = parse_qs(u.query).get("key", [""])[0]
+    if u.scheme != "http" or not ip.is_private or ip.is_loopback or ip.is_link_local or u.path != "/api/save.save" or not re.fullmatch(r"[\w-]{8,64}", key):
+        raise ValueError("address")
+
+    class Stay(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *_):
+            return None
+
+    get = urllib.request.build_opener(urllib.request.ProxyHandler({}), Stay)
+    with get.open(f"http://{ip}:{u.port or 80}/api/save.save?key={key}", timeout=20) as r:
+        raw = r.read(LIMIT + 1)
+    if len(raw) > LIMIT:
+        raise ValueError("bad")
+    return raw
 
 
 def downloads() -> Path:

@@ -17,6 +17,7 @@ const GLYPH = {
   maze: 'M4 4h16v16H4zM8 8h8v8H8zM12 4v4M12 16v4M4 12h4',
   constellation: 'M6 7h.01M17 5h.01M12 12h.01M7 18h.01M18 17h.01M6 7l6 5 5-7M12 12l-5 6M12 12l6 5',
   sanctum: 'M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2-4 0 2 1 3 2 3 0-3-1-6 1-9z',
+  community: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 2.7-5 6-5s6 2 6 5M16 5.5a3 3 0 0 1 0 5.5M17.5 14.5c2 .6 3.5 2.2 3.5 4.5',
   bell: 'M6 16.5h12l-1.6-2.2V10a4.4 4.4 0 0 0-8.8 0v4.3zM10.4 19.3a1.6 1.6 0 0 0 3.2 0M12 4v1.6',
   cave_pt: 'M3 20c0-8 4-13 9-13s9 5 9 13M8.5 20c0-3 1.6-5.5 3.5-5.5s3.5 2.5 3.5 5.5',
   visione: 'M12 2.5l4 6.5-4 12.5L8 9zM8 9h8',
@@ -49,6 +50,7 @@ const GLYPH = {
 const MAPCATS = [
   { id: 'tracked', group: 'progress', color: '#f2c14e', on: true },
   { id: 'pin', group: 'progress', color: '#ff5fa2', on: true },
+  { id: 'community', group: 'progress', color: '#4fc3a1', on: true },
   { id: 'active', group: 'progress', color: '#e5484d', on: true },
   { id: 'quests', group: 'progress', color: '#f0a04b', on: true },
   { id: 'hidden_place', group: 'explore', color: '#43b892', quest: 'Challenge_Standstone_Adventure', on: true },
@@ -161,6 +163,7 @@ function mapItems() {
     out.push({ cat: 'tracked', pos: tr.pos, title: q?.title || '', sub: missionTitle(m) || missionTitle(mission(tr.mission)), quest: tr.quest, done: false });
   }
   for (const p of (S.status?.settings?.pins || [])) out.push({ cat: 'pin', pos: p.pos, title: p.label || t('cat_map_pin'), sub: t('cat_map_pin'), done: false, pin: true });
+  for (const p of CM.places) out.push({ cat: 'community', pos: p.pos, title: cmText(p.title), sub: '', cm: p.id, done: false, trackable: false });
   for (const [mk, pos] of Object.entries(v.missionPos || {})) {
     if (tr && (+mk === tr.mission || +mk === tr.step)) continue;
     const m = mission(mk); if (!m) continue;
@@ -957,7 +960,7 @@ function mountMinis(root) {
 /* "only what is available now": hides what belongs to a story chapter still ahead, or to a quest whose requirements are open */
 const chapterNo = key => (S.cat?.chapters || []).findIndex(c => c.key === key && /^(Prologue|Chapter_\d+|Epilogue)$/.test(c.name));
 function availableNow(it) {
-  if (it.pin || it.done || it.cat === 'tracked' || it.cat === 'active') return true;
+  if (it.pin || it.cm || it.done || it.cat === 'tracked' || it.cat === 'active') return true;
   const q = it.quest ? quest(it.quest) : it.mission ? quest(mission(it.mission)?.quest) : null;
   if (!q || ['active', 'tracking', 'done'].includes(qKind(q))) return true;
   const at = chapterNo(q.group), now = chapterNo(S.view?.overview?.currentChapter?.key);
@@ -1017,6 +1020,7 @@ function pageMap(main) {
     S.mapSel = { cat: 'pin', pos, title: t('pin_new'), sub: t('pin_new_d'), done: false, temp: true };
     renderCard(); S.mapLayer.schedule();
   });
+  map.on('dragend zoomend', () => rcSend(true));
   map.on('dragstart', () => { if (S.follow) { S.follow = false; $('#tFollow')?.classList.remove('on'); } });
   $('#sideBtn').onclick = () => setSide(!S.ui.sideHidden);
   $('#sideShade').onclick = () => setSide(true);
@@ -1089,6 +1093,7 @@ function renderCard() {
     ${gi ? `<a class="mc-item" href="#/items/${gi.key}">${itemIcon(gi)}<span><b>${esc(gi.title)}</b><small>${esc(typeT(gi))} · ${esc(gradeT(gi.grade))}</small></span>${IC.chev}</a>` : ''}
     ${desc ? `<p class="mc-desc">${esc(short(desc.replace(/\n+/g, ' '), 320))}</p>` : ''}
     ${it.temp && it.cat === 'pin' ? `<label class="mc-pinlabel"><span>${t('pin_name')}</span><input id="pinLabel" maxlength="60" placeholder="${t('pin_name_ph')}"></label>` : ''}
+    ${cmCard(it)}
     ${why && !it.temp ? `<details class="mc-why"><summary>${IC.book}${t('what_is_this')}</summary><p>${esc(why)}</p></details>` : ''}
     ${gearHere.length ? `<div class="mc-near"><div class="eyebrow">${t('gear_here')}</div><div class="mc-gear">${gearHere.map(x => `<a href="#/items/${x.key}" title="${esc(x.title)}" aria-label="${esc(x.title)}">${itemIcon(x)}<span>${esc(x.title)}</span></a>`).join('')}</div></div>` : ''}
     ${near.length ? `<div class="mc-near"><div class="eyebrow">${t('quests_here')}</div>${near.map(x => `<button class="mc-q" data-quest="${x.key}">${IC.quests}<span class="grow">${esc(x.title)}<small>${esc(t('cat_' + questCategory(x)))} · ${esc(t('st_' + qStatus(x.key)))}</small></span>${IC.chev}</button>`).join('')}</div>` : ''}

@@ -133,7 +133,7 @@ const IC = {
   eye: '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
   linkOut: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
 };
-const PAGES = ['overview', 'map', 'guide', 'search', 'items', 'quests', 'achievements', 'collection', 'settings'];
+const PAGES = ['overview', 'map', 'guide', 'search', 'items', 'quests', 'achievements', 'collection', 'community', 'settings'];
 const NAV_PAGES = ['overview', 'map', 'guide', 'items', 'achievements', 'search', 'settings'];  // quests and the journal live inside the guide
 const navOf = p => (p === 'quests' || p === 'collection') ? 'guide' : p;
 
@@ -176,6 +176,7 @@ function applyTheme() {
 }
 function setSetting(k, v) {
   if (S.status?.settings) S.status.settings[k] = v;
+  if (REMOTE && !SITE_MODE && RC_SET.includes(k) && rcOn()) return rcPost('/api/settings', { [k]: v }).then(x => { S.status = { ...S.status, ...x }; return x; }).catch(() => S.status);
   if (REMOTE) { try { localStorage.setItem('pywel.' + k, JSON.stringify(v)); } catch {} return Promise.resolve(S.status); }
   return api('/api/settings', { [k]: v }).then(async x => { S.status = { ...S.status, ...x }; if (k === 'locale') await loadLang(); return x; });
 }
@@ -408,7 +409,7 @@ function render() {
   const loading = (S.status?.catalog && !S.cat) || (S.cat && !S.view && S.page !== 'settings');
   if (loading) { main.innerHTML = `<div class="loading">${logoSVG('logo xl spin')}<p>${t(SITE_MODE ? 'loading_site' : 'loading')}</p><p class="sig">made by <b>Nicknrss</b></p></div>`; return; }
   if (!S.cat) { S.blankSig = blankSig(); main.innerHTML = firstRun(); const ng = $('#ngBtn'); if (ng) ng.onclick = () => useSite(true); if (S.page === 'settings' && S.status) pageSettings(main); return; }
-  const fn = { overview: pageOverview, map: pageMap, guide: pageGuide, quests: pageQuests, achievements: pageAchievements, collection: pageCollection, search: pageSearch, items: pageItems, settings: pageSettings, overlay: pageOverlay }[S.page];
+  const fn = { overview: pageOverview, map: pageMap, guide: pageGuide, quests: pageQuests, achievements: pageAchievements, collection: pageCollection, search: pageSearch, items: pageItems, community: pageCommunity, settings: pageSettings, overlay: pageOverlay }[S.page];
   const keep = S.keepScroll ? keepPlace(main) : null;
   try { fn(main); } catch (e) { console.error(e); main.innerHTML = `<div class="page"><div class="empty"><h2>⚠</h2><p>${esc(e.message)}</p></div></div>`; }
   if (!['map', 'quests', 'overlay'].includes(S.page)) {

@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import hmac
 import json
+import secrets
+import re
 import math
 import mimetypes
 mimetypes.add_type("image/webp", ".webp")  # Windows registries may not know it
@@ -601,6 +604,30 @@ class State:
     def lan_port(self) -> int:
         return int(self.s.get("port") or 47240) + 1
 
+    def lan_key(self) -> str:
+        if not self.s.get("lanKey"):
+            self.s.set("lanKey", secrets.token_urlsafe(12))
+        return self.s.get("lanKey")
+
+    def community_file(self, rel: str) -> Path:
+        """What players sent and we approved: always the website's. Kept here for when there is no connection."""
+        f = self.cache_dir() / "community" / rel
+        if rel != "content.json" and not re.fullmatch(r"img/[\w-]+\.webp", rel):
+            return self.cache_dir() / "community" / "none"
+        old = not f.is_file() or (rel == "content.json" and time.time() - self.community_at > 1500)
+        if old:
+            try:
+                raw = site_get("community/" + rel, 8_000_000)
+                if raw is not None and (rel != "content.json" or json.loads(raw).get("v") == 1):
+                    put(f, raw)
+                if rel == "content.json":
+                    self.community_at = time.time()
+            except (OSError, ValueError, AttributeError):
+                pass  # offline: the copy from last time
+        return f
+
+    community_at = 0.0
+
     def set_lan(self, on: bool) -> None:
         """A second listener on all interfaces, only while phone access is on (no restart needed)."""
         if on and not self.lan_httpd and self.handler:
@@ -620,6 +647,7 @@ class State:
 
     # -- API payloads ------------------------------------------------------------
     def status(self) -> dict:
+        self.lan_key()
         sl = self.current_slot()
         return {
             "version": __version__,
@@ -665,8 +693,8 @@ class State:
             st = self.manual.steam(st)
         else:
             prog = self.manual.corrected(prog, model)
-        if prog and self.manual.data.get("loveOpen"):
-            prog = {**prog, "loveOpen": True}
+        if prog and self.manual.data.get("loveSkip"):
+            prog = {**prog, "loveSkip": True}
         prog = model.normalize(prog)
         if not manual and not st["available"] and st["items"]:
             st = self.manual.without_steam(st, model.achievements(prog, st))
@@ -708,6 +736,24 @@ class State:
             if not manual and prog.get("fog") is not None and self.land_file():
                 out["fog"] = f"{self.progress_slot}:{self.progress_mtime}"
         return out
+
+
+def control(body: dict) -> dict:
+    """What a device asks this PC's window to show: a page of the app and where the map is."""
+    out = {}
+    h, v = body.get("hash"), body.get("view")
+    if isinstance(h, str) and re.fullmatch(r"#/[\w/%.,-]{0,200}", h):
+        out["hash"] = h
+    if isinstance(v, list) and len(v) == 3 and all(isinstance(x, (int, float)) and math.isfinite(x) and abs(x) < 60000 for x in v):
+        out["view"] = v
+    return out
+
+
+REMOTE_SETTINGS = {"mapLayers": dict, "pins": list, "hero": (str, type(None)), "livePosition": bool, "theme": str, "palette": str, "trackedOpen": bool}
+
+
+def remote_settings(body: dict) -> dict:
+    return {k: v for k, v in body.items() if k in REMOTE_SETTINGS and isinstance(v, REMOTE_SETTINGS[k]) and len(json.dumps(v)) < 100_000}
 
 
 def lan_urls(port: int) -> list[str]:
@@ -759,6 +805,19 @@ def make_handler(state: State):
                 ctype += "; charset=utf-8"
             self._send(200, path.read_bytes(), ctype, cache)
 
+        def _local(self) -> bool:
+            host = self.client_address[0]
+            return host.startswith("127.") or host == "::1"
+
+        def _status(self) -> dict:
+            st = state.status()
+            if not self._local():  # the key goes in the QR code, never to whoever asks
+                st["settings"] = {k: v for k, v in st["settings"].items() if k != "lanKey"}
+            return st
+
+        def _key(self, k) -> bool:
+            return hmac.compare_digest(str(k or "").encode(), state.lan_key().encode())
+
         def _allowed(self) -> bool:
             host = self.client_address[0]
             return host.startswith("127.") or host == "::1" or bool(state.s.get("lan"))
@@ -775,7 +834,14 @@ def make_handler(state: State):
             p = url.path
             try:
                 if p == "/api/status":
-                    return self._json(state.status())
+                    return self._json(self._status())
+                if p == "/api/save.save":  # a copy of the save for another device of the player's: only with the key
+                    sl = state.current_slot()
+                    if not self._key(parse_qs(url.query).get("key", [""])[0]) or not sl:
+                        return self._send(403, b"forbidden", "text/plain")
+                    return self._send(200, gentle.read_shared(sl["path"]), "application/octet-stream", 0)
+                if p.startswith("/community/"):
+                    return self._file(state.community_file(p[len("/community/"):]), cache=0)
                 if p == "/api/view":
                     return self._json(state.view())
                 if p == "/api/catalog":
@@ -859,8 +925,10 @@ def make_handler(state: State):
                 # a phone on the local network may mark progress, from this app's own page only:
                 # the Host must be one of this PC's addresses and the Origin that same address
                 mine = {urlparse(u).hostname for u in (lan_urls(state.lan_httpd.server_address[1]) if state.lan_httpd else [])}
-                ok = p == "/api/manual" and bool(origin) and hname in mine and urlparse(origin).hostname == hname
+                ok = bool(origin) and hname in mine and urlparse(origin).hostname == hname and (
+                    p == "/api/manual" or (p in ("/api/control", "/api/settings") and bool(state.s.get("lanControl")) and self._key(self.headers.get("X-Pywel-Key"))))
             if not ok:
+                self.close_connection = True  # what it sent is not read
                 self._send(403, b"forbidden", "text/plain")
                 return
             n = int(self.headers.get("Content-Length") or 0)
@@ -880,7 +948,22 @@ def make_handler(state: State):
             if p == "/api/manual":
                 state.manual.update(body)
                 state.emit("progress", {"manual": True})
-                return self._json(state.status())
+                return self._json(self._status())
+            if p == "/api/control":
+                state.emit("control", control(body))
+                return self._json({"ok": True})
+            if p == "/api/settings" and not local:  # a device that controls this PC: what is on screen, nothing else
+                for k, v in remote_settings(body).items():
+                    state.s.set(k, v)
+                state.emit("settings", {})
+                return self._json(self._status())
+            if p == "/api/savefile/fetch":
+                try:
+                    slot = savefile.take(savefile.fetch(str(body.get("url") or "")))
+                except (OSError, ValueError):
+                    return self._json({"ok": False})
+                state._on_console(savefile.BOX, [slot], True)
+                return self._json({"ok": True, "status": state.status()})
             if p == "/api/settings":
                 old_loc = state.s.get("locale")
                 for k, v in body.items():
@@ -896,6 +979,8 @@ def make_handler(state: State):
                 if "saveDir" in body:
                     state.refresh_progress(force=True)
                     state.emit("progress", {})
+                if body.get("lanControl") is False:
+                    state.s.set("lanKey", None)  # every device out there loses it
                 if "lan" in body:
                     state.set_lan(bool(body["lan"]))
                 if "slot" in body:

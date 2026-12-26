@@ -115,10 +115,10 @@ function loveBox(q) {
   const by = quest(closedBy(q.key));
   if (by) return `<div class="startbox" role="note"><p>${t('lv_closed', { p: `<b>${esc(called(/_LoveStory_(\w+)$/.exec(by.name)?.[1]))}</b>` })}</p><button class="btn small" data-love="1">${t('lv_open')}</button></div>`;
   if (qDone(q.key)) return '';
-  const wed = manualData().loveOpen && Object.values(S.cat.quests).some(x => x.name.includes('_LoveStory_') && qDone(x.key));
+  const wed = Object.values(S.cat.quests).find(x => x.name.includes('_LoveStory_') && qDone(x.key));
   const first = Object.values(S.cat.quests).find(x => x.name === WITCH[who]), name = called(who);
   const link = first?.title ? `<a href="#/quests/${first.key}">${esc(first.title)}</a>` : '';
-  return `<div class="startbox" role="note"><p><b>${t('lv_one')}</b></p>${mState(q.missions[0]) === DONE || !link ? '' : `<p>${t('lv_before', { q: link, p: `<b>${esc(name)}</b>` })}</p>`}${wed ? `<button class="btn small ghost" data-love="0">${t('lv_close')}</button>` : ''}</div>`;
+  return `<div class="startbox" role="note"><p><b>${t('lv_one')}</b></p>${wed ? `<p>${t('lv_divorce', { p: `<b>${esc(called(/_LoveStory_(\w+)$/.exec(wed.name)?.[1]))}</b>` })}</p>` : ''}${mState(q.missions[0]) === DONE || !link ? '' : `<p>${t('lv_before', { q: link, p: `<b>${esc(name)}</b>` })}</p>`}${wed ? `<button class="btn small ghost" data-love="0">${t('lv_close')}</button>` : ''}</div>`;
 }
 /* mini-games: where they are played or taught (race tracks, the Greymane camp…) */
 function whereBox(q) {
@@ -221,7 +221,7 @@ function questGuide(q, opts = {}) {
     ${!opts.compact && q.desc ? `<p class="qg-desc">${nl(q.desc)}</p>` : ''}
     ${!opts.compact && !opts.embedded && G ? `<div class="tipbox">${IC.book}<div><b>${esc(fac.title)}</b><p>${esc(G.intro)}</p>${G.tip ? `<p><b>${t('reward_hint')}:</b> ${esc(G.tip)}</p>` : ''}</div></div>` : ''}
     ${pos && !opts.noMini && st !== 'done' ? `<div class="mini-map" data-mini="${pos.join(',')}" data-cat="${isTracked ? 'tracked' : 'active'}" data-label="${esc(q.title)}"><span class="mini-cap">${IC.map}${t('open_in_map')}</span></div>` : ''}
-    ${two ? '</aside><div class="qg-main">' : ''}${!opts.compact ? achBanner(q) + (qDone(q.key) ? '' : reqBox(q.req)) + loveBox(q) + questStart(q) + whereBox(q) : ''}
+    ${two ? '</aside><div class="qg-main">' : ''}${!opts.compact ? achBanner(q) + (qDone(q.key) ? '' : reqBox(q.req)) + loveBox(q) + cmQuestBox(q) + questStart(q) + whereBox(q) : ''}
     ${wanted ? `<p class="wp-sum">${wantedSum(q)}</p>` : ''}
     ${steps ? `<div class="qg-sec">${t('step_by_step')}</div><ol class="timeline">${steps}</ol>` : q.where?.length ? '' : `<p class="faint">${t('no_steps')}</p>`}${two ? '</div></div>' : ''}
   </article>`;
@@ -268,6 +268,7 @@ function pageOverview(main) {
 
       <div class="section-title"><div><h3>${t('progress_by_area')}</h3></div></div>
       ${areaCards(metrics)}
+      ${cmHome()}
 
       <div class="section-title"><div><h3>${t('main_story')}</h3></div></div>
       <div class="chapters">${ov.chapters.map(c => `<a class="chapter ${c.done >= c.total ? 'done' : ov.currentChapter?.key === c.key ? 'cur' : ''}" href="#/guide/story"><span class="story-dot"></span><b>${esc(chapterLabel(c))}</b><small>${c.done}/${c.total}</small></a>`).join('')}</div>
@@ -1256,11 +1257,13 @@ function qrSVG(text) {
   const q = qrcode(0, 'M'); q.addData(text); q.make();
   return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
 }
+/* the address carries the key only while other devices may control this PC */
+const lanKey = () => S.status?.settings?.lanControl && S.status.settings.lanKey ? '?key=' + S.status.settings.lanKey : '';
 function openPhone() {
   const urls = S.status?.lan || [];
   const on = !!S.status?.settings?.lan;
   openModal(`<div class="phone"><h2>${t('phone_title')}</h2>
-    ${on && urls.length ? `<div class="qr">${qrSVG(urls[0] + '#/overview')}</div><p class="muted">${t('phone_scan')}</p>
+    ${on && urls.length ? `<div class="qr">${qrSVG(urls[0] + lanKey() + '#/overview')}</div><p class="muted">${t('phone_scan')}</p>
       <div class="urls">${urls.map(u => `<code>${esc(u)}</code>`).join('')}</div><p class="faint small">${t('phone_note')}</p>
       <button class="btn small ghost" id="lanOff">${t('phone_off')}</button>`
     : `<p class="muted">${t('phone_text')}</p><button class="btn primary" id="lanOn">${IC.phone}${t('phone_on')}</button><p class="faint small">${t('phone_fw')}</p>`}
@@ -1452,7 +1455,9 @@ function pageSettings(main) {
       <div class="form-row"><div class="lbl"><b>${t('mm_quiz')}</b><small>${t('mm_quiz_d')}</small></div><button class="btn small" id="sWiz">${IC.refresh}${t('mm_quiz_btn')}</button></div>
     </section>` : `<section class="set-card"><h3>${IC.phone}${t('phone')}</h3>
       <div class="form-row"><div class="lbl"><b>${t('phone_on_lbl')}</b><small>${t('phone_text')}</small></div><input type="checkbox" class="switch" id="sLan" aria-label="${t('phone_on_lbl')}" ${s.lan ? 'checked' : ''}></div>
-      ${s.lan && st.lan?.length ? `<div class="qr-row"><div class="qr small">${qrSVG(st.lan[0] + '#/overview')}</div><div>${st.lan.map(x => `<code>${esc(x)}</code>`).join('<br>')}<p class="faint small">${t('phone_note')}</p></div></div>` : ''}
+      ${s.lan && st.lan?.length ? `<div class="qr-row"><div class="qr small">${qrSVG(st.lan[0] + lanKey() + '#/overview')}</div><div>${st.lan.map(x => `<code>${esc(x)}</code>`).join('<br>')}<p class="faint small">${t('phone_note')}</p></div></div>` : ''}
+      ${s.lan ? `<div class="form-row"><div class="lbl"><b>${t('rc_title')}</b><small>${t('rc_d')}</small></div><input type="checkbox" class="switch" id="sCtl" aria-label="${t('rc_title')}" ${s.lanControl ? 'checked' : ''}></div>` : ''}
+      <div class="form-row"><div class="lbl"><b>${t('ts_title')}</b><small>${t('ts_d')}</small></div><button class="btn small" id="sTs">${IC.save}${t('ts_title')}</button></div>
       <div class="form-row"><div class="lbl"><b>${t('web_send')}</b><small>${t('web_send_d')}</small></div><button class="btn small" id="sWeb">${IC.linkOut}${t('web_send')}</button></div>
     </section>
     <section class="set-card"><h3>${IC.flag}${t('mm_title')}</h3><p class="muted">${t('mm_title_d')}</p>
@@ -1486,6 +1491,8 @@ function pageSettings(main) {
     return;
   }
   $('#sWeb').onclick = openToWeb;
+  $('#sTs').onclick = openTransfer;
+  const sc = $('#sCtl'); if (sc) sc.onchange = async e => { await setSetting('lanControl', e.target.checked); render(); };
   $('#sXbox').onclick = openXbox;
   $('#sPs5').onclick = openPs5;
   const si = $('#sSite'); if (si) si.onchange = e => useSite(e.target.checked);
@@ -1684,6 +1691,13 @@ function itemOfKnow(k) {
   if (!ITEM_BY_KNOW || ITEM_BY_KNOW.cat !== S.cat) ITEM_BY_KNOW = { cat: S.cat, m: new Map((S.cat.items || []).filter(i => i.know).map(i => [i.know, i])) };
   return ITEM_BY_KNOW.m.get(+k);
 }
+/* a labyrinth or a ruin gets its journal entry when it is found, not when it is solved */
+let KN_CH = null;
+function knUndone(x) {
+  if (!KN_CH || KN_CH.cat !== S.cat) KN_CH = { cat: S.cat, l: Object.values(S.cat.quests).filter(q => /^Challenge_(Maze|Standstone_Puzzle|ShadowTemple)$/.test(q.name)).flatMap(q => q.missions.map(mission)).filter(m => m?.title).map(m => [normU(m.title), m]) };
+  const n = normU(x.title), m = n.length > 5 && KN_CH.l.find(([k]) => k.includes(n))?.[1];
+  return m && !missionDone(m.key, qDone(m.quest)) ? `<div class="d wp-tip">${t('kn_undone')} <a href="#/quests/${m.quest}">${esc(missionTitle(m))}</a></div>` : '';
+}
 function knowRow(x, on, full = false) {
   const it = itemOfKnow(x.key);
   if (it) return gearKnowRow(x, it, on);
@@ -1694,7 +1708,7 @@ function knowRow(x, on, full = false) {
   const seen = w.seen.length ? `<div class="d where">${IC.quests}<span>${t('seen_in')}: ${w.seen.map(qlink).join(' · ')}</span></div>` : '';
   const ar = w.area ? `<div class="d where">${IC.pin}<span>${t('kn_region', { p: esc(w.area.title) })}</span></div>` : '';
   const p0 = n0?.pos || w.qs.map(o => o.m ? stepPlace(o.m, o.q).pos : questPos(o.q)).find(Boolean) || w.seen.map(o => o.pos).find(Boolean);
-  return `<div class="row ${on ? 'done' : ''}">${knowCheck(x, on)}<div class="grow"><div class="t">${esc(x.title)}</div>${x.desc ? (full ? `<div class="d full">${nl(x.desc)}</div>` : `<div class="d">${esc(short(x.desc, 240))}</div>`) : ''}${where}${how}${seen}${ar}${!where && !how && !seen && !ar ? `<div class="d faint">${t('where_unknown')}</div>` : ''}</div>
+  return `<div class="row ${on ? 'done' : ''}">${knowCheck(x, on)}<div class="grow"><div class="t">${esc(x.title)}</div>${x.desc ? (full ? `<div class="d full">${nl(x.desc)}</div>` : `<div class="d">${esc(short(x.desc, 240))}</div>`) : ''}${where}${how}${seen}${ar}${on ? knUndone(x) : ''}${!where && !how && !seen && !ar ? `<div class="d faint">${t('where_unknown')}</div>` : ''}</div>
     ${p0 ? `<span class="dist">${distLabel(distTo(p0))}</span>${mapBtn(p0, x.title)}${pinBtn(p0, x.title)}` : ''}</div>`;
 }
 

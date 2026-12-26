@@ -161,7 +161,7 @@ def _index(build: str, locales: list[str], art: dict | None = None) -> str:
 
 SW = """/* Pywel Codex web: works offline once opened; map tiles are kept as they are seen. */
 const V = '%s';
-const SHELL = ['./', 'index.html', 'app.css', 'vollkorn-latin.woff2', 'brush.webp', 'worn.webp', 'stone.webp', 'i18n.js', 'core.js', 'savefile.js', 'static.js', 'mapview.js', 'pages.js', 'items.js', 'manual.js', 'report.js', 'app.js',
+const SHELL = ['./', 'index.html', 'app.css', 'vollkorn-latin.woff2', 'brush.webp', 'worn.webp', 'stone.webp', 'i18n.js', 'core.js', 'savefile.js', 'static.js', 'mapview.js', 'pages.js', 'items.js', 'manual.js', 'report.js', 'community.js', 'remote.js', 'app.js',
   'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css', 'vendor/qrcode/qrcode.js', 'icon.svg'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open('shell-' + V).then(c => c.addAll(SHELL)).catch(() => {})); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => !k.endsWith(V)).map(k => caches.delete(k)))).then(() => self.clients.claim())));
@@ -264,6 +264,7 @@ def build(out: Path, game: Path | None = None, locales: list[str] | None = None,
     note = ROOT / "docs" / "notice.json"  # the greeting on screen, in the app too: gone when the file is
     if note.is_file():
         shutil.copyfile(note, out / "notice.json")
+    shutil.copytree(ROOT / "docs" / "community", out / "community", ignore=shutil.ignore_patterns(".*"))  # the app reads it from here
     # search engines: where the site is and that it may be indexed
     shot = ROOT / "docs" / "screenshots" / "map.png"
     if shot.is_file():

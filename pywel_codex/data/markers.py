@@ -129,8 +129,11 @@ Mission_Graymane_Kliff_LoveStory_Lyseleah_0 -7373 434 -4637
 Mission_Graymane_Kliff_LoveStory_Lyseleah_1 -7373 434 -4637
 Mission_Graymane_Kliff_LoveStory_Lyseleah_2 -7373 434 -4637
 Mission_Graymane_Kliff_LoveStory_Lyseleah_3 -7373 434 -4637
-Mission_Graymane_Kliff_LoveStory_Lyseleah_Date_II_0 -7373 434 -4637
-Mission_Graymane_Kliff_LoveStory_Lyseleah_Date_II_1 -7373 434 -4637
+Mission_Graymane_Kliff_LoveStory_Lyseleah_Date_I_1 -7578 445 -5201
+Mission_Graymane_Kliff_LoveStory_Areciel_Date_I_1 -6094 591 -974
+Mission_Graymane_Kliff_LoveStory_Elowen_Date_I_1 -9542 614 -2964
+Mission_Graymane_Kliff_LoveStory_Lyseleah_Date_II_0 -7749 443 -5320
+Mission_Graymane_Kliff_LoveStory_Lyseleah_Date_II_1 -7749 443 -5320
 Mission_Graymane_Kliff_LoveStory_Lyseleah_Propose_0 -7373 434 -4637
 Mission_Graymane_Kliff_LoveStory_Lyseleah_Propose_1 -7373 434 -4637
 Mission_Graymane_Kliff_LoveStory_Bari_0 -10887 902 426

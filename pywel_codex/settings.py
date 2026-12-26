@@ -87,6 +87,8 @@ DEFAULTS = {
     "trackedOpen": True,    # open the guide of a newly tracked mission
     "port": 47240,
     "lan": False,
+    "lanControl": False,    # devices that hold the key may open pages and move the map of this PC
+    "lanKey": None,         # made the first time; a new one whenever control is turned off
     "nearbyRadius": 1500,
     "followPlayer": True,
     "livePosition": False,  # follow the character in real time by reading the running game (read-only)

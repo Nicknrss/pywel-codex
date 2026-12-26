@@ -15,6 +15,7 @@ async function loadStatus() {
 async function loadCatalog() {
   if (!S.status?.catalog) { S.cat = null; return; }
   S.cat = await api('/api/catalog');
+  cmFix();
   try { S.guides = await api('/api/guides?locale=' + encodeURIComponent(locale())); } catch { S.guides = null; }
   await fixPins().catch(console.error);
 }
@@ -56,7 +57,7 @@ function scheduleView() {
 }
 /* The running game streams where the character is (several times a second): move the arrow
    and follow it right away; lists that depend on the position refresh at a calmer pace. */
-let liveSide = 0, liveView = 0;
+let liveSide = 0, liveView = 0, liveAt = [0, 0];
 function onLive(p) {
   const was = !!S.livePos;
   S.livePos = !!p;
@@ -73,6 +74,9 @@ function onLive(p) {
     updatePlayer(S.map, !paused, true);
     if (now - liveSide > 1500) { liveSide = now; renderOvInfo(); }
   } else if (S.page === 'overview' && now - liveView > 5000) { liveView = now; scheduleView(); }
+  else if (['quests', 'guide'].includes(S.page) && now - liveView > 4000 && Math.hypot(p.x - liveAt[0], p.z - liveAt[1]) > 20 && !isTyping() && $('#modal').classList.contains('hidden')) {
+    liveView = now; liveAt = [p.x, p.z]; S.keepScroll = true; render();  // the distances on the page follow the player too
+  }
 }
 const isTyping = () => { const a = document.activeElement; return a && (a.tagName === 'INPUT' || a.tagName === 'SELECT' || a.tagName === 'TEXTAREA'); };
 
@@ -96,6 +100,8 @@ function liveNotice() {
 function connect() {
   const es = new EventSource('/api/events');
   es.addEventListener('progress', scheduleView);
+  es.addEventListener('control', e => { try { rcDo(JSON.parse(e.data)); } catch (err) { console.error(err); } });
+  es.addEventListener('settings', async () => { await loadStatus(); applyTheme(); scheduleView(); });
   es.addEventListener('live', e => { try { onLive(JSON.parse(e.data).player); } catch (err) { console.error(err); } });
   es.addEventListener('status', e => { try { S.status = { ...S.status, job: JSON.parse(e.data).job }; } catch {} renderJob(); if (!S.cat) renderBlank(); });
   es.addEventListener('game', e => { try { S.status.gameRunning = JSON.parse(e.data).running; } catch {} quiet(); autoUpdate(); });
@@ -139,7 +145,9 @@ async function boot() {
   $('#paletteBtn').onclick = e => { e.stopPropagation(); togglePalettePop(); };
   $('#phoneBtn').onclick = openPhone;
   $('#overlayBtn').onclick = () => { if (window.pywebview?.api?.toggle_overlay) window.pywebview.api.toggle_overlay(); else window.open('#/overlay', 'pywel-overlay', 'width=400,height=640'); };
-  if (REMOTE) { $('#phoneBtn').remove(); $('#overlayBtn').remove(); }
+  rcTakeKey();
+  if (REMOTE) { if (SITE_MODE) $('#phoneBtn').remove(); else $('#phoneBtn').onclick = openControl; $('#overlayBtn').remove(); }
+  window.addEventListener('hashchange', () => rcSend());
   matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme);
   window.addEventListener('hashchange', route);
   document.getElementById('skipLink')?.addEventListener('click', e => { e.preventDefault(); $('#main').focus(); });
@@ -149,7 +157,8 @@ async function boot() {
     $('#paletteBtn').insertAdjacentHTML('beforebegin', `<button class="btn small primary dl-top" data-cs="how" title="${t('dl_app')}">${IC.download}<span>${t('dl_app')}</span></button>`);
   }
   route();
-  await Promise.all([loadCatalog(), loadMapMeta()]);
+  await Promise.all([loadCatalog(), loadMapMeta(), loadCommunity()]);
+  cmFix();
   if (S.cat) await loadView();
   // opened by "take my progress to the web version": go there with the progress in the address
   if (!SITE_MODE && S.view?.ready && new URLSearchParams(location.search).has('toweb')) { location.replace(WEB_URL + '#import=' + await packProgress(progressOut())); return; }
@@ -158,6 +167,9 @@ async function boot() {
   if (!(SITE_MODE && await siteIncoming())) { maybeAskManual(); news(); }
   if (new URLSearchParams(location.search).has('static') || SITE_MODE) return;  // screenshots / printing, the web version
   connect();
+  setInterval(async () => { if (await loadCommunity() && !isTyping() && $('#modal').classList.contains('hidden')) { S.keepScroll = true; render(); } }, 30 * 60e3);
+  // a phone that slept lost the stream: read everything again when it wakes up
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && REMOTE) scheduleView(); });
   quiet(); window.addEventListener('focus', quiet); window.addEventListener('blur', quiet);
   liveNotice();
   setInterval(async () => {

@@ -79,7 +79,7 @@ CATEGORIES = [
     ("treasure", r"^treasurebox(crimsondesert|delesyia|demeniss|hernand|kweiden)$", "each", ["TreasureBox", "TreasureBox_Sector"]),
     ("abyss_ruins", r"^abyssruins_(cd|del|dem|her|kwe|ocean)_\d+(_dlc\d+)?$", "one", ["AbyssRuins_Field", "AbyssRuins_Field_DLC01"]),
     ("hidden_place", r"^challenge_standstone_adventure_\d+$", "one", ["Adventure_StandStone", "Adventure_StandStone_DLC01"]),
-    ("ancient_ruins", r"^puzzle_[a-z]+_\d+_standstone$", "one", ["Puzzle_StandStone", "Puzzle_StandStone_DLC01"]),
+    ("ancient_ruins", r"^puzzle_[a-z]+(_[a-z]+)?_\d+_standstone$", "one", ["Puzzle_StandStone", "Puzzle_StandStone_DLC01"]),
     ("maze", r"^puzzle_maze_\d+$", "one", []),
     ("constellation", r"^anamorphic_\d+_phase\d+_\d+$", "one", ["Anamorphic_Constellation"]),
     ("sanctum", r"^shadowtemple_\d+_phase01_00$", "one", []),

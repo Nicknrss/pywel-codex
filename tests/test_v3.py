@@ -604,10 +604,52 @@ def test_one_witch_married_leaves_the_other_three_optional():
     m.quests = {k: {"key": k, "name": f"Quest_LoveStory_{k}", "missions": [k * 10]} for k in (1, 2, 3, 4)}
     m.missions = {k * 10: {"key": k * 10, "steps": [k * 100]} for k in m.quests}
     save = {"quests": {1: 3, 2: 5, 3: 3}, "missions": {10: 3}, "missionPos": {10: [0, 0, 0]}}
-    out = m.one_wedding(save)
+    assert m.one_wedding(save) is save                          # the game leaves them open, and so does the guide
+    out = m.one_wedding({**save, "loveSkip": True})
     assert all(out["quests"][k] == 5 and out["missions"].get(k * 100) == 5 for k in (1, 3, 4))
     assert out["closed"] == {1: 2, 3: 2, 4: 2} and out["missionPos"] == {}
     assert save["quests"] == {1: 3, 2: 5, 3: 3}                 # what was read is left alone
-    assert m.one_wedding({**save, "loveOpen": True})["quests"] == save["quests"]  # the player wants them all
-    courting = {"quests": {1: 3, 2: 3}, "missions": {}}
+    courting = {"quests": {1: 3, 2: 3}, "missions": {}, "loveSkip": True}
     assert m.one_wedding(courting) is courting                  # nobody married yet: all still open
+
+
+def test_another_device_only_changes_what_is_on_screen():
+    from pywel_codex.server import control, remote_settings
+    assert control({"hash": "#/quests/12", "view": [1, -2.5, 4], "x": 1}) == {"hash": "#/quests/12", "view": [1, -2.5, 4]}
+    assert control({"hash": "javascript:alert(1)", "view": [1, "2", 3]}) == {}
+    assert control({"hash": "#/a\"><img>"}) == {}
+    assert remote_settings({"theme": "light", "gameDir": "C:/", "saveDir": "C:/", "lanKey": "x", "lan": True, "pins": "no"}) == {"theme": "light"}
+
+
+def test_a_save_is_only_fetched_from_the_home_network():
+    import pytest
+    from pywel_codex import savefile
+    for u in ("http://example.com/api/save.save?key=abcdefgh1", "http://8.8.8.8/api/save.save?key=abcdefgh1", "http://127.0.0.1/api/save.save?key=abcdefgh1",
+              "http://192.168.0.2/other?key=abcdefgh1", "http://169.254.169.254/api/save.save?key=abcdefgh1", "file:///c:/x", "https://192.168.0.2/api/save.save?key=abcdefgh1"):
+        with pytest.raises(ValueError):
+            savefile.fetch(u)
+
+
+def test_what_players_send_is_read_as_data():
+    import json
+    import sys
+    from pathlib import Path
+    root = Path(__file__).parent.parent
+    sys.path.insert(0, str(root / "tools"))
+    import community
+    img = "https://github.com/user-attachments/assets/0f8fad5b-d9cb-469f-a165-70867728950e"
+    body = f"### Title\n\nCave\x1b[2J\n\n### Text\n\nBehind the fall\n\n### Images\n\n![a]({img}) ![b](https://evil.example/x.png)\n\n### Spoilers\n\nNo spoilers\n\n### Details from the app\n\n```json\n" + json.dumps({"kind": "place", "pos": [1, 2, 3], "lang": "en"}) + "\n```"
+    r = community.parse({"number": 5, "title": "[place] Cave", "body": body, "author": {"login": "someone"}})
+    assert (r["kind"], r["pos"], r["images"], r["by"]) == ("place", [1, 2, 3], [img], "someone") and "\x1b" not in r["title"]
+    d = json.loads((root / "docs/community/content.json").read_text("utf-8"))
+    assert d["v"] == 1
+    for box in ("guides", "places", "notices"):
+        for e in d[box]:
+            community.check(dict(e), box)
+
+
+def test_the_big_ruins_are_on_the_map():
+    import re
+    from pywel_codex.data.points import CATEGORIES
+    rx = next(c[1] for c in CATEGORIES if c[0] == "ancient_ruins")
+    assert re.match(rx, "puzzle_hugehintpuzzle_pororin_0001_standstone") and re.match(rx, "puzzle_maze_0001_standstone")
