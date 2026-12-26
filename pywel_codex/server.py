@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import mimetypes
 mimetypes.add_type("image/webp", ".webp")  # Windows registries may not know it
 import os
@@ -77,8 +78,14 @@ def veil_png(fog, leaf_png) -> bytes | None:
     from PIL import Image, ImageFilter
     rgb = np.asarray(Image.open(leaf_png).convert("RGB"))
     leaf = rgb[..., 0].astype(np.int32) + rgb[..., 1].astype(np.int32) * 256
-    if leaf.shape != fog.shape or leaf.shape[0] % 2:
-        return None
+    if leaf.shape != fog.shape:  # regions.png of the website's map: the same land on another grid
+        from . import mapgen as g
+        at = (np.arange(fog.shape[0]) + 0.5) * g.BMP_UPP
+        px = ((g.BMP_X0 + at - g.ORIGIN_X) / g.GRID_UNITS * leaf.shape[1]).astype(int)
+        py = ((g.ORIGIN_Z - g.BMP_Z0 + at) / g.GRID_UNITS * leaf.shape[0]).astype(int)
+        inside = lambda v, n: (v >= 0) & (v < n)
+        leaf = np.where(inside(py, leaf.shape[0])[:, None] & inside(px, leaf.shape[1])[None],
+                        leaf[np.ix_(py.clip(0, leaf.shape[0] - 1), px.clip(0, leaf.shape[1] - 1))], 0)
     n = leaf.shape[0] // 2
     walked = fog.reshape(n, 2, n, 2).any(axis=(1, 3))
     play = (leaf > 0).reshape(n, 2, n, 2).any(axis=(1, 3))  # off-limits and unmapped: never veiled
@@ -473,12 +480,29 @@ class State:
             traceback.print_exc()
             self.progress_error = f"{type(e).__name__}: {e}"[:200]
             return False
+        self.who_moved(prog, sl["id"])
         with self.lock:
             self.progress = prog
             self.progress_slot = sl["id"]
             self.progress_mtime = sl["mtime"]
             self.progress_error = None
         return True
+
+    def who_moved(self, prog: dict, slot: str) -> None:
+        """The save names Kliff whoever is played. The one who walked since the save before, alone, is the one
+        being played: the map goes to them, and a choice made by hand for somebody else is over."""
+        old = {h["id"]: h for h in (self.progress or {}).get("heroes") or []}
+        now = {h["id"]: h for h in prog.get("heroes") or []}
+        same_game = slot.rsplit("/", 1)[0] == str(self.progress_slot or "").rsplit("/", 1)[0]
+        moved = [k for k, h in now.items() if k in old and same_game and math.hypot(h["x"] - old[k]["x"], h["z"] - old[k]["z"]) > 5]
+        if len(moved) == 1:
+            self.playing = moved[0]
+            if self.s.get("hero") not in (None, moved[0]):
+                self.s.set("hero", None)
+        elif getattr(self, "playing", None) not in now:
+            self.playing = None
+        if self.playing:
+            prog["player"] = now[self.playing]
 
     def watch(self) -> None:
         while True:
@@ -538,6 +562,10 @@ class State:
             threading.Thread(target=fetch, daemon=True, name="achievements").start()
         return []
 
+    def land_file(self) -> Path | None:
+        """The playable land the veil may cover: drawn from the game, or the regions of the website's map."""
+        return next((f for f in (self.map_dir() / "leaf.png", self.map_dir() / "regions.png") if f.is_file()), None)
+
     def fog_png(self) -> bytes | None:
         """The "reveal as you go" veil, like the game's map: a PNG (the game's region-bitmap grid,
         20 world units per pixel) whose alpha covers the playable land farther than ~100 units
@@ -545,8 +573,8 @@ class State:
         with self.lock:
             prog, mtime = self.progress, self.progress_mtime
         fog = (prog or {}).get("fog")
-        lf = self.map_dir() / "leaf.png"
-        if fog is None or not lf.is_file():
+        lf = self.land_file()
+        if fog is None or not lf:
             return None
         key = (self.progress_slot, mtime, lf.stat().st_mtime)
         if self.reveal_cache and self.reveal_cache[0] == key:
@@ -673,8 +701,8 @@ class State:
             out["trust"] = {} if manual else model.trust(prog)
             out["discovered"] = prog["discovered"]
             out["tracked"] = model.tracked(prog)
-            out["pointsDone"] = self.manual.points_done() if manual else model.points_done(prog)
-            if not manual and prog.get("fog") is not None and (self.map_dir() / "leaf.png").is_file():
+            out["pointsDone"] = self.manual.points_done() if manual else self.manual.points_over(model.points_done(prog), model)
+            if not manual and prog.get("fog") is not None and self.land_file():
                 out["fog"] = f"{self.progress_slot}:{self.progress_mtime}"
         return out
 

@@ -386,6 +386,18 @@ function setScene() {
   if (i.dataset.url !== url) { i.dataset.url = url; i.style.backgroundImage = url ? `url('${url}')` : ''; }
   i.classList.toggle('far', !home); sc.classList.toggle('on', !!url);
 }
+/* the same page drawn again (a new save, a mark): every panel stays where it was scrolled, every fold as it was */
+const PANELS = ['.guide-body', '#qdetail', '#qlist', '.qg-side', '.qg-main'];
+function keepPlace(main) {
+  const tops = [[null, main.scrollTop], ...PANELS.map(s => [s, main.querySelector(s)?.scrollTop])];
+  const name = (d, i) => d.dataset.id || i + '|' + (d.querySelector('summary b')?.textContent || d.querySelector('summary')?.textContent || '').slice(0, 60);
+  const folds = new Map([...main.querySelectorAll('details')].map((d, i) => [name(d, i), d.open])), hash = location.hash;
+  return () => {
+    if (location.hash !== hash) return;
+    main.querySelectorAll('details').forEach((d, i) => { const o = folds.get(name(d, i)); if (o != null && o !== d.open) d.open = o; });
+    for (const [s, y] of tops) { const el = s ? main.querySelector(s) : main; if (el && y) el.scrollTop = y; }
+  };
+}
 function render() {
   window.PYWEL_BOOTED = true;  // index.html and window.py start over when this never comes
   renderNav(); renderLive(); renderJob(); renderUpdate();
@@ -397,14 +409,14 @@ function render() {
   if (loading) { main.innerHTML = `<div class="loading">${logoSVG('logo xl spin')}<p>${t(SITE_MODE ? 'loading_site' : 'loading')}</p><p class="sig">made by <b>Nicknrss</b></p></div>`; return; }
   if (!S.cat) { S.blankSig = blankSig(); main.innerHTML = firstRun(); const ng = $('#ngBtn'); if (ng) ng.onclick = () => useSite(true); if (S.page === 'settings' && S.status) pageSettings(main); return; }
   const fn = { overview: pageOverview, map: pageMap, guide: pageGuide, quests: pageQuests, achievements: pageAchievements, collection: pageCollection, search: pageSearch, items: pageItems, settings: pageSettings, overlay: pageOverlay }[S.page];
-  const keep = S.keepScroll ? scroller().scrollTop : null;
+  const keep = S.keepScroll ? keepPlace(main) : null;
   try { fn(main); } catch (e) { console.error(e); main.innerHTML = `<div class="page"><div class="empty"><h2>⚠</h2><p>${esc(e.message)}</p></div></div>`; }
   if (!['map', 'quests', 'overlay'].includes(S.page)) {
     const pg = main.querySelector(':scope > .page, .guide-body.page:not(.qbody)'); if (pg) pg.insertAdjacentHTML('beforeend', signHTML());
   }
   main.querySelectorAll('[data-ext]').forEach(a => { a.onclick = e => { e.preventDefault(); openExternal(a.href); }; });
   setScene();
-  if (keep != null) scroller().scrollTop = keep;
+  if (keep) keep();
   S.keepScroll = false;
 }
 /* with no game data yet: drawn again only when something other than the percentage changes, never under someone typing */

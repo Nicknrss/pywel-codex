@@ -556,3 +556,43 @@ def test_the_bundled_certificates_are_added_to_those_of_windows(monkeypatch):
     trust_store()
     now = names(ssl._create_default_https_context())
     assert before <= now and {"ISRG Root X1", "ISRG Root X2"} <= now and ssl._create_default_https_context().verify_mode == ssl.CERT_REQUIRED
+
+
+def test_the_one_who_walked_alone_is_the_one_being_played(tmp_path, monkeypatch):
+    from pywel_codex.server import State
+    st = State.__new__(State)
+    st.s, st.progress, st.progress_slot = {"hero": None}, None, None
+    class Cfg(dict):
+        def set(self, k, v):
+            self[k] = v
+    st.s = Cfg(hero=None)
+    at = lambda k, d, o: {"heroes": [{"id": "kliff", "x": k, "z": 0}, {"id": "damian", "x": d, "z": 0}, {"id": "oongka", "x": o, "z": 0}], "player": {"id": "kliff"}}
+
+    def save(p, slot="1/slot0"):
+        st.who_moved(p, slot)
+        st.progress, st.progress_slot = p, slot
+        return p["player"]["id"]
+    assert save(at(0, 0, 0)) == "kliff"
+    assert save(at(0, 90, 0), "1/slot1") == "damian"
+    assert save(at(0, 90, 0)) == "damian"                      # nobody walked
+    st.s["hero"] = "kliff"
+    assert save(at(0, 190, 0)) == "damian" and st.s["hero"] is None  # the choice by hand was for somebody else
+    st.s["hero"] = "oongka"
+    assert save(at(50, 190, 80)) == "damian" and st.s["hero"] == "oongka"  # two walked: not known, the choice stays
+    assert save(at(500, 900, 80), "2/slot0") == "damian"       # another account's save says nothing
+
+
+def test_map_points_are_marked_by_hand_over_a_save(tmp_path):
+    from pywel_codex.manual import Manual
+    model = type("M", (), {"cat": {"points": {"treasure": [{"pos": [10.4, 0, -20.6]}, {"pos": [500, 0, 500]}]}}})
+    m = Manual(tmp_path / "m.json")
+    m.update({"overP": {"treasure": {"10,-21": True}}})
+    assert m.points_over({"treasure": [1]}, model) == {"treasure": [0, 1]}
+    m.update({"overP": {"treasure": {"500,500": False}}})
+    assert Manual(tmp_path / "m.json").points_over({"treasure": [1]}, model) == {"treasure": [0]}
+
+
+def test_the_witches_are_courted_where_they_live():
+    from pywel_codex.data.markers import MARKERS
+    for who in ("Lyseleah", "Bari", "Areciel", "Elowen"):
+        assert f"Mission_Graymane_Kliff_LoveStory_{who}_0" in MARKERS

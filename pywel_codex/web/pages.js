@@ -106,6 +106,15 @@ function reqBox(keys, small) {
     ${open.length || !small ? `<ul>${list.map(row).join('')}</ul>` : ''}${open.length && !small ? `<p class="faint">${t('req_note')}</p>` : ''}</div>`;
 }
 function questCatLabel(r) { const c = questCategory(r); return c === 'faction' ? (faction(r.faction)?.title || t('cat_faction')) : t('cat_' + c); }
+/* the witches' love stories: what the game never says before it is too late */
+const WITCH = { Lyseleah: 'Quest_Node_Dem_HiddenCave_Witch_Normal', Bari: 'Quest_Node_Kwe_RedLake_Witch_Normal', Areciel: 'Quest_Node_Crimson_Desert_Witch_Normal', Elowen: 'Quest_Node_Her_WitchHouse_Witch_Normal' };
+const WITCH_KNOW = { Lyseleah: 'Knowledge_Demeniss_Witch', Bari: 'Knowledge_Unique_Eloria', Areciel: 'Knowledge_Power_Witch', Elowen: 'Knowledge_Blynhilde' };
+function loveBox(q) {
+  const who = /_LoveStory_(\w+)$/.exec(q.name)?.[1]; if (!WITCH[who]) return '';
+  const first = Object.values(S.cat.quests).find(x => x.name === WITCH[who]), name = Object.values(S.cat.knowledge).find(k => k.name === WITCH_KNOW[who])?.title || who;
+  const link = first?.title ? `<a href="#/quests/${first.key}">${esc(first.title)}</a>` : '';
+  return `<div class="startbox" role="note"><p><b>${t('lv_one')}</b></p>${mState(q.missions[0]) === DONE || !link ? '' : `<p>${t('lv_before', { q: link, p: `<b>${esc(name)}</b>` })}</p>`}</div>`;
+}
 /* mini-games: where they are played or taught (race tracks, the Greymane camp…) */
 function whereBox(q) {
   const rows = (q.where || []).map(w => {
@@ -207,7 +216,7 @@ function questGuide(q, opts = {}) {
     ${!opts.compact && q.desc ? `<p class="qg-desc">${nl(q.desc)}</p>` : ''}
     ${!opts.compact && !opts.embedded && G ? `<div class="tipbox">${IC.book}<div><b>${esc(fac.title)}</b><p>${esc(G.intro)}</p>${G.tip ? `<p><b>${t('reward_hint')}:</b> ${esc(G.tip)}</p>` : ''}</div></div>` : ''}
     ${pos && !opts.noMini && st !== 'done' ? `<div class="mini-map" data-mini="${pos.join(',')}" data-cat="${isTracked ? 'tracked' : 'active'}" data-label="${esc(q.title)}"><span class="mini-cap">${IC.map}${t('open_in_map')}</span></div>` : ''}
-    ${two ? '</aside><div class="qg-main">' : ''}${!opts.compact ? achBanner(q) + (qDone(q.key) ? '' : reqBox(q.req)) + questStart(q) + whereBox(q) : ''}
+    ${two ? '</aside><div class="qg-main">' : ''}${!opts.compact ? achBanner(q) + (qDone(q.key) ? '' : reqBox(q.req) + loveBox(q)) + questStart(q) + whereBox(q) : ''}
     ${wanted ? `<p class="wp-sum">${wantedSum(q)}</p>` : ''}
     ${steps ? `<div class="qg-sec">${t('step_by_step')}</div><ol class="timeline">${steps}</ol>` : q.where?.length ? '' : `<p class="faint">${t('no_steps')}</p>`}${two ? '</div></div>' : ''}
   </article>`;

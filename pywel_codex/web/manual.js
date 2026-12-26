@@ -225,7 +225,7 @@ async function toggleMark(kind, k) {
   if (ok) manualSave(kind === 'q' ? { overQ: { [k]: !done } } : { overM: { [k]: !done } });
 }
 function manualPointBtn(it) {
-  if (!isManual() || it.idx == null || !it.src) return '';
+  if (it.idx == null || !it.src || (REMOTE && !SITE_MODE && !isManual() && !S.view?.slot)) return '';
   return `<button class="btn small ${it.done ? 'ghost' : 'primary'}" data-mp="${esc(it.src)}|${it.idx}">${IC.check}${t(it.done ? 'mm_unmark' : 'mm_found')}</button>`;
 }
 function manualAchBtn(a) {
@@ -255,6 +255,9 @@ document.addEventListener('click', e => {
     const [src, idx] = p.dataset.mp.split('|'), cur = new Set(S.view?.pointsDone?.[src] || []), i = +idx;
     cur.has(i) ? cur.delete(i) : cur.add(i);
     if (S.mapSel) S.mapSel.done = cur.has(i);
+    // with a save: a correction over it, kept by the point's place (its number changes with the guide)
+    const at = S.cat.points?.[src]?.[i]?.pos;
+    if (!isManual()) { if (at) manualSave({ overP: { [src]: { [Math.round(at[0]) + ',' + Math.round(at[2])]: cur.has(i) } } }); return; }
     manualSave({ points: { [src]: [...cur] } });
     return;
   }

@@ -6,6 +6,7 @@ does, so every page works the same way."""
 from __future__ import annotations
 
 import json
+import math
 import threading
 import time
 from pathlib import Path
@@ -24,6 +25,7 @@ EMPTY = {
     "missions": {},        # mission / step key -> 1 done / 0 not done
     "overQ": {},           # PC with a save: quest corrections the player confirmed over the save
     "overM": {},           # PC with a save: mission / step corrections
+    "overP": {},           # PC with a save: map points marked by hand, category -> {"x,z": 1 done / 0 not done}
     "points": {},          # map category -> point indexes done
     "achievements": [],    # achievement ids unlocked
     "achAt": {},           # achievement id -> when it was marked (for "latest achievements")
@@ -97,6 +99,11 @@ class Manual:
                         else:
                             q[str(qk)] = 1 if on else 0
                     self.data[k] = q
+                elif k == "overP" and isinstance(v, dict):
+                    p = {c: dict(x) for c, x in (self.data.get("overP") or {}).items()}
+                    for cid, spots in v.items():
+                        p.setdefault(str(cid), {}).update({str(at): 1 if on else 0 for at, on in (spots or {}).items()})
+                    self.data["overP"] = p
                 elif k == "points" and isinstance(v, dict):
                     p = dict(self.data.get("points") or {})
                     for cid, idx in v.items():
@@ -166,6 +173,18 @@ class Manual:
         quests, missions = dict(prog["quests"]), dict(prog["missions"])
         apply_marks(model, quests, missions, oq, om)
         return {**prog, "quests": quests, "missions": missions}
+
+    def points_over(self, done: dict, model: Model) -> dict:
+        """The points the save shows as done, with the ones the player marked by hand (PC)."""
+        out = dict(done)
+        for cid, spots in (self.data.get("overP") or {}).items():
+            on = set(out.get(cid) or [])
+            for i, p in enumerate((model.cat.get("points") or {}).get(cid) or []):
+                v = spots.get(f"{math.floor(p['pos'][0] + 0.5)},{math.floor(p['pos'][2] + 0.5)}")  # rounds as the page does
+                if v is not None:
+                    (on.add if v else on.discard)(i)
+            out[cid] = sorted(on)
+        return out
 
     def points_done(self) -> dict:
         return {k: list(v) for k, v in (self.data.get("points") or {}).items() if v}

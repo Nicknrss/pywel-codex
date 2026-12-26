@@ -965,5 +965,11 @@ I18N["pl"] = {
   mm_found_d: "Aplikacja pokazuje tylko to, co zaznaczono ręcznie. Użyj zapisu, aby zobaczyć prawdziwy postęp.",
   mm_use_save: "Użyj mojego zapisu",
   sv_part: "Część zapisu nie została rozpoznana, więc może brakować części postępu. Resztę odczytano. Zgłoś to, abyśmy mogli to naprawić.",
-  gd_site: "Nie udało się w pełni odczytać plików tej gry (może to inna wersja). Przewodnik pochodzi ze strony Pywel Codex."
+  gd_site: "Nie udało się w pełni odczytać plików tej gry (może to inna wersja). Przewodnik pochodzi ze strony Pywel Codex.",
+  only_now: "Tylko to, co już dostępne",
+  lv_one: "Możesz poślubić tylko jedną z czterech wiedźm. Wybierz, zanim się oświadczysz: ślub kończy romans z pozostałymi trzema.",
+  lv_before: "Przed tym zadaniem: ukończ {q}. Potem porozmawiaj z {p} tam, gdzie mieszka, dawaj jej prezenty, aż zaufanie osiągnie 100, i flirtuj z nią codziennie. List z miejscem spotkania przychodzi dopiero, gdy więź się umocni.",
+  hero_save: "Pozycja z ostatniego zapisu. Aby mapa podążała za tobą podczas gry, włącz czas rzeczywisty.",
+  hero_live: "Włącz",
+  rp_pasted: "Tekst zgłoszenia został skopiowany. Jeśli formularz otworzy się pusty, po prostu go wklej."
 };

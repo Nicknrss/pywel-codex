@@ -232,6 +232,8 @@ Change it in **Settings → Language**. Found a phrase that sounds wrong in your
 
 ## FAQ
 
+**An antivirus or VirusTotal says it is a virus.** It is a false alarm. The app is made in Python and packed with PyInstaller, and it has no paid digital signature, so a few engines (SecureAge and, at times, Microsoft's on VirusTotal) flag it without knowing what it does. The code is all here to read, and the Windows installer's SHA-256 is next to the file on the [release page](https://github.com/Nicknrss/pywel-codex/releases/latest). Download it only from there. If you prefer not to install anything, use the [web version](https://nicknrss.github.io/pywel-codex/).
+
 **My game closes when the app is open.** Update to 3.0 or newer. Older versions read the game's files with up to 7 GB of memory, even with the game running, and could hold a save file open at the moment the game was replacing it. Both are fixed, and live position is off unless you turn it on. If it still happens, [open an issue](../../issues) with your PC's memory and graphics card.
 
 **Does the map show gear and random events?** Gear, yes: turn on the optional gear layers. Random events, not yet: the game files have no fixed points for them. If you know a reliable source, open an *issue*.

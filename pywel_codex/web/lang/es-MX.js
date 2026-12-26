@@ -965,5 +965,11 @@ I18N["es-MX"] = {
   mm_found_d: "La aplicación solo muestra lo que marcaste a mano. Usa la partida guardada para ver tu progreso real.",
   mm_use_save: "Usar mi partida guardada",
   sv_part: "Una parte de tu partida guardada no se reconoció, así que puede faltar algo de progreso. El resto se leyó. Repórtalo para que podamos corregirlo.",
-  gd_site: "Los archivos de este juego no se pudieron leer por completo (quizá sea otra versión). La guía viene del sitio web de Pywel Codex."
+  gd_site: "Los archivos de este juego no se pudieron leer por completo (quizá sea otra versión). La guía viene del sitio web de Pywel Codex.",
+  only_now: "Solo lo disponible ahora",
+  lv_one: "Solo puedes casarte con una de las cuatro brujas. Elige antes de pedírselo: el matrimonio termina el romance con las otras tres.",
+  lv_before: "Antes de esta misión: termina {q}. Después habla con {p} donde vive, hazle regalos hasta que su confianza llegue a 100 y coquetea con ella cada día. La carta con el lugar de la cita solo llega cuando el vínculo ha crecido.",
+  hero_save: "Posición de tu última partida guardada. Para que el mapa te siga mientras juegas, activa el tiempo real.",
+  hero_live: "Activar",
+  rp_pasted: "Se copió el texto del reporte. Si el formulario se abre vacío, solo pégalo."
 };
