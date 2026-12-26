@@ -596,3 +596,17 @@ def test_the_witches_are_courted_where_they_live():
     from pywel_codex.data.markers import MARKERS
     for who in ("Lyseleah", "Bari", "Areciel", "Elowen"):
         assert f"Mission_Graymane_Kliff_LoveStory_{who}_0" in MARKERS
+
+
+def test_one_witch_married_closes_the_other_three():
+    from pywel_codex.compute import Model
+    m = Model.__new__(Model)
+    m.quests = {k: {"key": k, "name": f"Quest_LoveStory_{k}", "missions": [k * 10]} for k in (1, 2, 3, 4)}
+    m.missions = {k * 10: {"key": k * 10, "steps": [k * 100]} for k in m.quests}
+    save = {"quests": {1: 3, 2: 5, 3: 3}, "missions": {10: 3}, "missionPos": {10: [0, 0, 0]}}
+    out = m.one_wedding(save)
+    assert all(out["quests"][k] == 5 and out["missions"].get(k * 100) == 5 for k in (1, 3, 4))
+    assert out["closed"] == {1: 2, 3: 2, 4: 2} and out["missionPos"] == {}
+    assert save["quests"] == {1: 3, 2: 5, 3: 3}                 # what was read is left alone
+    courting = {"quests": {1: 3, 2: 3}, "missions": {}}
+    assert m.one_wedding(courting) is courting                  # nobody married yet: all still open

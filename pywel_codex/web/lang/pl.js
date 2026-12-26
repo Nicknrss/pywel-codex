@@ -971,5 +971,7 @@ I18N["pl"] = {
   lv_before: "Przed tym zadaniem: ukończ {q}. Potem porozmawiaj z {p} tam, gdzie mieszka, dawaj jej prezenty, aż zaufanie osiągnie 100, i flirtuj z nią codziennie. List z miejscem spotkania przychodzi dopiero, gdy więź się umocni.",
   hero_save: "Pozycja z ostatniego zapisu. Aby mapa podążała za tobą podczas gry, włącz czas rzeczywisty.",
   hero_live: "Włącz",
-  rp_pasted: "Tekst zgłoszenia został skopiowany. Jeśli formularz otworzy się pusty, po prostu go wklej."
+  rp_pasted: "Tekst zgłoszenia został skopiowany. Jeśli formularz otworzy się pusty, po prostu go wklej.",
+  lv_closed: "Zamknięte: wybór padł na {p}. Można poślubić tylko jedną wiedźmę, więc to zadanie liczy się jako ukończone.",
+  lv_closed_b: "Zamknięte"
 };

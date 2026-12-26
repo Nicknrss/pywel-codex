@@ -53,6 +53,16 @@ const ACH_RULES = {
   39: Q('Challenge_Underwater_Voyager'), 40: Q('Challenge_Management'), 41: Q('Contents_BossRush'),
 };
 
+/* only one witch can be married: once one love story is done, the other three are over (compute.py one_wedding) */
+function oneWedding(model, p) {
+  const love = Object.values(model.quests).filter(q => q.name.includes('_LoveStory_')), chosen = love.find(q => p.quests[q.key] === DONE_STATE)?.key, closed = {};
+  if (chosen) for (const q of love) {
+    if (p.quests[q.key] === DONE_STATE) continue;
+    closed[q.key] = chosen; p.quests[q.key] = DONE_STATE;
+    for (const m of q.missions) for (const k of [m, ...(model.missions[m]?.steps || [])]) p.missions[k] = DONE_STATE;
+  }
+  return closed;
+}
 class SiteModel {
   constructor(cat) {
     this.cat = cat;
@@ -223,11 +233,11 @@ async function siteView() {
   const m = siteManual(), on = new Set(m.achievements || []);
   const items = (achs.items || []).map(a => ({ ...a, unlocked: on.has(a.id), time: m.achAt?.[a.id] || 0 }));
   const st = { available: true, items, unlocked: items.filter(i => i.unlocked).length, total: items.length, manual: true };
-  const prog = manualProgress(siteModel, m);
+  const prog = manualProgress(siteModel, m), closed = oneWedding(siteModel, prog);
   const pts = {}; for (const [k, v] of Object.entries(m.points || {})) if (v?.length) pts[k] = v;
   const place = lsGet('place', {}), heroes = place.heroes || [], hero = lsGet('settings', {}).hero;
   return {
-    ready: true, slot: null, mtime: 0, manual: true, play: {},
+    ready: true, slot: null, mtime: 0, manual: true, closed, play: {},
     overview: siteModel.overview(prog, st), achievements: siteModel.achievements(prog, st), challenges: siteModel.challenges(prog),
     factions: siteModel.factions(prog), knowledge: siteModel.knowledgeSummary(prog),
     steam: { available: true, unlocked: st.unlocked, total: st.total },

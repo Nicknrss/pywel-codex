@@ -679,6 +679,7 @@ class State:
             "knowledge": model.knowledge_summary(prog),
             "steam": {"available": st["available"], "unlocked": st["unlocked"], "total": st["total"]},
             "manual": manual,
+            "closed": (prog or {}).get("closed") or {},
             "play": self.play_data(),
         }
         crew = [] if manual else (prog or {}).get("heroes") or []

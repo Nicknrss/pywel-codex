@@ -971,5 +971,7 @@ I18N["it"] = {
   lv_before: "Prima di questa missione: completa {q}. Poi parla con {p} dove vive, falle regali finché la fiducia non arriva a 100 e corteggiala ogni giorno. La lettera con il luogo dell'incontro arriva solo quando il legame è cresciuto.",
   hero_save: "Posizione dell'ultimo salvataggio. Per farti seguire dalla mappa mentre giochi, attiva il tempo reale.",
   hero_live: "Attiva",
-  rp_pasted: "Il testo della segnalazione è stato copiato. Se il modulo si apre vuoto, basta incollarlo."
+  rp_pasted: "Il testo della segnalazione è stato copiato. Se il modulo si apre vuoto, basta incollarlo.",
+  lv_closed: "Chiusa: hai scelto {p}. Puoi sposare una sola strega, quindi questa missione conta come completata.",
+  lv_closed_b: "Chiusa"
 };

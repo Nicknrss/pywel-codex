@@ -92,6 +92,23 @@ class Model:
     def quest_done(self, prog: dict, qk: int) -> bool:
         return prog["quests"].get(qk) == DONE
 
+    def one_wedding(self, prog: dict) -> dict:
+        """Only one of the four witches can be married, and the save leaves the other three in progress for good:
+        once one love story is done, the others are over too. "closed" says which, and who was chosen."""
+        love = [q for q in self.quests.values() if "_LoveStory_" in q["name"]]
+        chosen = next((q["key"] for q in love if prog["quests"].get(q["key"]) == DONE), None)
+        over = [q for q in love if chosen and prog["quests"].get(q["key"]) != DONE]
+        if not over:
+            return prog
+        quests, missions, spots = dict(prog["quests"]), dict(prog["missions"]), dict(prog.get("missionPos") or {})
+        for q in over:
+            quests[q["key"]] = DONE
+            for mk in q["missions"]:
+                for k in [mk, *((self.missions.get(mk) or {}).get("steps") or [])]:
+                    missions[k] = DONE
+                    spots.pop(k, None)
+        return {**prog, "quests": quests, "missions": missions, "missionPos": spots, "closed": {q["key"]: chosen for q in over}}
+
     def normalize(self, prog: dict | None) -> dict | None:
         """A quest whose remaining missions never end (refugee rescue) counts as done once the rest is."""
         if not prog:
@@ -108,6 +125,7 @@ class Model:
                 qs[q["key"]] = DONE
         if qs:
             prog = {**prog, "quests": qs}
+        prog = self.one_wedding(prog)
         owned = set(prog.get("items") or {}) | set(prog.get("equipped") or [])
         if owned and self.item_know:
             have = set(prog.get("knowledge") or [])

@@ -111,7 +111,11 @@ const WITCH = { Lyseleah: 'Quest_Node_Dem_HiddenCave_Witch_Normal', Bari: 'Quest
 const WITCH_KNOW = { Lyseleah: 'Knowledge_Demeniss_Witch', Bari: 'Knowledge_Unique_Eloria', Areciel: 'Knowledge_Power_Witch', Elowen: 'Knowledge_Blynhilde' };
 function loveBox(q) {
   const who = /_LoveStory_(\w+)$/.exec(q.name)?.[1]; if (!WITCH[who]) return '';
-  const first = Object.values(S.cat.quests).find(x => x.name === WITCH[who]), name = Object.values(S.cat.knowledge).find(k => k.name === WITCH_KNOW[who])?.title || who;
+  const called = w => Object.values(S.cat.knowledge).find(k => k.name === WITCH_KNOW[w])?.title || w;
+  const by = quest(closedBy(q.key));
+  if (by) return `<div class="startbox" role="note"><p>${t('lv_closed', { p: `<b>${esc(called(/_LoveStory_(\w+)$/.exec(by.name)?.[1]))}</b>` })}</p></div>`;
+  if (qDone(q.key)) return '';
+  const first = Object.values(S.cat.quests).find(x => x.name === WITCH[who]), name = called(who);
   const link = first?.title ? `<a href="#/quests/${first.key}">${esc(first.title)}</a>` : '';
   return `<div class="startbox" role="note"><p><b>${t('lv_one')}</b></p>${mState(q.missions[0]) === DONE || !link ? '' : `<p>${t('lv_before', { q: link, p: `<b>${esc(name)}</b>` })}</p>`}</div>`;
 }
@@ -208,7 +212,7 @@ function questGuide(q, opts = {}) {
   return `<article class="qg ${opts.compact ? 'compact' : ''}">
     ${opts.compact ? '' : `<header class="qg-head">
       ${opts.embedded ? '' : `<h2>${esc(q.title)}</h2><div class="under">${meta}</div>${q.subtitle ? `<div class="muted">${esc(q.subtitle)}</div>` : ''}`}
-      <div class="qg-status">${opts.embedded ? '' : statusBadge(q.key)}${isTracked ? `<span class="badge gold">${IC.target}${t('tracking')}</span>` : ''}<span class="qg-count">${t('mission_count', { d, t: tot })}</span>${pos ? `<span class="dist">${distLabel(distTo(pos))}</span>` : ''}<span class="spacer"></span>${manualQuestBtn(q)}${pos && !opts.noMap ? mapBtn(pos, q.title, false) : ''}</div>
+      <div class="qg-status">${opts.embedded ? '' : closedBy(q.key) ? `<span class="badge">${t('lv_closed_b')}</span>` : statusBadge(q.key)}${isTracked ? `<span class="badge gold">${IC.target}${t('tracking')}</span>` : ''}<span class="qg-count">${t('mission_count', { d, t: tot })}</span>${pos ? `<span class="dist">${distLabel(distTo(pos))}</span>` : ''}<span class="spacer"></span>${manualQuestBtn(q)}${pos && !opts.noMap ? mapBtn(pos, q.title, false) : ''}</div>
       ${bar(d, tot, 'accent')}
     </header>`}
     ${opts.compact ? '' : reportBar(q)}
@@ -216,7 +220,7 @@ function questGuide(q, opts = {}) {
     ${!opts.compact && q.desc ? `<p class="qg-desc">${nl(q.desc)}</p>` : ''}
     ${!opts.compact && !opts.embedded && G ? `<div class="tipbox">${IC.book}<div><b>${esc(fac.title)}</b><p>${esc(G.intro)}</p>${G.tip ? `<p><b>${t('reward_hint')}:</b> ${esc(G.tip)}</p>` : ''}</div></div>` : ''}
     ${pos && !opts.noMini && st !== 'done' ? `<div class="mini-map" data-mini="${pos.join(',')}" data-cat="${isTracked ? 'tracked' : 'active'}" data-label="${esc(q.title)}"><span class="mini-cap">${IC.map}${t('open_in_map')}</span></div>` : ''}
-    ${two ? '</aside><div class="qg-main">' : ''}${!opts.compact ? achBanner(q) + (qDone(q.key) ? '' : reqBox(q.req) + loveBox(q)) + questStart(q) + whereBox(q) : ''}
+    ${two ? '</aside><div class="qg-main">' : ''}${!opts.compact ? achBanner(q) + (qDone(q.key) ? '' : reqBox(q.req)) + loveBox(q) + questStart(q) + whereBox(q) : ''}
     ${wanted ? `<p class="wp-sum">${wantedSum(q)}</p>` : ''}
     ${steps ? `<div class="qg-sec">${t('step_by_step')}</div><ol class="timeline">${steps}</ol>` : q.where?.length ? '' : `<p class="faint">${t('no_steps')}</p>`}${two ? '</div></div>' : ''}
   </article>`;

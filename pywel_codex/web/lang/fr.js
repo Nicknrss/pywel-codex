@@ -971,5 +971,7 @@ I18N["fr"] = {
   lv_before: "Avant cette quête : terminez {q}. Parlez ensuite à {p} là où elle vit, offrez-lui des cadeaux jusqu'à 100 de confiance et flirtez avec elle chaque jour. La lettre indiquant le lieu du rendez-vous n'arrive qu'une fois votre lien renforcé.",
   hero_save: "Position de votre dernière sauvegarde. Pour que la carte vous suive pendant que vous jouez, activez le temps réel.",
   hero_live: "Activer",
-  rp_pasted: "Le texte du signalement a été copié. Si le formulaire s'ouvre vide, collez-le."
+  rp_pasted: "Le texte du signalement a été copié. Si le formulaire s'ouvre vide, collez-le.",
+  lv_closed: "Close : vous avez choisi {p}. On ne peut épouser qu'une seule sorcière, cette quête compte donc comme terminée.",
+  lv_closed_b: "Close"
 };
