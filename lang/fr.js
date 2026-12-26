@@ -967,11 +967,13 @@ I18N["fr"] = {
   sv_part: "Une partie de votre sauvegarde n'a pas été reconnue : il peut manquer un peu de progression. Le reste a été lu. Signalez-le pour que nous puissions corriger.",
   gd_site: "Les fichiers de ce jeu n'ont pas pu être lus entièrement (peut-être une autre version). Le guide vient du site de Pywel Codex.",
   only_now: "Seulement ce qui est disponible",
-  lv_one: "Vous ne pouvez épouser qu'une seule des quatre sorcières. Choisissez avant de faire votre demande : le mariage met fin à la romance avec les trois autres.",
+  lv_one: "Avant de vous marier : vous ne pouvez avoir qu'une épouse à la fois, et la boutique de la sorcière est fermée pendant le mariage. Le divorce rouvre la boutique, mais vous ne pourrez plus séduire cette sorcière sur cette sauvegarde. Achetez d'abord ce qu'il vous faut.",
   lv_before: "Avant cette quête : terminez {q}. Parlez ensuite à {p} là où elle vit, offrez-lui des cadeaux jusqu'à 100 de confiance et flirtez avec elle chaque jour. La lettre indiquant le lieu du rendez-vous n'arrive qu'une fois votre lien renforcé.",
   hero_save: "Position de votre dernière sauvegarde. Pour que la carte vous suive pendant que vous jouez, activez le temps réel.",
   hero_live: "Activer",
   rp_pasted: "Le texte du signalement a été copié. Si le formulaire s'ouvre vide, collez-le.",
-  lv_closed: "Close : vous avez choisi {p}. On ne peut épouser qu'une seule sorcière, cette quête compte donc comme terminée.",
-  lv_closed_b: "Close"
+  lv_closed: "Facultatif : vous avez déjà épousé {p}. Dans le jeu, cette quête reste ouverte, mais il faut divorcer pour la faire, sans retour possible. Le guide ne la compte donc pas comme manquante.",
+  lv_closed_b: "Facultatif",
+  lv_open: "Je veux aussi faire les autres",
+  lv_close: "Ne pas compter les autres comme manquantes"
 };

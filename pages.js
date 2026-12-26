@@ -113,11 +113,12 @@ function loveBox(q) {
   const who = /_LoveStory_(\w+)$/.exec(q.name)?.[1]; if (!WITCH[who]) return '';
   const called = w => Object.values(S.cat.knowledge).find(k => k.name === WITCH_KNOW[w])?.title || w;
   const by = quest(closedBy(q.key));
-  if (by) return `<div class="startbox" role="note"><p>${t('lv_closed', { p: `<b>${esc(called(/_LoveStory_(\w+)$/.exec(by.name)?.[1]))}</b>` })}</p></div>`;
+  if (by) return `<div class="startbox" role="note"><p>${t('lv_closed', { p: `<b>${esc(called(/_LoveStory_(\w+)$/.exec(by.name)?.[1]))}</b>` })}</p><button class="btn small" data-love="1">${t('lv_open')}</button></div>`;
   if (qDone(q.key)) return '';
+  const wed = manualData().loveOpen && Object.values(S.cat.quests).some(x => x.name.includes('_LoveStory_') && qDone(x.key));
   const first = Object.values(S.cat.quests).find(x => x.name === WITCH[who]), name = called(who);
   const link = first?.title ? `<a href="#/quests/${first.key}">${esc(first.title)}</a>` : '';
-  return `<div class="startbox" role="note"><p><b>${t('lv_one')}</b></p>${mState(q.missions[0]) === DONE || !link ? '' : `<p>${t('lv_before', { q: link, p: `<b>${esc(name)}</b>` })}</p>`}</div>`;
+  return `<div class="startbox" role="note"><p><b>${t('lv_one')}</b></p>${mState(q.missions[0]) === DONE || !link ? '' : `<p>${t('lv_before', { q: link, p: `<b>${esc(name)}</b>` })}</p>`}${wed ? `<button class="btn small ghost" data-love="0">${t('lv_close')}</button>` : ''}</div>`;
 }
 /* mini-games: where they are played or taught (race tracks, the Greymane camp…) */
 function whereBox(q) {

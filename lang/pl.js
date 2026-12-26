@@ -967,11 +967,13 @@ I18N["pl"] = {
   sv_part: "Część zapisu nie została rozpoznana, więc może brakować części postępu. Resztę odczytano. Zgłoś to, abyśmy mogli to naprawić.",
   gd_site: "Nie udało się w pełni odczytać plików tej gry (może to inna wersja). Przewodnik pochodzi ze strony Pywel Codex.",
   only_now: "Tylko to, co już dostępne",
-  lv_one: "Możesz poślubić tylko jedną z czterech wiedźm. Wybierz, zanim się oświadczysz: ślub kończy romans z pozostałymi trzema.",
+  lv_one: "Przed ślubem: możesz mieć tylko jedną żonę naraz, a sklep wiedźmy jest zamknięty w czasie małżeństwa. Rozwód ponownie otwiera sklep, ale na tym zapisie nie zdobędziesz już tej wiedźmy. Najpierw kup u niej to, czego potrzebujesz.",
   lv_before: "Przed tym zadaniem: ukończ {q}. Potem porozmawiaj z {p} tam, gdzie mieszka, dawaj jej prezenty, aż zaufanie osiągnie 100, i flirtuj z nią codziennie. List z miejscem spotkania przychodzi dopiero, gdy więź się umocni.",
   hero_save: "Pozycja z ostatniego zapisu. Aby mapa podążała za tobą podczas gry, włącz czas rzeczywisty.",
   hero_live: "Włącz",
   rp_pasted: "Tekst zgłoszenia został skopiowany. Jeśli formularz otworzy się pusty, po prostu go wklej.",
-  lv_closed: "Zamknięte: wybór padł na {p}. Można poślubić tylko jedną wiedźmę, więc to zadanie liczy się jako ukończone.",
-  lv_closed_b: "Zamknięte"
+  lv_closed: "Opcjonalne: masz już za żonę {p}. W grze to zadanie pozostaje otwarte, ale wymaga rozwodu, a powrotu nie ma. Dlatego przewodnik nie liczy go jako brakującego.",
+  lv_closed_b: "Opcjonalne",
+  lv_open: "Chcę zrobić też pozostałe",
+  lv_close: "Nie licz pozostałych jako brakujących"
 };
