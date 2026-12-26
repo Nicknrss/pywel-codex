@@ -506,6 +506,7 @@ details.fold.quest > .body { padding-inline-start: 20px; }
 .map-wrap.side-off .map-side { border: 0; }
 .side-head { padding: 14px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--border); }
 .side-head .searchbox { min-width: 0; }
+.side-shade, .side-close { display: none; }
 .side-prog > div:first-child { display: flex; justify-content: space-between; align-items: baseline; }
 .side-prog b { font-size: 15px; }
 .tabs.mini { display: flex; gap: 4px; }
@@ -537,7 +538,12 @@ details.fold.quest > .body { padding-inline-start: 20px; }
 .mk-canvas { position: absolute; left: 0; top: 0; z-index: 450; pointer-events: none; transition: opacity .12s; }
 .map-top { position: absolute; z-index: 800; top: 12px; left: 12px; right: 70px; display: flex; gap: 8px; align-items: flex-start; pointer-events: none; }
 .map-top > * { pointer-events: auto; }
-#heroBox .select { height: 40px; background-color: var(--topbar); }
+.hero-pop { position: absolute; top: 0; right: calc(100% + 8px); min-width: 170px; padding: 6px; display: flex; flex-direction: column; gap: 2px; background: var(--topbar); border: 1px solid var(--border); }
+.hero-pop.hidden { display: none; }
+.hero-pop small { padding: 4px 10px 6px; color: var(--text-2); font-size: 13px; white-space: nowrap; }
+.hero-pop button { border: 0; background: transparent; color: var(--text); font: inherit; font-size: 15px; text-align: start; min-height: 38px; padding: 0 10px; cursor: pointer; }
+.hero-pop button:hover { background: var(--hover); }
+.hero-pop button.on { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent); }
 .map-top .seg { background: var(--topbar); height: 40px; align-items: center; }
 .map-where { pointer-events: none !important; display: flex; flex-direction: column; padding: 6px 12px; background: rgba(12,10,8,.72); color: #f4e9d2; font: 500 15px var(--serif); max-width: 360px; }
 .map-where:empty { display: none; } .map-where span { font: 500 14px var(--serif); color: rgba(244,233,210,.75); }
@@ -560,7 +566,10 @@ details.fold.quest > .body { padding-inline-start: 20px; }
   .map-wrap, .map-wrap.side-off { grid-template-columns: minmax(0, 1fr); }
   .map-wrap .map-area { grid-column: 1; grid-row: 1; }  /* the side panel floats: the map takes the whole width */
   .map-wrap .map-side { position: absolute; z-index: 900; left: 0; top: 0; bottom: 0; width: min(330px, 88vw); box-shadow: var(--shadow); transition: transform .2s; }
-  .map-wrap.side-off .map-side { transform: translateX(-102%); }
+  .map-wrap.side-off .map-side { transform: translateX(-102%); visibility: hidden; transition: transform .2s, visibility 0s .2s; }
+  .map-wrap:not(.side-off) .side-shade { display: block; position: absolute; inset: 0; z-index: 890; border: 0; padding: 0; background: rgba(0,0,0,.45); cursor: pointer; }
+  .side-head { position: relative; } .side-head .side-prog { margin-inline-end: 50px; }
+  .side-head .side-close { display: grid; position: absolute; top: 8px; inset-inline-end: 8px; width: 42px; height: 42px; place-items: center; }
   .map-where { display: none; }
 }
 .leaflet-container { font: inherit; background: #939c9b; }
@@ -1743,3 +1752,14 @@ body.quiet *, body.quiet *::before, body.quiet *::after { animation: none !impor
 .rp-here input { flex: none; }
 .rp-acts { display: flex; flex-wrap: wrap; gap: 10px; }
 .manual-bar.found { border-color: var(--warn); flex-wrap: wrap; } .manual-bar.found .grow { flex: 1 1 260px; }
+/* the top bar always fits, in any language (fitTop measures it): first names without icons, then the tabs slide */
+.topbar.tight .nav-item > svg, .topbar.tight #liveText { display: none; }
+.topbar.tight .nav-item { padding-inline: 10px; } .topbar.tight .track-pill { max-width: 170px; }
+.topbar.tighter { grid-template-columns: auto minmax(0, 1fr) auto; }
+.topbar.tighter .brand-word { display: none; }
+.topbar.tighter .top-nav { min-width: 0; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+@media (max-width: 900px) {
+  .topbar { grid-template-columns: auto minmax(0, 1fr); } .top-right { justify-self: stretch; } .track-pill { flex: 0 1 auto; min-width: 0; }
+  .top-right > :not(.track-pill) { flex: none; }
+}
+@media (max-width: 520px) { .topbar:has(.track-pill:not(.hidden)) .brand-word { display: none; } }

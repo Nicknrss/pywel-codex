@@ -276,12 +276,23 @@ function closeModal() {
 const jobStep = j => (j?.step && locale().startsWith('pt') ? j.step : t('building'));
 
 /* ---------------- shell ---------------- */
+/* tightens the top bar only as much as this language and this window need */
+function fitTop() {
+  const b = $('.topbar'); if (!b) return;
+  b.classList.remove('tight', 'tighter');
+  if (innerWidth <= 900) return;  // a phone has the tabs in a row of their own
+  for (const c of ['tight', 'tighter']) if (b.scrollWidth > b.clientWidth + 1) b.classList.add(c);
+}
+let fitWait = 0;
+addEventListener('resize', () => { cancelAnimationFrame(fitWait); fitWait = requestAnimationFrame(fitTop); });
+document.fonts?.ready.then(fitTop);
 function renderNav() {
   $('#nav').innerHTML = NAV_PAGES.filter(p => !(REMOTE && !SITE_MODE && p === 'settings')).map(p => {
     const on = navOf(S.page) === p;
     return `<a class="nav-item ${on ? 'active' : ''}" href="#/${p}" title="${t('nav_' + p)}" ${on ? 'aria-current="page"' : ''}>${IC[p] || ''}<span class="nav-label">${t('nav_' + p)}</span></a>`;
   }).join('');
   document.body.dataset.page = S.page || 'overview';
+  fitTop();
   const nav = $('#nav'), cur = nav.querySelector('.active');  // phones: keep the open tab in sight
   if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
   document.documentElement.lang = locale(); document.documentElement.dir = RTL(locale()) ? 'rtl' : 'ltr';
@@ -302,6 +313,7 @@ function renderLive() {
     tp.innerHTML = `${IC.target}<span><small>${t('tracking')}</small><b>${esc(tq.title)}</b>${m && missionTitle(m) && missionTitle(m) !== tq.title ? `<em>${esc(missionTitle(m))}</em>` : ''}</span>`;
     tp.onclick = () => { location.hash = '#/quests/' + tq.key; };
   } else tp.classList.add('hidden');
+  fitTop();
 }
 const jobError = e => ({ 'game-not-found': t('no_game'), 'site-version': t('site_version'), offline: t('xb_e_net') })[e] || e;
 function renderJob() {

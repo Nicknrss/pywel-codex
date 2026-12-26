@@ -876,23 +876,34 @@ function setMapStyle(map, style) {
 }
 /* Kliff, Damiane and Oongka each stand somewhere: the map follows one (who the save says is played, or the one chosen here) */
 function otherHeroes() { const p = S.view?.player; return p?.id ? (S.view.heroes || []).filter(h => h.id !== p.id) : []; }
-function heroPick() {
-  const hs = S.view?.heroes || [], me = S.view?.player?.id;
-  return hs.length < 2 || !me || S.view.player.live || (REMOTE && !SITE_MODE) ? '' : `<select class="select" id="heroSel" title="${t('follow')}" aria-label="${t('follow')}">${hs.map(h => `<option value="${h.id}" ${h.id === me ? 'selected' : ''}>${esc(t('char_' + h.id))}</option>`).join('')}</select>`;
+function heroChoices() {
+  const hs = S.view?.heroes || [], p = S.view?.player;
+  return hs.length < 2 || !p?.id || p.live || (REMOTE && !SITE_MODE) ? [] : hs;  // in real time it is the one being played
+}
+/* the follow button opens the choice of who to follow, beside it; picking the one being followed stops following */
+function setFollow(on) { S.follow = on; $('#tFollow')?.classList.toggle('on', on); drawHeroPick(); if (on) updatePlayer(S.map, true); }
+function openHeroPick(open) {
+  const box = $('#heroPop'); if (!box) return;
+  box.classList.toggle('hidden', !open); $('#tFollow')?.setAttribute('aria-expanded', String(open));
+  drawHeroPick();
 }
 function drawHeroPick() {
-  const box = $('#heroBox'); if (!box || document.activeElement?.id === 'heroSel') return;
-  const h = heroPick(); if (box.dataset.h === h) return;
-  box.dataset.h = h; box.innerHTML = h;
-  const sel = $('#heroSel'); if (!sel) return;
-  sel.onchange = async () => {
-    sel.blur();
-    await setSetting('hero', null); await loadView();  // the one being played is not a choice: it changes with the save
-    if (S.view?.player?.id !== sel.value) { await setSetting('hero', sel.value); await loadView(); }
-    S.follow = true; $('#tFollow')?.classList.add('on');
-    refreshMap();
-  };
+  const box = $('#heroPop'); if (!box || box.classList.contains('hidden')) return;
+  const hs = heroChoices(), me = S.view?.player?.id;
+  if (!hs.length) { box.classList.add('hidden'); return; }
+  box.innerHTML = `<small>${t('follow')}</small>` + hs.map(h => { const on = S.follow && h.id === me; return `<button data-hero="${h.id}" class="${on ? 'on' : ''}" aria-pressed="${on}">${esc(t('char_' + h.id))}</button>`; }).join('');
+  $$('#heroPop button').forEach(b => b.onclick = () => pickHero(b.dataset.hero));
 }
+async function pickHero(id) {
+  const same = S.view?.player?.id === id;
+  openHeroPick(false);
+  if (same) return setFollow(!S.follow);
+  await setSetting('hero', null); await loadView();  // the one being played is not a choice: it changes with the save
+  if (S.view?.player?.id !== id) { await setSetting('hero', id); await loadView(); }
+  setFollow(true); refreshMap();
+}
+document.addEventListener('pointerdown', e => { if (!e.target.closest?.('#heroPop, #tFollow')) openHeroPick(false); }, true);
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; openHeroPick(false); if (innerWidth <= 900 && $('.map-wrap:not(.side-off)')) setSide(true); });
 /* The player is drawn by the marker canvas (on top of every icon). Following also switches
    between Pywel and the Abyss when the player flies up or comes back down. */
 function updatePlayer(map, follow, live) {
@@ -952,16 +963,16 @@ function pageMap(main) {
   destroyMap();
   const pr = mapPrefs();
   main.innerHTML = `<div class="map-wrap ${S.ui.sideHidden ? 'side-off' : ''}">
-    <aside class="map-side" id="side"></aside>
+    <aside class="map-side" id="side"></aside><button class="side-shade" id="sideShade" aria-label="${t('close')}"></button>
     <div class="map-area"><div id="map"></div>
       <div class="map-top">
         <button class="icon-btn solid" id="sideBtn" title="${t('layers')}">${IC.layers}</button>
         <div class="seg" id="styleSeg">${['game', 'relief', 'abyss'].map(s => `<button data-s="${s}" class="${pr.style === s ? 'on' : ''}" title="${t('style_' + s + '_d')}">${t('style_' + s)}</button>`).join('')}</div>
-        <div id="heroBox"></div>
         <div class="map-where" id="mapWhere"></div>
       </div>
       <div class="map-tools">
         <button class="tool ${S.follow ? 'on' : ''}" id="tFollow" title="${t('follow')}">${IC.target}</button>
+        <div class="hero-pop hidden" id="heroPop"></div>
         <button class="tool ${pr.names ? 'on' : ''}" id="tNames" title="${t('names')}"><b>Aa</b></button>
         <button class="tool ${pr.regions ? 'on' : ''}" id="tRegions" title="${t('regions')}">${IC.compass}</button>
         ${SITE_MODE ? '' : `<button class="tool ${pr.reveal === 'progress' ? 'on' : ''}" id="tReveal" title="${t('reveal_progress')}">${IC.eye}</button>`}
@@ -993,7 +1004,8 @@ function pageMap(main) {
     renderCard(); S.mapLayer.schedule();
   });
   map.on('dragstart', () => { if (S.follow) { S.follow = false; $('#tFollow')?.classList.remove('on'); } });
-  $('#sideBtn').onclick = () => { S.ui.sideHidden = !S.ui.sideHidden; $('.map-wrap').classList.toggle('side-off', S.ui.sideHidden); setTimeout(() => map.invalidateSize(), 220); };
+  $('#sideBtn').onclick = () => setSide(!S.ui.sideHidden);
+  $('#sideShade').onclick = () => setSide(true);
   const syncSeg = () => $$('#styleSeg button').forEach(x => x.classList.toggle('on', x.dataset.s === map._style));
   map.on('layerchange', () => { syncSeg(); S.mapLayer.setItems(filteredItems()); renderMapSide(); });
   $$('#styleSeg button').forEach(b => b.onclick = () => {
@@ -1001,7 +1013,7 @@ function pageMap(main) {
     const p = S.view?.player; map._autoLayer = !p || (b.dataset.s === 'abyss') === inAbyss([p.x, p.y, p.z]);
     setMapStyle(map, b.dataset.s); saveMapPrefs({ style: b.dataset.s }); syncSeg(); S.mapLayer.setItems(filteredItems()); renderMapSide();
   });
-  $('#tFollow').onclick = () => { S.follow = !S.follow; $('#tFollow').classList.toggle('on', S.follow); if (S.follow) updatePlayer(map, true); };
+  $('#tFollow').onclick = () => { if (heroChoices().length) openHeroPick($('#heroPop').classList.contains('hidden')); else setFollow(!S.follow); };
   $('#tNames').onclick = () => { const v = !mapPrefs().names; saveMapPrefs({ names: v }); $('#tNames').classList.toggle('on', v); S.mapLayer.schedule(); };
   if ($('#tReveal')) $('#tReveal').onclick = () => {
     const v = mapPrefs().reveal === 'progress' ? 'all' : 'progress';
@@ -1013,7 +1025,7 @@ function pageMap(main) {
   $('#tIn').onclick = () => map.zoomIn(0.5);
   $('#tOut').onclick = () => map.zoomOut(0.5);
   $('#tFit').onclick = () => map.fitBounds(L.latLngBounds(S.mapMeta.limits || S.mapMeta.bounds));
-  if (innerWidth < 900 && S.ui.sideHidden == null) { S.ui.sideHidden = true; $('.map-wrap').classList.add('side-off'); }
+  if (innerWidth <= 900 && S.ui.sideHidden == null) { S.ui.sideHidden = true; $('.map-wrap').classList.add('side-off'); }
   renderMapSide();
   if (S.pendingGoto) { mapGoto(S.pendingGoto); S.pendingGoto = null; }
   const at = new URLSearchParams(location.search).get('at');  // deep link: ?at=x,z[,zoom]
@@ -1075,6 +1087,11 @@ function renderCard() {
   $('#cardCenter').onclick = () => S.map.setView([it.pos[2], it.pos[0]], Math.max(S.map.getZoom(), 5));
   bindRows(el);
 }
+/* on a narrow screen the side menu lies over the map, and over the button that opened it: it has its own ways out */
+function setSide(hidden) {
+  S.ui.sideHidden = hidden; $('.map-wrap')?.classList.toggle('side-off', hidden);
+  setTimeout(() => S.map?.invalidateSize(), 220);
+}
 function renderMapSide() {
   const el = $('#side'); if (!el) return;
   const pr = mapPrefs(), style = S.map?._style || pr.style;
@@ -1111,12 +1128,13 @@ function renderMapSide() {
         ${cats.map(c => { const [d, tt] = counts[c.id]; const on = catOn(c.id); const trackable = c.group !== 'progress' && (c.group === 'places' || all.some(i => i.cat === c.id && i.trackable !== false)); return `<label class="side-cat ${on ? 'on' : ''}"><input type="checkbox" data-cat="${c.id}" ${on ? 'checked' : ''}>${badgeHTML(c.id, 24)}<span class="grow">${esc(catLabel(c))}</span><span class="cnt">${trackable ? `${d}/${tt}` : tt}</span></label>`; }).join('')}</div>`;
     }).join('');
   }
-  el.innerHTML = `<div class="side-head"><div class="side-prog"><div><span class="eyebrow">${t('shown_progress')}</span><b>${fmtN(sd)} / ${fmtN(shown.length)}</b></div>${bar(sd, shown.length)}</div>
+  el.innerHTML = `<div class="side-head"><button class="icon-btn side-close" id="sideClose" title="${t('close')}" aria-label="${t('close')}">${IC.close}</button><div class="side-prog"><div><span class="eyebrow">${t('shown_progress')}</span><b>${fmtN(sd)} / ${fmtN(shown.length)}</b></div>${bar(sd, shown.length)}</div>
     <div class="searchbox">${IC.search}<input id="mapQ" placeholder="${t('map_search')}" value="${esc(S.ui.mapQ || '')}"></div>
     <div class="seg full" id="statusSeg">${['all', 'remaining', 'done_f'].map(s => `<button data-st="${s}" class="${(pr.status === s || (s === 'done_f' && pr.status === 'done') || (s === 'remaining' && pr.status === 'remaining')) ? 'on' : ''}">${t('mf_' + s)}</button>`).join('')}</div>
     ${q ? '' : `<div class="tabs mini"><button class="tab ${tab === 'layers' ? 'on' : ''}" data-tab="layers">${IC.layers}${t('layers')}</button><button class="tab ${tab === 'near' ? 'on' : ''}" data-tab="near">${IC.compass}${t('nearby')}</button></div>`}</div>
     <div class="side-body">${body}${!q && tab === 'layers' ? `<p class="faint small pad">${t('map_rclick')}</p>` : ''}</div>
     ${!q && tab === 'layers' ? `<div class="side-foot"><button class="btn small ghost" id="allOn">${t('show_all')}</button><button class="btn small ghost" id="allOff">${t('hide_all')}</button></div>` : ''}`;
+  $('#sideClose').onclick = () => setSide(true);
   const inp = $('#mapQ');
   inp.oninput = e => { S.ui.mapQ = e.target.value; const pos = e.target.selectionStart; renderMapSide(); const n = $('#mapQ'); n.focus(); n.setSelectionRange(pos, pos); };
   $$('#statusSeg button').forEach(b => b.onclick = () => { const st = b.dataset.st === 'done_f' ? 'done' : b.dataset.st; saveMapPrefs({ status: st }); S.mapLayer.setItems(filteredItems()); renderMapSide(); });
@@ -1131,7 +1149,7 @@ function renderMapSide() {
     showLayerOf(it.pos);
     S.map.setView([it.pos[2], it.pos[0]], Math.max(S.map.getZoom(), 5));
     S.mapSel = it; renderCard(); S.mapLayer.schedule();
-    if (innerWidth < 900) { S.ui.sideHidden = true; $('.map-wrap').classList.add('side-off'); }
+    if (innerWidth <= 900) setSide(true);
   });
 }
 function refreshMap() {
