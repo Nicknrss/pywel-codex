@@ -1779,9 +1779,61 @@ function pinCard(p) {
       ${spot?.sub && spot.sub !== name ? `<small class="faint">${esc(spot.sub)}</small>` : ''}</div>
     <div class="pin-acts"><span class="dist">${distLabel(distTo(p.pos))}</span>${mapBtn(p.pos, name)}${pinBtn(p.pos, p.label)}</div></div>`;
 }
+/* the step a destination was set on, so that it follows the guide: its name in another language, its place when corrected */
+function pinStep(keys, label) {
+  const ms = keys.map(mission).filter(m => m && missionTitle(m)), same = ms.filter(m => missionTitle(m) === label);
+  const pick = same.length ? same : ms, ids = new Set(pick.map(m => m.key)), top = pick.filter(m => !ids.has(m.parent));  // a step and its own parts at one spot: the step
+  return top.length === 1 ? top[0] : null;
+}
+function stepsAt(pos) { return Object.values(S.cat?.missions || {}).filter(m => m.pos && Math.abs(m.pos[0] - pos[0]) < 1.5 && Math.abs(m.pos[2] - pos[2]) < 1.5).map(m => m.key); }
+/* is it the name of something, in the current language? */
+function titledNow(label) {
+  const c = S.cat, has = l => Object.values(l || {}).some(x => x.title === label);
+  return has(c.quests) || has(c.items) || has(c.nodes) || has(c.knowledge) || Object.values(c.points || {}).some(has) || Object.values(c.missions).some(m => missionTitle(m) === label);
+}
+/* the same thing's name in the current language, from the game's names in every language */
+function titleFrom(names, label) {
+  const l = label.toLowerCase(), lists = { n: S.cat.nodes, q: S.cat.quests, i: S.cat.items, k: S.cat.knowledge };
+  for (const [kind, list] of Object.entries(lists)) {
+    const hit = Object.entries(names?.[kind] || {}).find(([, v]) => v.split('\u0001').includes(l));
+    const x = hit && Object.values(list || {}).find(y => y.key === +hit[0]);
+    if (x?.title) return x.title;
+  }
+  return null;
+}
+/* destinations saved before: named in the language of that day, and some at a place the guide had wrong until 3.0.4
+   (moved.json: where the steps used to be). Only a step's own destination moves; an item's or a place's keeps its spot. */
+async function fixPins() {
+  if (!S.cat || (REMOTE && !SITE_MODE) || !pins().length) return;
+  const get = async (box, f) => box.v === undefined ? (box.v = await f().catch(() => null)) : box.v;
+  const names = {}, moved = {}, next = [];
+  let changed = false;
+  for (const p of pins()) {
+    let q = p;
+    if (!p.custom && p.label) {
+      let m = p.m ? mission(p.m) : null, label = p.label;
+      if (!m) {
+        let known = titledNow(label);
+        if (!known) { const x = titleFrom(await get(names, () => api('/api/names')), label); if (x) { label = x; known = true; } }
+        const here = stepsAt(p.pos), named = keys => keys.map(mission).filter(x => x && missionTitle(x) === label).map(x => x.key);
+        m = pinStep(known ? named(here) : here, label);
+        if (!m && !(known && here.length)) {
+          const old = (await get(moved, async () => (await fetch('moved.json')).json()))?.[Math.round(p.pos[0]) + ',' + Math.round(p.pos[2])] || [];
+          m = pinStep(known ? named(old) : old, label);
+        }
+      }
+      if (m?.pos && missionTitle(m)) q = { ...p, m: m.key, pos: m.pos, id: pinId(m.pos), label: missionTitle(m) };
+      else if (label !== p.label) q = { ...p, label };
+    }
+    if (JSON.stringify(q) !== JSON.stringify(p)) changed = true;
+    if (!next.some(x => x.id === q.id)) next.push(q);
+  }
+  if (changed) await setSetting('pins', next);
+}
 function togglePin(pos, label, custom) {
   const id = pinId(pos), cur = pins();
-  const next = cur.some(p => p.id === id) ? cur.filter(p => p.id !== id) : cur.concat([{ id, pos, label: label || '', t: Date.now(), ...(custom ? { custom: true } : {}) }]).slice(-50);
+  const step = custom ? null : stepsAt(pos).map(mission).find(m => missionTitle(m) === label);
+  const next = cur.some(p => p.id === id) ? cur.filter(p => p.id !== id) : cur.concat([{ id, pos, label: label || '', t: Date.now(), ...(step ? { m: step.key } : {}), ...(custom ? { custom: true } : {}) }]).slice(-50);
   setSetting('pins', next);
   if (S.map) refreshMap();
 }

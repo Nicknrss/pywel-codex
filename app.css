@@ -537,6 +537,7 @@ details.fold.quest > .body { padding-inline-start: 20px; }
 .mk-canvas { position: absolute; left: 0; top: 0; z-index: 450; pointer-events: none; transition: opacity .12s; }
 .map-top { position: absolute; z-index: 800; top: 12px; left: 12px; right: 70px; display: flex; gap: 8px; align-items: flex-start; pointer-events: none; }
 .map-top > * { pointer-events: auto; }
+#heroBox .select { height: 40px; background-color: var(--topbar); }
 .map-top .seg { background: var(--topbar); height: 40px; align-items: center; }
 .map-where { pointer-events: none !important; display: flex; flex-direction: column; padding: 6px 12px; background: rgba(12,10,8,.72); color: #f4e9d2; font: 500 15px var(--serif); max-width: 360px; }
 .map-where:empty { display: none; } .map-where span { font: 500 14px var(--serif); color: rgba(244,233,210,.75); }

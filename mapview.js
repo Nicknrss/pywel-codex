@@ -738,8 +738,20 @@ const MarkerCanvas = L.Layer.extend({
     if (pref.regions !== false && S.mapMeta?.regions && surface) this.drawRegions(g, z, size);
     // names (with collision avoidance)
     if (pref.names !== false && z >= 4.5) this.drawNames(g, drawn, z, size, pp);
+    if (pl) for (const h of otherHeroes()) if (inAbyss([h.x, h.y, h.z]) === (layerOf(map._style) === 'abyss')) this.drawHero(g, map.latLngToContainerPoint([h.z, h.x]), t('char_' + h.id));
     if (pp && pp.x > -30 && pp.y > -30 && pp.x < size.x + 30 && pp.y < size.y + 30) this.drawPlayer(g, pp, pl.yaw || 0);
     this.drawn = drawn;
+  },
+  /* the other playable characters: a small dot with the name */
+  drawHero(g, p, name) {
+    g.save();
+    g.beginPath(); g.arc(p.x, p.y, 6, 0, Math.PI * 2);
+    g.fillStyle = getComputedStyle(document.body).getPropertyValue('--player').trim() || '#3fd0ff'; g.fill();
+    g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke();
+    g.font = '600 12px "Segoe UI",system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'bottom';
+    g.lineWidth = 3; g.lineJoin = 'round'; g.strokeStyle = 'rgba(10,12,16,.9)'; g.strokeText(name, p.x, p.y - 9);
+    g.fillStyle = '#fff'; g.fillText(name, p.x, p.y - 9);
+    g.restore();
   },
   drawPlayer(g, p, yaw) {
     const css = getComputedStyle(document.body);
@@ -862,6 +874,25 @@ function setMapStyle(map, style) {
   map.getContainer().classList.toggle('abyss', style === 'abyss');
   map._mk?.schedule();
 }
+/* Kliff, Damiane and Oongka each stand somewhere: the map follows one (who the save says is played, or the one chosen here) */
+function otherHeroes() { const p = S.view?.player; return p?.id ? (S.view.heroes || []).filter(h => h.id !== p.id) : []; }
+function heroPick() {
+  const hs = S.view?.heroes || [], me = S.view?.player?.id;
+  return hs.length < 2 || !me || S.view.player.live || (REMOTE && !SITE_MODE) ? '' : `<select class="select" id="heroSel" title="${t('follow')}" aria-label="${t('follow')}">${hs.map(h => `<option value="${h.id}" ${h.id === me ? 'selected' : ''}>${esc(t('char_' + h.id))}</option>`).join('')}</select>`;
+}
+function drawHeroPick() {
+  const box = $('#heroBox'); if (!box || document.activeElement?.id === 'heroSel') return;
+  const h = heroPick(); if (box.dataset.h === h) return;
+  box.dataset.h = h; box.innerHTML = h;
+  const sel = $('#heroSel'); if (!sel) return;
+  sel.onchange = async () => {
+    sel.blur();
+    await setSetting('hero', null); await loadView();  // the one being played is not a choice: it changes with the save
+    if (S.view?.player?.id !== sel.value) { await setSetting('hero', sel.value); await loadView(); }
+    S.follow = true; $('#tFollow')?.classList.add('on');
+    refreshMap();
+  };
+}
 /* The player is drawn by the marker canvas (on top of every icon). Following also switches
    between Pywel and the Abyss when the player flies up or comes back down. */
 function updatePlayer(map, follow, live) {
@@ -917,7 +948,7 @@ function filteredItems() {
 function pageMap(main) {
   if (!S.mapMeta) { main.innerHTML = firstRun(); return; }
   S.mapAll = mapItems();
-  if (S.map && $('#map')) { S.mapLayer.setItems(filteredItems()); updatePlayer(S.map, S.follow); renderMapSide(); renderCard(); return; }
+  if (S.map && $('#map')) { S.mapLayer.setItems(filteredItems()); updatePlayer(S.map, S.follow); drawHeroPick(); renderMapSide(); renderCard(); return; }
   destroyMap();
   const pr = mapPrefs();
   main.innerHTML = `<div class="map-wrap ${S.ui.sideHidden ? 'side-off' : ''}">
@@ -926,6 +957,7 @@ function pageMap(main) {
       <div class="map-top">
         <button class="icon-btn solid" id="sideBtn" title="${t('layers')}">${IC.layers}</button>
         <div class="seg" id="styleSeg">${['game', 'relief', 'abyss'].map(s => `<button data-s="${s}" class="${pr.style === s ? 'on' : ''}" title="${t('style_' + s + '_d')}">${t('style_' + s)}</button>`).join('')}</div>
+        <div id="heroBox"></div>
         <div class="map-where" id="mapWhere"></div>
       </div>
       <div class="map-tools">
@@ -943,7 +975,7 @@ function pageMap(main) {
       <div class="map-card hidden" id="mapCard"></div>
     </div></div>`;
   const map = S.map = makeMap($('#map'));
-  loadRegionsOnce();
+  loadRegionsOnce(); drawHeroPick();
   S.mapLayer = new MarkerCanvas({
     prefs: mapPrefs,
     selected: () => S.mapSel,
@@ -1109,5 +1141,6 @@ function refreshMap() {
   if (sel && !sel.temp) S.mapSel = S.mapAll.find(i => i.cat === sel.cat && i.title === sel.title && i.mission === sel.mission && i.idx === sel.idx && i.pos.join() === sel.pos.join()) || sel;
   S.mapLayer?.setItems(filteredItems());
   updatePlayer(S.map, S.follow);
+  drawHeroPick();
   if (S.page === 'map') { if (!$('#mapQ') || document.activeElement !== $('#mapQ')) renderMapSide(); renderCard(); wantedHint(); }
 }
