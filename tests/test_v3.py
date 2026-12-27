@@ -653,3 +653,15 @@ def test_the_big_ruins_are_on_the_map():
     from pywel_codex.data.points import CATEGORIES
     rx = next(c[1] for c in CATEGORIES if c[0] == "ancient_ruins")
     assert re.match(rx, "puzzle_hugehintpuzzle_pororin_0001_standstone") and re.match(rx, "puzzle_maze_0001_standstone")
+
+
+def test_every_guide_is_whole_in_both_languages():
+    import json
+    from pathlib import Path
+    d = json.loads((Path(__file__).parent.parent / "docs/community/content.json").read_text("utf-8"))
+    seen = [n for g in d["guides"] for n in g["for"]]
+    assert len(seen) == len(set(seen)) >= 57
+    for g in d["guides"]:
+        assert g["src"] and all(u.startswith("https://") for u in g["src"]) and g["steps"], g["id"]
+        for t in (g["title"], g["intro"], *(s["t"] for s in g["steps"])):
+            assert t["en"].strip() and t["pt-BR"].strip() and "{" not in t["en"] + t["pt-BR"], g["id"]

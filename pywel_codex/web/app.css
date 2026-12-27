@@ -1778,3 +1778,13 @@ body.quiet *, body.quiet *::before, body.quiet *::after { animation: none !impor
 .cm-form label, .cm-where, .cm-pics { display: block; margin: 12px 0; } .cm-form label > input.select, .cm-form textarea { display: block; width: 100%; margin-top: 4px; }
 .cm-form .rp-kinds label { display: flex; margin: 0; } .cm-thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; } .cm-thumbs img { width: 96px; height: 72px; object-fit: cover; display: block; }
 .cm-thumbs button:not(.btn) { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; } .cm-ask { display: flex; flex-wrap: wrap; gap: 6px; font-size: 14px; color: var(--text-2); }
+
+.map-mark { position: absolute; z-index: 810; left: 50%; bottom: 16px; transform: translateX(-50%); max-width: calc(100% - 24px); box-shadow: 0 6px 20px rgba(0,0,0,.45); } .map-mark svg { width: 18px; height: 18px; flex: none; }
+.placing #map, .placing #map .leaflet-interactive, .placing #map canvas { cursor: crosshair; } .map-mark.on { outline: 3px solid var(--text); outline-offset: 2px; }
+@media (max-width: 720px) { .map-hint { bottom: 72px; } .map-wrap:has(.map-card:not(.hidden)) .map-mark { display: none; } }
+.cm-choose { display: grid; gap: 6px; margin: 8px 0; } .cm-choose > b { font-size: 18px; margin-bottom: 2px; }
+.cm-opt { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 10px; text-align: start; color: var(--text); background: var(--hover); border: 1px solid var(--border); cursor: pointer; font: inherit; }
+.cm-opt:hover, .cm-opt:focus-visible, .cm-opt.hi { border-color: var(--accent); } .cm-opt svg { width: 20px; height: 20px; flex: none; color: var(--accent); } .cm-opt span { flex: 1; min-width: 0; } .cm-opt b, .cm-opt small { display: block; } .cm-opt small { color: var(--text-2); line-height: 1.3; }
+.cm-fold { border: 1px solid var(--border); padding: 0 14px; margin: 6px 0; } .cm-fold > summary, .cm-all > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; } .cm-fold > summary svg, .cm-all > summary svg { width: 16px; height: 16px; flex: none; } .cm-fold[open] > summary > .chev, .cm-all[open] > summary > .chev { transform: rotate(90deg); }
+.cm-src { display: block; margin-top: 6px; } .cm-src a { color: inherit; } .cm-form select { display: block; width: 100%; margin-top: 4px; }
+.placing .map-hint, .placing .map-card { display: none; }

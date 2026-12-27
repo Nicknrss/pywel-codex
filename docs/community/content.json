@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": 1798324570,
+ "updated": 1798330432,
  "guides": [
   {
    "id": "azure-moon-labyrinth",
@@ -14,8 +14,21 @@
    ],
    "spoiler": "puzzle",
    "title": {
-    "pt-BR": "Labirinto da Lua Azul-Celeste",
-    "en": "Azure Moon Labyrinth"
+    "pt-BR": "Ruínas Antigas do Labirinto da Lua Azul-Celeste",
+    "en": "Azure Moon Labyrinth Ancient Ruins",
+    "es": "Ruinas ancestrales del Laberinto de la Luna Azul",
+    "es-MX": "Ruinas Antiguas: Laberinto Luna Azul",
+    "fr": "Ruines anciennes du Labyrinthe de la Lune d'azur",
+    "de": "Uralte Ruinen am Azurmondlabyrinth",
+    "it": "Labirinto della luna azzurra Antiche rovine",
+    "pl": "Labirynt Lazurowego Księżyca Pradawne ruiny",
+    "ru": "Лабиринт Лазурной Луны Руины",
+    "tr": "Gök Mavisi Ay Labirenti Kadim Kalıntıları",
+    "ar": "متاهة القمر الأزرق أطلال قديمة",
+    "ja": "青月迷宮古代遺跡",
+    "ko": "청월 미궁 고대 유적",
+    "zh-CN": "清月迷宫古代遗迹",
+    "zh-TW": "青月迷宮古代遺跡"
    },
    "intro": {
     "pt-BR": "A entrada não fica no ponto de interrogação nem na caverna ao lado. A caverna é a saída: ela só abre depois do enigma. Vá ao Rancho Phoniel, a nordeste da Casa da Bruxa, e procure um pequeno barraco de madeira com uma escada para o subsolo. Leve comida: o caminho tem armadilhas.",
@@ -48,7 +61,7 @@
     },
     {
      "t": {
-      "pt-BR": "No lado dos símbolos parecidos com P, empurre a 1, a 3 e a 4. Se a laje não se mexer, use a Palma de Força.",
+      "pt-BR": "No lado dos símbolos parecidos com P, empurre a 1, a 3 e a 4. Se a laje não se mexer, use a Palma Impulsora.",
       "en": "On the side with the P-like symbols, push slabs 1, 3 and 4. If a slab does not move, use Force Palm."
      }
     },
@@ -59,7 +72,12 @@
      }
     }
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://www.ludo.guide/guide/crimson-desert/puzzles-and-solutions/all-37-ancient-ruins-puzzle-solutions-and-locations"
+   ]
   },
   {
    "id": "dragon-stone-chamber",
@@ -68,8 +86,21 @@
    ],
    "spoiler": "puzzle",
    "title": {
-    "pt-BR": "Câmara de Pedra do Dragão",
-    "en": "Dragon Stone Chamber"
+    "pt-BR": "Ruínas Antigas da Câmara de Pedra do Dragão",
+    "en": "Dragon's Stone Chamber Ancient Ruins",
+    "es": "Ruinas ancestrales de Cámara de piedra del dragón",
+    "es-MX": "Ruinas Antiguas: Cámara de la piedra del dragón",
+    "fr": "Ruines anciennes de la Chambre de la Pierre draconique",
+    "de": "Uralte Ruinen an der Steinkammer des Drachen",
+    "it": "Stanza di pietra del drago Antiche rovine",
+    "pl": "Komnata Smoczego KamieniaPradawne ruiny",
+    "ru": "Каменная комната дракона Руины",
+    "tr": "Ejderhanın Taş Odası Kadim Kalıntıları",
+    "ar": "حجرة التنين الحجرية أطلال قديمة",
+    "ja": "竜の石室古代遺跡",
+    "ko": "용의 석실 고대 유적",
+    "zh-CN": "龙之石室古代遗迹",
+    "zh-TW": "龍之石室古代遺跡"
    },
    "intro": {
     "pt-BR": "A entrada fica em uma ravina perto do Prado do Pensador, nas terras altas de Hernand. Há murais com pistas dentro da câmara e nos arredores.",
@@ -95,7 +126,13 @@
      }
     }
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/",
+    "https://www.ludo.guide/guide/crimson-desert/puzzles-and-solutions/all-37-ancient-ruins-puzzle-solutions-and-locations"
+   ]
   },
   {
    "id": "maze-of-dawnreach",
@@ -105,10 +142,23 @@
    "spoiler": "puzzle",
    "title": {
     "pt-BR": "Labirinto da Aldeia do Alvorecer Escarlate",
-    "en": "Maze of Dawnreach"
+    "en": "Maze of Dawnreach",
+    "es": "Laberinto de la aldea del Amanecer Carmesí",
+    "es-MX": "Laberinto de la aldea Madrugada Roja",
+    "fr": "Labyrinthe d'Auberouge",
+    "de": "Labyrinth von Morgenrothausen",
+    "it": "Il labirinto del Villaggio dell'Alba Rossa",
+    "pl": "Labirynt Wioski Czerwonego Świtu",
+    "ru": "Лабиринт в деревне Багрового рассвета",
+    "tr": "Kızıl Şafak'taki Labirent",
+    "ar": "متاهة امتداد الفجر",
+    "ja": "紅い夜明けの村の迷路",
+    "ko": "붉은 새벽 마을의 미로",
+    "zh-CN": "红色拂晓村迷宫",
+    "zh-TW": "紅色拂曉村迷宮"
    },
    "intro": {
-    "pt-BR": "Fica a leste de Tommaso, no Deserto Carmesim, depois do Forte Manub. Você vai precisar da Palma de Força, de preferência no nível 3.",
+    "pt-BR": "Fica a leste de Tommaso, no Deserto Carmesim, depois do Forte Manub. Você vai precisar da Palma Impulsora, de preferência no nível 3.",
     "en": "It is east of Tommaso, in the Crimson Desert, past Fort Manub. You need Force Palm, preferably at level 3."
    },
    "steps": [
@@ -120,13 +170,13 @@
     },
     {
      "t": {
-      "pt-BR": "Vá até a plataforma onde a torre inclinada do oeste se apoia e endireite a torre com a Palma de Força. Aperte o botão lá dentro para pegar a primeira pedra gravada.",
+      "pt-BR": "Vá até a plataforma onde a torre inclinada do oeste se apoia e endireite a torre com a Palma Impulsora. Aperte o botão lá dentro para pegar a primeira pedra gravada.",
       "en": "Reach the platform the leaning west tower rests on and straighten it with Force Palm. Press the button inside to get the first engraved stone."
      }
     },
     {
      "t": {
-      "pt-BR": "Na torre inclinada do noroeste, use a Palma de Força de nível 3 três vezes seguidas para abrir um buraco na parede. Aperte o botão de dentro para pegar a segunda pedra.",
+      "pt-BR": "Na torre inclinada do noroeste, use a Palma Impulsora de nível 3 três vezes seguidas para abrir um buraco na parede. Aperte o botão de dentro para pegar a segunda pedra.",
       "en": "On the leaning northwest tower, use level 3 Force Palm three times in a row to open a hole in the wall. Press the button inside to get the second stone."
      }
     },
@@ -143,7 +193,10 @@
      }
     }
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-maze-locations-solutions/"
+   ]
   },
   {
    "id": "memory-laden-ruins",
@@ -153,7 +206,20 @@
    "spoiler": "puzzle",
    "title": {
     "pt-BR": "As Ruínas Repletas de Memórias",
-    "en": "Memory-Laden Ruins"
+    "en": "Memory-Laden Ruins",
+    "es": "Ruinas cargadas de recuerdos",
+    "es-MX": "Ruinas Cargadas de Recuerdos",
+    "fr": "Ruines du Souvenir",
+    "de": "Die Ruinen der Erinnerungen",
+    "it": "Rovine dei ricordi",
+    "pl": "Ruiny Pamięci",
+    "ru": "Руины, хранящие память",
+    "tr": "Anılarla Dolu Yıkıntılar",
+    "ar": "أطلال الذكريات المتبقية",
+    "ja": "記憶が残された遺跡",
+    "ko": "기억이 남겨진 유적",
+    "zh-CN": "永恒记忆遗迹",
+    "zh-TW": "留存記憶的遺跡"
    },
    "intro": {
     "pt-BR": "Fica no norte das Colinas Beardtree, a leste das Ruínas do Pântano. A entrada está coberta por cipós.",
@@ -174,10 +240,2977 @@
     },
     {
      "t": {
-      "pt-BR": "Na última sala, aperte os quatro botões do lado esquerdo com a Palma de Força.",
+      "pt-BR": "Na última sala, aperte os quatro botões do lado esquerdo com a Palma Impulsora.",
       "en": "In the last room, press the four buttons on the left side with Force Palm."
      }
     }
+   ],
+   "by": "Pywel Codex",
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/"
+   ]
+  },
+  {
+   "id": "steel-mountains-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_Bell_0001"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas da Cordilheira de Aço",
+    "en": "Steel Mountains Ancient Ruins",
+    "es": "Ruinas ancestrales de las Montañas de Acero",
+    "es-MX": "Ruinas Antiguas: Montañas de Acero",
+    "fr": "Ruines anciennes des Montagnes d'acier",
+    "de": "Ruinen im Stahlgebirge",
+    "it": "Montagne d'acciaioAntiche rovine",
+    "pl": "Stalowe GóryPradawne ruiny",
+    "ru": "Стальные горы Руины",
+    "tr": "Çelik Dağlar Kadim Kalıntıları",
+    "ar": "الجبال الفولاذية أطلال قديمة",
+    "ja": "鋼鉄山脈古代遺跡",
+    "ko": "강철산맥 고대 유적",
+    "zh-CN": "钢铁山脉古代遗迹",
+    "zh-TW": "鋼鐵山脈古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica a noroeste do Pináculo da Percepção. Pegue a marreta que está no próprio local.",
+    "en": "Northwest of the Spire of Insight. Pick up the mallet lying at the site."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Equipe a marreta. O quadro ao lado mostra a ordem dos sinos.",
+      "en": "Equip the mallet. The board nearby shows the order of the bells."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Conte os sinos de cima à esquerda até embaixo à direita e toque: 1, 2, 3, 4, 5, 6, 4, 3, 2, 1.",
+      "en": "Count the bells from top left to bottom right and strike: 1, 2, 3, 4, 5, 6, 4, 3, 2, 1."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/",
+    "https://www.ludo.guide/guide/crimson-desert/puzzles-and-solutions/all-37-ancient-ruins-puzzle-solutions-and-locations"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "trembling-woods-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_Crank_0002"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas da Mata Trêmula",
+    "en": "Trembling Woods Ancient Ruins",
+    "es": "Ruinas ancestrales del Bosque Tembloroso",
+    "es-MX": "Ruinas Antiguas: Bosque del Temblor",
+    "fr": "Ruines anciennes du Bois tremblant",
+    "de": "Uralte Ruinen in den Zitternden Wäldern",
+    "it": "Bosco dei tremoriantiche rovine",
+    "pl": "Drżący Las Pradawne ruiny",
+    "ru": "Дрожащий лес Руины",
+    "tr": "Titreyen Orman Kadim Kalıntıları",
+    "ar": "غابة الصدى أطلال قديمة",
+    "ja": "響きの森古代遺跡",
+    "ko": "울림의 숲 고대 유적",
+    "zh-CN": "回音之森古代遗迹",
+    "zh-TW": "回聲森林古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "São três discos na parede que formam um desenho com o sol, a lua e o eclipse.",
+    "en": "Three dials on a wall form a picture with the sun, the moon and the eclipse."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Comece pela manivela da direita: deixe o sol na posição das 2 horas, a lua logo depois das 6 e o eclipse logo depois das 9.",
+      "en": "Start with the right crank: put the sun at 2 o'clock, the moon just past 6 and the eclipse just past 9."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "No disco do meio, gire até a abertura grande ficar em volta do sol.",
+      "en": "On the middle dial, turn until the large opening surrounds the sun."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "A manivela da esquerda está quebrada: use Estocada nela. Gire até os dois círculos pequenos ficarem em volta da lua e do eclipse.",
+      "en": "The left crank is broken: use Stab on it. Turn until the two small circles surround the moon and the eclipse."
+     }
+    }
+   ],
+   "src": [
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "deepfog-basin-everfrost-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_Height_0001"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas da Montanha Invernal Bacia Neblinadensa",
+    "en": "Deepfog Basin Everfrost Ancient Ruins",
+    "es": "Ruinas ancestrales de las montañas nevadas de la Cuenca Nieblaespesa",
+    "es-MX": "Ruinas Antiguas de la Montaña Nevada: Cuenca Niebla Perenne",
+    "fr": "Ruines anciennes de la Montagne de l'hiver du Bassin de Fondebrume",
+    "de": "Uralte Ruinen des Schneegebirges am Tiefnebelbecken",
+    "it": "Bacino di Nebbiafonda Antiche rovine della montagna innevata",
+    "pl": "Kotlina Mgieł Pradawne ruiny w górach Wiecznej Szadzi",
+    "ru": "Туманная заводь Руины у гор Вечной зимы",
+    "tr": "Derinsis Havzası Karlı Dağ Kadim Kalıntıları",
+    "ar": "حوض الضباب المائي أطلال الجبل الثلجي القديمة",
+    "ja": "深霧盆地雪山の古代遺跡",
+    "ko": "물안개분지 설산 고대 유적",
+    "zh-CN": "水雾盆地 雪山古代遗迹",
+    "zh-TW": "水霧盆地雪山古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica a noroeste da Casa da Fazenda Calphade. Os pilares precisam ficar na altura do primeiro da esquerda.",
+    "en": "Northwest of Calphade Farmhouse. The pillars must match the height of the leftmost one."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Conte os pilares de 1 a 4, da esquerda para a direita. Use Estocada nos encaixes e gire sempre no sentido horário.",
+      "en": "Number the pillars 1 to 4, left to right. Use Stab on the sockets and always turn clockwise."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Encaixe que move os pilares 2, 3 e 4: quatro vezes.",
+      "en": "Socket that moves pillars 2, 3 and 4: four times."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Encaixe que move os pilares 1, 2 e 3: três vezes.",
+      "en": "Socket that moves pillars 1, 2 and 3: three times."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Encaixe que move os pilares 1 e 4: uma vez.",
+      "en": "Socket that moves pillars 1 and 4: once."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "duskwood-hills-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_Height_0002"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas do Bosque Crepuscular",
+    "en": "Duskwood Hills Ancient Ruins",
+    "es": "Ruinas ancestrales de la colina del Bosque Crepuscular",
+    "es-MX": "Ruinas Antiguas de la Colina: Bosque Crepuscular",
+    "fr": "Ruines anciennes de la colline de la Forêt vespérale",
+    "de": "Hügelruinen im Dämmerwald",
+    "it": "Boscombroso Collina delle Antiche rovine",
+    "pl": "Zmierzchowy Las Pradawne ruiny na wzgórzach",
+    "ru": "Сумрачный лес Древние руины на холме",
+    "tr": "Alaca Karanlık Ormanı Tepe Kadim Kalıntıları",
+    "ar": "غابة الظلال أطلال التلة القديمة",
+    "ja": "影の森 丘の古代遺跡",
+    "ko": "그림자숲 언덕 고대 유적",
+    "zh-CN": "影子森林山丘古代遗迹",
+    "zh-TW": "影子森林山丘古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica a sudeste da Lançaria Cravo de Guerra. Se algo der errado, viaje para outra região e volte: o enigma recomeça.",
+    "en": "Southeast of Warspike Spearmaker. If something goes wrong, fast travel to another region and back: the puzzle starts over."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Queime os cipós com o Clarão Ofuscante ou com uma flecha acesa no braseiro.",
+      "en": "Burn the vines with Blinding Flash or with an arrow lit at the brazier."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Use Estocada nos quatro encaixes do pilar redondo. Todos os pilares altos devem ficar na altura do primeiro da esquerda.",
+      "en": "Use Stab on the four sockets of the round pillar. All the tall pillars must match the leftmost one."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "No encaixe que move os pilares 3, 4 e 5, suba até a metade entre a altura do 1 e a do 2.",
+      "en": "With the socket that moves pillars 3, 4 and 5, raise them to halfway between the heights of 1 and 2."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "No encaixe que move os pilares 2, 3 e 4, suba até o 3 e o 4 ficarem iguais ao 1.",
+      "en": "With the socket that moves pillars 2, 3 and 4, raise until 3 and 4 match 1."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "No encaixe que move os pilares 2 e 5, suba até igualar os outros.",
+      "en": "With the socket that moves pillars 2 and 5, raise them to match the rest."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://www.ludo.guide/guide/crimson-desert/puzzles-and-solutions/all-37-ancient-ruins-puzzle-solutions-and-locations"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "timberdale-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_JiJeongTa_0001"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas de Timberdale",
+    "en": "Timberdale Ancient Ruins",
+    "es": "Ruinas ancestrales del precipicio del Valle de la Leña",
+    "es-MX": "Ruinas Antiguas del Acantilado Valle de la Leña",
+    "fr": "Ruines anciennes de Valaubois",
+    "de": "Uralte Klippenruinen am Hölzertal",
+    "it": "Lignaria Antiche rovine della scogliera",
+    "pl": "Timberdale Pradawne ruiny",
+    "ru": "Тимбердейл Руины у утеса",
+    "tr": "Kütüklüvadi Uçurum Kadim Kalıntıları",
+    "ar": "منطقة قطع الأشجار الكبرى أطلال الجرف القديمة",
+    "ja": "大伐採地帯崖の古代遺跡",
+    "ko": "대벌목지대 벼랑 고대 유적",
+    "zh-CN": "大伐木地带悬崖古代遗迹",
+    "zh-TW": "大伐木地帶峭壁古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica a sudoeste da Lenharia Recanto do Orvalho, na floresta.",
+    "en": "Southwest of Dewhaven Logging Camp, in the forest."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Queime os cipós com espinhos.",
+      "en": "Burn the thorny vines."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Empurre os discos da parede com a Palma Impulsora ou, de longe, com a Transferência. Cada disco também mexe nos vizinhos.",
+      "en": "Push the wall discs with Force Palm or, from a distance, Force Current. Each disc also moves its neighbours."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Em cada uma das três paredes, a linha acesa tem que ligar um lado ao outro. O Clarão Ofuscante mostra por onde o caminho passa.",
+      "en": "On each of the three walls, the lit line must join one side to the other. Blinding Flash shows where the path runs."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "timberdale-gorge-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_JiJeongTa_0002"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas do Desfiladeiro de Timberdale",
+    "en": "Timberdale Gorge Ancient Ruins",
+    "es": "Ruinas ancestrales del cañón del Valle de la Leña",
+    "es-MX": "Ruinas Antiguas del Cañón Valle de la Leña",
+    "fr": "Ruines anciennes de Valaubois",
+    "de": "Uralte Talruinen am Hölzertal",
+    "it": "Lignaria Antiche rovine del canyon",
+    "pl": "Timberdale Pradawne ruiny w wąwozie",
+    "ru": "Тимбердейл Руины у ущелья",
+    "tr": "Kütüklüvadi Kanyon Kadim Kalıntıları",
+    "ar": "منطقة قطع الأشجار الكبرى أطلال الوادي القديمة",
+    "ja": "大伐採地帯峡谷の古代遺跡",
+    "ko": "대벌목지대 협곡 고대 유적",
+    "zh-CN": "大伐木地带峡谷古代遗迹",
+    "zh-TW": "大伐木地帶峽谷古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica a leste do Sacrário da Devoção.",
+    "en": "East of the Sanctum of Devotion."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Vá para o norte e quebre a parede rachada com o Ataque de Virada: a água escoa.",
+      "en": "Go north and break the cracked wall with Turning Slash: the water drains."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Volte e use a Palma Impulsora nos botões. Comece pelos grupos de quatro das pontas, à esquerda e à direita.",
+      "en": "Go back and use Force Palm on the buttons. Start with the groups of four at the far left and far right."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Lado direito: aperte o do meio à esquerda e o de cima à direita.",
+      "en": "Right side: press middle left and top right."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Lado esquerdo: aperte o do meio à esquerda, o do meio em cima, o que fica à esquerda do canto inferior direito e o de cima à direita.",
+      "en": "Left side: press middle left, top middle, the one left of the bottom right corner, and top right."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "hunters-cabin-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_Lamp_0001"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas da Cabana do Caçador",
+    "en": "Hunter's Cabin Ancient Ruins",
+    "es": "Ruinas ancestrales de la Cabaña del Cazador",
+    "es-MX": "Ruinas Antiguas: Cabaña del Cazador",
+    "fr": "Ruines anciennes de la Cabane du chasseur",
+    "de": "Uralte Ruinen bei der Jagdhütte",
+    "it": "Baita del cacciatoreAntiche rovine",
+    "pl": "Chata łowcyPradawne ruiny",
+    "ru": "Хижина охотника Руины",
+    "tr": "Avcı Kulübesi Kadim Kalıntıları",
+    "ar": "كوخ الصياد أطلال قديمة",
+    "ja": "狩人の小屋古代遺跡",
+    "ko": "사냥꾼의 오두막 고대 유적",
+    "zh-CN": "猎人的木屋古代遗迹",
+    "zh-TW": "獵人木屋古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "É o cemitério a sudeste da Cabana do Caçador da Colina Assombrada.",
+    "en": "The graveyard southeast of the Haunted Hill Hunter's Cabin."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Acenda os cinco lampiões de pedra entre os túmulos com o Clarão Ofuscante. A porta da tumba abre.",
+      "en": "Light the five stone lanterns among the graves with Blinding Flash. The tomb door opens."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "wiggling-hill-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_Lamp_0002"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas da Colina Ondulante",
+    "en": "Wiggling Hill Ancient Ruins",
+    "es": "Ruinas ancestrales de la Colina Serpenteante",
+    "es-MX": "Ruinas Antiguas: Colina de la Ondulación",
+    "fr": "Ruines anciennes de la Colline frétillante",
+    "de": "Uralte Ruinen am Wackelnden Hügel",
+    "it": "Collina flessuosaAntiche rovine",
+    "pl": "Drżące WzgórzePradawne ruiny",
+    "ru": "Холм Уиглинг Руины",
+    "tr": "Kıpırdayan Tepe Kadim Kalıntıları",
+    "ar": "التل المتلوي أطلال قديمة",
+    "ja": "蠢きの丘古代遺跡",
+    "ko": "꿈틀거리는 언덕 고대 유적",
+    "zh-CN": "蜿蜒山丘古代遗迹",
+    "zh-TW": "扭動之丘古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica a leste do Sacrário da Mortificação.",
+    "en": "East of the Sanctum of Mortification."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Use o Escudo dos Ventos no mecanismo de metal para escoar a água.",
+      "en": "Use Nature's Snare on the metal mechanism to drain the water."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Acenda os cinco lampiões de pedra.",
+      "en": "Light the five stone lanterns."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "blue-thicket-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_Lifting_0001"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas do Matagal Azul",
+    "en": "Blue Thicket Ancient Ruins",
+    "es": "Ruinas ancestrales de la Matorral Añil",
+    "es-MX": "Ruinas Antiguas: Matorral Azul",
+    "fr": "Ruines anciennes du Bosquet bleu",
+    "de": "Ruinen im Blauhain",
+    "it": "Radura bluAntiche rovine",
+    "pl": "Błękitny ZagajnikPradawne ruiny",
+    "ru": "Синие заросли Руины",
+    "tr": "Mavi Ağaçlık Kadim Kalıntıları",
+    "ar": "الأدغال الزرقاء أطلال قديمة",
+    "ja": "青い茂みの森古代遺跡",
+    "ko": "푸른 덤불숲 고대 유적",
+    "zh-CN": "绿蔓森林古代遗迹",
+    "zh-TW": "綠蔓森林古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica a nordeste do Sacrário da Veneração.",
+    "en": "Northeast of the Sanctum of Veneration."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Use Elevar nos dois blocos, um de cada lado do mecanismo redondo. A energia volta para o centro.",
+      "en": "Use Nature's Grasp on both blocks, one on each side of the round device. The energy goes back to the centre."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "black-wall-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_Lifting_0002"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas da Muralha Sombria",
+    "en": "Black Wall Ancient Ruins",
+    "es": "Ruinas ancestrales de las Muro Negro",
+    "es-MX": "Ruinas Antiguas: Muro Negro",
+    "fr": "Ruines anciennes de la Paroi rocheuse noire",
+    "de": "Uralte Ruinen an der Schwarzwand",
+    "it": "Muro neroAntiche rovine",
+    "pl": "Czarny MurPradawne ruiny",
+    "ru": "Чёрная скала Руины",
+    "tr": "Kara Duvar Kadim Kalıntıları",
+    "ar": "الجدار الأسود أطلال قديمة",
+    "ja": "黒い障壁古代遺跡",
+    "ko": "검은장벽 고대 유적",
+    "zh-CN": "黑色屏障古代遗迹",
+    "zh-TW": "黑色壁壘古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica a leste da cidade de Pailune, ao norte do nome \"Muralha Sombria\" no mapa.",
+    "en": "East of the City of Pailune, north of the \"Black Wall\" name on the map."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Use Elevar no bloco da entrada e passe para chegar ao Marco do Abismo.",
+      "en": "Use Nature's Grasp on the block at the entrance and walk through to the Abyss Cresset."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "meandering-hills-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_Lifting_0003"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas das Colinas Sinuosas",
+    "en": "Meandering Hills Ancient Ruins",
+    "es": "Ruinas ancestrales de las Colinas Sinuosas",
+    "es-MX": "Ruinas Antiguas: Colinas Serpenteantes",
+    "fr": "Ruines anciennes des Collines nébuleuses",
+    "de": "Ruinen an den Mäandernden Hügeln",
+    "it": "Colline sinuoseAntiche rovine",
+    "pl": "Wijące się Wzgórza Pradawne ruiny",
+    "ru": "Извилистые холмы Руины",
+    "tr": "Kıvrımlı Tepeler Kadim Kalıntıları",
+    "ar": "التلال المتعرجة أطلال قديمة",
+    "ja": "うねりの丘陵古代遺跡",
+    "ko": "굽이치는 구릉지 고대 유적",
+    "zh-CN": "蜿蜒丘陵古代遗迹",
+    "zh-TW": "蜿蜒丘陵古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Você passa por aqui no Capítulo 2, na missão Reencontro.",
+    "en": "You come here in Chapter 2, during the quest Reunion."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Use Elevar na parede que fecha a entrada.",
+      "en": "Use Nature's Grasp on the wall that seals the entrance."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Use a Palma Impulsora nos três círculos: meio, esquerda, direita.",
+      "en": "Use Force Palm on the three circles: middle, left, right."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/",
+    "https://www.ludo.guide/guide/crimson-desert/puzzles-and-solutions/all-37-ancient-ruins-puzzle-solutions-and-locations"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "duskwood-waterside-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_Omok_0001"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas da beira d'água do Bosque Crepuscular",
+    "en": "Duskwood Waterside Ancient Ruins",
+    "es": "Ruinas ancestrales de las aguas del Bosque Crepuscular",
+    "es-MX": "Ruinas Antiguas de la orilla: Bosque Crepuscular",
+    "fr": "Ruines anciennes de la rive de la Forêt vespérale",
+    "de": "Ruinen am Ufer im Dämmerwald",
+    "it": "Boscombroso Antiche rovine lungo la riva",
+    "pl": "Zmierzchowy Las Pradawne ruiny na nabrzeżu",
+    "ru": "Сумрачный лес Руины у воды",
+    "tr": "Alaca Karanlık Ormanı Su Kenarı Kadim Kalıntıları",
+    "ar": "غابة الظلال الآثار القديمة على ضفاف المياه",
+    "ja": "影の森 水辺の古代遺跡",
+    "ko": "그림자숲 물가 고대 유적",
+    "zh-CN": "影子森林水边古代遗迹",
+    "zh-TW": "影子森林水邊古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica a sudoeste do Acampamento de Bandidos do Bosque Crepuscular e a leste da cidade de Hernand.",
+    "en": "Southwest of Duskwood Bandit Camp and east of the City of Hernand."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Pegue a pedra branca perto do Marco do Abismo.",
+      "en": "Pick up the white stone near the Abyss Cresset."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Coloque-a no espaço vazio que completa uma linha de cinco pedras iguais.",
+      "en": "Place it in the empty spot that completes a line of five matching stones."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/",
+    "https://www.ludo.guide/guide/crimson-desert/puzzles-and-solutions/all-37-ancient-ruins-puzzle-solutions-and-locations"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "beardtree-hills-ancient-stone-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_OneTouchDrawing_0001"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas das Colinas da Árvore Barbada",
+    "en": "Beardtree Hills Ancient Stone Ruins",
+    "es": "Ruinas ancestrales rocosas de las Colinas de Barbárbol",
+    "es-MX": "Ruinas Antiguas de Piedra: Colinas del Árbol Barbudo",
+    "fr": "Ruines anciennes du rocher des Contreforts de Barbesylve",
+    "de": "Uralte Felsruinen am Bartbaum-Hügel",
+    "it": "Collina dei salici Rocce delle antiche rovine",
+    "pl": "Beardtree Hills Głaz Starożytne ruiny",
+    "ru": "Холмы Борододрева Древние руины у камней",
+    "tr": "Sakallı Ağaç Tepesi Kaya Kadim Kalıntıları",
+    "ar": "تلال شجرة اللحية الأطلال الصخرية القديمة",
+    "ja": "ビアードツリー丘陵岩の古代遺跡",
+    "ko": "수염나무 구릉 바위 고대 유적",
+    "zh-CN": "须树丘陵岩石古代遗迹",
+    "zh-TW": "鬍鬚樹丘陵岩石古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica a oeste do Posto Comercial Vulpino, no meio da floresta.",
+    "en": "West of Redfox Trading Post, in the middle of the forest."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Pise nas placas para ligar os símbolos iguais. O primeiro campo é só a demonstração: ande três casas para a frente.",
+      "en": "Step on the plates to join matching symbols. The first field is just the demonstration: walk three spaces forward."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Cada campo começa onde o anterior terminou. Não pise de novo em uma placa nem cruze outro símbolo.",
+      "en": "Each field starts where the last one ended. Do not step on a plate twice or cross another symbol."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "O terceiro campo precisa usar todas as placas. Um passo errado recomeça o campo.",
+      "en": "The third field must use every plate. A wrong step restarts it."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "precipice-of-echoes-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_OneTouchDrawing_0002"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas do Precipício dos Ecos",
+    "en": "Precipice of Echoes Ancient Ruins",
+    "es": "Ruinas ancestrales del Precipicio de los Ecos",
+    "es-MX": "Ruinas Antiguas: Precipicio de los ecos",
+    "fr": "Ruines anciennes du Précipice des échos",
+    "de": "Uralte Ruinen am Abgrund der Echos",
+    "it": "Baratro degli echi Antiche rovine",
+    "pl": "Przepaść EchaPradawne ruiny",
+    "ru": "Утёс отзвуков эхо Руины",
+    "tr": "Yankılar Uçurumu Kadim Kalıntıları",
+    "ar": "جرف الصدى أطلال قديمة",
+    "ja": "木霊崖古代遺跡",
+    "ko": "메아리 절벽 고대 유적",
+    "zh-CN": "残响峭壁古代遗迹",
+    "zh-TW": "回音峭壁古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica ao sul do Forte de Perwin. Ajuda deixar a lanterna acesa.",
+    "en": "South of Fort Perwin. It helps to keep the lantern lit."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Pise nas placas para ligar cada símbolo ao seu par, sem repetir placa nem cruzar outro símbolo.",
+      "en": "Step on the plates to join each symbol to its match, without repeating a plate or crossing another symbol."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "São três campos: um par, depois três, depois cinco. O último usa todas as placas.",
+      "en": "There are three fields: one pair, then three, then five. The last one uses every plate."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Se as placas ficarem brancas e a porta não abrir, o tempo acabou: comece de novo e ande mais rápido.",
+      "en": "If the plates turn white and the door stays shut, time ran out: start again and move faster."
+     }
+    }
+   ],
+   "src": [
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/",
+    "https://www.ludo.guide/guide/crimson-desert/puzzles-and-solutions/all-37-ancient-ruins-puzzle-solutions-and-locations"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "deepfog-basin-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_PushSlab_0001"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas da Bacia Neblinadensa",
+    "en": "Deepfog Basin Ancient Ruins",
+    "es": "Ruinas ancestrales de la Cuenca Nieblaespesa",
+    "es-MX": "Ruinas Antiguas: Cuenca Niebla Perenne",
+    "fr": "Ruines anciennes du Bassin de Fondebrume",
+    "de": "Uralte Ruinen am Tiefnebelbecken",
+    "it": "Bacino di Nebbiafonda Antiche rovine",
+    "pl": "Kotlina Mgieł Pradawne ruiny",
+    "ru": "Туманная заводь Руины",
+    "tr": "Derinsis Havzası Kadim Kalıntıları",
+    "ar": "حوض الضباب العميق أطلال قديمة",
+    "ja": "深霧盆地古代遺跡",
+    "ko": "물안개분지 고대 유적",
+    "zh-CN": "水雾盆地古代遗迹",
+    "zh-TW": "水霧盆地古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica a oeste do Vale dos Ventos. Atrás da estátua de dragão há uma porta fechada.",
+    "en": "West of Thalwynd. There is a closed door behind the dragon statue."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Use Estocada nos blocos e arraste um por vez até o desenho ficar completo. A porta abre sozinha.",
+      "en": "Use Stab on the blocks and slide them one at a time until the picture is complete. The door opens by itself."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Ainda não temos a imagem do desenho pronto. Se você já fez, envie a sua: ajuda todo mundo.",
+      "en": "We do not have a picture of the finished image yet. If you have done it, send yours: it helps everyone."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "five-finger-mountain-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_PushSlab_0003"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas da Montanha Cinco Dedos",
+    "en": "Five-Finger Mountain Ancient Ruins",
+    "es": "Ruinas ancestrales de la Montaña de los Cinco Dedos",
+    "es-MX": "Ruinas Antiguas: Montaña de los Cinco Dedos",
+    "fr": "Ruines anciennes de la Montagne aux Cinq doigts",
+    "de": "Uralte Ruinen am Fünf-Finger-Berg",
+    "it": "Montagna delle Cinque dita Antiche rovine",
+    "pl": "Pięciopalczasta GóraPradawne ruiny",
+    "ru": "Пятипалая гора Руины",
+    "tr": "Beşparmak Dağı Kadim Kalıntıları",
+    "ar": "جبل الأصابع الخمسة أطلال قديمة",
+    "ja": "五本指の山古代遺跡",
+    "ko": "다섯손가락산 고대 유적",
+    "zh-CN": "五指山古代遗迹",
+    "zh-TW": "五指山古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica a oeste do Claustro da Ruína, do outro lado da montanha.",
+    "en": "West of the Cloister of Ruination, on the far side of the mountain."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Quebre o gelo de cima com o Ataque de Virada e depois o gelo da lateral, para a água sair.",
+      "en": "Break the ice on top with Turning Slash, then the ice on the side, so the water drains."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Use Estocada nos blocos e arraste até completar o desenho.",
+      "en": "Use Stab on the blocks and slide them until the picture is complete."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "five-finger-mountain-valley-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_Rotate_0001"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas da Montanha Cinco Dedos",
+    "en": "Five-Finger Mountain Valley Ancient Ruins",
+    "es": "Ruinas ancestrales del valle de la Montaña de los Cinco Dedos",
+    "es-MX": "Ruinas Antiguas del Valle: Montaña de los Cinco Dedos",
+    "fr": "Ruines anciennes de la Montagne aux Cinq doigts",
+    "de": "Uralte Talruinen am Fünf-Finger-Berg",
+    "it": "Montagna delle Cinque dita Valle delle Antiche rovine",
+    "pl": "Pięciopalczasta Góra Pradawne ruiny w dolinie",
+    "ru": "Пятипалая гора Руины",
+    "tr": "Beşparmak Dağı Vadi Kadim Kalıntıları",
+    "ar": "الآثار القديمة في وادي جبل الأصابع الخمسة",
+    "ja": "五本指の山古代遺跡",
+    "ko": "다섯손가락산 계곡 고대 유적",
+    "zh-CN": "五指山溪谷古代遗迹",
+    "zh-TW": "五指山古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica a nordeste da Fortaleza Folha Sussurrante. Leve flechas.",
+    "en": "Northeast of Whisperleaf Fortress. Bring arrows."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Empurre os blocos na direção da estátua do outro lado: as portas abrem por pouco tempo.",
+      "en": "Push the blocks toward the statue on the far side: the doors open for a short time."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Com a porta aberta, atire na lateral da estátua para girá-la.",
+      "en": "While the door is open, shoot the side of the statue to turn it."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Da esquerda para a direita, elas devem mostrar machado, espada e escudo. As certas brilham em azul.",
+      "en": "From left to right they must show axe, sword and shield. The right ones glow blue."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/",
+    "https://www.ludo.guide/guide/crimson-desert/puzzles-and-solutions/all-37-ancient-ruins-puzzle-solutions-and-locations"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "red-river-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_Rotate_0002"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas do Rio Rubro",
+    "en": "Red River Ancient Ruins",
+    "es": "Ruinas ancestrales del Río Rojo",
+    "es-MX": "Ruinas Antiguas: Río Rojo",
+    "fr": "Ruines anciennes de la Rivière pourpre",
+    "de": "Uralte Ruinen am Roten Fluss",
+    "it": "Fiume scarlattoAntiche rovine",
+    "pl": "Szkarłatna RzekaPradawne ruiny",
+    "ru": "Багровая река Руины",
+    "tr": "Kızıl Nehir Kadim Kalıntıları",
+    "ar": "النهر الأحمرأنقاض قديمة",
+    "ja": "紅の川古代遺跡",
+    "ko": "붉은강 고대 유적",
+    "zh-CN": "红江古代遗迹",
+    "zh-TW": "赤血江古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica a nordeste da Torre de Vigia do Penhasco do Rio Rubro. Leve flechas.",
+    "en": "Northeast of Red River Cliff Watchtower. Bring arrows."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Gire a manivela no sentido horário para baixar as paredes do outro lado do rio.",
+      "en": "Turn the crank clockwise to lower the walls across the river."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Atire nas três estátuas para girá-las. Um tiro na beirada gira mais. O Disparo Focado ajuda, porque as paredes sobem de novo.",
+      "en": "Shoot the three statues to turn them. A shot near the edge turns them further. Focused Shot helps, as the walls rise again."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Todas devem mostrar a mesma figura do desenho do meio, o elmo com barba. Quando estão certas, os olhos brilham.",
+      "en": "All must show the same figure as the picture in the middle, the bearded helmet. When they are right, their eyes glow."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "bamboo-forest-seonangdang-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_StandStone_0001"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas do Bambuzal Seonangdang",
+    "en": "Bamboo Forest Seonangdang Ancient Ruins",
+    "es": "Ruinas ancestrales del Bosque de bambú Seonangdang",
+    "es-MX": "Ruinas Antiguas: Seonangdang del Bosque de bambús",
+    "fr": "Ruines anciennes de la Forêt de bambous Seonangdang",
+    "de": "Ruinen im Seonangdang-Bambuswald",
+    "it": "Foresta di bambù SeonangdangAntiche rovine",
+    "pl": "Bambusowy las Seonangdang Pradawne ruiny",
+    "ru": "Бамбуковый лес Сонандан Руины",
+    "tr": "Bambu Ormanı Seonangdang'ı Kadim Kalıntıları",
+    "ar": "ضريح غابة الخيزران أطلال قديمة",
+    "ja": "竹林のソナン堂古代遺跡",
+    "ko": "대나무숲 서낭당 고대 유적",
+    "zh-CN": "竹林城隍庙古代遗迹",
+    "zh-TW": "竹林城隍廟古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica ao sul do Sacrário da Revelação, do outro lado do rio.",
+    "en": "South of the Sanctum of Revelation, across the river."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Pegue as três pedras pequenas que estão dos lados da pilha central.",
+      "en": "Pick up the three small stones on the sides of the central pile."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Empilhe na pilha do meio, da maior para a menor: fita vermelha, azul e amarela.",
+      "en": "Stack them on the middle pile, largest to smallest: red, blue and yellow ribbon."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Se uma pedra sumir, viaje para longe e volte.",
+      "en": "If a stone gets lost, fast travel away and back."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "kingshield-mountains-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_StandStone_0002"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas das Montanhas Escudo Régio",
+    "en": "Kingshield Mountains Ancient Ruins",
+    "es": "Ruinas ancestrales de las Montañas del Escudo Real",
+    "es-MX": "Ruinas Antiguas: Montañas del Escudo Real",
+    "fr": "Ruines anciennes des Montagnes du Bouclier royal",
+    "de": "Uralte Ruinen am Königsschildgebirge",
+    "it": "Montagne Scudo del reAntiche rovine",
+    "pl": "Góry Królewskiej Tarczy Pradawne ruiny",
+    "ru": "Горы Кингшилд Руины",
+    "tr": "Kralkalkan Dağları Kadim Kalıntıları",
+    "ar": "جبل الملك أطلال قديمة",
+    "ja": "王の山古代遺跡",
+    "ko": "왕의 산 고대 유적",
+    "zh-CN": "王者之山古代遗迹",
+    "zh-TW": "王者之山古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica a oeste de Tariv, na floresta.",
+    "en": "West of Tariv, in the forest."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Junte os quatro potes espalhados pela área.",
+      "en": "Gather the four pots scattered around the area."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Empilhe no meio, do mais largo para o menor, sempre centralizados.",
+      "en": "Stack them in the middle, widest first, keeping each one centred."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/",
+    "https://www.ludo.guide/guide/crimson-desert/puzzles-and-solutions/all-37-ancient-ruins-puzzle-solutions-and-locations"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "sunrise-plains-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_Statue_0002"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas das Planícies da Alvorada",
+    "en": "Sunrise Plains Ancient Ruins",
+    "es": "Ruinas ancestrales de Llanuras del Amanecer",
+    "es-MX": "Ruinas Antiguas: Llanuras del Atardecer",
+    "fr": "Ruines anciennes de la Plaines du Soleil Levant",
+    "de": "Uralte Ruinen auf der Sonnenweide",
+    "it": "Pianure dell'albaAntiche rovine",
+    "pl": "Równiny ŚwituPradawne ruiny",
+    "ru": "Равнины Санрайз Руины",
+    "tr": "Gün Doğumu Ovaları Kadim Kalıntıları",
+    "ar": "سهول شروق الشمس أطلال قديمة",
+    "ja": "日の出平野古代遺跡",
+    "ko": "해맞이 평야 고대 유적",
+    "zh-CN": "朝阳原野古代遗迹",
+    "zh-TW": "日出平原古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica ao sul da Mansão Glenbright, na floresta. Queime os cipós se eles esconderem o caminho.",
+    "en": "South of Glenbright Manor, in the forest. Burn the vines if they hide the path."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Olhe para o sudeste e conte as estátuas de 1 a 4, de cima à esquerda até embaixo à direita. Bata nas costas delas para girar: algumas giram outras junto.",
+      "en": "Face southeast and number the statues 1 to 4, from top left to bottom right. Hit their backs to turn them: some turn others too."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Gire a 2 até ela olhar para o centro.",
+      "en": "Turn 2 until it faces the centre."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Gire a 1 até a 3 olhar para o centro.",
+      "en": "Turn 1 until 3 faces the centre."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Gire a 4 até a 1 e a 4 olharem para o centro.",
+      "en": "Turn 4 until 1 and 4 face the centre."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "golden-plains-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_Statue_0003"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas das Planícies Douradas",
+    "en": "Golden Plains Ancient Ruins",
+    "es": "Ruinas ancestrales de las Llanuras Doradas",
+    "es-MX": "Ruinas Antiguas: Llanura Dorada",
+    "fr": "Ruines anciennes des Plaines dorées",
+    "de": "Uralte Ruinen auf der Goldene Ebenen",
+    "it": "Piane dorate Antiche rovine",
+    "pl": "Złote RówninyPradawne ruiny",
+    "ru": "Золотые равнины Руины",
+    "tr": "Altından Düzlükler Kadim Kalıntıları",
+    "ar": "السهول الذهبية أطلال قديمة",
+    "ja": "黄金平野古代遺跡",
+    "ko": "황금평야 고대 유적",
+    "zh-CN": "黄金平原古代遗迹",
+    "zh-TW": "黃金平原古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica a leste da Pedreira Queima-Mãos, na floresta.",
+    "en": "East of Burnhand Quarry, in the forest."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Queime os espinhos das estátuas concentrando a luz com o Clarão Ofuscante.",
+      "en": "Burn the brambles on the statues by concentrating light with Blinding Flash."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Olhe para o norte e conte as estátuas de 1 a 4, de cima à esquerda até embaixo à direita.",
+      "en": "Face north and number the statues 1 to 4, from top left to bottom right."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Gire a 2 até ela olhar para o centro. Depois gire a 1 até a 3 olhar para o centro.",
+      "en": "Turn 2 until it faces the centre. Then turn 1 until 3 faces the centre."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Gire a 4 até todas olharem para o centro.",
+      "en": "Turn 4 until all of them face the centre."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "arboria-forest-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_Sting_0001"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas antigas da Floresta Arboria",
+    "en": "Arboria Forest Ancient Ruins",
+    "es": "Ruinas ancestrales del Bosque de Arboria",
+    "es-MX": "Ruinas Antiguas: Bosque de Arboria",
+    "fr": "Ruines anciennes de la Forêt d'Arboria",
+    "de": "Ruinen im Arboriawald",
+    "it": "Foresta di ArboriaAntiche rovine",
+    "pl": "Las ArboriaPradawne ruiny",
+    "ru": "Лес Арбории Руины",
+    "tr": "Arboria Ormanı Kadim Kalıntıları",
+    "ar": "غابة أبوريا أطلال قديمة",
+    "ja": "アボリア森古代遺跡",
+    "ko": "아보리아 숲 고대 유적",
+    "zh-CN": "阿博里亚森林古代遗迹",
+    "zh-TW": "阿博里亞森林古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica a sudoeste do Castelo de Arboria, na floresta.",
+    "en": "Southwest of Arboria Castle, in the forest."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Use Estocada em cada pilar da fonte e gire até as duas bicas apontarem para o centro.",
+      "en": "Use Stab on each fountain pillar and turn it until both spouts point to the centre."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/",
+    "https://www.ludo.guide/guide/crimson-desert/puzzles-and-solutions/all-37-ancient-ruins-puzzle-solutions-and-locations"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "smoking-lands-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_Sting_0002"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas das Terras Fumegantes",
+    "en": "Smoking Lands Ancient Ruins",
+    "es": "Ruinas ancestrales de las Tierras Humeantes",
+    "es-MX": "Ruinas Antiguas: Tierras Humeantes",
+    "fr": "Ruines anciennes des Terres fumantes",
+    "de": "Uralte Ruinen in den Rauchenden Landen",
+    "it": "Terre fumose Antiche rovine",
+    "pl": "Dymiące ZiemiePradawne ruiny",
+    "ru": "Дымящиеся земли Руины",
+    "tr": "Dumanlı Topraklar Kadim Kalıntıları",
+    "ar": "الأراضي المدخنة أطلال قديمة",
+    "ja": "煙る大地古代遺跡",
+    "ko": "연기나는 땅 고대 유적",
+    "zh-CN": "烟雾之地古代遗迹",
+    "zh-TW": "煙霧之地古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica a noroeste do Santuário de Hexe.",
+    "en": "Northwest of Hexe Sanctuary."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Queime as plantas em volta da fonte com o Clarão Ofuscante ou flechas de fogo.",
+      "en": "Burn the plants around the fountain with Blinding Flash or fire arrows."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Use Estocada em cada pilar e gire até as duas bicas apontarem para o centro.",
+      "en": "Use Stab on each pillar and turn it until both spouts point to the centre."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "beardtree-hills-ancient-sunflower-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_Vane_0001"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas das Colinas da Árvore Barbada",
+    "en": "Beardtree Hills Ancient Sunflower Ruins",
+    "es": "Ruinas ancestrales de girasol de las Colinas de Barbárbol",
+    "es-MX": "Ruinas Antiguas del Girasol: Colinas del Árbol Barbudo",
+    "fr": "Ruines anciennes du tournesol des Contreforts de Barbesylve",
+    "de": "Uralte Sonnenblumenruinen am Bartbaum-Hügel",
+    "it": "Collina dei salici Antiche rovine del girasole",
+    "pl": "Wzgórza Brodatego Drzewa Pradawne ruiny Słonecznika",
+    "ru": "Холмы Борододрева Руины в подсолнухах",
+    "tr": "Sakallı Ağaç Tepesi Ayçiçeği Kadim Kalıntıları",
+    "ar": "تلال شجرة اللحية أطلال عباد الشمس القديمة",
+    "ja": "ビアードツリー丘陵ひまわりの古代遺跡",
+    "ko": "수염나무 구릉 해바라기 고대 유적",
+    "zh-CN": "须树丘陵向日葵遗迹",
+    "zh-TW": "鬍鬚樹丘陵向日葵田古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica a leste do Posto Comercial Vulpino, no meio da floresta.",
+    "en": "East of Redfox Trading Post, in the middle of the forest."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Use o Escudo dos Ventos nas duas peças que giram para levantá-las. A água escoa.",
+      "en": "Use Nature's Snare on the two spinning parts to raise them. The water drains."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "silver-wolf-mountain-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_Vane_0002"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas da Montanha Loboprata",
+    "en": "Silver Wolf Mountain Ancient Ruins",
+    "es": "Ruinas ancestrales de la montaña del Lobo Argento",
+    "es-MX": "Ruinas Antiguas: Montaña del Lobo Argento",
+    "fr": "Ruines anciennes de la Montagne du loup argenté",
+    "de": "Uralte Ruinen am Silberwolfberg",
+    "it": "Montagna del Lupo d'argento Antiche rovine",
+    "pl": "Góra Srebrnego WilkaPradawne ruiny",
+    "ru": "Гора Серебряного Волка Руины",
+    "tr": "Gümüşkurt Dağı Kadim Kalıntıları",
+    "ar": "جبل الذئب الفضي الأطلال القديمة",
+    "ja": "銀狼山古代遺跡",
+    "ko": "은빛늑대산 고대 유적",
+    "zh-CN": "银狼山古代遗迹",
+    "zh-TW": "銀光狼山古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica a noroeste do Sacrário da Consolação.",
+    "en": "Northwest of the Sanctum of Solace."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Quebre o gelo com o Ataque de Virada.",
+      "en": "Break the ice with Turning Slash."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Use o Escudo dos Ventos nos mecanismos de metal para escoar a água.",
+      "en": "Use Nature's Snare on the metal mechanisms to drain the water."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "haunted-hill-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_Vane_0003"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas da Colina Assombrada",
+    "en": "Haunted Hill Ancient Ruins",
+    "es": "Ruinas ancestrales de la Colina Embrujada",
+    "es-MX": "Ruinas Antiguas: Colina de los Aullidos",
+    "fr": "Ruines anciennes de la Colline hantée",
+    "de": "Uralte Ruinen am Geisterhügel",
+    "it": "Collina infestataAntiche rovine",
+    "pl": "Nawiedzone WzgórzePradawne ruiny",
+    "ru": "Холм Призраков Руины",
+    "tr": "Perili Tepe Kadim Kalıntıları",
+    "ar": "تل العواء أطلال قديمة",
+    "ja": "遠吠えの丘古代遺跡",
+    "ko": "울부짖는 언덕 고대 유적",
+    "zh-CN": "哀嚎山丘古代遗迹",
+    "zh-TW": "呼嘯山丘古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica a leste do Sacrário da Redenção, no alto do segundo rio que desce para a cachoeira. Aqui você também aprende o Escudo dos Ventos.",
+    "en": "East of the Sanctum of Atonement, at the top of the second river that runs to the falls. You also learn Nature's Snare here."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Se ainda não tem a habilidade, observe o holograma perto do Marco do Abismo.",
+      "en": "If you do not have the skill yet, watch the hologram near the Abyss Cresset."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Use o Escudo dos Ventos na primeira peça que gira: a água baixa e libera a segunda. Repita nela.",
+      "en": "Use Nature's Snare on the first spinning part: the water drops and frees the second. Repeat on it."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/",
+    "https://www.ludo.guide/guide/crimson-desert/puzzles-and-solutions/all-37-ancient-ruins-puzzle-solutions-and-locations"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "halssius-conflux-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_Statue_0001"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas do Confluxo de Halssius",
+    "en": "Halssius Conflux Ancient Ruins",
+    "es": "Ruinas ancestrales de la Zona de confluencia del Halssius",
+    "es-MX": "Ruinas Antiguas: Confluencia de Halssius",
+    "fr": "Ruines de la Zone de confluence de Halssius",
+    "de": "Uralte Ruinen bei Halssius-Mündungsgebiet",
+    "it": "Zona di confluenza di HalssiusAntiche rovine",
+    "pl": "Strefa Zbiegowiska św. HalssiusaPradawne ruiny",
+    "ru": "Зона слияния рек у лечебницы св. Гальсия Древние руины",
+    "tr": "Halssius Nehir Birleşme Bölgesi Kadim Kalıntıları",
+    "ar": "منطقة ملتقى مياه هالسيوس أطلال قديمة",
+    "ja": "ハルシウス合流地帯古代遺跡",
+    "ko": "할시우스 합수머리 지대 고대 유적",
+    "zh-CN": "哈尔修斯汇流地带古代遗迹",
+    "zh-TW": "哈爾修斯匯流地帶古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica a sudeste da Casa de Cura de São Halssius, na parte baixa do penhasco.",
+    "en": "Southeast of St. Halssius's House of Healing, on the lower part of the cliff."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Tire os pilares caídos do centro. Depois use Estocada no pilar para girar o metal do chão até os símbolos para onde a luz da estátua aponta.",
+      "en": "Move the fallen pillars off the centre. Then use Stab on the pillar to turn the metal on the ground to the symbols the statue's light points at."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Primeira: gire no sentido horário até o espelho oval.",
+      "en": "First: turn clockwise to the oval mirror."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Segunda: um pouco no sentido anti-horário, até balança, harpa e vaso.",
+      "en": "Second: a little counter-clockwise, to scales, harp and vase."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Terceira: mais um pouco no anti-horário, até espelho, balança, harpa, vaso e dois cavalos.",
+      "en": "Third: a little more counter-clockwise, to mirror, scales, harp, vase and two horses."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "grey-forest-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_Statue_0004"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas da Floresta Cinzenta",
+    "en": "Grey Forest Ancient Ruins",
+    "es": "Ruinas ancestrales del Bosque Gris",
+    "es-MX": "Ruinas Antiguas: Bosque Plomizo",
+    "fr": "Ruines anciennes de la Forêt grise",
+    "de": "Uralte Ruinen im Grauwald",
+    "it": "Foresta grigia Antiche rovine",
+    "pl": "Szary LasPradawne ruiny",
+    "ru": "Серый лес Руины",
+    "tr": "Gri Orman Kadim Kalıntıları",
+    "ar": "الغابة الرمادية الأطلال القديمة",
+    "ja": "灰色の森古代遺跡",
+    "ko": "회색숲 고대 유적",
+    "zh-CN": "灰色森林古代遗迹",
+    "zh-TW": "灰色森林古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica a sudeste do Sacrário da Veneração, ao sul do cruzamento.",
+    "en": "Southeast of the Sanctum of Veneration, south of the crossroads."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Tire os pilares caídos do centro. Depois use Estocada no pilar para girar o metal do chão até os símbolos para onde a luz da estátua aponta.",
+      "en": "Move the fallen pillars off the centre. Then use Stab on the pillar to turn the metal on the ground to the symbols the statue's light points at."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Primeira: gire no sentido anti-horário até o jarro.",
+      "en": "First: turn counter-clockwise to the pitcher."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Segunda: mais um pouco no anti-horário, até um cavalo e dois espelhos.",
+      "en": "Second: a little more counter-clockwise, to a horse and two mirrors."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Terceira: no sentido horário, até cavalo, jarro, duas balanças e duas harpas.",
+      "en": "Third: clockwise, to a horse, a pitcher, two scales and two harps."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "drakesfall-gorge-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_Mugunghwa_0001"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas do Desfiladeiro Drakesfall",
+    "en": "Drakesfall Gorge Ancient Ruins",
+    "es": "Ruinas ancestrales del Desfiladero de Caída del Dragón",
+    "es-MX": "Ruinas Antiguas: Desfiladero Caída Dragontina",
+    "fr": "Ruines anciennes de la Gorge de Dracomort",
+    "de": "Uralte Ruinen an der Drachensturz-Schlucht",
+    "it": "Gola di Caduta del dragoAntiche rovine",
+    "pl": "Wąwóz Smoczy DółPradawne ruiny",
+    "ru": "Ущелье Дрейксфолл Руины",
+    "tr": "Düşenejder Vadisi Kadim Kalıntıları",
+    "ar": "وادي دريكفول أطلال قديمة",
+    "ja": "ドレークフォール峡谷古代遺跡",
+    "ko": "드레이크폴 협곡 고대 유적",
+    "zh-CN": "德莱克福尔峡谷古代遗迹",
+    "zh-TW": "德萊克福爾峽谷古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica a sudeste do Castelo de Drakesfall.",
+    "en": "Southeast of Drakesfall Castle."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Comece na plataforma do lado oeste. Ande só quando a estátua do fundo olhar para o outro lado.",
+      "en": "Start on the west platform. Walk only while the statue at the far end looks away."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Quando ela se virar e os olhos brilharem em azul, fique totalmente parado. Se ficarem vermelhos, você foi visto e volta ao começo.",
+      "en": "When it turns and its eyes glow blue, stand completely still. If they turn red you were seen and must start over."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Chegue à plataforma na frente da estátua. A visão em primeira pessoa ajuda a ver a cabeça.",
+      "en": "Reach the platform in front of the statue. First-person view helps you watch the head."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "mount-benus-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_Mugunghwa_0002"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas do Monte Benus",
+    "en": "Mount Benus Ancient Ruins",
+    "es": "Ruinas ancestrales del monte Benus",
+    "es-MX": "Ruinas Antiguas: Monte Benus",
+    "fr": "Ruines anciennes du Mont Bénus",
+    "de": "Uralte Ruinen am Berg Benus",
+    "it": "Antiche rovine del Monte Benus",
+    "pl": "Góra BenusPradawne ruiny",
+    "ru": "Гора Бенус Руины",
+    "tr": "Benus Dağı Kadim Kalıntıları",
+    "ar": "جبل فينوس أطلال قديمة",
+    "ja": "ベヌス山古代遺跡",
+    "ko": "베누스산 고대 유적",
+    "zh-CN": "贝努斯山古代遗迹",
+    "zh-TW": "卑努斯山古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica a noroeste da Atalaia de Delesyia.",
+    "en": "Northwest of the Delesyia Beacon."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Antes de começar, queime todos os cipós e derrote as criaturas do Abismo no caminho.",
+      "en": "Before you start, burn all the vines and defeat the Abyss creatures on the way."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Comece na plataforma oeste e ande só quando a estátua olhar para o outro lado. Olhos azuis: fique parado.",
+      "en": "Start on the west platform and walk only while the statue looks away. Blue eyes: stand still."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "O chão tem lama e você escorrega: pare um pouco antes de ela virar.",
+      "en": "The ground is muddy and you slide: stop a little before it turns."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/",
+    "https://www.ludo.guide/guide/crimson-desert/puzzles-and-solutions/all-37-ancient-ruins-puzzle-solutions-and-locations"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "hidden-chamber-of-wisdom-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_HugeHintPuzzle_Dungeon_0002"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas Câmara Secreta da Sabedoria",
+    "en": "Hidden Chamber of Wisdom Ancient Ruins",
+    "es": "Ruinas ancestrales de la Cámara secreta de la sabiduría",
+    "es-MX": "Ruinas Antiguas: Cámara secreta de la sabiduría",
+    "fr": "Ruines anciennes de la Pièce secrète de la sagesse",
+    "de": "Ruinen in der Geheimkammer der Weisheit",
+    "it": "Stanza segreta della saggezzaAntiche rovine",
+    "pl": "Tajna komnata wiedzyPradawne ruiny",
+    "ru": "Тайная комната мудрости Руины",
+    "tr": "Bilgeliğin Gizli Odası Kadim Kalıntıları",
+    "ar": "حجرة الحكمة أطلال قديمة",
+    "ja": "知恵の密室古代遺跡",
+    "ko": "지혜의 밀실 고대 유적",
+    "zh-CN": "智慧密室古代遗迹",
+    "zh-TW": "智慧密室古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica a sudoeste do Sacrário da Consolação. Procure uma pintura grande no penhasco, perto da estrada: a entrada é a caverna embaixo dela.",
+    "en": "Southwest of the Sanctum of Solace. Look for a large painting on the cliff near the road: the entrance is the cave below it."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Siga o túnel e atravesse a sala de espinhos pela corda. Cuidado com os braseiros que balançam.",
+      "en": "Follow the tunnel and cross the spike room on the rope. Watch out for the swinging braziers."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Na parede há nove imagens. Empurre quatro, em qualquer ordem: vento (em cima, no meio), raio (em cima, à direita), água (no meio, à esquerda) e fogo (embaixo, à esquerda).",
+      "en": "There are nine pictures on the wall. Push four, in any order: wind (top middle), lightning (top right), water (middle left) and fire (bottom left)."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Com a Transferência dá para apertar de longe, sem cair nos espinhos. Sem ela, suba até a imagem e use a Palma Impulsora.",
+      "en": "With Force Current you can press them from a distance, away from the spikes. Without it, climb to the picture and use Force Palm."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://crimsondesert.club/guides/world/hidden-chamber-of-wisdom"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "secret-chamber-of-the-golden-plains-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_HugeHintPuzzle_Dungeon_0003"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas da Câmara Secreta das Planícies Douradas",
+    "en": "Secret Chamber of the Golden Plains Ancient Ruins",
+    "es": "Ruinas ancestrales de la Cámara secreta de las Llanuras Doradas",
+    "es-MX": "Ruinas Antiguas: Cámara secreta de la Llanura Dorada",
+    "fr": "Ruines anciennes du Cache des Plaines dorées",
+    "de": "Ruinen in der Geheimkammer der Goldenen Ebenen",
+    "it": "Stanza segreta delle Piane dorate Antiche rovine",
+    "pl": "Tajna komnata w Złotych RówninachPradawne ruiny",
+    "ru": "Тайная комната Золотых равнин Руины",
+    "tr": "Altından Düzlüklerin Gizli Odası Kadim Kalıntıları",
+    "ar": "الغرفة السرية للسهول الذهبية أطلال قديمة",
+    "ja": "黄金平野の密室古代遺跡",
+    "ko": "황금평야 밀실 고대 유적",
+    "zh-CN": "黄金平原密室古代遗迹",
+    "zh-TW": "黃金平原密室古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica ao norte da Oficina Roda Viva, em uma ruína coberta de espinhos.",
+    "en": "North of Wheelsmith Wainwright, in a ruin covered in thorns."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Queime os espinhos da entrada com o Clarão Ofuscante ou uma flecha acesa.",
+      "en": "Burn the thorns at the entrance with Blinding Flash or a lit arrow."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Passe pelo corredor quando as chamas pararem e atravesse o fosso de espinhos planando ou pelo ponto de gancho da esquerda.",
+      "en": "Cross the corridor when the flames stop, and pass the spike pit by gliding or with the grapple point on the left."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Na parede de blocos, use a Palma Impulsora em cinco, em qualquer ordem: uva, romã, peixe, pássaro e cavalo.",
+      "en": "On the wall of blocks, use Force Palm on five, in any order: grape, pomegranate, fish, bird and horse."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Onde ficam: uva em cima à esquerda, cavalo em cima à direita, romã bem no meio, pássaro no meio à direita, peixe embaixo à direita.",
+      "en": "Where they are: grape top left, horse top right, pomegranate in the very middle, bird middle right, fish bottom right."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://beyondmaxlevel.com/games/crimson-desert/crimson-desert-secret-chamber-golden-plains-puzzle/",
+    "https://www.shigjeta.net/crimson-deserts-secret-chamber-of-the-golden-plains-puzzle-full-solution/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "screaming-vault-ancient-ruins",
+   "for": [
+    "Challenge_Standstone_Puzzle_HugeHintPuzzle_Dungeon_0004"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Antigas da Cripta Gritante",
+    "en": "Screaming Vault Ancient Ruins",
+    "es": "Ruinas ancestrales de la Cámara de los Gritos",
+    "es-MX": "Ruinas Antiguas: La Bóveda de los Gritos",
+    "fr": "Ruines anciennes du Caveau aux hurlements",
+    "de": "Ruinen im Gewölbe der Schreie",
+    "it": "La Volta delle urla Antiche rovine",
+    "pl": "Krzyczący Skarbiec Pradawne ruiny",
+    "ru": "Крикливая сокровищница Руины",
+    "tr": "Bağıran Kasa Kadim Kalıntıları",
+    "ar": "قبو الكنوز المليء بالصرخات آثار قديمة",
+    "ja": "悲鳴のこもる宝物庫古代遺跡",
+    "ko": "비명이 서린 보물고 고대 유적",
+    "zh-CN": "充斥着惨叫的宝库古代遗迹",
+    "zh-TW": "哀鳴縈繞的寶庫古代遺跡"
+   },
+   "intro": {
+    "pt-BR": "Fica a oeste da Fazenda Folha Sussurrante. Entre pelo buraco no meio das ruínas.",
+    "en": "West of Rustleleaf Farm. Go in through the hole in the middle of the ruins."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Desça e passe pelas armadilhas até a sala do Marco do Abismo. Em volta há três salas, cada uma com um disco.",
+      "en": "Drop down and get past the traps to the Abyss Cresset room. Around it are three rooms, each with a dial."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Sala da esquerda: a linha que sai do círculo de dentro aponta para cima.",
+      "en": "Left room: the line coming out of the inner circle points up."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Sala do fundo: os círculos ficam em cima e os triângulos apontam para cima.",
+      "en": "Far room: the circles are at the top and the triangles point up."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Sala da direita: as linhas duplas apontam para cima.",
+      "en": "Right room: the double lines point up."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "maze-of-burhum",
+   "for": [
+    "Maze_0001_Burhum"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Labirinto de Burhum",
+    "en": "Maze of Burhum",
+    "es": "Laberinto de Burhum",
+    "es-MX": "Laberinto de Burhum",
+    "fr": "Labyrinthe de Burhum",
+    "de": "Labyrinth von Burhum",
+    "it": "Il labirinto di Burhum",
+    "pl": "Labirynt Burhum",
+    "ru": "Лабиринт в Бурхуме",
+    "tr": "Burhum'daki Labirent",
+    "ar": "متاهة برهوم",
+    "ja": "ブルハム村の迷路",
+    "ko": "부르훔 마을의 미로",
+    "zh-CN": "布尔鸿村的迷宫",
+    "zh-TW": "布勒霍姆村的迷宮"
+   },
+   "intro": {
+    "pt-BR": "Fica na vila de Burhum, ao sul de Tashkalp. Pode haver inimigos: com a área limpa fica mais fácil.",
+    "en": "In the town of Burhum, south of Tashkalp. There may be enemies: it is easier once the area is clear."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "São três pedras gravadas. Comece pela torre mais baixa, a sudeste: na altura da ponte, entre pelo buraco da parede e use a Palma Impulsora no botão quadrado.",
+      "en": "There are three engraved stones. Start with the shorter tower to the southeast: at bridge height, go in through the hole in the wall and use Force Palm on the square button."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Atravesse a ponte para a torre alta e suba um andar, até a varanda com camas. O botão da segunda pedra fica na parte coberta.",
+      "en": "Cross the bridge to the tall tower and climb one level, to the balcony with beds. The second stone's button is in the covered part."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Continue subindo até o andar com um cesto pendurado para fora. Entre pela abertura e aperte o botão da terceira.",
+      "en": "Keep climbing to the level with a basket hanging outside. Go in through the opening and press the button for the third."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Vá ao topo, desça pelo buraco e encaixe as três pedras.",
+      "en": "Go to the top, drop through the hole and place the three stones."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-maze-locations-solutions/",
+    "https://nerdschalk.com/crimson-desert-maze-of-burhum-puzzle-solution-and-abyss-artifact-location-guide/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "ancient-rift-maze",
+   "for": [
+    "Maze_0002_AncientRuin"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Labirinto da Fenda Antiga",
+    "en": "Ancient Rift Maze",
+    "es": "Laberinto del interior de la Grieta Ancestral",
+    "es-MX": "Laberinto dentro de la Grieta Antigua",
+    "fr": "Labyrinthe dans la Faille ancienne",
+    "de": "Labyrinth der Uralten Kluft",
+    "it": "Labirinto nell'Antica frattura",
+    "pl": "Labirynt w Starożytnej Rozpadlinie",
+    "ru": "Лабиринт в Древнем разломе",
+    "tr": "Kadim Yarık İçindeki Labirent",
+    "ar": "متاهة الصدع القديم",
+    "ja": "古代の裂け目内の迷路",
+    "ko": "고대의 틈 속 미로",
+    "zh-CN": "古代裂缝迷宫",
+    "zh-TW": "古代之縫迷宮"
+   },
+   "intro": {
+    "pt-BR": "Fica na Fenda Antiga, a nordeste do Acampamento Trovak. Chegue pelo sul. Se errar um pilar, viaje para longe e volte.",
+    "en": "In the Ancient Rift, northeast of Trovak Camp. Come from the south. If you light the wrong pillar, fast travel away and back."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "As portas abrem quando os pilares ficam na mesma altura. Mude cada um concentrando a luz com o Clarão Ofuscante.",
+      "en": "The doors open when the pillars are at the same height. Change each one by concentrating light with Blinding Flash."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Primeira porta, embaixo à direita: uma vez no terceiro pilar. Se não abrir, recomece e use o último da direita: as fontes contam de jeitos diferentes.",
+      "en": "First door, down to the right: once on the third pillar. If it does not open, start over and use the rightmost one: sources count them differently."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Aperte o botão da sala com a Palma Impulsora e pegue a pedra gravada. Faça isso em todas.",
+      "en": "Press the button in the room with Force Palm and take the engraved stone. Do this in every room."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Segunda porta, embaixo à esquerda: uma vez no primeiro pilar.",
+      "en": "Second door, down to the left: once on the first pillar."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Terceira porta, um nível acima: duas vezes no primeiro da esquerda e duas no último da direita.",
+      "en": "Third door, one level up: twice on the leftmost and twice on the rightmost."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Desça até o fundo e encaixe as três pedras na parede.",
+      "en": "Go down to the bottom and place the three stones in the wall."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-maze-locations-solutions/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "smoking-lands-desert-mouth-maze",
+   "for": [
+    "Maze_0004_Canyon"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Labirinto na entrada do deserto das Terras Fumegantes",
+    "en": "Smoking Lands Desert Mouth Maze",
+    "es": "Laberinto del desierto de las Tierras Humeantes",
+    "es-MX": "Laberinto de la Entrada de Desierto en las Tierras Humeantes",
+    "fr": "Labyrinthe à l'entrée du désert des Terres fumantes",
+    "de": "Wüstenrand-Labyrinth in den Rauchenden Landen",
+    "it": "Labirinto all'ingresso del deserto delle Terre Fumose",
+    "pl": "Labirynt na skraju pustyni na Dymiących Ziemiach",
+    "ru": "Лабиринт у входа в пустыню Дымящихся земель",
+    "tr": "Dumanlı Topraklar Çöl Girişi Labirenti",
+    "ar": "متاهة ثغر صحراء أراضي الدخان",
+    "ja": "煙る大地の砂漠入り口の迷路",
+    "ko": "연기나는 땅 사막 어귀의 미로",
+    "zh-CN": "烟雾之地沙漠路口迷宫",
+    "zh-TW": "煙霧之地沙漠路口迷宮"
+   },
+   "intro": {
+    "pt-BR": "Fica logo ao norte do Santuário de Hexe, no vale que parece um rio.",
+    "en": "Directly north of Hexe Sanctuary, in the valley that looks like a river."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "São 11 portas com sol e lua. Vire cada uma com a Palma Impulsora ou a Transferência, até ela acender no mapa do chão.",
+      "en": "There are 11 doors with a sun and a moon. Flip each with Force Palm or Force Current until it lights up on the map on the ground."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Vire todas, menos a do sul, que já está certa.",
+      "en": "Flip all of them except the south one, which is already right."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "A mais escondida é a do canto noroeste: desça pelo buraco do chão, siga o caminho e olhe para cima.",
+      "en": "The best hidden is at the northwest edge: drop through the hole in the ground, follow the path and look up."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-maze-locations-solutions/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "sanctum-of-penitence",
+   "for": [
+    "ShadowTemple_0001"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Sacrário da Penitência",
+    "en": "Sanctum of Penitence",
+    "es": "Santuario de la Penitencia",
+    "es-MX": "Santuario de la Penitencia",
+    "fr": "Sanctuaire de la pénitence",
+    "de": "Sanktum der Reue",
+    "it": "Sanctum della penitenza",
+    "pl": "Sanktuarium Skruchy",
+    "ru": "Святилище покаяния",
+    "tr": "Tövbe Tapınağı",
+    "ar": "قدس الندم",
+    "ja": "改心の聖域",
+    "ko": "회개의 성소",
+    "zh-CN": "悔改圣所",
+    "zh-TW": "悔改聖所"
+   },
+   "intro": {
+    "pt-BR": "Chegue pelo norte. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come from the north. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Suba a parede dos fundos até o topo do prédio. Vire à esquerda, desça a escada pequena para o leste e logo a da direita. Embaixo, olhe no buraco à esquerda: a peça do pilar está ali.",
+      "en": "Climb the back wall to the top of the building. Turn left, go down the small stairs to the east and then the ones on the right. At the bottom, look in the hole on the left: the pillar piece is there."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Leve-a até a máquina, ao norte: coloque-a sobre o pilar quebrado e gire até surgirem folhas em volta. Suba, pule e use a Palma Impulsora.",
+      "en": "Take it to the machine, to the north: place it over the broken pillar and turn it until leaves appear around it. Climb, jump and use Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Fale com Elowen no quadrado iluminado.",
+      "en": "Talk to Elowen in the lit square."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-penitence-walkthrough/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "sanctum-of-temperance",
+   "for": [
+    "ShadowTemple_0002"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Sacrário da Temperança",
+    "en": "Sanctum of Temperance",
+    "es": "Santuario de la Templanza",
+    "es-MX": "Santuario de la Templanza",
+    "fr": "Sanctuaire de la tempérance",
+    "de": "Sanktum der Mäßigung",
+    "it": "Sanctum della temperanza",
+    "pl": "Sanktuarium Powściągliwości",
+    "ru": "Святилище сдержанности",
+    "tr": "Ölçülülüğün Tapınağı",
+    "ar": "قدس القناعة",
+    "ja": "禁欲の聖域",
+    "ko": "금욕의 성소",
+    "zh-CN": "禁欲圣所",
+    "zh-TW": "禁慾聖所"
+   },
+   "intro": {
+    "pt-BR": "Chegue pelo norte, perto do Nexo do Abismo. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come from the north, near the Abyss Nexus. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Na entrada norte, suba a escada e vá à esquerda até o buraco na parede. O bloco está dentro.",
+      "en": "At the north entrance, go up the stairs and left to the hole in the wall. The block is inside."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Leve-o ao lado leste da máquina, ajuste até surgirem folhas em volta e empurre com a Palma Impulsora.",
+      "en": "Take it to the east side of the machine, adjust it until leaves appear around it, then push it in with Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Ao lado da máquina há um prédio pequeno. Queime as plantas da abertura norte concentrando a luz e pegue a peça do pilar.",
+      "en": "Next to the machine is a small building. Burn the plants on its north opening by concentrating light and take the pillar piece."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "O pilar quebrado é o do canto nordeste: coloque-a sobre o pilar quebrado e gire até surgirem folhas em volta. Suba, pule e use a Palma Impulsora.",
+      "en": "The broken pillar is at the northeast corner: place it over the broken pillar and turn it until leaves appear around it. Climb, jump and use Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Fale com Elowen no quadrado iluminado.",
+      "en": "Talk to Elowen in the lit square."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-temperance-walkthrough/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "sanctum-of-atonement",
+   "for": [
+    "ShadowTemple_0003"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Sacrário da Redenção",
+    "en": "Sanctum of Atonement",
+    "es": "Santuario de la Redención",
+    "es-MX": "Santuario de la Redención",
+    "fr": "Sanctuaire de la rédemption",
+    "de": "Sanktum der Wiedergutmachung",
+    "it": "Sanctum della redenzione",
+    "pl": "Sanktuarium Zadośćuczynienia",
+    "ru": "Святилище искупления вины",
+    "tr": "Pişmanlık Tapınağı",
+    "ar": "قدس التوبة",
+    "ja": "懺悔の聖域",
+    "ko": "참회의 성소",
+    "zh-CN": "忏悔圣所",
+    "zh-TW": "懺悔聖所"
+   },
+   "intro": {
+    "pt-BR": "Chegue pelo leste, ao lado da Colina Assombrada. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come from the east, next to Haunted Hill. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Siga reto pelos dois arcos e entre pela porta em frente. A peça do pilar está lá, mas não passa pela porta. Guarde no Caldeirão de Ferro Kuku. Para tirar, descarte pelo inventário.",
+      "en": "Go straight through both archways and into the doorway ahead. The pillar piece is there but does not fit through the door. Seal it in the Kuku Pot. To take it out, discard it from the inventory."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Volte, olhe à direita e entre pela abertura mais baixa. O bloco está no alto, à direita.",
+      "en": "Go back, look right and enter the lower opening. The block is up on the right."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Leve-o por fora até o lado leste da máquina, a sudoeste das ruínas. Ajuste até surgirem folhas em volta e empurre com a Palma Impulsora.",
+      "en": "Carry it around to the east side of the machine, southwest of the ruins. Adjust it until leaves appear around it, then push it in with Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Tire a peça do caldeirão no lado norte: coloque-a sobre o pilar quebrado e gire até surgirem folhas em volta. Suba, pule e use a Palma Impulsora.",
+      "en": "Take the piece out of the pot on the north side: place it over the broken pillar and turn it until leaves appear around it. Climb, jump and use Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Fale com Bha-Ri no quadrado iluminado.",
+      "en": "Talk to Bari in the lit square."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-atonement-walkthrough/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "sanctum-of-deliverance",
+   "for": [
+    "ShadowTemple_0004"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Sacrário da Libertação",
+    "en": "Sanctum of Deliverance",
+    "es": "Santuario de la Liberación",
+    "es-MX": "Santuario de la Liberación",
+    "fr": "Sanctuaire de la délivrance",
+    "de": "Sanktum der Erlösung",
+    "it": "Sanctum della salvezza",
+    "pl": "Sanktuarium Wybawienia",
+    "ru": "Святилище избавления",
+    "tr": "Kurtuluşun Tapınağı",
+    "ar": "قدس الخلاص",
+    "ja": "救済の聖域",
+    "ko": "구원의 성소",
+    "zh-CN": "救赎圣所",
+    "zh-TW": "救贖聖所"
+   },
+   "intro": {
+    "pt-BR": "Chegue pela estrada do sul, a leste do Cume Garra Tempestuosa. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come by the south road, east of Stormtalon Ridge. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Desça a escada da direita até o fim e entre na primeira porta à esquerda. A peça do pilar flutua em uma fenda do teto.",
+      "en": "Go down the stairs on the right to the end and through the first doorway on the left. The pillar piece floats in a crack in the ceiling."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Leve-a pela escada até a máquina, ao norte. No canto norte, coloque-a sobre o pilar quebrado e gire até surgirem folhas em volta. Suba, pule e use a Palma Impulsora.",
+      "en": "Take it up the stairs to the machine, to the north. At the north corner, place it over the broken pillar and turn it until leaves appear around it. Climb, jump and use Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "No alto da escada, vá para o leste e suba a parede baixa com duas janelas. Pise no telhado para ele ceder: o bloco está na sala de baixo. Guarde no Caldeirão de Ferro Kuku. Para tirar, descarte pelo inventário.",
+      "en": "At the top of the stairs, go east and climb the short wall with two windows. Step on the roof so it gives way: the block is in the room below. Seal it in the Kuku Pot. To take it out, discard it from the inventory."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Volte pelo teto, tire o bloco no lado noroeste da máquina, ajuste até surgirem folhas em volta e empurre com a Palma Impulsora.",
+      "en": "Climb back out, take the block out on the northwest side of the machine, adjust it until leaves appear around it, then push it in with Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Fale com Bha-Ri no quadrado iluminado.",
+      "en": "Talk to Bari in the lit square."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-deliverance-walkthrough/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "sanctum-of-benediction",
+   "for": [
+    "ShadowTemple_0005"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Sacrário da Bênção",
+    "en": "Sanctum of Benediction",
+    "es": "Santuario de la Bendición",
+    "es-MX": "Santuario de la Bendición",
+    "fr": "Sanctuaire de la bénédiction",
+    "de": "Sanktum der Segnung",
+    "it": "Sanctum della benedizione",
+    "pl": "Sanktuarium Błogosławieństwa",
+    "ru": "Святилище благодати",
+    "tr": "Takdisin Tapınağı",
+    "ar": "قدس المباركة",
+    "ja": "祝福の聖域",
+    "ko": "축복의 성소",
+    "zh-CN": "祝福圣所",
+    "zh-TW": "祝福聖所"
+   },
+   "intro": {
+    "pt-BR": "Chegue pela estrada do sul. A máquina fica no topo das ruínas. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come by the south road. The machine is on top of the ruins. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Desça a escada da direita e depois a que passa sob o arco. Acenda a tocha à direita da porta.",
+      "en": "Go down the stairs on the right, then the ones under the archway. Light the torch to the right of the door."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "A peça do pilar está dentro, logo à esquerda. No lado nordeste da máquina, coloque-a sobre o pilar quebrado e gire até surgirem folhas em volta. Suba, pule e use a Palma Impulsora.",
+      "en": "The pillar piece is inside, immediately left. On the northeast side of the machine, place it over the broken pillar and turn it until leaves appear around it. Climb, jump and use Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Desça a escada do lado oeste e entre na primeira porta à direita: ali está o bloco.",
+      "en": "Go down the stairs on the west side and through the first door on the right: the block is there."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Leve-o ao lado oeste da máquina, ajuste até surgirem folhas em volta e empurre com a Palma Impulsora.",
+      "en": "Take it to the west side of the machine, adjust it until leaves appear around it, then push it in with Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Fale com Elowen no quadrado iluminado.",
+      "en": "Talk to Elowen in the lit square."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-benediction-walkthrough/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "sanctum-of-absolution",
+   "for": [
+    "ShadowTemple_0006"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Sacrário da Absolvição",
+    "en": "Sanctum of Absolution",
+    "es": "Santuario de la Absolución",
+    "es-MX": "Santuario de la Absolución",
+    "fr": "Sanctuaire de l'absolution",
+    "de": "Sanktum der Absolution",
+    "it": "Sanctum dell'assoluzione",
+    "pl": "Sanktuarium Rozgrzeszenia",
+    "ru": "Святилище всепрощения",
+    "tr": "Bağışlanma Tapınağı",
+    "ar": "قدس الصفح",
+    "ja": "免罪の聖域",
+    "ko": "면죄의 성소",
+    "zh-CN": "免罪圣所",
+    "zh-TW": "免罪聖所"
+   },
+   "intro": {
+    "pt-BR": "Chegue pelo leste, perto do Nexo do Abismo. No alto da escada espera a Espada de Antumbra: esquive da magia e contra-ataque os golpes comuns. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come from the east, near the Abyss Nexus. Antumbra's Sword waits at the top of the stairs: dodge the magic and counter normal attacks. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Entre no prédio, desça pelo corredor e saia para achar a máquina. Volte pela porta norte (há jatos de fogo): a peça do pilar está logo à esquerda.",
+      "en": "Enter the building, drop through the hallway and go out to find the machine. Go back in through the north doorway (there are fire jets): the pillar piece is immediately left."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Leve-a para fora, coloque-a sobre o pilar quebrado e gire até surgirem folhas em volta. Suba, pule e use a Palma Impulsora.",
+      "en": "Take it outside, place it over the broken pillar and turn it until leaves appear around it. Climb, jump and use Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Lá dentro, suba pelo buraco do teto até o corredor e quebre a pilha de jarros: o bloco está atrás.",
+      "en": "Inside, climb through the hole in the ceiling to the hallway and break the pile of jars: the block is behind it."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Leve-o ao lado leste da máquina, ajuste até surgirem folhas em volta e empurre com a Palma Impulsora.",
+      "en": "Take it to the east side of the machine, adjust it until leaves appear around it, then push it in with Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Fale com Elowen no quadrado iluminado.",
+      "en": "Talk to Elowen in the lit square."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-absolution-walkthrough/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "sanctum-of-expiation",
+   "for": [
+    "ShadowTemple_0007"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Sacrário da Expiação",
+    "en": "Sanctum of Expiation",
+    "es": "Santuario de la Expiación",
+    "es-MX": "Santuario de la Expiación",
+    "fr": "Sanctuaire de l'expiation",
+    "de": "Sanktum der Sühne",
+    "it": "Sanctum dell'espiazione",
+    "pl": "Sanktuarium Odkupienia",
+    "ru": "Святилище искупления",
+    "tr": "Kefaret Tapınağı",
+    "ar": "قدس الغفران",
+    "ja": "贖罪の聖域",
+    "ko": "속죄의 성소",
+    "zh-CN": "赎罪圣所",
+    "zh-TW": "贖罪聖所"
+   },
+   "intro": {
+    "pt-BR": "Chegue pela estrada do leste, ao norte do Portal da Verdade. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come by the east road, north of the Gate of Truth. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Vá para o norte e desça para o patamar abaixo do caminho. Queime os espinhos da porta concentrando a luz e entre agachado.",
+      "en": "Head north and drop to the landing below the path. Burn the thorns in the doorway by concentrating light and crouch in."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Siga até o fim, suba, desça no outro lado e queime as plantas da porta. O bloco está no alto, à direita.",
+      "en": "Follow it to the end, climb, drop down the other side and burn the plants on the door. The block is up on the right."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Leve-o ao lado sul da máquina, ajuste até surgirem folhas em volta e empurre com a Palma Impulsora.",
+      "en": "Take it to the south side of the machine, adjust it until leaves appear around it, then push it in with Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "No lado norte das ruínas, suba a parede dos fundos até o topo e corra sobre o piso frágil para cair na sala. A peça do pilar está atrás das janelas do canto nordeste. Guarde no Caldeirão de Ferro Kuku. Para tirar, descarte pelo inventário.",
+      "en": "On the north side of the ruins, climb the back wall to the top and run over the weak floor to drop into the room. The pillar piece is behind the windows at the northeast corner. Seal it in the Kuku Pot. To take it out, discard it from the inventory."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "No canto noroeste da máquina, coloque-a sobre o pilar quebrado e gire até surgirem folhas em volta. Suba, pule e use a Palma Impulsora.",
+      "en": "At the northwest corner of the machine, place it over the broken pillar and turn it until leaves appear around it. Climb, jump and use Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Fale com Areciel no quadrado iluminado.",
+      "en": "Talk to Areciel in the lit square."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-expiation-walkthrough/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "sanctum-of-revelation",
+   "for": [
+    "ShadowTemple_0009"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Sacrário da Revelação",
+    "en": "Sanctum of Revelation",
+    "es": "Santuario de la Revelación",
+    "es-MX": "Santuario de la Revelación",
+    "fr": "Sanctuaire de la révélation",
+    "de": "Sanktum der Enthüllung",
+    "it": "Sanctum della rivelazione",
+    "pl": "Sanktuarium Objawienia",
+    "ru": "Святилище откровения",
+    "tr": "İlhamın Tapınağı",
+    "ar": "قدس الوحي",
+    "ja": "啓示の聖域",
+    "ko": "계시의 성소",
+    "zh-CN": "启示圣所",
+    "zh-TW": "啟示聖所"
+   },
+   "intro": {
+    "pt-BR": "Chegue pelo sul, ao norte do Bambuzal. O chefe é a Lança de Antumbra, muito rápida: esquive da magia e apare os golpes comuns. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come from the south, north of the Bamboo Forest. The boss is Antumbra's Spear, very fast: dodge the magic and parry normal attacks. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Vá para o oeste, até o prédio isolado fora das ruínas. Pise no telhado para ele ceder e pegue a peça do pilar.",
+      "en": "Go west to the lone building outside the ruins. Step on the roof so it gives way and take the pillar piece."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "No canto oeste da máquina, coloque-a sobre o pilar quebrado e gire até surgirem folhas em volta. Suba, pule e use a Palma Impulsora.",
+      "en": "At the west corner of the machine, place it over the broken pillar and turn it until leaves appear around it. Climb, jump and use Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Da máquina, olhe para o leste: o bloco flutua em uma beirada mais alta.",
+      "en": "From the machine, look east: the block floats on a higher ledge."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Leve-o ao lado norte da máquina, ajuste até surgirem folhas em volta e empurre com a Palma Impulsora.",
+      "en": "Take it to the north side of the machine, adjust it until leaves appear around it, then push it in with Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Fale com Areciel no quadrado iluminado.",
+      "en": "Talk to Areciel in the lit square."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-revelation-walkthrough/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "sanctum-of-renunciation",
+   "for": [
+    "ShadowTemple_0010"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Sacrário da Renúncia",
+    "en": "Sanctum of Renunciation",
+    "es": "Santuario de la Renuncia",
+    "es-MX": "Santuario de la Renuncia",
+    "fr": "Sanctuaire du renoncement",
+    "de": "Sanktum des Verzichts",
+    "it": "Sanctum della rinuncia",
+    "pl": "Sanktuarium Wyrzeczenia",
+    "ru": "Святилище отречения",
+    "tr": "Feragat Tapınağı",
+    "ar": "قدس التخلي",
+    "ja": "約束の聖域",
+    "ko": "약조의 성소",
+    "zh-CN": "条约圣所",
+    "zh-TW": "約定聖所"
+   },
+   "intro": {
+    "pt-BR": "Chegue pela estrada do sul, a oeste do Rio Rubro. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come by the south road, west of the Red River. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "De costas para a escada da máquina, entre no prédio em frente. Passe pelo buraco nas grades da esquerda e olhe à direita: a peça do pilar está no buraco de cima. Guarde no Caldeirão de Ferro Kuku. Para tirar, descarte pelo inventário.",
+      "en": "With your back to the machine's stairs, enter the building ahead. Go through the hole in the bars on the left and look right: the pillar piece is in the upper hole. Seal it in the Kuku Pot. To take it out, discard it from the inventory."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Volte ao corredor, vá à direita, passe pelas grades do fundo e vire à esquerda. O bloco está no alto da parede quebrada.",
+      "en": "Go back to the hallway, turn right, go through the bars at the far side and turn left. The block is high in the broken wall."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Leve-o ao lado sul da máquina, ajuste até surgirem folhas em volta e empurre com a Palma Impulsora.",
+      "en": "Take it to the south side of the machine, adjust it until leaves appear around it, then push it in with Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "O pilar quebrado é o do oeste: coloque-a sobre o pilar quebrado e gire até surgirem folhas em volta. Suba, pule e use a Palma Impulsora.",
+      "en": "The broken pillar is the west one: place it over the broken pillar and turn it until leaves appear around it. Climb, jump and use Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Fale com Areciel no quadrado iluminado.",
+      "en": "Talk to Areciel in the lit square."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-renunciation-walkthrough/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "sanctum-of-faith",
+   "for": [
+    "ShadowTemple_0011"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Sacrário da Fé",
+    "en": "Sanctum of Faith",
+    "es": "Santuario de la Fe",
+    "es-MX": "Santuario de la Fe",
+    "fr": "Sanctuaire de la foi",
+    "de": "Sanktum des Glaubens",
+    "it": "Sanctum della fede",
+    "pl": "Sanktuarium Wiary",
+    "ru": "Святилище веры",
+    "tr": "İnanç Tapınağı",
+    "ar": "قدس الإيمان",
+    "ja": "信仰の聖域",
+    "ko": "신앙의 성소",
+    "zh-CN": "信仰圣所",
+    "zh-TW": "信仰聖所"
+   },
+   "intro": {
+    "pt-BR": "Chegue pela estrada do oeste, a leste da Floresta Cinzenta. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come by the west road, east of the Grey Forest. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Desça para o nível de baixo e queime os cipós com espinhos concentrando a luz. O bloco está depois da porta.",
+      "en": "Drop to the level below and burn the thorny vines by concentrating light. The block is past the doorway."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Leve-o ao lado norte da máquina, nos fundos a nordeste. Ajuste até surgirem folhas em volta e empurre com a Palma Impulsora.",
+      "en": "Take it to the north side of the machine, at the back to the northeast. Adjust it until leaves appear around it, then push it in with Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Entre pela porta sul do prédio ao lado: a peça do pilar está dentro.",
+      "en": "Enter the south door of the building beside it: the pillar piece is inside."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "No lado nordeste, coloque-a sobre o pilar quebrado e gire até surgirem folhas em volta. Suba, pule e use a Palma Impulsora.",
+      "en": "On the northeast side, place it over the broken pillar and turn it until leaves appear around it. Climb, jump and use Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Fale com Lyselia no quadrado iluminado.",
+      "en": "Talk to Lyselia in the lit square."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-faith-walkthrough/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "sanctum-of-oblation",
+   "for": [
+    "ShadowTemple_0012"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Sacrário da Transgressão",
+    "en": "Sanctum of Oblation",
+    "es": "Santuario de la Transgresión",
+    "es-MX": "Santuario de la Transgresión",
+    "fr": "Sanctuaire de la transgression",
+    "de": "Sanktum des Frevels",
+    "it": "Sanctum della trasgressione",
+    "pl": "Sanktuarium Grzechu",
+    "ru": "Святилище прегрешений",
+    "tr": "Günah Tapınağı",
+    "ar": "قدس القرابين",
+    "ja": "原罪の聖域",
+    "ko": "원죄의 성소",
+    "zh-CN": "原罪圣所",
+    "zh-TW": "原罪聖所"
+   },
+   "intro": {
+    "pt-BR": "Chegue pela estrada do sul, a oeste do Laboratório de Marni. Aqui só falta a peça do pilar. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come by the south road, west of Marni's Laboratorium. Only the pillar piece is missing here. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Da máquina, saia pela porta leste, vire à esquerda, passe a próxima porta e vire à direita.",
+      "en": "From the machine, take the east doorway, turn left, go through the next doorway and turn right."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "No fim do corredor, desça a escada com teias e mais uma. A peça está na sala em frente. Guarde no Caldeirão de Ferro Kuku. Para tirar, descarte pelo inventário.",
+      "en": "At the end of the hall, go down the webbed stairs and one more flight. The piece is in the room ahead. Seal it in the Kuku Pot. To take it out, discard it from the inventory."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Lá fora, no pilar do norte, tire a peça, coloque-a sobre o pilar quebrado e gire até surgirem folhas em volta. Suba, pule e use a Palma Impulsora.",
+      "en": "Outside, at the north pillar, take the piece out, place it over the broken pillar and turn it until leaves appear around it. Climb, jump and use Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Fale com Lyselia no quadrado iluminado.",
+      "en": "Talk to Lyselia in the lit square."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-oblation-walkthrough/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "sanctum-of-veneration",
+   "for": [
+    "ShadowTemple_0013"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Sacrário da Veneração",
+    "en": "Sanctum of Veneration",
+    "es": "Santuario de la Veneración",
+    "es-MX": "Santuario de la Veneración",
+    "fr": "Sanctuaire de la vénération",
+    "de": "Sanktum der Verehrung",
+    "it": "Sanctum della venerazione",
+    "pl": "Sanktuarium Czci",
+    "ru": "Святилище почитания",
+    "tr": "Hürmet Tapınağı",
+    "ar": "قدس التبجيل",
+    "ja": "崇拝の聖域",
+    "ko": "추앙의 성소",
+    "zh-CN": "崇敬圣所",
+    "zh-TW": "敬仰聖所"
+   },
+   "intro": {
+    "pt-BR": "Chegue pela estrada do leste, no Matagal Azul. Aqui só falta o bloco. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come by the east road, in Blue Thicket. Only the block is missing here. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Do topo das ruínas, pule para as ruínas mais baixas, ao norte. Do lado nordeste do prédio pequeno, use Elevar no centro dele para levantar a rocha e pegue o bloco.",
+      "en": "From the top of the ruins, jump to the lower ones to the north. On the northeast side of the small building, use Nature's Grasp on its centre to lift the rock and take the block."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Leve-o à máquina, na parte alta a oeste. No lado sul, ajuste até surgirem folhas em volta e empurre com a Palma Impulsora.",
+      "en": "Take it to the machine, in the upper area to the west. On the south side, adjust it until leaves appear around it, then push it in with Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Fale com Lyselia no quadrado iluminado.",
+      "en": "Talk to Lyselia in the lit square."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-veneration-walkthrough/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "sanctum-of-devotion",
+   "for": [
+    "ShadowTemple_0014"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Sacrário da Devoção",
+    "en": "Sanctum of Devotion",
+    "es": "Santuario de la Devoción",
+    "es-MX": "Santuario de la Devoción",
+    "fr": "Sanctuaire de la dévotion",
+    "de": "Sanktum der Hingabe",
+    "it": "Sanctum della devozione",
+    "pl": "Sanktuarium Oddania",
+    "ru": "Святилище преданности",
+    "tr": "Bağlılık Tapınağı",
+    "ar": "قدس التفاني",
+    "ja": "献身の聖域",
+    "ko": "헌신의 성소",
+    "zh-CN": "奉献圣所",
+    "zh-TW": "獻身聖所"
+   },
+   "intro": {
+    "pt-BR": "Chegue pela estrada do noroeste. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come by the northwest road. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "No pátio, suba a escada à esquerda da entrada. No quadrado iluminado, vire à direita e entre no prédio. No fundo, a peça do pilar flutua acima da porta. Guarde no Caldeirão de Ferro Kuku. Para tirar, descarte pelo inventário.",
+      "en": "In the courtyard, take the stairs left of the entrance. At the lit square, turn right and enter the building. At the back, the pillar piece floats above the door. Seal it in the Kuku Pot. To take it out, discard it from the inventory."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "No fim do corredor, suba o pilar de pedra e olhe a fenda da parede esquerda: ali está o bloco. Guarde também no caldeirão.",
+      "en": "At the end of the hall, climb the stone pillar and look at the crack in the left wall: the block is there. Seal it in the pot too."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Lá fora, no lado nordeste da máquina, tire o bloco, ajuste até surgirem folhas em volta e empurre com a Palma Impulsora.",
+      "en": "Outside, on the northeast side of the machine, take the block out, adjust it until leaves appear around it, then push it in with Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "O pilar quebrado fica à esquerda: coloque-a sobre o pilar quebrado e gire até surgirem folhas em volta. Suba, pule e use a Palma Impulsora.",
+      "en": "The broken pillar is to the left: place it over the broken pillar and turn it until leaves appear around it. Climb, jump and use Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Fale com Lyselia no quadrado iluminado.",
+      "en": "Talk to Lyselia in the lit square."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-devotion-walkthrough/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "sanctum-of-solace",
+   "for": [
+    "ShadowTemple_0015"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Sacrário da Consolação",
+    "en": "Sanctum of Solace",
+    "es": "Santuario del Consuelo",
+    "es-MX": "Santuario del Consuelo",
+    "fr": "Sanctuaire de la paix",
+    "de": "Sanktum des Trosts",
+    "it": "Sanctum del conforto",
+    "pl": "Sanktuarium Pociechy",
+    "ru": "Святилище утешения",
+    "tr": "Avuntu Tapınağı",
+    "ar": "قدس السكينة",
+    "ja": "慰安の聖域",
+    "ko": "위안의 성소",
+    "zh-CN": "慰藉圣所",
+    "zh-TW": "安慰聖所"
+   },
+   "intro": {
+    "pt-BR": "Chegue pela estrada do sul. O chefe é o Cajado de Antumbra: esquive da magia e apare os golpes comuns. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come by the south road. The boss is Antumbra's Staff: dodge the magic and parry normal attacks. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Na ponte em frente à máquina, pule do meio para o lado sul, até o piso de baixo. Suba na fenda da parede norte: o bloco está atrás das lanças. Guarde no Caldeirão de Ferro Kuku. Para tirar, descarte pelo inventário.",
+      "en": "On the bridge across from the machine, jump off the middle to the south, down to the bottom floor. Climb into the crack in the north wall: the block is behind the spears. Seal it in the Kuku Pot. To take it out, discard it from the inventory."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Saia da fenda e olhe à direita: a peça do pilar flutua em um nicho. Apoie-a na beirada de cima, suba e leve-a à máquina.",
+      "en": "Leave the crack and look right: the pillar piece floats in an alcove. Rest it on the ledge above, climb and take it to the machine."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "O pilar quebrado é o do canto sul: coloque-a sobre o pilar quebrado e gire até surgirem folhas em volta. Suba, pule e use a Palma Impulsora.",
+      "en": "The broken pillar is at the south corner: place it over the broken pillar and turn it until leaves appear around it. Climb, jump and use Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "No lado sul da máquina, tire o bloco do caldeirão, ajuste até surgirem folhas em volta e empurre com a Palma Impulsora.",
+      "en": "On the south side of the machine, take the block out of the pot, adjust it until leaves appear around it, then push it in with Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Fale com Bha-Ri no quadrado iluminado.",
+      "en": "Talk to Bari in the lit square."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-solace-walkthrough/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "sanctum-of-exaltation",
+   "for": [
+    "ShadowTemple_0016"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Sacrário da Exaltação",
+    "en": "Sanctum of Exaltation",
+    "es": "Santuario de la Exaltación",
+    "es-MX": "Santuario de la Exaltación",
+    "fr": "Sanctuaire de la révérence",
+    "de": "Sanktum der Erhöhung",
+    "it": "Sanctum dell'esaltazione",
+    "pl": "Sanktuarium Wysławiania",
+    "ru": "Святилище возвышения",
+    "tr": "Saygı Tapınağı",
+    "ar": "قدس التمجيد",
+    "ja": "讃歌の聖域",
+    "ko": "찬가의 성소",
+    "zh-CN": "赞歌圣所",
+    "zh-TW": "頌歌聖所"
+   },
+   "intro": {
+    "pt-BR": "Chegue pelo norte, a leste da Montanha Loboprata. Leve uma picareta e cuidado com os inimigos que voam. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come from the north, east of Silver Wolf Mountain. Bring a pickaxe and watch out for the flying enemies. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Vá para o leste, até a sala com grades sob a escada. O bloco flutua no arco entre as escadas.",
+      "en": "Go east to the barred room under the stairs. The block floats in the archway between the stairs."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Leve-o ao lado norte da máquina, ajuste até surgirem folhas em volta e empurre com a Palma Impulsora.",
+      "en": "Take it to the north side of the machine, adjust it until leaves appear around it, then push it in with Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Volte à sala das grades. Na parede norte, quebre o gelo com a picareta para a água sair.",
+      "en": "Go back to the barred room. On the north wall, break the ice with the pickaxe so the water drains."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "No alto há um buraco no piso de cima: pegue a peça do pilar por ali.",
+      "en": "At the top there is a hole in the floor above: take the pillar piece through it."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "O pilar quebrado é o do canto sudeste: coloque-a sobre o pilar quebrado e gire até surgirem folhas em volta. Suba, pule e use a Palma Impulsora.",
+      "en": "The broken pillar is at the southeast corner: place it over the broken pillar and turn it until leaves appear around it. Climb, jump and use Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Fale com Bha-Ri no quadrado iluminado.",
+      "en": "Talk to Bari in the lit square."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-exaltation-walkthrough/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "sanctum-of-mortification",
+   "for": [
+    "ShadowTemple_0008"
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Sacrário da Mortificação",
+    "en": "Sanctum of Mortification",
+    "es": "Santuario de la Mortificación",
+    "es-MX": "Santuario de la Mortificación",
+    "fr": "Sanctuaire de la mortification",
+    "de": "Sanktum der Kasteiung",
+    "it": "Sanctum della mortificazione",
+    "pl": "Sanktuarium Umartwiania",
+    "ru": "Святилище смирения",
+    "tr": "Çile Tapınağı",
+    "ar": "قدس التقشف",
+    "ja": "苦行の聖域",
+    "ko": "고행의 성소",
+    "zh-CN": "苦行圣所",
+    "zh-TW": "苦行聖所"
+   },
+   "intro": {
+    "pt-BR": "Só dá para concluir no Capítulo 9, durante a missão principal Fragmentos das trevas. As peças ficam fora da área laranja do mapa.",
+    "en": "It can only be completed in Chapter 9, during the main quest Fragments of Darkness. The parts are outside the orange area on the map."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Ao norte, entre no andar de baixo do prédio principal e pegue o topo do pilar com a Força Axiom. Leve-o para cima e para fora.",
+      "en": "To the north, enter the bottom floor of the main building and take the top of the pillar with Axiom Force. Carry it upstairs and out."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Coloque-o sobre o pilar quebrado até surgirem folhas verdes. Suba, pule e use a Palma Impulsora.",
+      "en": "Place it over the broken pillar until green leaves appear. Climb, jump and use Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Volte ao prédio do norte e, por fora, queime os cipós da parede concentrando a luz. Pegue o bloco pela grade e guarde no Caldeirão de Ferro Kuku.",
+      "en": "Go back to the north building and, outside, burn the vines on the wall by concentrating light. Take the block through the grate and seal it in the Kuku Pot."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Tire o bloco do caldeirão, leve-o à lateral da torre grande com quatro pilares e empurre com a Palma Impulsora.",
+      "en": "Take the block out of the pot, carry it to the side of the large tower with four pillars and push it in with Force Palm."
+     }
+    }
+   ],
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-mortification-walkthrough/"
    ],
    "by": "Pywel Codex"
   }

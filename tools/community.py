@@ -61,6 +61,8 @@ def check(entry: dict, kind: str) -> dict:
         raise SystemExit("id")
     if kind == "places" and not _xyz(entry.get("pos")):
         raise SystemExit("pos")
+    if any(not re.match(r"https://[\w.-]+/", u) for u in entry.get("src") or []):
+        raise SystemExit("src")
     if not entry.get("title"):
         raise SystemExit("title")
     for n in [*(entry.get("imgs") or []), *(i for s in entry.get("steps") or [] for i in ([s["img"]] if isinstance(s.get("img"), str) else s.get("img") or []))]:

@@ -220,7 +220,7 @@ Change it in **Settings → Language**. Found a phrase that sounds wrong in your
 
 ## Community
 
-Players can send new places, step-by-step guides and notices from the app or the website (*Home → Community*, or right-click the map). The form opens on GitHub, needs a free account, and asks for screenshots and whether there are spoilers. Every one is reviewed before it goes online. What is approved lives on the website (`docs/community`), and the app reads it from there, so it needs no update. Solutions stay hidden until you open them.
+Players can send new places, step-by-step guides and notices from the app or the website (*Map → Mark on the map*, the *Community* page, or a right-click on the map). The form opens on GitHub, needs a free account, and asks for screenshots and whether there are spoilers. Every one is reviewed before it goes online. What is approved lives on the website (`docs/community`), and the app reads it from there, so it needs no update. Solutions stay hidden until you open them. All 37 ancient ruins, 4 mazes and 16 sanctums already have a guide in English and Portuguese, compiled from public guides that each one links to.
 
 ## Privacy and safety
 
