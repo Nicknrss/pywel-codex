@@ -98,6 +98,7 @@ const IC = {
   overview: '<svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg>',
   map: '<svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>',
   guide: '<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M4 19a2 2 0 0 1 2-2h13v4H6a2 2 0 0 1-2-2zM9 8l2 2 4-4"/></svg>',
+  community: '<svg viewBox="0 0 24 24"><path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 2.7-5 6-5s6 2 6 5M16 5.5a3 3 0 0 1 0 5.5M17.5 14.5c2 .6 3.5 2.2 3.5 4.5"/></svg>',
   quests: '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 11h7M9 15h7M9 19h4"/></svg>',
   achievements: '<svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/></svg>',
   items: '<svg viewBox="0 0 24 24"><path d="M14.5 3.5l6 6-9 9-6-6z"/><path d="M5.5 12.5 3 21l8.5-2.5M16 8l-6 6"/></svg>',
@@ -134,7 +135,7 @@ const IC = {
   linkOut: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
 };
 const PAGES = ['overview', 'map', 'guide', 'search', 'items', 'quests', 'achievements', 'collection', 'community', 'settings'];
-const NAV_PAGES = ['overview', 'map', 'guide', 'items', 'achievements', 'search', 'settings'];  // quests and the journal live inside the guide
+const NAV_PAGES = ['overview', 'map', 'guide', 'items', 'achievements', 'community', 'search', 'settings'];  // quests and the journal live inside the guide
 const navOf = p => (p === 'quests' || p === 'collection') ? 'guide' : p;
 
 /* The emblem: a compass seal (gold ring, crimson rose). Colours follow the theme. */

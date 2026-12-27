@@ -199,6 +199,7 @@ function mapItems() {
     const known = n.knowledge ? learned.has(n.knowledge) : false;
     out.push({ cat: n.kind, pos: n.pos, title: n.title, sub: known ? t('known') : t('unknown'), done: known, knowledge: n.knowledge });
   }
+  cmMapItems(out);
   return out;
 }
 
@@ -571,7 +572,7 @@ function loadIcons() {
     }
   }).catch(() => {});
 }
-function iconURL(catId) { return S.mapMeta?.icons && !CATBY[catId]?.group?.startsWith('gear') && catId !== 'pin' ? `map/icons/${catId}.png?v=${S.mapMeta.version}` : null; }
+function iconURL(catId) { return S.mapMeta?.icons && !CATBY[catId]?.group?.startsWith('gear') && !['pin', 'community'].includes(catId) ? `map/icons/${catId}.png?v=${S.mapMeta.version}` : null; }
 
 /* ---------- sprites ---------- */
 const SPR = {};
@@ -732,6 +733,9 @@ const MarkerCanvas = L.Layer.extend({
       g.drawImage(sp, d.x - w / 2, d.y - w / 2, w, w);
     }
     g.globalAlpha = 1;
+    for (const d of drawn) if (d.it.help && !d.it.done) {  // someone wrote how to do this one
+      g.beginPath(); g.arc(d.x + d.s * .36, d.y - d.s * .36, Math.max(3.5, d.s * .15), 0, Math.PI * 2); g.fillStyle = CATBY.community.color; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#111'; g.stroke();
+    }
     // selected / hovered ring
     for (const sel of [this.o.selected?.(), this.hover?.it]) {
       if (!sel) continue;
@@ -998,6 +1002,7 @@ function pageMap(main) {
         <button class="tool" id="tOut" title="−"><b>−</b></button>
         <button class="tool" id="tFit" title="${t('fit')}"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
       </div>
+      <button class="btn primary map-mark" id="mapMark">${IC.pin}<span>${t('mk_btn')}</span></button>
       <div class="map-coords" id="coords"></div>
       <div class="map-hint hidden" id="mapHint"></div>
       <div class="map-card hidden" id="mapCard"></div>
@@ -1007,19 +1012,17 @@ function pageMap(main) {
   S.mapLayer = new MarkerCanvas({
     prefs: mapPrefs,
     selected: () => S.mapSel,
-    onPick: it => { S.mapSel = it; renderCard(); S.mapLayer.schedule(); },
+    onPick: it => { if (S.placing) return; S.mapSel = it; renderCard(); S.mapLayer.schedule(); },
     onHoverRegion: r => { const el = $('#mapWhere'); if (el) el.innerHTML = r ? `<b>${esc(r.title)}</b>${r.chain.length > 1 ? `<span>${esc(r.chain.slice(1).join(' · '))}</span>` : ''}` : ''; },
     onMove: ll => { const c = $('#coords'); if (c) c.textContent = `X ${fmtN(Math.round(ll.lng))} · Z ${fmtN(Math.round(ll.lat))}`; },
   }).addTo(map);
   S.mapLayer.setItems(filteredItems());
   updatePlayer(map, false);
   map.on('moveend', wantedHint); wantedHint();
-  map.on('contextmenu', e => {  // right click / long press: mark a point of interest here
-    const y = layerOf(map._style) === 'abyss' ? abyssY() + 200 : 0;
-    const pos = [Math.round(e.latlng.lng), y, Math.round(e.latlng.lat)];
-    S.mapSel = { cat: 'pin', pos, title: t('pin_new'), sub: t('pin_new_d'), done: false, temp: true };
-    renderCard(); S.mapLayer.schedule();
-  });
+  map.on('contextmenu', e => markHere(e.latlng));  // right click / long press: mark a point here
+  map.on('click', e => { if (S.placing) markHere(e.latlng); });
+  $('#mapMark').onclick = () => startMark(!S.placing);
+  startMark(!!S.placing);
   map.on('dragend zoomend', () => rcSend(true));
   map.on('dragstart', () => { if (S.follow) { S.follow = false; $('#tFollow')?.classList.remove('on'); } });
   $('#sideBtn').onclick = () => setSide(!S.ui.sideHidden);
@@ -1061,6 +1064,19 @@ function showLayerOf(pos) {
 }
 let regionsLoadedFor = null;
 function loadRegionsOnce() { if (regionsLoadedFor !== S.mapMeta?.version) { regionsLoadedFor = S.mapMeta?.version; loadRegions(); loadBorders(); loadIcons(); } }
+/* the next tap on the map marks a point: for the player, or for everyone (community.js asks which) */
+function startMark(on) {
+  S.placing = on; $('.map-wrap')?.classList.toggle('placing', on);
+  const b = $('#mapMark'); if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = t(on ? 'mk_tip' : 'mk_btn'); }
+  if (!on) CMPICK = false;
+}
+function markHere(ll) {
+  const y = layerOf(S.map._style) === 'abyss' ? abyssY() + 200 : 0, pos = [Math.round(ll.lng), y, Math.round(ll.lat)], pick = CMPICK;
+  startMark(false);
+  if (pick && CMD) { CMD.pos = pos; drawContribute(); return; }
+  S.mapSel = { cat: 'pin', pos, title: t('pin_new'), sub: '', done: false, temp: true, ask: true };
+  renderCard(); S.mapLayer.schedule();
+}
 function mapGoto(g) {
   if (!S.map) return;
   S.follow = false; $('#tFollow')?.classList.remove('on');
@@ -1092,14 +1108,14 @@ function renderCard() {
     <div class="mc-head">${badgeHTML(it.cat, 34)}<div><div class="eyebrow">${esc(catLabel(c))}${reg ? ' · ' + esc(reg.title) : ''}</div><h3>${esc(it.generic ? (placeName(it.pos) || catLabel(c)) : (it.title || catLabel(c)))}</h3>${it.sub && it.sub !== it.title && it.sub !== catLabel(c) ? `<div class="muted">${esc(it.sub)}</div>` : ''}</div></div>
     ${gi ? `<a class="mc-item" href="#/items/${gi.key}">${itemIcon(gi)}<span><b>${esc(gi.title)}</b><small>${esc(typeT(gi))} · ${esc(gradeT(gi.grade))}</small></span>${IC.chev}</a>` : ''}
     ${desc ? `<p class="mc-desc">${esc(short(desc.replace(/\n+/g, ' '), 320))}</p>` : ''}
-    ${it.temp && it.cat === 'pin' ? `<label class="mc-pinlabel"><span>${t('pin_name')}</span><input id="pinLabel" maxlength="60" placeholder="${t('pin_name_ph')}"></label>` : ''}
+    ${it.temp && it.cat === 'pin' && !it.ask ? `<label class="mc-pinlabel"><span>${t('pin_name')}</span><input id="pinLabel" maxlength="60" placeholder="${t('pin_name_ph')}"></label>` : ''}
     ${cmCard(it)}
     ${why && !it.temp ? `<details class="mc-why"><summary>${IC.book}${t('what_is_this')}</summary><p>${esc(why)}</p></details>` : ''}
     ${gearHere.length ? `<div class="mc-near"><div class="eyebrow">${t('gear_here')}</div><div class="mc-gear">${gearHere.map(x => `<a href="#/items/${x.key}" title="${esc(x.title)}" aria-label="${esc(x.title)}">${itemIcon(x)}<span>${esc(x.title)}</span></a>`).join('')}</div></div>` : ''}
     ${near.length ? `<div class="mc-near"><div class="eyebrow">${t('quests_here')}</div>${near.map(x => `<button class="mc-q" data-quest="${x.key}">${IC.quests}<span class="grow">${esc(x.title)}<small>${esc(t('cat_' + questCategory(x)))} · ${esc(t('st_' + qStatus(x.key)))}</small></span>${IC.chev}</button>`).join('')}</div>` : ''}
     <div class="mc-meta">${it.temp ? '' : it.done ? `<span class="badge ok">${IC.check}${t(c.group === 'places' ? 'known' : 'st_done')}</span>` : c.group === 'places' ? `<span class="badge">${t('unknown')}</span>` : it.trackable === false ? '' : `<span class="badge warn">${t('remaining_one')}</span>`}
       ${d != null ? `<span class="badge">${IC.compass}${distLabel(d)}</span>` : ''}${reg?.chain?.length > 1 ? `<span class="faint">${esc(reg.chain.slice(1).join(' · '))}</span>` : ''}</div>
-    <div class="mc-actions">${it.mission ? manualMissionBtn(it.mission, q) : manualPointBtn(it)}${!it.mission && it.cat === 'quests' ? manualQuestBtn(q) : ''}${q ? `<button class="btn small primary" data-quest="${q.key}">${IC.quests}${t('open_guide')}</button>` : ''}
+    <div class="mc-actions ${it.ask ? 'hidden' : ''}">${it.mission ? manualMissionBtn(it.mission, q) : manualPointBtn(it)}${!it.mission && it.cat === 'quests' ? manualQuestBtn(q) : ''}${q ? `<button class="btn small primary" data-quest="${q.key}">${IC.quests}${t('open_guide')}</button>` : ''}
       ${pinBtn(it.pos, it.title, it.temp && it.cat === 'pin')}<button class="btn small" id="cardCenter">${IC.target}${t('center')}</button>${it.cat === 'pin' ? '' : reportBtn('map', 0)}</div>`;
   $('#cardClose').onclick = () => { S.mapSel = null; renderCard(); S.mapLayer?.schedule(); };
   const pl = $('#pinLabel'); if (pl) { pl.oninput = () => { const b = el.querySelector('[data-pin]'); if (b) b.dataset.label = pl.value.trim() || t('cat_map_pin'); }; setTimeout(() => pl.focus(), 30); }
