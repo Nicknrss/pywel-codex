@@ -1032,5 +1032,22 @@ I18N["ko"] = {
   mk_place_d: "지도에 없지만 모두가 봐야 할 장소",
   mk_notice_d: "바뀐 점이나 다른 사람이 조심해야 할 점",
   mk_about: "가이드 대상",
-  mk_other: "기타"
+  mk_other: "기타",
+  cf_name: "가이드 이름",
+  cf_adds: "이 가이드가 더하는 내용",
+  cf_steps: "단계별 설명 (한 줄에 하나)",
+  cf_spwhat: "어떤 스포일러인가요",
+  cf_opt: "(선택)",
+  cf_reward: "보상",
+  cf_r_gear: "무기 또는 방어구",
+  cf_r_item: "아이템 또는 재료",
+  cf_r_skill: "기술",
+  cf_r_money: "돈",
+  cf_r_other: "기타",
+  cf_items: "특별한 아이템",
+  cf_needs: "미리 필요한 것",
+  cf_spgh: "그곳의 \"Has spoilers?\"에서 {a} 항목을 선택하세요. 이 답은 미리 채울 수 없습니다.",
+  cf_yes: "Yes / Sim",
+  cf_no: "No / Não",
+  cf_r_artifact: "어비스 아티팩트"
 };

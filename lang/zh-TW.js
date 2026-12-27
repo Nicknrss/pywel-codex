@@ -1032,5 +1032,22 @@ I18N["zh-TW"] = {
   mk_place_d: "地圖上缺少、大家都該看到的地點",
   mk_notice_d: "有變化或需要他人注意的事",
   mk_about: "攻略內容關於",
-  mk_other: "其他"
+  mk_other: "其他",
+  cf_name: "攻略名稱",
+  cf_adds: "這份攻略補充了什麼",
+  cf_steps: "逐步說明（每行一步）",
+  cf_spwhat: "是什麼劇透",
+  cf_opt: "（選填）",
+  cf_reward: "獎勵",
+  cf_r_gear: "武器或防具",
+  cf_r_item: "物品或材料",
+  cf_r_skill: "技能",
+  cf_r_money: "金錢",
+  cf_r_other: "其他",
+  cf_items: "特殊物品",
+  cf_needs: "事先需要什麼",
+  cf_spgh: "在那邊的「Has spoilers?」中選擇{a}：這一項無法自動填寫。",
+  cf_yes: "Yes / Sim",
+  cf_no: "No / Não",
+  cf_r_artifact: "阿比斯神器"
 };

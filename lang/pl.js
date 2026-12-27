@@ -1032,5 +1032,22 @@ I18N["pl"] = {
   mk_place_d: "Miejsce, którego brakuje na mapie, a każdy powinien je zobaczyć",
   mk_notice_d: "Coś, co się zmieniło lub na co trzeba uważać",
   mk_about: "Poradnik dotyczy",
-  mk_other: "Coś innego"
+  mk_other: "Coś innego",
+  cf_name: "Nazwa poradnika",
+  cf_adds: "Co wnosi ten poradnik",
+  cf_steps: "Krok po kroku (jeden w wierszu)",
+  cf_spwhat: "Jaki to spoiler",
+  cf_opt: "(opcjonalnie)",
+  cf_reward: "Nagroda",
+  cf_r_gear: "Broń lub zbroja",
+  cf_r_item: "Przedmiot lub materiał",
+  cf_r_skill: "Umiejętność",
+  cf_r_money: "Pieniądze",
+  cf_r_other: "Inna",
+  cf_items: "Przedmioty specjalne",
+  cf_needs: "Co jest potrzebne wcześniej",
+  cf_spgh: "Tam, w polu „Has spoilers?”, wybierz {a}: tej odpowiedzi nie da się wypełnić automatycznie.",
+  cf_yes: "Yes / Sim",
+  cf_no: "No / Não",
+  cf_r_artifact: "Artefakt Otchłani"
 };

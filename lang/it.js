@@ -1032,5 +1032,22 @@ I18N["it"] = {
   mk_place_d: "Un luogo che manca sulla mappa e tutti dovrebbero vedere",
   mk_notice_d: "Qualcosa che è cambiato o a cui fare attenzione",
   mk_about: "La guida riguarda",
-  mk_other: "Altro"
+  mk_other: "Altro",
+  cf_name: "Nome della guida",
+  cf_adds: "Cosa aggiunge questa guida",
+  cf_steps: "Passo passo (uno per riga)",
+  cf_spwhat: "Qual è lo spoiler",
+  cf_opt: "(facoltativo)",
+  cf_reward: "Ricompensa",
+  cf_r_gear: "Arma o armatura",
+  cf_r_item: "Oggetto o materiale",
+  cf_r_skill: "Abilità",
+  cf_r_money: "Denaro",
+  cf_r_other: "Altro",
+  cf_items: "Oggetti speciali",
+  cf_needs: "Cosa serve prima",
+  cf_spgh: "Lì, in «Has spoilers?», scegli {a}: questa risposta non può essere compilata in automatico.",
+  cf_yes: "Yes / Sim",
+  cf_no: "No / Não",
+  cf_r_artifact: "Manufatto dell'Abisso"
 };

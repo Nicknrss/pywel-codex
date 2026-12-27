@@ -34,10 +34,12 @@ const cmGuides = names => CM.guides.filter(g => (g.for || []).some(n => names.in
 const cmSrc = g => { const l = (Array.isArray(g.src) ? g.src : []).filter(u => /^https:\/\/[\w.-]+\//.test(u)); return l.length ? `<small class="cm-src faint">${l.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(new URL(u).hostname.replace(/^www\./, ''))}</a>`).join(' · ')}</small>` : ''; };
 function cmGuide(g, folded = false) {
   const step = s => `<li>${nl(cmText(s.t))}${(s.img ? [].concat(s.img) : []).map(cmImg).join('')}</li>`, steps = (g.steps || []).map(step).join('');
+  const fact = (k, label) => g[k] ? `<p class="cm-fact"><b>${t(label)}:</b> ${esc(cmText(g[k]))}</p>` : '', loot = fact('reward', 'cf_reward') + fact('items', 'cf_items');
   return `<div class="cm-guide"><div class="cm-h">${IC.book}<b class="grow">${folded ? '' : esc(cmText(g.title))}</b>${cmBy(g)}</div>
     ${g.intro ? `<p>${nl(cmText(g.intro))}</p>` : ''}${(g.imgs || []).map(cmImg).join('')}
+    ${fact('needs', 'cf_needs')}${g.spoiler === 'loot' ? '' : loot}
     ${cmPos(g.pos) ? mapBtn(g.pos, cmText(g.title)) : ''}
-    ${!steps ? '' : g.spoiler ? `<details data-id="cm-${esc(g.id)}"><summary>${IC.chev}${t('cm_show')}</summary><ol>${steps}</ol></details>` : `<ol>${steps}</ol>`}
+    ${!steps ? '' : g.spoiler ? `<details data-id="cm-${esc(g.id)}"><summary>${IC.chev}${t('cm_show')}</summary>${g.spoiler === 'loot' ? loot : ''}<ol>${steps}</ol></details>` : `<ol>${steps}</ol>`}
     <button class="link-btn" data-cm="change:${esc(g.id)}">${t('cm_change')}</button>${cmSrc(g)}</div>`;
 }
 const cmFold = (g, more = '') => `<details class="cm-fold" data-id="cf-${esc(g.id)}"><summary>${IC.chev}<b>${esc(cmText(g.title))}</b></summary>${cmGuide(g, true)}${more}</details>`;
@@ -107,26 +109,33 @@ let CMD = null;  // what is being written; kept while a place is chosen on the m
 const CM_SP = ['no', 'puzzle', 'story', 'loot'], CM_EN = { no: 'No spoilers', puzzle: 'Spoiler: puzzle solution', story: 'Spoiler: story', loot: 'Spoiler: reward' };
 /* to the map, ready for the tap */
 function cmMark(pick) { CMPICK = pick; S.placing = true; if (S.page !== 'map') location.hash = '#/map'; else { S.mapSel = null; renderCard(); startMark(true); } }
+/* a guide has a sheet of its own on GitHub (guide.yml); the last three may stay empty */
+const CF_TEXT = ['adds', 'spWhat', 'items', 'needs'], CF_REWARD = { artifact: 'Abyss Artifact', gear: 'Weapon or armor', item: 'Item or material', skill: 'Skill', money: 'Money', other: 'Other' };
 function openContribute(kind, about, pos = null) {
   if (!S.cat) return;
-  CMD = { kind, title: '', text: '', spoiler: null, pos, imgs: [], for: '', change: '' };
+  CMD = { kind, title: '', text: '', spoiler: null, pos, imgs: [], for: '', change: '', adds: '', spWhat: '', items: '', needs: '', reward: [] };
   if (kind === 'change') { const x = [...CM.guides, ...CM.places].find(g => g.id === about); CMD.change = about; CMD.title = x ? cmText(x.title) : ''; }
   else if (about) { CMD.for = about; CMD.title = cmTitle(cmTarget(about)); }
   drawContribute();
 }
 function drawContribute() {
+  const guide = CMD.kind === 'guide', line = (k, label, opt) => `<label>${t(label)}${opt ? ` <small class="faint">${t('cf_opt')}</small>` : ''}<input class="select" id="cf_${k}" maxlength="160" value="${esc(CMD[k])}"></label>`;
   const d = CMD, p = S.view?.player, needPos = d.kind === 'place' || (d.kind === 'guide' && !d.for), near = d.kind === 'guide' && d.pos ? cmNear(d.pos) : [];
   openModal(`<div class="cm-form"><h2>${t('cm_' + d.kind)}</h2><p class="muted">${t('cm_s3')}</p>
-    <label>${t('cm_name')}<input class="select" id="cmName" maxlength="120" value="${esc(d.title)}"></label>
+    <label>${t(guide ? 'cf_name' : 'cm_name')}<input class="select" id="cmName" maxlength="120" value="${esc(d.title)}"></label>
+    ${guide ? line('adds', 'cf_adds') : ''}
     ${d.kind === 'notice' ? '' : `<div class="cm-where"><b>${t('cm_where')}</b> <span id="cmAt">${d.pos ? esc(reportPlace(d.pos) || d.pos.map(Math.round).join(', ')) : '—'}</span>
       <div class="row-btns"><button class="btn small" id="cmPick">${IC.map}${t('cm_pick')}</button>${p ? `<button class="btn small" id="cmMe">${IC.target}${t('cm_me')}</button>` : ''}</div></div>`}
     ${near.length ? `<label>${t('mk_about')}<select class="select" id="cmFor">${near.map(([, n, x]) => `<option value="${esc(n)}" ${n === d.for ? 'selected' : ''}>${esc(x)}</option>`).join('')}<option value="" ${d.for ? '' : 'selected'}>${t('mk_other')}</option></select></label>` : ''}
-    <label>${t('cm_text')}<textarea id="cmText" rows="6" maxlength="4000">${esc(d.text)}</textarea></label>
+    <label>${t(guide ? 'cf_steps' : 'cm_text')}<textarea id="cmText" rows="6" maxlength="4000">${esc(d.text)}</textarea></label>
     <fieldset class="rp-kinds"><legend>${t('cm_sp')}</legend>${CM_SP.map(k => `<label><input type="radio" name="cmsp" value="${k}" ${d.spoiler === k ? 'checked' : ''}>${t('cm_sp_' + k)}</label>`).join('')}</fieldset>
+    ${guide ? `<div id="cfSp" class="${d.spoiler && d.spoiler !== 'no' ? '' : 'hidden'}">${line('spWhat', 'cf_spwhat')}</div>` : ''}
     ${d.kind === 'notice' ? '' : `<div class="cm-pics"><b>${t('cm_imgs')}</b><p class="faint small">${t('cm_imgs_d')}</p><div class="cm-thumbs">${d.imgs.map((f, i) => `<button data-i="${i}" title="×"><img src="${f.url}" alt=""></button>`).join('')}</div><button class="btn small" id="cmAdd">${t('cm_add')}</button></div>`}
+    ${guide ? `<fieldset class="rp-kinds cf-reward"><legend>${t('cf_reward')} <small class="faint">${t('cf_opt')}</small></legend>${Object.keys(CF_REWARD).map(k => `<label><input type="checkbox" name="cfrw" value="${k}" ${d.reward.includes(k) ? 'checked' : ''}>${t('cf_r_' + k)}</label>`).join('')}</fieldset>${line('items', 'cf_items', 1)}${line('needs', 'cf_needs', 1)}` : ''}
     <div id="cmMsg" role="alert"></div><div class="rp-acts"><button class="btn primary" id="cmNext">${t('cm_next')}</button></div></div>`, 'small');
-  const keep = () => { d.title = $('#cmName').value.trim(); d.text = $('#cmText').value.trim(); d.spoiler = $('[name=cmsp]:checked')?.value || null; }, again = () => { keep(); drawContribute(); };
+  const keep = () => { d.title = $('#cmName').value.trim(); d.text = $('#cmText').value.trim(); d.spoiler = $('[name=cmsp]:checked')?.value || null; if (guide) { for (const k of CF_TEXT) d[k] = $('#cf_' + k).value.trim(); d.reward = $$('[name=cfrw]:checked').map(x => x.value); if (d.spoiler === 'no') d.spWhat = ''; } }, again = () => { keep(); drawContribute(); };
   const fo = $('#cmFor'); if (fo) fo.onchange = () => { const old = cmTitle(cmTarget(d.for)), n = $('#cmName'); d.for = fo.value; if (!n.value.trim() || n.value.trim() === old) n.value = cmTitle(cmTarget(d.for)) || ''; };
+  if (guide) $$('[name=cmsp]').forEach(r => r.onchange = () => $('#cfSp').classList.toggle('hidden', r.value === 'no'));
   const on = (id, f) => { const b = $(id); if (b) b.onclick = f; };
   on('#cmMe', () => { d.pos = [p.x, p.y || 0, p.z]; again(); });
   on('#cmPick', () => { keep(); closeModal(); CMD = d; cmMark(true); });
@@ -134,7 +143,7 @@ function drawContribute() {
   $$('.cm-thumbs button').forEach(b => b.onclick = () => { d.imgs.splice(+b.dataset.i, 1); again(); });
   on('#cmNext', () => {
     keep();
-    const miss = [!d.title && 'cm_name', needPos && !d.pos && 'cm_where', d.text.length < 10 && 'cm_text', !d.spoiler && 'cm_sp', d.kind !== 'notice' && d.kind !== 'change' && !d.imgs.length && 'cm_imgs'].filter(Boolean);
+    const miss = [!d.title && (guide ? 'cf_name' : 'cm_name'), guide && !d.adds && 'cf_adds', needPos && !d.pos && 'cm_where', d.text.length < 10 && (guide ? 'cf_steps' : 'cm_text'), !d.spoiler && 'cm_sp', guide && d.spoiler && d.spoiler !== 'no' && !d.spWhat && 'cf_spwhat', d.kind !== 'notice' && d.kind !== 'change' && !d.imgs.length && 'cm_imgs'].filter(Boolean);
     if (miss.length) { $('#cmMsg').innerHTML = `<div class="note warn">${t('cm_miss', { f: miss.map(k => t(k)).join(', ') })}</div>`; return; }
     sendContribute();
   });
@@ -148,17 +157,27 @@ async function cmShrink(file) {
     const blob = await new Promise(r => c.toBlob(r, 'image/png')); return { blob, url: URL.createObjectURL(blob) };
   } catch { return null; }
 }
+/* everything travels in the address, except the yes or no of the spoiler: GitHub does not let a choice be filled in from outside */
+function cmGuideURL(d, data) {
+  const where = [d.pos && reportPlace(d.pos), d.for && cmTitle(cmTarget(d.for)), d.pos && d.pos.map(Math.round).join(', ')].filter(Boolean).join(' · ');
+  const f = { name: d.title, adds: d.adds, where, steps: d.text, spoiler_what: d.spoiler === 'no' ? '' : `${CM_EN[d.spoiler].replace('Spoiler: ', '')}: ${d.spWhat}`, reward: d.reward.map(k => CF_REWARD[k]).join(', '), items: d.items, needs: d.needs };
+  const make = o => `${REPO_URL}/issues/new?${new URLSearchParams({ template: 'guide.yml', title: `[guide] ${d.title}`, ...Object.fromEntries(Object.entries(o).filter(x => x[1])), data })}`;
+  let u = make(f); if (u.length < 7500) return [u, ''];
+  u = make({ ...f, steps: '' }); if (u.length < 7500) return [u, d.text];
+  return [make({ name: d.title }), Object.entries(f).filter(x => x[1]).map(([k, v]) => `${k}: ${v}`).join('\n\n')];
+}
 function cmURL(d) {
   const data = JSON.stringify({ v: 1, app: S.status?.version || 'web', lang: locale(), kind: d.kind, pos: d.pos && d.pos.map(Math.round), for: d.for || null, change: d.change || null, spoiler: d.spoiler, images: d.imgs.length });
+  if (d.kind === 'guide') return cmGuideURL(d, data);
   const make = text => `${REPO_URL}/issues/new?${new URLSearchParams({ template: 'community.yml', title: `[${d.kind}] ${d.title}`, name: d.title, text, spoiler: CM_EN[d.spoiler], data })}`;
-  const u = make(d.text); return u.length < 7500 ? [u, false] : [make(''), true];  // too long for an address: pasted by hand
+  const u = make(d.text); return u.length < 7500 ? [u, ''] : [make(''), d.text];  // too long for an address: pasted by hand
 }
 function sendContribute() {
   const d = CMD, [url, long] = cmURL(d), clip = !!(navigator.clipboard?.write && window.ClipboardItem);
-  openModal(`<div class="cm-form"><h2>${esc(d.title)}</h2><ol class="cm-steps"><li><p>${t('cm_s1')}</p><button class="btn primary" id="cmOpen">${IC.linkOut}${t('cm_open')}</button></li>
+  openModal(`<div class="cm-form"><h2>${esc(d.title)}</h2><ol class="cm-steps"><li><p>${t('cm_s1')}${d.kind === 'guide' ? ` <b>${t('cf_spgh', { a: `“${t(d.spoiler === 'no' ? 'cf_no' : 'cf_yes')}”` })}</b>` : ''}</p><button class="btn primary" id="cmOpen">${IC.linkOut}${t('cm_open')}</button></li>
     ${d.imgs.length ? `<li><p>${t('cm_s2')}</p><div class="cm-thumbs">${d.imgs.map((f, i) => `<div><img src="${f.url}" alt="">${clip ? `<button class="btn small" data-copy="${i}">${t('cm_copy')}</button>` : `<a class="btn small" download="pywel-${i + 1}.png" href="${f.url}">${IC.download}</a>`}</div>`).join('')}</div></li>` : ''}
     <li><p>${t('cm_s3')}</p></li></ol></div>`, 'small');
-  $('#cmOpen').onclick = async () => { if (long) try { await navigator.clipboard.writeText(d.text); toast(t('rp_pasted'), { ms: 12000 }); } catch { /* no clipboard */ } openExternal(url); };
+  $('#cmOpen').onclick = async () => { if (long) try { await navigator.clipboard.writeText(long); toast(t('rp_pasted'), { ms: 12000 }); } catch { /* no clipboard */ } openExternal(url); };
   $$('[data-copy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': d.imgs[+b.dataset.copy].blob })]); b.innerHTML = IC.check; } catch { const a = document.createElement('a'); a.href = d.imgs[+b.dataset.copy].url; a.download = 'pywel.png'; a.click(); } });
 }
 document.addEventListener('click', e => {
