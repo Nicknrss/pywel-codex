@@ -1049,5 +1049,22 @@ I18N["tr"] = {
   cf_spgh: "Orada “Has spoilers?” altında {a} seç: bu yanıt önceden doldurulamıyor.",
   cf_yes: "Yes / Sim",
   cf_no: "No / Não",
-  cf_r_artifact: "Abis Eseri"
+  cf_r_artifact: "Abis Eseri",
+  gw_title: "Oyun kendiliğinden mi kapandı?",
+  gw_d: "Codex, oyunun kendi yazdığı günlüğü okur ve uygulama kapalıyken oynananlar dahil her oturumun nasıl bittiğini gösterir. Oyuna erişmez.",
+  gw_btn: "Oturumları gör",
+  gw_told: "Oyun aniden kapandı",
+  gw_told_d: "Kaydedilenlere bak ve nedeni bulmaya yardım etmek için gönder.",
+  gw_closed: "Normal kapandı",
+  gw_sudden: "Aniden kapandı",
+  gw_crash: "Oyun hatası",
+  gw_running: "Hâlâ açık",
+  gw_app: "Codex {n} dk açık",
+  gw_noapp: "Codex kaydı yok",
+  gw_live: "gerçek zamanlı {n} dk",
+  gw_off: "Gerçek zamanlı konumu kapat",
+  gw_none: "Bu bilgisayarda oyun günlüğü bulunamadı.",
+  gw_what: "Ne yapıyordun? (isteğe bağlı)",
+  gw_log: "Gönderilecekleri gör",
+  gw_note: "Kayıtta adın, hesapların veya klasörlerin yer almaz. Windows, işlemci, bellek ve ekran kartı yer alır."
 };

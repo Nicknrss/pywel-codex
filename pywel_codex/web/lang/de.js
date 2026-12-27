@@ -1049,5 +1049,22 @@ I18N["de"] = {
   cf_spgh: "Wähle dort bei „Has spoilers?“ {a}: Diese Antwort lässt sich nicht vorausfüllen.",
   cf_yes: "Yes / Sim",
   cf_no: "No / Não",
-  cf_r_artifact: "Abyss-Artefakt"
+  cf_r_artifact: "Abyss-Artefakt",
+  gw_title: "Hat sich das Spiel von selbst geschlossen?",
+  gw_d: "Codex liest das Protokoll, das das Spiel selbst schreibt, und zeigt, wie jede Sitzung endete, auch die mit geschlossener App. Auf das Spiel wird nicht zugegriffen.",
+  gw_btn: "Sitzungen ansehen",
+  gw_told: "Das Spiel wurde plötzlich beendet",
+  gw_told_d: "Sieh dir die Aufzeichnung an und sende sie, um bei der Ursachensuche zu helfen.",
+  gw_closed: "Normal beendet",
+  gw_sudden: "Plötzlich beendet",
+  gw_crash: "Spielfehler",
+  gw_running: "Läuft noch",
+  gw_app: "Codex {n} Min. offen",
+  gw_noapp: "keine Codex-Aufzeichnung",
+  gw_live: "Echtzeit {n} Min.",
+  gw_off: "Echtzeitposition ausschalten",
+  gw_none: "Auf diesem Computer wurde kein Protokoll des Spiels gefunden.",
+  gw_what: "Was hast du gerade gemacht? (optional)",
+  gw_log: "Ansehen, was gesendet wird",
+  gw_note: "Die Aufzeichnung enthält keine Namen, Konten oder Ordner von dir. Sie nennt Windows, Prozessor, Speicher und Grafikkarte."
 };

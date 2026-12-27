@@ -1049,5 +1049,22 @@ I18N["pl"] = {
   cf_spgh: "Tam, w polu „Has spoilers?”, wybierz {a}: tej odpowiedzi nie da się wypełnić automatycznie.",
   cf_yes: "Yes / Sim",
   cf_no: "No / Não",
-  cf_r_artifact: "Artefakt Otchłani"
+  cf_r_artifact: "Artefakt Otchłani",
+  gw_title: "Gra sama się zamknęła?",
+  gw_d: "Codex czyta dziennik zapisywany przez samą grę i pokazuje, jak zakończyła się każda sesja, także te z zamkniętą aplikacją. Nie ingeruje w grę.",
+  gw_btn: "Zobacz sesje",
+  gw_told: "Gra nagle się zamknęła",
+  gw_told_d: "Zobacz, co zostało zapisane, i wyślij to, aby pomóc znaleźć przyczynę.",
+  gw_closed: "Zamknięta normalnie",
+  gw_sudden: "Zamknęła się nagle",
+  gw_crash: "Błąd gry",
+  gw_running: "W toku",
+  gw_app: "Codex otwarty {n} min",
+  gw_noapp: "brak zapisu Codexu",
+  gw_live: "czas rzeczywisty {n} min",
+  gw_off: "Wyłącz pozycję w czasie rzeczywistym",
+  gw_none: "Na tym komputerze nie znaleziono dziennika gry.",
+  gw_what: "Co robiłeś lub robiłaś? (opcjonalnie)",
+  gw_log: "Zobacz, co zostanie wysłane",
+  gw_note: "Zapis nie zawiera twoich nazw, kont ani folderów. Zawiera system Windows, procesor, pamięć i kartę graficzną."
 };

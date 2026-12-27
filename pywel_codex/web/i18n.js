@@ -220,7 +220,24 @@ window.I18N = {
     browse: "Procurar…",
     dl_mac: "Baixar para Mac",
     mac_open: "Na primeira vez o macOS bloqueia o app, porque ele não tem a assinatura paga da Apple. Abra Ajustes do Sistema, Privacidade e Segurança, e clique em Abrir Mesmo Assim.",
-    cs_mac: "No Mac, o save do PC é encontrado sozinho, na versão da Steam e na da App Store."
+    cs_mac: "No Mac, o save do PC é encontrado sozinho, na versão da Steam e na da App Store.",
+    gw_title: "O jogo fechou sozinho?",
+    gw_d: "O Codex lê o log que o próprio jogo grava e mostra como cada sessão terminou, inclusive as jogadas com o app fechado. O jogo não é acessado.",
+    gw_btn: "Ver sessões",
+    gw_told: "O jogo fechou de repente",
+    gw_told_d: "Veja o que ficou registrado e envie para ajudar a encontrar a causa.",
+    gw_closed: "Fechado normalmente",
+    gw_sudden: "Fechou de repente",
+    gw_crash: "Erro do jogo",
+    gw_running: "Em andamento",
+    gw_app: "Codex aberto por {n} min",
+    gw_noapp: "sem registro do Codex",
+    gw_live: "tempo real por {n} min",
+    gw_off: "Desligar a posição em tempo real",
+    gw_none: "Nenhum log do jogo foi encontrado neste computador.",
+    gw_what: "O que você estava fazendo? (opcional)",
+    gw_log: "Ver o que será enviado",
+    gw_note: "O registro não leva nomes, contas nem pastas suas. Leva o Windows, o processador, a memória e a placa de vídeo."
   },
   en: {
     tagline: '100% guide · Crimson Desert', dl_app: 'Download the app', dl_app_d: 'Downloads the newest Pywel Codex for PC', dl_win: 'Download for Windows', dl_linux: 'Download for Linux', dl_note: 'On PC, the app reads your save and checks everything off on its own. You always get the newest version, and it updates itself.', overlay: 'In-game overlay', theme: 'Theme', mode: 'Light / dark', phone: 'Open on phone', close: 'Close',
@@ -441,7 +458,24 @@ window.I18N = {
     browse: "Browse…",
     dl_mac: "Download for Mac",
     mac_open: "The first time, macOS blocks the app because it does not have Apple's paid signature. Open System Settings, Privacy & Security, and click Open Anyway.",
-    cs_mac: "On a Mac, the save is found by itself, for both the Steam and the App Store version."
+    cs_mac: "On a Mac, the save is found by itself, for both the Steam and the App Store version.",
+    gw_title: "Did the game close by itself?",
+    gw_d: "Codex reads the log the game itself writes and shows how each session ended, including those played with the app closed. The game is not accessed.",
+    gw_btn: "See sessions",
+    gw_told: "The game closed suddenly",
+    gw_told_d: "See what was recorded and send it to help find the cause.",
+    gw_closed: "Closed normally",
+    gw_sudden: "Closed suddenly",
+    gw_crash: "Game error",
+    gw_running: "Still open",
+    gw_app: "Codex open for {n} min",
+    gw_noapp: "no Codex record",
+    gw_live: "real time for {n} min",
+    gw_off: "Turn off real-time position",
+    gw_none: "No game log was found on this computer.",
+    gw_what: "What were you doing? (optional)",
+    gw_log: "See what will be sent",
+    gw_note: "The record holds none of your names, accounts or folders. It includes Windows, processor, memory and graphics card."
   }
 };
 window.LOCALES = [['pt-BR','Português (Brasil)'],['en','English'],['es','Español'],['es-MX','Español (México)'],['fr','Français'],['de','Deutsch'],['it','Italiano'],['pl','Polski'],['ru','Русский'],['tr','Türkçe'],['ja','日本語'],['ko','한국어'],['zh-CN','简体中文'],['zh-TW','繁體中文'],['ar','العربية']];

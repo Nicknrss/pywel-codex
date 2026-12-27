@@ -689,3 +689,77 @@ def test_the_guide_sheet_and_the_tool_that_reads_it_agree():
     assert (r["kind"], r["title"], r["spoiler"], r["reward"], r["text"]) == ("guide", "Cave", "no", "reward", "Go in\nPull the lever")
     assert read({**answers, "Has spoilers? / Tem spoiler?": "Yes / Sim"})["spoiler"].startswith("yes")
     assert read({**answers, "Which spoiler / Qual é o spoiler": "the end"})["spoiler"] == "yes: the end"  # said which one, forgot to mark it
+
+
+# -- how the runs of the game ended ------------------------------------------
+def _run_log(home, start, pid, last, end=None):
+    d = home / "Pearl Abyss" / "log"
+    d.mkdir(parents=True, exist_ok=True)
+    f = d / f"Launcher_{time.strftime('%Y_%m_%d_%H_%M_%S', time.localtime(start))}_{pid}.log"
+    f.write_text("(x) [Success](0) [GameVersion: 2.07.03]]\n(x) [SessionUid: 3244470C9B8051F84DD02891204B0C9EBFDC]]\n" + last + "\n", "utf-8")
+    os.utime(f, (end or start + 600,) * 2)
+
+
+@pytest.fixture
+def watch(home, monkeypatch):
+    from pywel_codex import gamewatch
+    monkeypatch.setattr(gamewatch, "home", lambda: home / "Pearl Abyss")
+    monkeypatch.setattr(gamewatch, "windows_errors", lambda since: ([], []))
+    monkeypatch.setattr(gamewatch, "WAIT", 0)
+    monkeypatch.setattr(gentle, "game_pid", lambda *a: None)
+    return gamewatch
+
+
+def test_a_run_that_broke_off_is_told_from_one_that_was_closed(home, watch, monkeypatch):
+    t = int(time.time()) - 50000
+    _run_log(home, t, 11, "(x) [Success](0) [Terminate 시작.]]")
+    _run_log(home, t + 5000, 12, "(x) [End Load SaveSlot100]]")
+    _run_log(home, t + 9000, 13, "(x) [End Load SaveSlot100]]")
+    _run_log(home, t + 20000, 14, "(x) [End Load SaveSlot100]]")
+    err = [{"at": t + 9700, "what": "c0000005 (access violation) in CrimsonDesert.exe +1a"}]
+    pc = [{"at": t + 9690, "what": "graphics driver reset"}, {"at": t + 100, "what": "Windows ran out of memory"}]
+    monkeypatch.setattr(watch, "windows_errors", lambda since: (err, pc))
+    monkeypatch.setattr(gentle, "game_pid", lambda *a: 14)
+    w = watch.GameWatch(home / "n.json", dict, None)
+    w.notes = [{"from": t + 9010, "to": t + 9600, "v": "3.5.1", "live": 300, "other": 60, "searches": 1, "ram": 2048}]
+    r = w.runs()
+    assert [x["state"] for x in r] == ["running", "crash", "sudden", "closed"]
+    assert r[1]["errors"] == [err[0]["what"]] and r[1]["pc"] == ["graphics driver reset"] and r[1]["live"] == 300 and r[1]["app"] == 590
+    assert r[2]["app"] is None and not r[2]["errors"] and not r[3]["pc"]
+    w.notes = [{"from": t + 700, "to": t + 800, "v": "3.5.1"}]  # another run, whose log is gone
+    assert w.runs()[3]["app"] is None and w.runs()[3]["end"] == t + 600
+    text = watch.report(r)
+    assert "CRASHED" in text["text"] and "real-time position 5 min" in text["text"] and "2.0 GB" in text["text"]
+    assert "3244470C" not in text["tail"]
+
+
+def test_the_player_is_told_only_when_the_game_broke_off(home, watch):
+    for last, told in (("[Terminate]", 0), ("[End Load]", 1)):
+        shutil.rmtree(home / "Pearl Abyss", ignore_errors=True)
+        got, t = [], int(time.time())
+        w = watch.GameWatch(home / "n.json", lambda: {"live": True, "searches": 2}, got.append)
+        w.notes = []
+        _run_log(home, t - 900, 77, last, t)
+        w.tick(None)
+        w.tick(77)
+        w._at -= 5
+        w.tick(77)
+        assert w.now["live"] >= 5 and w.now["searches"] == 2
+        w.tick(None)
+        for th in [x for x in threading.enumerate() if x.name == "gamewatch"]:
+            th.join(10)
+        assert len(got) == told
+        assert watch.GameWatch(home / "n.json", dict, None).notes[-1]["searches"] == 2
+
+
+def test_the_record_says_nothing_about_who_plays():
+    from pywel_codex.gamewatch import clean
+    s = clean(r"C:\Users\Maria\AppData 192.168.0.12 a.b@mail.com 76561198000000000 bb1201fe-28cb-4310-fed1-1ff16275de2f /home/ze/x SaveSlot100")
+    assert not any(x in s for x in ("Maria", "192.168", "mail.com", "7656", "bb1201fe", "/ze/")) and "SaveSlot100" in s
+
+
+def test_windows_error_events_are_read():
+    from pywel_codex.gamewatch import parse_events
+    x = "<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='Application Error'/><EventID>1000</EventID><TimeCreated SystemTime='2026-12-27T10:00:00.1234567Z'/></System><EventData><Data>CrimsonDesert.exe</Data><Data>1</Data></EventData></Event>"
+    e = parse_events(x + "<Event broken</Event>" + x)
+    assert len(e) == 2 and e[0]["id"] == 1000 and e[0]["by"] == "Application Error" and e[0]["data"][0] == "CrimsonDesert.exe" and e[0]["at"] == 1798365600.0

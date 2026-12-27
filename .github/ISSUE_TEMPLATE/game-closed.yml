@@ -1,0 +1,17 @@
+name: The game closed by itself
+description: Crimson Desert closes while Pywel Codex is open. In the app, Settings > "Did the game close by itself?" fills this in.
+labels: ["game-closed"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What were you doing
+      description: Any language. For example the place, the character, how long after opening the game.
+  - type: textarea
+    id: log
+    attributes:
+      label: Record
+      description: Filled in by the app. It holds no names, accounts or folders.
+      render: text
+    validations:
+      required: true

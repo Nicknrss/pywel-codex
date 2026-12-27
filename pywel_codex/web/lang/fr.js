@@ -1049,5 +1049,22 @@ I18N["fr"] = {
   cf_spgh: "Là-bas, sous « Has spoilers? », choisissez {a} : cette réponse ne peut pas être remplie d'avance.",
   cf_yes: "Yes / Sim",
   cf_no: "No / Não",
-  cf_r_artifact: "Artefact abyssal"
+  cf_r_artifact: "Artefact abyssal",
+  gw_title: "Le jeu s'est fermé tout seul ?",
+  gw_d: "Codex lit le journal écrit par le jeu et montre comment chaque session s'est terminée, même celles jouées avec l'appli fermée. Le jeu n'est pas touché.",
+  gw_btn: "Voir les sessions",
+  gw_told: "Le jeu s'est fermé brusquement",
+  gw_told_d: "Regardez ce qui a été enregistré et envoyez-le pour aider à trouver la cause.",
+  gw_closed: "Fermé normalement",
+  gw_sudden: "Fermé brusquement",
+  gw_crash: "Erreur du jeu",
+  gw_running: "En cours",
+  gw_app: "Codex ouvert {n} min",
+  gw_noapp: "aucune trace de Codex",
+  gw_live: "temps réel {n} min",
+  gw_off: "Désactiver la position en temps réel",
+  gw_none: "Aucun journal du jeu n'a été trouvé sur cet ordinateur.",
+  gw_what: "Que faisiez-vous ? (facultatif)",
+  gw_log: "Voir ce qui sera envoyé",
+  gw_note: "Le relevé ne contient ni vos noms, ni vos comptes, ni vos dossiers. Il indique Windows, le processeur, la mémoire et la carte graphique."
 };

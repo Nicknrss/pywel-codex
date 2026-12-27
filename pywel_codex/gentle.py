@@ -156,6 +156,14 @@ def free_memory() -> int | None:
     return None
 
 
+def total_memory() -> int | None:
+    if os.name != "nt":
+        return None
+    m = _MEM()
+    m.dwLength = ctypes.sizeof(m)
+    return int(m.ullTotalPhys) if _k32.GlobalMemoryStatusEx(ctypes.byref(m)) else None
+
+
 def workers(most: int = 6, each: float = 0.4) -> int:
     """How many things to do at once: one next to the game, else what the cores and the free memory
     (`each`: gigabytes one of them needs) allow, always leaving room for everything else."""

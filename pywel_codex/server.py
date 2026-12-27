@@ -23,6 +23,7 @@ from urllib.parse import parse_qs, quote, urlparse
 
 from . import __version__, builder, gentle, savefile, steam, stores
 from .compute import Model
+from .gamewatch import GameWatch, report as game_report
 from .live import LiveReader, supported as live_supported
 from .manual import Manual
 from .data import aliases as aliases_mod
@@ -146,6 +147,13 @@ class State:
         self.windowed = False
         self._game_was = False
         self.live = LiveReader(settings, self._on_live) if live_supported() else None
+        self.other_at = -1e9  # when a phone or another device last asked for something
+        self.gamewatch = GameWatch(app_dir() / "game-runs.json", self._facts, lambda r: self.emit("gameclosed", r))
+
+    def _facts(self) -> dict:
+        """What the app is doing next to the game, for the notes on how its runs end."""
+        return {"live": bool(self.live and self.live.h), "searches": self.live._searches if self.live else 0,
+                "other": time.monotonic() - self.other_at < 60}
 
     def drop_empty_answers(self) -> None:
         """At the start: a questionnaire with nothing in it must not hide a save that is there."""
@@ -517,6 +525,10 @@ class State:
             except Exception:
                 traceback.print_exc()
             running = gentle.game_running()
+            try:
+                self.gamewatch.tick(gentle.game_pid())
+            except Exception:
+                traceback.print_exc()
             if self._game_was != running:
                 self.emit("game", {"running": running})  # an update that waited for the game to close can go on
             self._game_was = running
@@ -832,6 +844,8 @@ def make_handler(state: State):
                 return
             url = urlparse(self.path)
             p = url.path
+            if not self._local():
+                state.other_at = time.monotonic()
             try:
                 if p == "/api/status":
                     return self._json(self._status())
@@ -842,6 +856,11 @@ def make_handler(state: State):
                     return self._send(200, gentle.read_shared(sl["path"]), "application/octet-stream", 0)
                 if p.startswith("/community/"):
                     return self._file(state.community_file(p[len("/community/"):]), cache=0)
+                if p == "/api/gameruns":  # this PC only
+                    if not self._local():
+                        return self._send(403, b"forbidden", "text/plain")
+                    runs = state.gamewatch.runs()
+                    return self._json({"runs": [{k: v for k, v in r.items() if k != "tail"} for r in runs], **game_report(runs)})
                 if p == "/api/view":
                     return self._json(state.view())
                 if p == "/api/catalog":

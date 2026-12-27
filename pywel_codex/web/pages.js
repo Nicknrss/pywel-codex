@@ -1476,6 +1476,7 @@ function pageSettings(main) {
       <div class="form-row"><div class="lbl"><b>${t('xb_title')} <span class="badge">${t('xb_test')}</span></b><small>${t('xb_d')}</small></div><button class="btn small" id="sXbox">${IC.download}${t('xb_title')}</button></div>
       <div class="form-row"><div class="lbl"><b>${t('ps_title')} <span class="badge">${t('xb_test')}</span></b><small>${t('ps_d')}</small></div><button class="btn small" id="sPs5">${IC.download}${t('ps_title')}</button></div>
       ${st?.game?.found ? '' : `<div class="form-row"><div class="lbl"><b>${t('ng_btn')}</b><small>${t('ng_d')}</small></div><input type="checkbox" class="switch" id="sSite" aria-label="${t('ng_btn')}" ${s.siteData ? 'checked' : ''}></div>`}
+      ${st?.platform === 'macos' ? '' : `<div class="form-row"><div class="lbl"><b>${t('gw_title')}</b><small>${t('gw_d')}</small></div><button class="btn small" id="sRuns">${IC.flag}${t('gw_btn')}</button></div>`}
       <div class="form-row"><div class="lbl"><b>${t('rebuild')}</b><small>${t('rebuild_d')}</small></div><button class="btn small" id="sRebuild">${IC.refresh}${t('rebuild')}</button></div>
     </section>`}
     <section class="set-card about"><h3>${logoSVG('logo sm')}${t('about')}</h3><p>${t('about_text')}</p><p class="faint small">${t('readonly')}</p>
@@ -1492,6 +1493,7 @@ function pageSettings(main) {
   }
   $('#sWeb').onclick = openToWeb;
   $('#sTs').onclick = openTransfer;
+  if ($('#sRuns')) $('#sRuns').onclick = openGameRuns;
   const sc = $('#sCtl'); if (sc) sc.onchange = async e => { await setSetting('lanControl', e.target.checked); render(); };
   $('#sXbox').onclick = openXbox;
   $('#sPs5').onclick = openPs5;
@@ -1633,6 +1635,7 @@ function knowWhere(x) {
   // where the game spawns it, the map places that are this entry (towns, landmarks), else a place its name holds
   let nodes = (x.at || []).map(nodeBy).filter(n => n && n.pos);
   if (!nodes.length) nodes = nodesOfKnow(x.key);
+  if (!nodes.length) nodes = CM.places.filter(p => p.know === x.key && cmPos(p.pos)).map(p => ({ key: 'cm' + p.id, title: '', pos: p.pos }));  // found by a player
   if (!nodes.length) nodes = titleOfKnow(x);
   if (!nodes.length && x.title) nodes = nodesNamed(x.title);
   if (!nodes.length && x.title && !(x.src || []).length) nodes = placeInTitle(x.title) || [];
