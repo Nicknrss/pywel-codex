@@ -1032,5 +1032,22 @@ I18N["fr"] = {
   mk_place_d: "Un lieu absent de la carte que tous devraient voir",
   mk_notice_d: "Un changement ou un danger à signaler aux autres",
   mk_about: "Le guide concerne",
-  mk_other: "Autre chose"
+  mk_other: "Autre chose",
+  cf_name: "Nom du guide",
+  cf_adds: "Ce que ce guide apporte",
+  cf_steps: "Étape par étape (une par ligne)",
+  cf_spwhat: "Quel est le spoiler",
+  cf_opt: "(facultatif)",
+  cf_reward: "Récompense",
+  cf_r_gear: "Arme ou armure",
+  cf_r_item: "Objet ou matériau",
+  cf_r_skill: "Compétence",
+  cf_r_money: "Argent",
+  cf_r_other: "Autre",
+  cf_items: "Objets spéciaux",
+  cf_needs: "Ce qu'il faut avant",
+  cf_spgh: "Là-bas, sous « Has spoilers? », choisissez {a} : cette réponse ne peut pas être remplie d'avance.",
+  cf_yes: "Yes / Sim",
+  cf_no: "No / Não",
+  cf_r_artifact: "Artefact abyssal"
 };

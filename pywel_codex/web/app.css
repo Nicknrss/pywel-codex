@@ -1788,3 +1788,4 @@ body.quiet *, body.quiet *::before, body.quiet *::after { animation: none !impor
 .cm-fold { border: 1px solid var(--border); padding: 0 14px; margin: 6px 0; } .cm-fold > summary, .cm-all > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; } .cm-fold > summary svg, .cm-all > summary svg { width: 16px; height: 16px; flex: none; } .cm-fold[open] > summary > .chev, .cm-all[open] > summary > .chev { transform: rotate(90deg); }
 .cm-src { display: block; margin-top: 6px; } .cm-src a { color: inherit; } .cm-form select { display: block; width: 100%; margin-top: 4px; }
 .placing .map-hint, .placing .map-card { display: none; }
+.cm-fact { margin: 4px 0; } .cf-reward { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } .cf-reward legend { grid-column: 1 / -1; }

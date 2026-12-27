@@ -1032,5 +1032,22 @@ I18N["es-MX"] = {
   mk_place_d: "Un lugar que falta en el mapa y todos deberían ver",
   mk_notice_d: "Algo que cambió o con lo que hay que tener cuidado",
   mk_about: "La guía trata de",
-  mk_other: "Otra cosa"
+  mk_other: "Otra cosa",
+  cf_name: "Nombre de la guía",
+  cf_adds: "Qué aporta esta guía",
+  cf_steps: "Paso a paso (uno por línea)",
+  cf_spwhat: "Cuál es el spoiler",
+  cf_opt: "(opcional)",
+  cf_reward: "Recompensa",
+  cf_r_gear: "Arma o armadura",
+  cf_r_item: "Objeto o material",
+  cf_r_skill: "Habilidad",
+  cf_r_money: "Dinero",
+  cf_r_other: "Otra",
+  cf_items: "Objetos especiales",
+  cf_needs: "Qué hace falta antes",
+  cf_spgh: "Allí, en “Has spoilers?”, elige {a}: esa respuesta no se puede rellenar sola.",
+  cf_yes: "Yes / Sim",
+  cf_no: "No / Não",
+  cf_r_artifact: "Artefacto del Abismo"
 };

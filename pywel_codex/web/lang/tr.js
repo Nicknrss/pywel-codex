@@ -1032,5 +1032,22 @@ I18N["tr"] = {
   mk_place_d: "Haritada eksik olan ve herkesin görmesi gereken bir yer",
   mk_notice_d: "Değişen bir şey ya da başkalarının dikkat etmesi gereken bir şey",
   mk_about: "Rehberin konusu",
-  mk_other: "Başka bir şey"
+  mk_other: "Başka bir şey",
+  cf_name: "Rehberin adı",
+  cf_adds: "Bu rehber ne katıyor",
+  cf_steps: "Adım adım (her satıra bir adım)",
+  cf_spwhat: "Hangi spoiler",
+  cf_opt: "(isteğe bağlı)",
+  cf_reward: "Ödül",
+  cf_r_gear: "Silah veya zırh",
+  cf_r_item: "Eşya veya malzeme",
+  cf_r_skill: "Yetenek",
+  cf_r_money: "Para",
+  cf_r_other: "Diğer",
+  cf_items: "Özel eşyalar",
+  cf_needs: "Önceden gerekenler",
+  cf_spgh: "Orada “Has spoilers?” altında {a} seç: bu yanıt önceden doldurulamıyor.",
+  cf_yes: "Yes / Sim",
+  cf_no: "No / Não",
+  cf_r_artifact: "Abis Eseri"
 };

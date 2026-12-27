@@ -1032,5 +1032,22 @@ I18N["ja"] = {
   mk_place_d: "地図に載っていない、みんなに知らせたい場所",
   mk_notice_d: "変わったことや、気を付けてほしいこと",
   mk_about: "ガイドの対象",
-  mk_other: "その他"
+  mk_other: "その他",
+  cf_name: "ガイド名",
+  cf_adds: "このガイドで追加されること",
+  cf_steps: "手順（1行に1つ）",
+  cf_spwhat: "ネタバレの内容",
+  cf_opt: "（任意）",
+  cf_reward: "報酬",
+  cf_r_gear: "武器または防具",
+  cf_r_item: "アイテムまたは素材",
+  cf_r_skill: "スキル",
+  cf_r_money: "お金",
+  cf_r_other: "その他",
+  cf_items: "特別なアイテム",
+  cf_needs: "事前に必要なもの",
+  cf_spgh: "フォームの「Has spoilers?」では{a}を選んでください。この項目だけは自動入力できません。",
+  cf_yes: "Yes / Sim",
+  cf_no: "No / Não",
+  cf_r_artifact: "アビスアーティファクト"
 };

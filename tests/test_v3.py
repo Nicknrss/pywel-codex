@@ -665,3 +665,27 @@ def test_every_guide_is_whole_in_both_languages():
         assert g["src"] and all(u.startswith("https://") for u in g["src"]) and g["steps"], g["id"]
         for t in (g["title"], g["intro"], *(s["t"] for s in g["steps"])):
             assert t["en"].strip() and t["pt-BR"].strip() and "{" not in t["en"] + t["pt-BR"], g["id"]
+
+
+def test_the_guide_sheet_and_the_tool_that_reads_it_agree():
+    import re
+    import sys
+    from pathlib import Path
+    root = Path(__file__).parent.parent
+    sys.path.insert(0, str(root / "tools"))
+    import community
+    form = (root / ".github/ISSUE_TEMPLATE/guide.yml").read_text("utf-8")
+    ids = re.findall(r"^    id: (\w+)", form, re.M)
+    js = (root / "pywel_codex/web/community.js").read_text("utf-8")
+    sent = re.search(r"const f = \{(.*?)\};", js, re.S).group(1)
+    for k in re.findall(r"(?:^|, |\s)(\w+): ", sent):  # each thing the app fills in exists on the sheet
+        assert k in ids, k
+    answers = {"Guide name / Nome do guia": "Cave", "Step by step / Passo a passo": "Go in\nPull the lever", "Has spoilers? / Tem spoiler?": "No / Não",
+               "Which spoiler / Qual é o spoiler": "_No response_", **{h: k for k, h in community.SHEET.items()}}
+    for h in answers:
+        assert h in form, h
+    read = lambda a: community.parse({"number": 1, "title": "x", "author": {"login": "a"}, "body": "\n\n".join(f"### {h}\n\n{v}" for h, v in a.items())})
+    r = read(answers)
+    assert (r["kind"], r["title"], r["spoiler"], r["reward"], r["text"]) == ("guide", "Cave", "no", "reward", "Go in\nPull the lever")
+    assert read({**answers, "Has spoilers? / Tem spoiler?": "Yes / Sim"})["spoiler"].startswith("yes")
+    assert read({**answers, "Which spoiler / Qual é o spoiler": "the end"})["spoiler"] == "yes: the end"  # said which one, forgot to mark it

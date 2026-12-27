@@ -1,0 +1,54 @@
+name: New guide / Novo guia
+description: Teach everyone how to do something in Crimson Desert. Every guide is reviewed before it goes online. / Ensine todo mundo a fazer algo no jogo. Todo guia é analisado antes de ir ao ar.
+title: "[guide] "
+labels: ["community"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Any language is fine. The app and the website (**Map → Mark on the map → Guide**) fill most of this in for you.
+        Pode escrever em português. O app e o site (**Mapa → Marcar no mapa → Guia**) já preenchem quase tudo.
+  - type: input
+    id: name
+    attributes: { label: "Guide name / Nome do guia", placeholder: "Ex.: Azure Moon Labyrinth / Labirinto da Lua Azul-Celeste" }
+    validations: { required: true }
+  - type: input
+    id: adds
+    attributes: { label: "What it adds / O que acrescenta", description: "What does the Codex get with this guide? / O que o Codex ganha com este guia?", placeholder: "Ex.: how to open the hidden door / como abrir a porta escondida" }
+    validations: { required: true }
+  - type: input
+    id: where
+    attributes: { label: "Where it is / Onde fica", description: "Region and the nearest known place. / Região e o lugar conhecido mais próximo." }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: "Step by step / Passo a passo", description: "One step per line, in order. / Um passo por linha, na ordem." }
+    validations: { required: true }
+  - type: dropdown
+    id: spoiler
+    attributes:
+      label: "Has spoilers? / Tem spoiler?"
+      description: "What is a spoiler stays hidden until the player opens it. / O que é spoiler fica escondido até a pessoa abrir."
+      options:
+        - "No / Não"
+        - "Yes / Sim"
+    validations: { required: true }
+  - type: input
+    id: spoiler_what
+    attributes: { label: "Which spoiler / Qual é o spoiler", description: "If yes: puzzle solution, story or reward, and which part gives it away. / Se sim: solução de enigma, história ou recompensa, e em que parte aparece." }
+  - type: textarea
+    id: images
+    attributes: { label: "Images / Imagens", description: "Paste (Ctrl+V) or drop your screenshots: where it is on the game's map, and how it looks up close. / Cole (Ctrl+V) ou arraste seus prints: onde fica no mapa do jogo e como é de perto." }
+    validations: { required: true }
+  - type: input
+    id: reward
+    attributes: { label: "Reward / Recompensa", description: "Optional. What kind: artifact, weapon or armor, item, skill, money… / Opcional. De que tipo: artefato, arma ou armadura, item, habilidade, dinheiro…" }
+  - type: input
+    id: items
+    attributes: { label: "Special items / Itens especiais", description: "Optional. Unique or rare items found there. / Opcional. Itens únicos ou raros que dá para pegar lá." }
+  - type: input
+    id: needs
+    attributes: { label: "What you need / O que precisa", description: "Optional. Skill, item or chapter needed first. / Opcional. Habilidade, item ou capítulo necessário antes." }
+  - type: textarea
+    id: data
+    attributes: { label: "Details from the app / Dados do app", description: "Filled in by the app. Leave it as it is. / Preenchido pelo app. Deixe como está.", render: json }

@@ -26,6 +26,8 @@ from reports import REPO, _FENCE, _plain, _xyz, section  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 DIR = ROOT / "docs" / "community"
 IMAGE = re.compile(r"https://(?:github\.com/user-attachments/assets/[0-9a-f-]{36}|user-images\.githubusercontent\.com/[\w./-]+)")
+SHEET = {"adds": "What it adds / O que acrescenta", "where": "Where it is / Onde fica", "reward": "Reward / Recompensa",
+         "items": "Special items / Itens especiais", "needs": "What you need / O que precisa"}
 KINDS = {"place": "places", "guide": "guides", "notice": "notices"}
 
 
@@ -38,6 +40,16 @@ def parse(issue: dict) -> dict:
         except ValueError:
             continue
     d = d if isinstance(d, dict) else {}
+    sheet = "Guide name / Nome do guia"
+    if section(body, sheet):  # the guide's own sheet (guide.yml)
+        yes = section(body, "Has spoilers? / Tem spoiler?").startswith("Yes")
+        what = _plain(section(body, "Which spoiler / Qual é o spoiler"), 300)
+        # hidden if any of the three answers says so
+        spoiler = f"yes: {what or 'not said which'}" if yes or what or d.get("spoiler") in ("puzzle", "story", "loot") else "no"
+        f = {k: _plain(section(body, h), 300) for k, h in SHEET.items()}
+        return {"n": issue.get("number"), "by": _plain((issue.get("author") or {}).get("login"), 40), "kind": "guide", "title": _plain(section(body, sheet), 120), **f,
+                "text": section(body, "Step by step / Passo a passo")[:4000], "spoiler": spoiler, "pos": _xyz(d.get("pos")), "for": _plain(d.get("for"), 120),
+                "change": "", "lang": _plain(d.get("lang"), 8), "images": list(dict.fromkeys(IMAGE.findall(body)))[:6]}
     return {"n": issue.get("number"), "by": _plain((issue.get("author") or {}).get("login"), 40), "kind": _plain(d.get("kind"), 10),
             "title": _plain(section(body, "Title") or issue.get("title"), 120), "text": section(body, "Text")[:4000],
             "spoiler": _plain(section(body, "Spoilers"), 60), "pos": _xyz(d.get("pos")), "for": _plain(d.get("for"), 120),

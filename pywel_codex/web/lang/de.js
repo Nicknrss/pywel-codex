@@ -1032,5 +1032,22 @@ I18N["de"] = {
   mk_place_d: "Ein Ort, der auf der Karte fehlt und den alle sehen sollten",
   mk_notice_d: "Etwas, das sich geändert hat oder worauf andere achten sollten",
   mk_about: "Der Guide handelt von",
-  mk_other: "Etwas anderes"
+  mk_other: "Etwas anderes",
+  cf_name: "Name des Guides",
+  cf_adds: "Was dieser Guide beiträgt",
+  cf_steps: "Schritt für Schritt (einer pro Zeile)",
+  cf_spwhat: "Welcher Spoiler",
+  cf_opt: "(optional)",
+  cf_reward: "Belohnung",
+  cf_r_gear: "Waffe oder Rüstung",
+  cf_r_item: "Gegenstand oder Material",
+  cf_r_skill: "Fertigkeit",
+  cf_r_money: "Geld",
+  cf_r_other: "Andere",
+  cf_items: "Besondere Gegenstände",
+  cf_needs: "Was man vorher braucht",
+  cf_spgh: "Wähle dort bei „Has spoilers?“ {a}: Diese Antwort lässt sich nicht vorausfüllen.",
+  cf_yes: "Yes / Sim",
+  cf_no: "No / Não",
+  cf_r_artifact: "Abyss-Artefakt"
 };
