@@ -1049,5 +1049,22 @@ I18N["es-MX"] = {
   cf_spgh: "Allí, en “Has spoilers?”, elige {a}: esa respuesta no se puede rellenar sola.",
   cf_yes: "Yes / Sim",
   cf_no: "No / Não",
-  cf_r_artifact: "Artefacto del Abismo"
+  cf_r_artifact: "Artefacto del Abismo",
+  gw_title: "¿El juego se cerró solo?",
+  gw_d: "Codex lee el registro que escribe el propio juego y muestra cómo terminó cada sesión, incluidas las jugadas con la app cerrada. No se accede al juego.",
+  gw_btn: "Ver sesiones",
+  gw_told: "El juego se cerró de repente",
+  gw_told_d: "Mira lo que quedó registrado y envíalo para ayudar a encontrar la causa.",
+  gw_closed: "Cerrado normalmente",
+  gw_sudden: "Se cerró de repente",
+  gw_crash: "Error del juego",
+  gw_running: "En curso",
+  gw_app: "Codex abierto {n} min",
+  gw_noapp: "sin registro de Codex",
+  gw_live: "tiempo real {n} min",
+  gw_off: "Desactivar la posición en tiempo real",
+  gw_none: "No se encontró ningún registro del juego en esta computadora.",
+  gw_what: "¿Qué estabas haciendo? (opcional)",
+  gw_log: "Ver lo que se enviará",
+  gw_note: "El registro no incluye nombres, cuentas ni carpetas tuyas. Incluye Windows, procesador, memoria y tarjeta gráfica."
 };

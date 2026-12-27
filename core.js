@@ -374,6 +374,7 @@ function route() {
   if (page === 'overlay') { document.body.classList.add('overlay'); S.page = 'overlay'; S.arg = null; }
   else { S.page = PAGES.includes(page) ? page : 'overview'; S.arg = rest.length ? rest.map(decodeURIComponent) : null; }
   if (REMOTE && !SITE_MODE && S.page === 'settings') S.page = 'overview';
+  if (S.page !== 'map' && S.placing) startMark(false);  // left without marking: the map does not wait for a point for ever
   if (restore === null) { if (prev !== S.page) $('#main').scrollTop = 0; render(); return; }
   $('#main').scrollTop = 0;
   render();

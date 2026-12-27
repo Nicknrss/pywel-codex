@@ -1049,5 +1049,22 @@ I18N["it"] = {
   cf_spgh: "Lì, in «Has spoilers?», scegli {a}: questa risposta non può essere compilata in automatico.",
   cf_yes: "Yes / Sim",
   cf_no: "No / Não",
-  cf_r_artifact: "Manufatto dell'Abisso"
+  cf_r_artifact: "Manufatto dell'Abisso",
+  gw_title: "Il gioco si è chiuso da solo?",
+  gw_d: "Codex legge il registro scritto dal gioco stesso e mostra com'è finita ogni sessione, anche quelle giocate con l'app chiusa. Non accede al gioco.",
+  gw_btn: "Vedi sessioni",
+  gw_told: "Il gioco si è chiuso all'improvviso",
+  gw_told_d: "Guarda che cosa è stato registrato e invialo per aiutare a trovare la causa.",
+  gw_closed: "Chiuso normalmente",
+  gw_sudden: "Chiuso all'improvviso",
+  gw_crash: "Errore del gioco",
+  gw_running: "In corso",
+  gw_app: "Codex aperto per {n} min",
+  gw_noapp: "nessun dato di Codex",
+  gw_live: "tempo reale per {n} min",
+  gw_off: "Disattiva la posizione in tempo reale",
+  gw_none: "Nessun registro del gioco trovato su questo computer.",
+  gw_what: "Che cosa stavi facendo? (facoltativo)",
+  gw_log: "Vedi che cosa verrà inviato",
+  gw_note: "Il registro non contiene nomi, account o cartelle tue. Indica Windows, processore, memoria e scheda grafica."
 };

@@ -1789,3 +1789,14 @@ body.quiet *, body.quiet *::before, body.quiet *::after { animation: none !impor
 .cm-src { display: block; margin-top: 6px; } .cm-src a { color: inherit; } .cm-form select { display: block; width: 100%; margin-top: 4px; }
 .placing .map-hint, .placing .map-card { display: none; }
 .cm-fact { margin: 4px 0; } .cf-reward { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } .cf-reward legend { grid-column: 1 / -1; }
+.gw-runs { display: grid; gap: 6px; max-height: 38vh; overflow: auto; margin-bottom: 12px; }
+.gw-run { padding: 8px 10px; border: 1px solid var(--border); }
+.gw-run.bad { border-color: var(--accent); }
+.gw-run small { display: block; color: var(--text-2); }
+.gw-run code { display: block; font-size: 12px; overflow-wrap: anywhere; margin-top: 4px; }
+.gw-log { margin-bottom: 10px; }
+.gw-log summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 6px; }
+.gw-log summary::-webkit-details-marker { display: none; }
+.gw-log summary svg { width: 16px; height: 16px; flex: none; }
+.gw-log[open] summary svg { transform: rotate(90deg); }
+.gw-log pre { max-height: 30vh; overflow: auto; font-size: 11px; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg); padding: 8px; }

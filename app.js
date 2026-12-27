@@ -104,6 +104,7 @@ function connect() {
   es.addEventListener('settings', async () => { await loadStatus(); applyTheme(); scheduleView(); });
   es.addEventListener('live', e => { try { onLive(JSON.parse(e.data).player); } catch (err) { console.error(err); } });
   es.addEventListener('status', e => { try { S.status = { ...S.status, job: JSON.parse(e.data).job }; } catch {} renderJob(); if (!S.cat) renderBlank(); });
+  es.addEventListener('gameclosed', gameClosed);
   es.addEventListener('game', e => { try { S.status.gameRunning = JSON.parse(e.data).running; } catch {} quiet(); autoUpdate(); });
   es.addEventListener('catalog', async () => { await loadStatus(); await loadCatalog(); await loadView(); render(); maybeAskManual(); news(); });
   es.addEventListener('map', async () => { await loadStatus(); await loadMapMeta(); destroyMap(); render(); });

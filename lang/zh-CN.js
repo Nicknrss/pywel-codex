@@ -1049,5 +1049,22 @@ I18N["zh-CN"] = {
   cf_spgh: "在那边的“Has spoilers?”中选择{a}：这一项无法自动填写。",
   cf_yes: "Yes / Sim",
   cf_no: "No / Não",
-  cf_r_artifact: "阿比斯神器"
+  cf_r_artifact: "阿比斯神器",
+  gw_title: "游戏自己关闭了吗？",
+  gw_d: "Codex 读取游戏自己写的日志，显示每次运行是如何结束的，包括未打开本应用时的运行。不会访问游戏。",
+  gw_btn: "查看记录",
+  gw_told: "游戏突然关闭了",
+  gw_told_d: "看看记录了什么，并发送给我们以帮助查找原因。",
+  gw_closed: "正常关闭",
+  gw_sudden: "突然关闭",
+  gw_crash: "游戏错误",
+  gw_running: "仍在运行",
+  gw_app: "Codex 打开 {n} 分钟",
+  gw_noapp: "没有 Codex 记录",
+  gw_live: "实时 {n} 分钟",
+  gw_off: "关闭实时位置",
+  gw_none: "在这台电脑上没有找到游戏日志。",
+  gw_what: "你当时在做什么？（可选）",
+  gw_log: "查看将发送的内容",
+  gw_note: "记录不包含你的姓名、账号或文件夹，包含 Windows、处理器、内存和显卡。"
 };

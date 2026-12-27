@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": 1798330432,
+ "updated": 1798355587,
  "guides": [
   {
    "id": "azure-moon-labyrinth",
@@ -3215,7 +3215,152 @@
    "by": "Pywel Codex"
   }
  ],
- "places": [],
+ "places": [
+  {
+   "id": "memory-dyer-on-the-water",
+   "know": 1003595,
+   "pos": [
+    -7276,
+    0,
+    -3240
+   ],
+   "title": {
+    "pt-BR": "Tingidor sobre a água",
+    "en": "Dyer on the Water",
+    "es": "Tintorero en el agua",
+    "es-MX": "Tintorero en el agua",
+    "fr": "De teinture et d'eau",
+    "de": "Färber auf dem Wasser",
+    "it": "Tintore sull'acqua",
+    "pl": "Farbiarz na wodzie",
+    "ru": "Красильщик на воде",
+    "tr": "Suyun Üzerindeki Boyacı",
+    "ar": "صباغ فوق الماء",
+    "ja": "水の上の染色工",
+    "ko": "물 위의 염색공",
+    "zh-CN": "水上染色工",
+    "zh-TW": "水上的染色工"
+   },
+   "text": {
+    "pt-BR": "Um fragmento que guarda as lembranças de um tintureiro que perdeu tudo.",
+    "en": "A fragment containing the memory of a dyer who lost everything.",
+    "es": "Un fragmento que guarda el recuerdo de un tintorero que lo perdió todo.",
+    "es-MX": "Un fragmento que contiene los recuerdos de un tintorero que lo perdió todo.",
+    "fr": "Un fragment renfermant les souvenirs d'un teinturier qui a tout perdu.",
+    "de": "Ein Fragment, das die Erinnerungen eines Färbers enthält, der alles verloren hat.",
+    "it": "Un frammento che contiene i ricordi di un tintore che ha perso tutto.",
+    "pl": "Fragment przechowujący wspomnienia farbiarza, który stracił wszystko.",
+    "ru": "Осколок, хранящий воспоминания красильщика, лишившегося всего.",
+    "tr": "Her şeyini kaybeden bir boyacının anılarını barındıran bir parça.",
+    "ar": "صدى يحمل ذكرى عن صباغ خسر كل شيء.",
+    "ja": "すべてを奪われた染色工の記憶が宿っている断片。",
+    "ko": "모든 것을 빼앗긴 염색공의 기억이 담긴 파편.",
+    "zh-CN": "记录着一名被夺走一切的染色工的记忆碎片。",
+    "zh-TW": "蘊含著被奪走一切的染色工記憶的碎片。"
+   },
+   "imgs": [
+    "memory-dyer-on-the-water-1.webp",
+    "memory-dyer-on-the-water-2.webp"
+   ],
+   "by": "Ariks105"
+  },
+  {
+   "id": "memory-coast-windmill-shipwreck",
+   "know": 1003706,
+   "pos": [
+    -4127,
+    0,
+    -4443
+   ],
+   "title": {
+    "pt-BR": "Naufrágio no Moinho de Vento da Costa",
+    "en": "Coast Windmill Shipwreck",
+    "es": "Naufragio del molino de viento costero",
+    "es-MX": "Restos en la Costa del Molino de Viento",
+    "fr": "Épave du moulin à vent côtier",
+    "de": "Schiffswrack an der Küstenwindmühle",
+    "it": "Relitto del mulino a vento",
+    "pl": "Wrak statku przy nadmorskim wiatraku",
+    "ru": "Обломки судна у ветряной мельницы на побережье",
+    "tr": "Kıyı Yel Değirmeni Gemi Enkazı",
+    "ar": "حطام سفينة طاحونة الرياح الساحلية",
+    "ja": "海岸風車の難破船",
+    "ko": "해안 풍차 난파선",
+    "zh-CN": "海岸风车遇难船只",
+    "zh-TW": "海岸風車遇難船舶"
+   },
+   "text": {
+    "pt-BR": "Um fragmento contendo a lembrança de um pirata maligno.",
+    "en": "A fragment containing the memory of a ruthless pirate.",
+    "es": "Un fragmento que guarda el recuerdo de un pirata malicioso.",
+    "es-MX": "Un fragmento que contiene el recuerdo de un pirata despiadado.",
+    "fr": "Un fragment contenant les souvenirs d'un pirate malveillant.",
+    "de": "Ein Fragment, das die Erinnerung an einen bösartigen Piraten birgt.",
+    "it": "Un frammento che contiene i ricordi di un pirata malvagio.",
+    "pl": "Fragment zawierający wspomnienie o złowrogim piracie.",
+    "ru": "Осколок, хранящий воспоминания жестокого пирата.",
+    "tr": "Kötü niyetli bir korsanın anısını içeren bir parça.",
+    "ar": "صدى يحمل ذكرى عن قرصان لا يرحم.",
+    "ja": "悪辣な海賊の記憶が宿っている断片。",
+    "ko": "악랄한 해적의 기억이 담긴 파편.",
+    "zh-CN": "记录着凶残海盗的记忆碎片。",
+    "zh-TW": "蘊含著惡毒海盜記憶的碎片。"
+   },
+   "imgs": [
+    "memory-coast-windmill-shipwreck-1.webp",
+    "memory-coast-windmill-shipwreck-2.webp"
+   ],
+   "by": "Ariks105"
+  },
+  {
+   "id": "memory-rocking-boulder",
+   "know": 1003680,
+   "pos": [
+    -5704,
+    0,
+    -2698
+   ],
+   "title": {
+    "pt-BR": "Rocha oscilante",
+    "en": "Rocking Boulder",
+    "es": "Peñasco oscilante",
+    "es-MX": "Roca oscilante",
+    "fr": "Rocher oscillant",
+    "de": "Schwankender Felsen",
+    "it": "Masso oscillante",
+    "pl": "Chybotliwy głaz",
+    "ru": "Качающийся валун",
+    "tr": "Sallanan Kaya",
+    "ar": "الصخرة الهزازة",
+    "ja": "揺れ岩",
+    "ko": "흔들바위",
+    "zh-CN": "摇晃岩",
+    "zh-TW": "晃岩"
+   },
+   "text": {
+    "pt-BR": "Um fragmento de lembranças do tempo em que fizemos uma aposta sobre uma enorme rocha.",
+    "en": "A fragment containing the memory of making a bet over a huge rock.",
+    "es": "Un fragmento que guarda el recuerdo de una apuesta sobre una roca enorme.",
+    "es-MX": "Un fragmento que contiene el recuerdo de la vez que hicimos una apuesta sobre una roca enorme.",
+    "fr": "Un fragment de mémoire du jour où nous avons fait un pari sur un énorme caillou.",
+    "de": "Ein Erinnerungsfragment aus der Zeit, als eine Wette um einen gewaltigen Stein abschlossen wurde.",
+    "it": "Un frammento che contiene i ricordi di quando abbiamo fatto una scommessa su un enorme masso.",
+    "pl": "Fragment wspomnienia z czasów, gdy założyliśmy się o wielką skałę.",
+    "ru": "Осколок, хранящий память о пари на огромный камень.",
+    "tr": "Kocaman bir kaya üstüne bahis oynadığımız zamandan kalan bir hafıza parçası.",
+    "ar": "صدى يحمل ذكرى عقد رهان على صخرة عملاقة.",
+    "ja": "巨大な岩をめぐって賭けをした記憶が宿っている断片。",
+    "ko": "거대한 바위를 두고 내기를 했던 기억이 담긴 파편.",
+    "zh-CN": "记录着曾围绕巨石打赌的记忆碎片。",
+    "zh-TW": "蘊含著針對巨大岩石打賭時記憶的碎片。"
+   },
+   "imgs": [
+    "memory-rocking-boulder-1.webp",
+    "memory-rocking-boulder-2.webp"
+   ],
+   "by": "Ariks105"
+  }
+ ],
  "notices": [],
  "fixes": {}
 }
