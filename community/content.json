@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": 1798355587,
+ "updated": 1798494114,
  "guides": [
   {
    "id": "azure-moon-labyrinth",
@@ -67,7 +67,7 @@
     },
     {
      "t": {
-      "pt-BR": "O portão se abre. Pegue o Artefato Abissal e saia pela porta de atalho, que dá na caverna.",
+      "pt-BR": "O portão se abre. Pegue o Artefato do Abismo e saia pela porta de atalho, que dá na caverna.",
       "en": "The gate opens. Take the Abyss Artifact and leave through the shortcut door, which leads to the cave."
      }
     }
@@ -76,8 +76,22 @@
    "src": [
     "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
     "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
-    "https://www.ludo.guide/guide/crimson-desert/puzzles-and-solutions/all-37-ancient-ruins-puzzle-solutions-and-locations"
-   ]
+    "https://www.ludo.guide/guide/crimson-desert/puzzles-and-solutions/all-37-ancient-ruins-puzzle-solutions-and-locations",
+    "https://vulkk.com/2026/05/10/azure-moon-labyrinth-puzzle-walkthrough-in-crimson-desert/"
+   ],
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Palma Impulsora",
+    "en": "Force Palm"
+   },
+   "items": {
+    "pt-BR": "“Memories of Tide” (nome em inglês): use no inventário para revelar cavernas e lugares escondidos no mapa",
+    "en": "“Memories of Tide”: use it from the inventory to reveal caves and hidden places on the map"
+   }
   },
   {
    "id": "dragon-stone-chamber",
@@ -103,10 +117,16 @@
     "zh-TW": "龍之石室古代遺跡"
    },
    "intro": {
-    "pt-BR": "A entrada fica em uma ravina perto do Prado do Pensador, nas terras altas de Hernand. Há murais com pistas dentro da câmara e nos arredores.",
-    "en": "The entrance is in a ravine near Thinker's Meadow, in the Hernand highlands. There are murals with clues inside the chamber and around it."
+    "pt-BR": "A entrada fica em uma ravina perto do Prado do Pensador, nas terras altas de Hernand. Há murais com pistas dentro da câmara e nos arredores. Fica a sudoeste do acampamento da Colina Uivante, dentro do buraco grande.",
+    "en": "The entrance is in a ravine near Thinker's Meadow, in the Hernand highlands. There are murals with clues inside the chamber and around it. It is southwest of the Howling Hill camp, inside the big hole."
    },
    "steps": [
+    {
+     "t": {
+      "pt-BR": "Para entrar, empurre a parte do meio do mural: ela parece uma porta. Fique de frente para a estátua do dragão.",
+      "en": "To get in, push the middle part of the mural: it looks like a door. Then face the dragon statue."
+     }
+    },
     {
      "t": {
       "pt-BR": "Disco da esquerda: gire 90° no sentido horário, até o sol apontar para cima.",
@@ -124,6 +144,12 @@
       "pt-BR": "Disco da direita: gire 90° no sentido anti-horário, até a espiral de fora ficar embaixo, à esquerda.",
       "en": "Right dial: turn it 90° counter-clockwise, until the outside swirl is at the bottom left."
      }
+    },
+    {
+     "t": {
+      "pt-BR": "A parede embaixo do dragão se abre e mostra o Marco do Abismo.",
+      "en": "The wall under the dragon opens and shows the Abyss Cresset."
+     }
     }
    ],
    "by": "Pywel Codex",
@@ -131,8 +157,18 @@
     "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
     "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/",
-    "https://www.ludo.guide/guide/crimson-desert/puzzles-and-solutions/all-37-ancient-ruins-puzzle-solutions-and-locations"
-   ]
+    "https://www.ludo.guide/guide/crimson-desert/puzzles-and-solutions/all-37-ancient-ruins-puzzle-solutions-and-locations",
+    "https://vulkk.com/2026/03/23/how-to-solve-the-dragons-stone-chamber-ruins-puzzle/"
+   ],
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "items": {
+    "pt-BR": "“Memories of Abundance” (nome em inglês): use no inventário para revelar cavernas e lugares escondidos no mapa",
+    "en": "“Memories of Abundance”: use it from the inventory to reveal caves and hidden places on the map"
+   }
   },
   {
    "id": "maze-of-dawnreach",
@@ -158,8 +194,8 @@
     "zh-TW": "紅色拂曉村迷宮"
    },
    "intro": {
-    "pt-BR": "Fica a leste de Tommaso, no Deserto Carmesim, depois do Forte Manub. Você vai precisar da Palma Impulsora, de preferência no nível 3.",
-    "en": "It is east of Tommaso, in the Crimson Desert, past Fort Manub. You need Force Palm, preferably at level 3."
+    "pt-BR": "Fica a leste de Tommaso, no Deserto Escarlate, depois do Forte Manub. Você vai precisar da Palma Impulsora, de preferência no nível 3. A vila é ocupada por inimigos na primeira visita: dá para resolver assim mesmo, mas é mais fácil com a área limpa.",
+    "en": "It is east of Tommaso, in the Crimson Desert, past Fort Manub. You need Force Palm, preferably at level 3. Enemies hold the town on your first visit: you can solve it anyway, but it is easier with the area clear."
    },
    "steps": [
     {
@@ -196,7 +232,16 @@
    "by": "Pywel Codex",
    "src": [
     "https://www.powerpyx.com/crimson-desert-all-maze-locations-solutions/"
-   ]
+   ],
+   "cat": "maze",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Palma Impulsora no nível 3",
+    "en": "Force Palm at level 3"
+   }
   },
   {
    "id": "memory-laden-ruins",
@@ -222,8 +267,8 @@
     "zh-TW": "留存記憶的遺跡"
    },
    "intro": {
-    "pt-BR": "Fica no norte das Colinas Beardtree, a leste das Ruínas do Pântano. A entrada está coberta por cipós.",
-    "en": "It is in the north of the Beardtree Hills, east of the Swamp Ruins. The entrance is covered in vines."
+    "pt-BR": "Fica no norte das Colinas da Árvore Barbada, a leste das Ruínas do Pântano. A entrada está coberta por cipós. O Pântano do Caranguejo-Pedra fica a sudoeste dali.",
+    "en": "It is in the north of the Beardtree Hills, east of the Swamp Ruins. The entrance is covered in vines. The Stoneback Crab Wetlands are southwest of it."
    },
    "steps": [
     {
@@ -248,8 +293,22 @@
    "by": "Pywel Codex",
    "src": [
     "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
-    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/"
-   ]
+    "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
+    "https://vulkk.com/2026/04/26/memory-laden-ruins-puzzle-solution-in-crimson-desert/"
+   ],
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Palma Impulsora, Clarão Ofuscante, arco e flechas",
+    "en": "Force Palm, Blinding Flash, bow and arrows"
+   },
+   "items": {
+    "pt-BR": "“Forgotten Memory” (nome em inglês): use no inventário para revelar cavernas e lugares escondidos no mapa",
+    "en": "“Forgotten Memory”: use it from the inventory to reveal caves and hidden places on the map"
+   }
   },
   {
    "id": "steel-mountains-ancient-ruins",
@@ -298,7 +357,12 @@
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/",
     "https://www.ludo.guide/guide/crimson-desert/puzzles-and-solutions/all-37-ancient-ruins-puzzle-solutions-and-locations"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   }
   },
   {
    "id": "trembling-woods-ancient-ruins",
@@ -324,8 +388,8 @@
     "zh-TW": "回聲森林古代遺跡"
    },
    "intro": {
-    "pt-BR": "São três discos na parede que formam um desenho com o sol, a lua e o eclipse.",
-    "en": "Three dials on a wall form a picture with the sun, the moon and the eclipse."
+    "pt-BR": "São três discos na parede que formam um desenho com o sol, a lua e o eclipse. Fica a sudeste de Poliventania.",
+    "en": "Three dials on a wall form a picture with the sun, the moon and the eclipse. It is southeast of Galepulley."
    },
    "steps": [
     {
@@ -345,13 +409,28 @@
       "pt-BR": "A manivela da esquerda está quebrada: use Estocada nela. Gire até os dois círculos pequenos ficarem em volta da lua e do eclipse.",
       "en": "The left crank is broken: use Stab on it. Turn until the two small circles surround the moon and the eclipse."
      }
+    },
+    {
+     "t": {
+      "pt-BR": "Com o desenho completo, a água na frente das manivelas baixa e mostra o Marco do Abismo.",
+      "en": "With the picture complete, the water in front of the cranks drains and shows the Abyss Cresset."
+     }
     }
    ],
    "src": [
     "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Estocada",
+    "en": "Stab"
+   }
   },
   {
    "id": "deepfog-basin-everfrost-ancient-ruins",
@@ -410,7 +489,16 @@
     "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
     "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Estocada",
+    "en": "Stab"
+   }
   },
   {
    "id": "duskwood-hills-ancient-ruins",
@@ -476,7 +564,16 @@
     "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
     "https://www.ludo.guide/guide/crimson-desert/puzzles-and-solutions/all-37-ancient-ruins-puzzle-solutions-and-locations"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Estocada, e Clarão Ofuscante ou uma flecha acesa",
+    "en": "Stab, and Blinding Flash or a lit arrow"
+   }
   },
   {
    "id": "timberdale-ancient-ruins",
@@ -530,7 +627,16 @@
     "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Palma Impulsora, Clarão Ofuscante",
+    "en": "Force Palm, Blinding Flash"
+   }
   },
   {
    "id": "timberdale-gorge-ancient-ruins",
@@ -589,7 +695,16 @@
     "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
     "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Palma Impulsora, Ataque de Virada",
+    "en": "Force Palm, Turning Slash"
+   }
   },
   {
    "id": "hunters-cabin-ancient-ruins",
@@ -631,7 +746,16 @@
     "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Clarão Ofuscante",
+    "en": "Blinding Flash"
+   }
   },
   {
    "id": "wiggling-hill-ancient-ruins",
@@ -679,7 +803,16 @@
     "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Escudo dos Ventos",
+    "en": "Nature's Snare"
+   }
   },
   {
    "id": "blue-thicket-ancient-ruins",
@@ -721,7 +854,16 @@
     "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Elevar",
+    "en": "Nature's Grasp"
+   }
   },
   {
    "id": "black-wall-ancient-ruins",
@@ -763,7 +905,16 @@
     "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Elevar",
+    "en": "Nature's Grasp"
+   }
   },
   {
    "id": "meandering-hills-ancient-ruins",
@@ -812,7 +963,16 @@
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/",
     "https://www.ludo.guide/guide/crimson-desert/puzzles-and-solutions/all-37-ancient-ruins-puzzle-solutions-and-locations"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Palma Impulsora, Elevar",
+    "en": "Force Palm, Nature's Grasp"
+   }
   },
   {
    "id": "duskwood-waterside-ancient-ruins",
@@ -861,7 +1021,12 @@
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/",
     "https://www.ludo.guide/guide/crimson-desert/puzzles-and-solutions/all-37-ancient-ruins-puzzle-solutions-and-locations"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   }
   },
   {
    "id": "beardtree-hills-ancient-stone-ruins",
@@ -915,7 +1080,12 @@
     "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   }
   },
   {
    "id": "precipice-of-echoes-ancient-ruins",
@@ -969,7 +1139,12 @@
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/",
     "https://www.ludo.guide/guide/crimson-desert/puzzles-and-solutions/all-37-ancient-ruins-puzzle-solutions-and-locations"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   }
   },
   {
    "id": "deepfog-basin-ancient-ruins",
@@ -1017,7 +1192,16 @@
     "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Estocada",
+    "en": "Stab"
+   }
   },
   {
    "id": "five-finger-mountain-ancient-ruins",
@@ -1064,7 +1248,16 @@
     "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
     "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Estocada, Ataque de Virada",
+    "en": "Stab, Turning Slash"
+   }
   },
   {
    "id": "five-finger-mountain-valley-ancient-ruins",
@@ -1119,7 +1312,16 @@
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/",
     "https://www.ludo.guide/guide/crimson-desert/puzzles-and-solutions/all-37-ancient-ruins-puzzle-solutions-and-locations"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Arco e flechas",
+    "en": "Bow and arrows"
+   }
   },
   {
    "id": "red-river-ancient-ruins",
@@ -1172,7 +1374,16 @@
     "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
     "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Arco e flechas",
+    "en": "Bow and arrows"
+   }
   },
   {
    "id": "bamboo-forest-seonangdang-ancient-ruins",
@@ -1226,7 +1437,12 @@
     "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   }
   },
   {
    "id": "kingshield-mountains-ancient-ruins",
@@ -1275,7 +1491,12 @@
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/",
     "https://www.ludo.guide/guide/crimson-desert/puzzles-and-solutions/all-37-ancient-ruins-puzzle-solutions-and-locations"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   }
   },
   {
    "id": "sunrise-plains-ancient-ruins",
@@ -1301,8 +1522,8 @@
     "zh-TW": "日出平原古代遺跡"
    },
    "intro": {
-    "pt-BR": "Fica ao sul da Mansão Glenbright, na floresta. Queime os cipós se eles esconderem o caminho.",
-    "en": "South of Glenbright Manor, in the forest. Burn the vines if they hide the path."
+    "pt-BR": "Fica ao sul da Mansão Glenbright, na floresta. Queime os cipós se eles esconderem o caminho. Os cipós em volta machucam.",
+    "en": "South of Glenbright Manor, in the forest. Burn the vines if they hide the path. The vines around it hurt you."
    },
    "steps": [
     {
@@ -1335,7 +1556,12 @@
     "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   }
   },
   {
    "id": "golden-plains-ancient-ruins",
@@ -1395,7 +1621,16 @@
     "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Clarão Ofuscante",
+    "en": "Blinding Flash"
+   }
   },
   {
    "id": "arboria-forest-ancient-ruins",
@@ -1438,7 +1673,16 @@
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/",
     "https://www.ludo.guide/guide/crimson-desert/puzzles-and-solutions/all-37-ancient-ruins-puzzle-solutions-and-locations"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Estocada",
+    "en": "Stab"
+   }
   },
   {
    "id": "smoking-lands-ancient-ruins",
@@ -1486,7 +1730,16 @@
     "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Estocada, e Clarão Ofuscante ou uma flecha acesa",
+    "en": "Stab, and Blinding Flash or a lit arrow"
+   }
   },
   {
    "id": "beardtree-hills-ancient-sunflower-ruins",
@@ -1528,7 +1781,16 @@
     "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Escudo dos Ventos",
+    "en": "Nature's Snare"
+   }
   },
   {
    "id": "silver-wolf-mountain-ancient-ruins",
@@ -1576,7 +1838,16 @@
     "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Ataque de Virada, Escudo dos Ventos",
+    "en": "Turning Slash, Nature's Snare"
+   }
   },
   {
    "id": "haunted-hill-ancient-ruins",
@@ -1625,7 +1896,16 @@
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/",
     "https://www.ludo.guide/guide/crimson-desert/puzzles-and-solutions/all-37-ancient-ruins-puzzle-solutions-and-locations"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Escudo dos Ventos (dá para aprender aqui mesmo)",
+    "en": "Nature's Snare (you can learn it right here)"
+   }
   },
   {
    "id": "halssius-conflux-ancient-ruins",
@@ -1678,6 +1958,12 @@
       "pt-BR": "Terceira: mais um pouco no anti-horário, até espelho, balança, harpa, vaso e dois cavalos.",
       "en": "Third: a little more counter-clockwise, to mirror, scales, harp, vase and two horses."
      }
+    },
+    {
+     "t": {
+      "pt-BR": "A porta da estátua se abre.",
+      "en": "The door in the statue opens."
+     }
     }
    ],
    "src": [
@@ -1685,7 +1971,16 @@
     "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Estocada",
+    "en": "Stab"
+   }
   },
   {
    "id": "grey-forest-ancient-ruins",
@@ -1738,13 +2033,28 @@
       "pt-BR": "Terceira: no sentido horário, até cavalo, jarro, duas balanças e duas harpas.",
       "en": "Third: clockwise, to a horse, a pitcher, two scales and two harps."
      }
+    },
+    {
+     "t": {
+      "pt-BR": "A porta da estátua se abre.",
+      "en": "The door in the statue opens."
+     }
     }
    ],
    "src": [
     "https://www.powerpyx.com/crimson-desert-all-ancient-ruins-locations-solutions/",
     "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Estocada",
+    "en": "Stab"
+   }
   },
   {
    "id": "drakesfall-gorge-ancient-ruins",
@@ -1798,7 +2108,12 @@
     "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   }
   },
   {
    "id": "mount-benus-ancient-ruins",
@@ -1824,8 +2139,8 @@
     "zh-TW": "卑努斯山古代遺跡"
    },
    "intro": {
-    "pt-BR": "Fica a noroeste da Atalaia de Delesyia.",
-    "en": "Northwest of the Delesyia Beacon."
+    "pt-BR": "Fica a noroeste da Atalaia de Delesyia. Para o arbusto do Abismo, pegue um dos troncos ao lado e bata com ele.",
+    "en": "Northwest of the Delesyia Beacon. For the Abyss bush, pick up one of the logs nearby and hit it with that."
    },
    "steps": [
     {
@@ -1853,7 +2168,12 @@
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/",
     "https://www.ludo.guide/guide/crimson-desert/puzzles-and-solutions/all-37-ancient-ruins-puzzle-solutions-and-locations"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   }
   },
   {
    "id": "hidden-chamber-of-wisdom-ancient-ruins",
@@ -1907,7 +2227,20 @@
     "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
     "https://crimsondesert.club/guides/world/hidden-chamber-of-wisdom"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Palma Impulsora",
+    "en": "Force Palm"
+   },
+   "items": {
+    "pt-BR": "“Memories of the Northern Wind” (nome em inglês): use no inventário para revelar cavernas e lugares escondidos no mapa",
+    "en": "“Memories of the Northern Wind”: use it from the inventory to reveal caves and hidden places on the map"
+   }
   },
   {
    "id": "secret-chamber-of-the-golden-plains-ancient-ruins",
@@ -1968,7 +2301,16 @@
     "https://beyondmaxlevel.com/games/crimson-desert/crimson-desert-secret-chamber-golden-plains-puzzle/",
     "https://www.shigjeta.net/crimson-deserts-secret-chamber-of-the-golden-plains-puzzle-full-solution/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Palma Impulsora, e Clarão Ofuscante ou uma flecha acesa",
+    "en": "Force Palm, and Blinding Flash or a lit arrow"
+   }
   },
   {
    "id": "screaming-vault-ancient-ruins",
@@ -1994,8 +2336,8 @@
     "zh-TW": "哀鳴縈繞的寶庫古代遺跡"
    },
    "intro": {
-    "pt-BR": "Fica a oeste da Fazenda Folha Sussurrante. Entre pelo buraco no meio das ruínas.",
-    "en": "West of Rustleleaf Farm. Go in through the hole in the middle of the ruins."
+    "pt-BR": "Fica a oeste da Fazenda Folha Sussurrante. Entre pelo buraco no meio das ruínas. Há muitos baús e itens para pegar e vender.",
+    "en": "West of Rustleleaf Farm. Go in through the hole in the middle of the ruins. There are many chests and items to take and sell."
    },
    "steps": [
     {
@@ -2028,7 +2370,16 @@
     "https://www.gamingideology.com/crimson-desert-ancient-ruins-locations-and-puzzle-solutions/",
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "ruins",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "items": {
+    "pt-BR": "“Memories of Turbulence” (nome em inglês): use no inventário para revelar cavernas e lugares escondidos no mapa",
+    "en": "“Memories of Turbulence”: use it from the inventory to reveal caves and hidden places on the map"
+   }
   },
   {
    "id": "maze-of-burhum",
@@ -2054,8 +2405,8 @@
     "zh-TW": "布勒霍姆村的迷宮"
    },
    "intro": {
-    "pt-BR": "Fica na vila de Burhum, ao sul de Tashkalp. Pode haver inimigos: com a área limpa fica mais fácil.",
-    "en": "In the town of Burhum, south of Tashkalp. There may be enemies: it is easier once the area is clear."
+    "pt-BR": "Fica na vila de Burhum, ao sul de Tashkalp. Pode haver inimigos: com a área limpa fica mais fácil. Os inimigos daqui usam armas de fogo e derrubam quem está escalando.",
+    "en": "In the town of Burhum, south of Tashkalp. There may be enemies: it is easier once the area is clear. The enemies here use guns and knock you off while you climb."
    },
    "steps": [
     {
@@ -2088,7 +2439,16 @@
     "https://nerdschalk.com/crimson-desert-maze-of-burhum-puzzle-solution-and-abyss-artifact-location-guide/",
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "maze",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Palma Impulsora",
+    "en": "Force Palm"
+   }
   },
   {
    "id": "ancient-rift-maze",
@@ -2159,7 +2519,16 @@
     "https://www.powerpyx.com/crimson-desert-all-maze-locations-solutions/",
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "maze",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Palma Impulsora, Clarão Ofuscante",
+    "en": "Force Palm, Blinding Flash"
+   }
   },
   {
    "id": "smoking-lands-desert-mouth-maze",
@@ -2212,7 +2581,16 @@
     "https://www.powerpyx.com/crimson-desert-all-maze-locations-solutions/",
     "https://games.gg/crimson-desert/guides/crimson-desert-all-ancient-ruins-puzzle-solutions-and-locations/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "maze",
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida (Marco do Abismo)",
+    "en": "Abyss Artifact and a fast travel point (Abyss Cresset)"
+   },
+   "needs": {
+    "pt-BR": "Palma Impulsora",
+    "en": "Force Palm"
+   }
   },
   {
    "id": "sanctum-of-penitence",
@@ -2238,8 +2616,8 @@
     "zh-TW": "悔改聖所"
    },
    "intro": {
-    "pt-BR": "Chegue pelo norte. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
-    "en": "Come from the north. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+    "pt-BR": "Chegue pelo norte. Primeiro derrote os inimigos até a porcentagem chegar a 0% e o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come from the north. First defeat the enemies until the percentage drops to 0% and the sanctum is free. The pieces are carried with Axiom Force."
    },
    "steps": [
     {
@@ -2262,9 +2640,19 @@
     }
    ],
    "src": [
-    "https://www.powerpyx.com/crimson-desert-sanctum-of-penitence-walkthrough/"
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-penitence-walkthrough/",
+    "https://www.powerpyx.com/crimson-desert-all-sanctum-locations-solutions/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "sanctum",
+   "reward": {
+    "pt-BR": "Conta para o pedido de Elowen. Com todos os sacrários dela livres, você ganha a Insígnia da Bruxa.",
+    "en": "Counts toward Elowen's request. With all her sanctums free, you get the Witch's Token."
+   },
+   "needs": {
+    "pt-BR": "Ouvir antes o pedido de Elowen, Palma Impulsora, Força Axiom",
+    "en": "First hear Elowen's request, Force Palm, Axiom Force"
+   }
   },
   {
    "id": "sanctum-of-temperance",
@@ -2290,8 +2678,8 @@
     "zh-TW": "禁慾聖所"
    },
    "intro": {
-    "pt-BR": "Chegue pelo norte, perto do Nexo do Abismo. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
-    "en": "Come from the north, near the Abyss Nexus. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+    "pt-BR": "Chegue pelo norte, perto do Nexo do Abismo. Primeiro derrote os inimigos até a porcentagem chegar a 0% e o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come from the north, near the Abyss Nexus. First defeat the enemies until the percentage drops to 0% and the sanctum is free. The pieces are carried with Axiom Force."
    },
    "steps": [
     {
@@ -2326,9 +2714,19 @@
     }
    ],
    "src": [
-    "https://www.powerpyx.com/crimson-desert-sanctum-of-temperance-walkthrough/"
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-temperance-walkthrough/",
+    "https://www.powerpyx.com/crimson-desert-all-sanctum-locations-solutions/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "sanctum",
+   "reward": {
+    "pt-BR": "Conta para o pedido de Elowen. Com todos os sacrários dela livres, você ganha a Insígnia da Bruxa.",
+    "en": "Counts toward Elowen's request. With all her sanctums free, you get the Witch's Token."
+   },
+   "needs": {
+    "pt-BR": "Ouvir antes o pedido de Elowen, Palma Impulsora, Clarão Ofuscante, Força Axiom",
+    "en": "First hear Elowen's request, Force Palm, Blinding Flash, Axiom Force"
+   }
   },
   {
    "id": "sanctum-of-atonement",
@@ -2354,8 +2752,8 @@
     "zh-TW": "懺悔聖所"
    },
    "intro": {
-    "pt-BR": "Chegue pelo leste, ao lado da Colina Assombrada. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
-    "en": "Come from the east, next to Haunted Hill. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+    "pt-BR": "Chegue pelo leste, ao lado da Colina Assombrada. Primeiro derrote os inimigos até a porcentagem chegar a 0% e o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come from the east, next to Haunted Hill. First defeat the enemies until the percentage drops to 0% and the sanctum is free. The pieces are carried with Axiom Force."
    },
    "steps": [
     {
@@ -2390,9 +2788,19 @@
     }
    ],
    "src": [
-    "https://www.powerpyx.com/crimson-desert-sanctum-of-atonement-walkthrough/"
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-atonement-walkthrough/",
+    "https://www.powerpyx.com/crimson-desert-all-sanctum-locations-solutions/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "sanctum",
+   "reward": {
+    "pt-BR": "Conta para o pedido de Bha-Ri. Com todos os sacrários dela livres, você ganha a Insígnia da Bruxa.",
+    "en": "Counts toward Bari's request. With all her sanctums free, you get the Witch's Token."
+   },
+   "needs": {
+    "pt-BR": "Ouvir antes o pedido de Bha-Ri, Palma Impulsora, Força Axiom, Caldeirão de Ferro Kuku",
+    "en": "First hear Bari's request, Force Palm, Axiom Force, Kuku Pot"
+   }
   },
   {
    "id": "sanctum-of-deliverance",
@@ -2418,8 +2826,8 @@
     "zh-TW": "救贖聖所"
    },
    "intro": {
-    "pt-BR": "Chegue pela estrada do sul, a leste do Cume Garra Tempestuosa. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
-    "en": "Come by the south road, east of Stormtalon Ridge. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+    "pt-BR": "Chegue pela estrada do sul, a leste do Cume Garra Tempestuosa. Primeiro derrote os inimigos até a porcentagem chegar a 0% e o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come by the south road, east of Stormtalon Ridge. First defeat the enemies until the percentage drops to 0% and the sanctum is free. The pieces are carried with Axiom Force."
    },
    "steps": [
     {
@@ -2454,9 +2862,19 @@
     }
    ],
    "src": [
-    "https://www.powerpyx.com/crimson-desert-sanctum-of-deliverance-walkthrough/"
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-deliverance-walkthrough/",
+    "https://www.powerpyx.com/crimson-desert-all-sanctum-locations-solutions/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "sanctum",
+   "reward": {
+    "pt-BR": "Conta para o pedido de Bha-Ri. Com todos os sacrários dela livres, você ganha a Insígnia da Bruxa.",
+    "en": "Counts toward Bari's request. With all her sanctums free, you get the Witch's Token."
+   },
+   "needs": {
+    "pt-BR": "Ouvir antes o pedido de Bha-Ri, Palma Impulsora, Força Axiom, Caldeirão de Ferro Kuku",
+    "en": "First hear Bari's request, Force Palm, Axiom Force, Kuku Pot"
+   }
   },
   {
    "id": "sanctum-of-benediction",
@@ -2482,8 +2900,8 @@
     "zh-TW": "祝福聖所"
    },
    "intro": {
-    "pt-BR": "Chegue pela estrada do sul. A máquina fica no topo das ruínas. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
-    "en": "Come by the south road. The machine is on top of the ruins. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+    "pt-BR": "Chegue pela estrada do sul. A máquina fica no topo das ruínas. Primeiro derrote os inimigos até a porcentagem chegar a 0% e o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come by the south road. The machine is on top of the ruins. First defeat the enemies until the percentage drops to 0% and the sanctum is free. The pieces are carried with Axiom Force."
    },
    "steps": [
     {
@@ -2518,9 +2936,19 @@
     }
    ],
    "src": [
-    "https://www.powerpyx.com/crimson-desert-sanctum-of-benediction-walkthrough/"
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-benediction-walkthrough/",
+    "https://www.powerpyx.com/crimson-desert-all-sanctum-locations-solutions/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "sanctum",
+   "reward": {
+    "pt-BR": "Conta para o pedido de Elowen. Com todos os sacrários dela livres, você ganha a Insígnia da Bruxa.",
+    "en": "Counts toward Elowen's request. With all her sanctums free, you get the Witch's Token."
+   },
+   "needs": {
+    "pt-BR": "Ouvir antes o pedido de Elowen, Palma Impulsora, Força Axiom",
+    "en": "First hear Elowen's request, Force Palm, Axiom Force"
+   }
   },
   {
    "id": "sanctum-of-absolution",
@@ -2546,8 +2974,8 @@
     "zh-TW": "免罪聖所"
    },
    "intro": {
-    "pt-BR": "Chegue pelo leste, perto do Nexo do Abismo. No alto da escada espera a Espada de Antumbra: esquive da magia e contra-ataque os golpes comuns. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
-    "en": "Come from the east, near the Abyss Nexus. Antumbra's Sword waits at the top of the stairs: dodge the magic and counter normal attacks. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+    "pt-BR": "Chegue pelo leste, perto do Nexo do Abismo. No alto da escada espera a Espada de Antumbra: esquive da magia e contra-ataque os golpes comuns. Primeiro derrote os inimigos até a porcentagem chegar a 0% e o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come from the east, near the Abyss Nexus. Antumbra's Sword waits at the top of the stairs: dodge the magic and counter normal attacks. First defeat the enemies until the percentage drops to 0% and the sanctum is free. The pieces are carried with Axiom Force."
    },
    "steps": [
     {
@@ -2582,9 +3010,19 @@
     }
    ],
    "src": [
-    "https://www.powerpyx.com/crimson-desert-sanctum-of-absolution-walkthrough/"
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-absolution-walkthrough/",
+    "https://www.powerpyx.com/crimson-desert-all-sanctum-locations-solutions/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "sanctum",
+   "reward": {
+    "pt-BR": "Conta para o pedido de Elowen. Com todos os sacrários dela livres, você ganha a Insígnia da Bruxa.",
+    "en": "Counts toward Elowen's request. With all her sanctums free, you get the Witch's Token."
+   },
+   "needs": {
+    "pt-BR": "Ouvir antes o pedido de Elowen, Palma Impulsora, Força Axiom",
+    "en": "First hear Elowen's request, Force Palm, Axiom Force"
+   }
   },
   {
    "id": "sanctum-of-expiation",
@@ -2610,8 +3048,8 @@
     "zh-TW": "贖罪聖所"
    },
    "intro": {
-    "pt-BR": "Chegue pela estrada do leste, ao norte do Portal da Verdade. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
-    "en": "Come by the east road, north of the Gate of Truth. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+    "pt-BR": "Chegue pela estrada do leste, ao norte do Portal da Verdade. Primeiro derrote os inimigos até a porcentagem chegar a 0% e o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come by the east road, north of the Gate of Truth. First defeat the enemies until the percentage drops to 0% and the sanctum is free. The pieces are carried with Axiom Force."
    },
    "steps": [
     {
@@ -2652,9 +3090,19 @@
     }
    ],
    "src": [
-    "https://www.powerpyx.com/crimson-desert-sanctum-of-expiation-walkthrough/"
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-expiation-walkthrough/",
+    "https://www.powerpyx.com/crimson-desert-all-sanctum-locations-solutions/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "sanctum",
+   "reward": {
+    "pt-BR": "Conta para o pedido de Areciel. Com todos os sacrários dela livres, você ganha a Insígnia da Bruxa.",
+    "en": "Counts toward Areciel's request. With all her sanctums free, you get the Witch's Token."
+   },
+   "needs": {
+    "pt-BR": "Ouvir antes o pedido de Areciel, Palma Impulsora, Clarão Ofuscante, Força Axiom, Caldeirão de Ferro Kuku",
+    "en": "First hear Areciel's request, Force Palm, Blinding Flash, Axiom Force, Kuku Pot"
+   }
   },
   {
    "id": "sanctum-of-revelation",
@@ -2680,8 +3128,8 @@
     "zh-TW": "啟示聖所"
    },
    "intro": {
-    "pt-BR": "Chegue pelo sul, ao norte do Bambuzal. O chefe é a Lança de Antumbra, muito rápida: esquive da magia e apare os golpes comuns. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
-    "en": "Come from the south, north of the Bamboo Forest. The boss is Antumbra's Spear, very fast: dodge the magic and parry normal attacks. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+    "pt-BR": "Chegue pelo sul, ao norte do Bambuzal. O chefe é a Lança de Antumbra, muito rápida: esquive da magia e apare os golpes comuns. Primeiro derrote os inimigos até a porcentagem chegar a 0% e o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come from the south, north of the Bamboo Forest. The boss is Antumbra's Spear, very fast: dodge the magic and parry normal attacks. First defeat the enemies until the percentage drops to 0% and the sanctum is free. The pieces are carried with Axiom Force."
    },
    "steps": [
     {
@@ -2716,9 +3164,19 @@
     }
    ],
    "src": [
-    "https://www.powerpyx.com/crimson-desert-sanctum-of-revelation-walkthrough/"
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-revelation-walkthrough/",
+    "https://www.powerpyx.com/crimson-desert-all-sanctum-locations-solutions/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "sanctum",
+   "reward": {
+    "pt-BR": "Conta para o pedido de Areciel. Com todos os sacrários dela livres, você ganha a Insígnia da Bruxa.",
+    "en": "Counts toward Areciel's request. With all her sanctums free, you get the Witch's Token."
+   },
+   "needs": {
+    "pt-BR": "Ouvir antes o pedido de Areciel, Palma Impulsora, Força Axiom",
+    "en": "First hear Areciel's request, Force Palm, Axiom Force"
+   }
   },
   {
    "id": "sanctum-of-renunciation",
@@ -2744,8 +3202,8 @@
     "zh-TW": "約定聖所"
    },
    "intro": {
-    "pt-BR": "Chegue pela estrada do sul, a oeste do Rio Rubro. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
-    "en": "Come by the south road, west of the Red River. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+    "pt-BR": "Chegue pela estrada do sul, a oeste do Rio Rubro. Primeiro derrote os inimigos até a porcentagem chegar a 0% e o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come by the south road, west of the Red River. First defeat the enemies until the percentage drops to 0% and the sanctum is free. The pieces are carried with Axiom Force."
    },
    "steps": [
     {
@@ -2780,9 +3238,19 @@
     }
    ],
    "src": [
-    "https://www.powerpyx.com/crimson-desert-sanctum-of-renunciation-walkthrough/"
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-renunciation-walkthrough/",
+    "https://www.powerpyx.com/crimson-desert-all-sanctum-locations-solutions/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "sanctum",
+   "reward": {
+    "pt-BR": "Conta para o pedido de Areciel. Com todos os sacrários dela livres, você ganha a Insígnia da Bruxa.",
+    "en": "Counts toward Areciel's request. With all her sanctums free, you get the Witch's Token."
+   },
+   "needs": {
+    "pt-BR": "Ouvir antes o pedido de Areciel, Palma Impulsora, Força Axiom, Caldeirão de Ferro Kuku",
+    "en": "First hear Areciel's request, Force Palm, Axiom Force, Kuku Pot"
+   }
   },
   {
    "id": "sanctum-of-faith",
@@ -2808,8 +3276,8 @@
     "zh-TW": "信仰聖所"
    },
    "intro": {
-    "pt-BR": "Chegue pela estrada do oeste, a leste da Floresta Cinzenta. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
-    "en": "Come by the west road, east of the Grey Forest. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+    "pt-BR": "Chegue pela estrada do oeste, a leste da Floresta Cinzenta. Primeiro derrote os inimigos até a porcentagem chegar a 0% e o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come by the west road, east of the Grey Forest. First defeat the enemies until the percentage drops to 0% and the sanctum is free. The pieces are carried with Axiom Force."
    },
    "steps": [
     {
@@ -2844,9 +3312,19 @@
     }
    ],
    "src": [
-    "https://www.powerpyx.com/crimson-desert-sanctum-of-faith-walkthrough/"
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-faith-walkthrough/",
+    "https://www.powerpyx.com/crimson-desert-all-sanctum-locations-solutions/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "sanctum",
+   "reward": {
+    "pt-BR": "Conta para o pedido de Lyselia. Com todos os sacrários dela livres, você ganha a Insígnia da Bruxa.",
+    "en": "Counts toward Lyselia's request. With all her sanctums free, you get the Witch's Token."
+   },
+   "needs": {
+    "pt-BR": "Ouvir antes o pedido de Lyselia, Palma Impulsora, Clarão Ofuscante, Força Axiom",
+    "en": "First hear Lyselia's request, Force Palm, Blinding Flash, Axiom Force"
+   }
   },
   {
    "id": "sanctum-of-oblation",
@@ -2872,8 +3350,8 @@
     "zh-TW": "原罪聖所"
    },
    "intro": {
-    "pt-BR": "Chegue pela estrada do sul, a oeste do Laboratório de Marni. Aqui só falta a peça do pilar. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
-    "en": "Come by the south road, west of Marni's Laboratorium. Only the pillar piece is missing here. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+    "pt-BR": "Chegue pela estrada do sul, a oeste do Laboratório de Marni. Aqui só falta a peça do pilar. Primeiro derrote os inimigos até a porcentagem chegar a 0% e o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come by the south road, west of Marni's Laboratorium. Only the pillar piece is missing here. First defeat the enemies until the percentage drops to 0% and the sanctum is free. The pieces are carried with Axiom Force."
    },
    "steps": [
     {
@@ -2902,9 +3380,19 @@
     }
    ],
    "src": [
-    "https://www.powerpyx.com/crimson-desert-sanctum-of-oblation-walkthrough/"
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-oblation-walkthrough/",
+    "https://www.powerpyx.com/crimson-desert-all-sanctum-locations-solutions/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "sanctum",
+   "reward": {
+    "pt-BR": "Conta para o pedido de Lyselia. Com todos os sacrários dela livres, você ganha a Insígnia da Bruxa.",
+    "en": "Counts toward Lyselia's request. With all her sanctums free, you get the Witch's Token."
+   },
+   "needs": {
+    "pt-BR": "Ouvir antes o pedido de Lyselia, Palma Impulsora, Força Axiom, Caldeirão de Ferro Kuku",
+    "en": "First hear Lyselia's request, Force Palm, Axiom Force, Kuku Pot"
+   }
   },
   {
    "id": "sanctum-of-veneration",
@@ -2930,8 +3418,8 @@
     "zh-TW": "敬仰聖所"
    },
    "intro": {
-    "pt-BR": "Chegue pela estrada do leste, no Matagal Azul. Aqui só falta o bloco. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
-    "en": "Come by the east road, in Blue Thicket. Only the block is missing here. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+    "pt-BR": "Chegue pela estrada do leste, no Matagal Azul. Aqui só falta o bloco. Primeiro derrote os inimigos até a porcentagem chegar a 0% e o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come by the east road, in Blue Thicket. Only the block is missing here. First defeat the enemies until the percentage drops to 0% and the sanctum is free. The pieces are carried with Axiom Force."
    },
    "steps": [
     {
@@ -2954,9 +3442,19 @@
     }
    ],
    "src": [
-    "https://www.powerpyx.com/crimson-desert-sanctum-of-veneration-walkthrough/"
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-veneration-walkthrough/",
+    "https://www.powerpyx.com/crimson-desert-all-sanctum-locations-solutions/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "sanctum",
+   "reward": {
+    "pt-BR": "Conta para o pedido de Lyselia. Com todos os sacrários dela livres, você ganha a Insígnia da Bruxa.",
+    "en": "Counts toward Lyselia's request. With all her sanctums free, you get the Witch's Token."
+   },
+   "needs": {
+    "pt-BR": "Ouvir antes o pedido de Lyselia, Palma Impulsora, Elevar, Força Axiom",
+    "en": "First hear Lyselia's request, Force Palm, Nature's Grasp, Axiom Force"
+   }
   },
   {
    "id": "sanctum-of-devotion",
@@ -2982,8 +3480,8 @@
     "zh-TW": "獻身聖所"
    },
    "intro": {
-    "pt-BR": "Chegue pela estrada do noroeste. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
-    "en": "Come by the northwest road. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+    "pt-BR": "Chegue pela estrada do noroeste. Primeiro derrote os inimigos até a porcentagem chegar a 0% e o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come by the northwest road. First defeat the enemies until the percentage drops to 0% and the sanctum is free. The pieces are carried with Axiom Force."
    },
    "steps": [
     {
@@ -3018,9 +3516,19 @@
     }
    ],
    "src": [
-    "https://www.powerpyx.com/crimson-desert-sanctum-of-devotion-walkthrough/"
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-devotion-walkthrough/",
+    "https://www.powerpyx.com/crimson-desert-all-sanctum-locations-solutions/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "sanctum",
+   "reward": {
+    "pt-BR": "Conta para o pedido de Lyselia. Com todos os sacrários dela livres, você ganha a Insígnia da Bruxa.",
+    "en": "Counts toward Lyselia's request. With all her sanctums free, you get the Witch's Token."
+   },
+   "needs": {
+    "pt-BR": "Ouvir antes o pedido de Lyselia, Palma Impulsora, Força Axiom, Caldeirão de Ferro Kuku",
+    "en": "First hear Lyselia's request, Force Palm, Axiom Force, Kuku Pot"
+   }
   },
   {
    "id": "sanctum-of-solace",
@@ -3046,8 +3554,8 @@
     "zh-TW": "安慰聖所"
    },
    "intro": {
-    "pt-BR": "Chegue pela estrada do sul. O chefe é o Cajado de Antumbra: esquive da magia e apare os golpes comuns. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
-    "en": "Come by the south road. The boss is Antumbra's Staff: dodge the magic and parry normal attacks. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+    "pt-BR": "Chegue pela estrada do sul. O chefe é o Cajado de Antumbra: esquive da magia e apare os golpes comuns. Primeiro derrote os inimigos até a porcentagem chegar a 0% e o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come by the south road. The boss is Antumbra's Staff: dodge the magic and parry normal attacks. First defeat the enemies until the percentage drops to 0% and the sanctum is free. The pieces are carried with Axiom Force."
    },
    "steps": [
     {
@@ -3082,9 +3590,19 @@
     }
    ],
    "src": [
-    "https://www.powerpyx.com/crimson-desert-sanctum-of-solace-walkthrough/"
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-solace-walkthrough/",
+    "https://www.powerpyx.com/crimson-desert-all-sanctum-locations-solutions/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "sanctum",
+   "reward": {
+    "pt-BR": "Conta para o pedido de Bha-Ri. Com todos os sacrários dela livres, você ganha a Insígnia da Bruxa.",
+    "en": "Counts toward Bari's request. With all her sanctums free, you get the Witch's Token."
+   },
+   "needs": {
+    "pt-BR": "Ouvir antes o pedido de Bha-Ri, Palma Impulsora, Força Axiom, Caldeirão de Ferro Kuku",
+    "en": "First hear Bari's request, Force Palm, Axiom Force, Kuku Pot"
+   }
   },
   {
    "id": "sanctum-of-exaltation",
@@ -3110,8 +3628,8 @@
     "zh-TW": "頌歌聖所"
    },
    "intro": {
-    "pt-BR": "Chegue pelo norte, a leste da Montanha Loboprata. Leve uma picareta e cuidado com os inimigos que voam. Primeiro derrote os inimigos até o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
-    "en": "Come from the north, east of Silver Wolf Mountain. Bring a pickaxe and watch out for the flying enemies. First defeat the enemies until the sanctum is free. The pieces are carried with Axiom Force."
+    "pt-BR": "Chegue pelo norte, a leste da Montanha Loboprata. Leve uma picareta e cuidado com os inimigos que voam. Primeiro derrote os inimigos até a porcentagem chegar a 0% e o sacrário ficar livre. As peças são carregadas com a Força Axiom.",
+    "en": "Come from the north, east of Silver Wolf Mountain. Bring a pickaxe and watch out for the flying enemies. First defeat the enemies until the percentage drops to 0% and the sanctum is free. The pieces are carried with Axiom Force."
    },
    "steps": [
     {
@@ -3152,9 +3670,19 @@
     }
    ],
    "src": [
-    "https://www.powerpyx.com/crimson-desert-sanctum-of-exaltation-walkthrough/"
+    "https://www.powerpyx.com/crimson-desert-sanctum-of-exaltation-walkthrough/",
+    "https://www.powerpyx.com/crimson-desert-all-sanctum-locations-solutions/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "sanctum",
+   "reward": {
+    "pt-BR": "Conta para o pedido de Bha-Ri. Com todos os sacrários dela livres, você ganha a Insígnia da Bruxa.",
+    "en": "Counts toward Bari's request. With all her sanctums free, you get the Witch's Token."
+   },
+   "needs": {
+    "pt-BR": "Ouvir antes o pedido de Bha-Ri, Palma Impulsora, Força Axiom, picareta",
+    "en": "First hear Bari's request, Force Palm, Axiom Force, pickaxe"
+   }
   },
   {
    "id": "sanctum-of-mortification",
@@ -3212,7 +3740,108 @@
    "src": [
     "https://www.powerpyx.com/crimson-desert-sanctum-of-mortification-walkthrough/"
    ],
-   "by": "Pywel Codex"
+   "by": "Pywel Codex",
+   "cat": "sanctum",
+   "needs": {
+    "pt-BR": "Capítulo 9, missão Fragmentos das trevas, Palma Impulsora, Clarão Ofuscante, Força Axiom, Caldeirão de Ferro Kuku",
+    "en": "Chapter 9, quest Fragments of Darkness, Force Palm, Blinding Flash, Axiom Force, Kuku Pot"
+   }
+  },
+  {
+   "id": "strongbox-whisperleaf-fortress",
+   "cat": "strongbox",
+   "for": [],
+   "know": 1003721,
+   "pos": [
+    -11625,
+    0,
+    578
+   ],
+   "spoiler": "loot",
+   "title": {
+    "pt-BR": "Cofre da Fortaleza Folha Sussurrante",
+    "en": "Whisperleaf Fortress Strongbox",
+    "es": "Caja fuerte: Fortaleza Hojasusurro",
+    "es-MX": "Caja fuerte: Fortaleza Hoja Sibilante",
+    "fr": "Coffre-fort : Forteresse de Bruissefeuille",
+    "de": "Tresor: Festung Flüsterblatt",
+    "it": "Cassaforte: Fortezza Fogliafischio",
+    "pl": "Kasa pancerna: Forteca Szelestoliście",
+    "ru": "Сейф: Крепость Висперлиф",
+    "tr": "Kasa: Fısıldayan Yaprak Hisarı",
+    "ja": "ウィスパーリーフ砦の金庫",
+    "ko": "위스퍼리프 성채 금고",
+    "zh-CN": "威斯珀利普城堡保险箱",
+    "zh-TW": "微語葉城塞保險箱",
+    "ar": "خزنة: حصن الورقة الهامسة"
+   },
+   "intro": {
+    "pt-BR": "Pailune, a oeste da Montanha Loboprata. O cofre fica em uma sala escondida no canto sudoeste da fortaleza, atrás do pequeno depósito perto do muro dos fundos. Há poucos inimigos, e dá para entrar pulando o muro em qualquer ponto da história.",
+    "en": "Pailune, west of Silver Wolf Mountain. The strongbox is in a hidden room at the southwest corner of the fortress, behind the small storage building near the back wall. There are few enemies, and you can get in over the wall at any point of the story."
+   },
+   "imgs": [
+    "strongbox-whisperleaf-fortress-3.webp",
+    "strongbox-whisperleaf-fortress-2.webp"
+   ],
+   "needs": {
+    "pt-BR": "Palma Impulsora",
+    "en": "Force Palm"
+   },
+   "reward": {
+    "pt-BR": "Anel do Relâmpago",
+    "en": "Ring of Lightning",
+    "es": "Anillo del rayo",
+    "es-MX": "Anillo de Rayo",
+    "fr": "Anneau de foudre",
+    "de": "Ring der Blitze",
+    "it": "Anello del fulmine",
+    "pl": "Pierścień Błyskawicy",
+    "ru": "Кольцо молнии",
+    "tr": "Yıldırım Yüzüğü",
+    "ja": "稲妻の指輪",
+    "ko": "번개의 반지",
+    "zh-CN": "闪电戒指",
+    "zh-TW": "閃電戒指",
+    "ar": "خاتم البرق"
+   },
+   "items": {
+    "pt-BR": "O anel solta raios em volta de você. Ele só carrega na chuva (cerca de 2 minutos) e perde a carga quando ela para. O Colar da Tempestade faz chover. Não dá para refinar o anel.",
+    "en": "The ring strikes lightning around you. It only charges in the rain (about 2 minutes) and loses the charge when the rain stops. The Rainstorm Necklace makes it rain. The ring cannot be refined."
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Procure a laje de pedra em pé, que parece uma lápide.",
+      "en": "Look for the standing stone slab that looks like a gravestone."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Use a Palma Impulsora nela. A laje vira e abre um buraco no chão, com uma escada.",
+      "en": "Use Force Palm on it. The slab turns over and opens a hole in the ground, with a ladder."
+     },
+     "img": "strongbox-whisperleaf-fortress-1.webp"
+    },
+    {
+     "t": {
+      "pt-BR": "Desça. O cofre fica na parede e tem 9 botões, em 3 linhas de 3. Cada botão também muda os outros da mesma linha e coluna.",
+      "en": "Go down. The strongbox is on the wall and has 9 buttons, in 3 rows of 3. Each button also changes others in its row and column."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Aperte só três cantos: em cima à esquerda, embaixo à esquerda e em cima à direita. Com os 9 acesos, o cofre abre.",
+      "en": "Press only three corners: top left, bottom left and top right. With all 9 lit, the strongbox opens."
+     }
+    }
+   ],
+   "by": "AZ4RIA5",
+   "src": [
+    "https://game8.co/games/Crimson-Desert/archives/592097",
+    "https://allthings.how/crimson-desert-ring-of-lightning-location-and-how-the-charge-works/",
+    "https://thegameswiki.com/crimson-desert/wiki/ring-of-lightning",
+    "https://nerdschalk.com/crimson-desert-ring-of-lightning-location-strongbox-puzzle-solution-uses-and-effects-explained/"
+   ]
   }
  ],
  "places": [
@@ -3262,7 +3891,21 @@
     "memory-dyer-on-the-water-1.webp",
     "memory-dyer-on-the-water-2.webp"
    ],
-   "by": "Ariks105"
+   "by": "Ariks105",
+   "cat": "memory",
+   "spoiler": "story",
+   "needs": {
+    "pt-BR": "Capacete Visione (Capítulo 2, na torre Leobrasa) e a lanterna",
+    "en": "The Visione helmet (Chapter 2, Lioncrest Watchtower) and the lantern"
+   },
+   "how": {
+    "pt-BR": "Demeniss, entre a Vinícola Videirante e a Tinturaria Pôr do Sol. Vá até a casa com a roda-d'água e procure perto da entrada. Levante a lanterna perto do ponto. Quando ela pulsar em azul, vire-se para o vulto e segure até a barra encher.",
+    "en": "Demeniss, between Vinewood Winery and the Sunset Dyehouse. Go to the building with the water wheel and look by the entrance. Raise the lantern near the spot. When it pulses blue, face the ghostly figure and hold until the bar fills."
+   },
+   "src": [
+    "https://mapmaster.io/games/crimson-desert/guides/Memory%20Fragment",
+    "https://steamcommunity.com/sharedfiles/filedetails/?id=3836954384"
+   ]
   },
   {
    "id": "memory-coast-windmill-shipwreck",
@@ -3310,7 +3953,21 @@
     "memory-coast-windmill-shipwreck-1.webp",
     "memory-coast-windmill-shipwreck-2.webp"
    ],
-   "by": "Ariks105"
+   "by": "Ariks105",
+   "cat": "memory",
+   "spoiler": "story",
+   "needs": {
+    "pt-BR": "Capacete Visione (Capítulo 2, na torre Leobrasa) e a lanterna",
+    "en": "The Visione helmet (Chapter 2, Lioncrest Watchtower) and the lantern"
+   },
+   "how": {
+    "pt-BR": "Delesyia, na praia abaixo da Torre de Vigia do Moinho de Vento da Costa. O ponto fica ao lado do navio naufragado. Levante a lanterna perto do ponto. Quando ela pulsar em azul, vire-se para o vulto e segure até a barra encher.",
+    "en": "Delesyia, on the beach below the Coast Windmill Watchtower. The spot is right by the shipwreck. Raise the lantern near the spot. When it pulses blue, face the ghostly figure and hold until the bar fills."
+   },
+   "src": [
+    "https://mapmaster.io/games/crimson-desert/guides/Memory%20Fragment",
+    "https://steamcommunity.com/sharedfiles/filedetails/?id=3836954384"
+   ]
   },
   {
    "id": "memory-rocking-boulder",
@@ -3358,7 +4015,83 @@
     "memory-rocking-boulder-1.webp",
     "memory-rocking-boulder-2.webp"
    ],
-   "by": "Ariks105"
+   "by": "Ariks105",
+   "cat": "memory",
+   "spoiler": "story",
+   "needs": {
+    "pt-BR": "Capacete Visione (Capítulo 2, na torre Leobrasa) e a lanterna",
+    "en": "The Visione helmet (Chapter 2, Lioncrest Watchtower) and the lantern"
+   },
+   "how": {
+    "pt-BR": "Delesyia, a sudoeste da Confeitaria Gearmelt. O ponto fica bem em frente à rocha grande. Levante a lanterna perto do ponto. Quando ela pulsar em azul, vire-se para o vulto e segure até a barra encher.",
+    "en": "Delesyia, southwest of the Gearmelt Confectionery. The spot is right in front of the large boulder. Raise the lantern near the spot. When it pulses blue, face the ghostly figure and hold until the bar fills."
+   },
+   "src": [
+    "https://mapmaster.io/games/crimson-desert/guides/Memory%20Fragment",
+    "https://steamcommunity.com/sharedfiles/filedetails/?id=3836954384"
+   ]
+  },
+  {
+   "id": "memory-stranded-merchant-vessel",
+   "know": 1003641,
+   "pos": [
+    -7069,
+    0,
+    -4259
+   ],
+   "title": {
+    "pt-BR": "Navio Mercante Encalhado",
+    "en": "Stranded Merchant Vessel",
+    "es": "Navío mercante varado",
+    "es-MX": "Buque mercante varado",
+    "fr": "Navire marchand échoué",
+    "de": "Gestrandetes Handelsschiff",
+    "it": "Nave mercantile arenata",
+    "pl": "Unieruchomiony statek kupiecki",
+    "ru": "Торговое судно, севшее на мель",
+    "tr": "Karaya Oturmuş Ticaret Gemisi",
+    "ja": "座礁した商団の船",
+    "ko": "좌초된 상단의 배",
+    "zh-CN": "搁浅的商团船只",
+    "zh-TW": "擱淺的商團船舶",
+    "ar": "السفينة التجارية الجانحة"
+   },
+   "text": {
+    "pt-BR": "Um fragmento contendo a lembrança de um árbitro procurando por algo.",
+    "en": "A fragment containing the memory of an Inquisitor searching for something.",
+    "es": "Un fragmento que guarda el recuerdo de un árbitro buscando algo.",
+    "es-MX": "Un fragmento que contiene los recuerdos de un juez que buscaba algo.",
+    "fr": "Un fragment contenant le souvenir d'un adjudicateur en quête de quelque chose.",
+    "de": "Ein Fragment, das die Erinnerungen eines Inquisitors enthält, der nach etwas suchte.",
+    "it": "Un frammento che contiene i ricordi di un giudice alla ricerca di qualcosa.",
+    "pl": "Fragment zawierający wspomnienie arbitra, który czegoś szukał.",
+    "ru": "Фрагмент памяти инквизитора, искавшего нечто.",
+    "tr": "Bir şeyler arayan hakimin anısını içeren bir parça.",
+    "ja": "何かを探していた審判官の記憶が宿っている断片。",
+    "ko": "무언가를 찾던 심판관의 기억이 담긴 파편.",
+    "zh-CN": "记录着一名审判官搜寻目标时的记忆碎片。",
+    "zh-TW": "蘊含著審判官尋找某樣事物時記憶的碎片。",
+    "ar": "صدى يحمل ذكرى عن مفتش يبحث عن شيء ما."
+   },
+   "imgs": [
+    "memory-stranded-merchant-vessel-1.webp",
+    "memory-stranded-merchant-vessel-2.webp"
+   ],
+   "by": "Ariks105",
+   "cat": "memory",
+   "spoiler": "story",
+   "needs": {
+    "pt-BR": "Capacete Visione (Capítulo 2, na torre Leobrasa) e a lanterna",
+    "en": "The Visione helmet (Chapter 2, Lioncrest Watchtower) and the lantern"
+   },
+   "how": {
+    "pt-BR": "Demeniss, na margem da Baía da Abundância, ao pé dos destroços e perto do Sacrário da Revelação. Procure o barril encostado na lateral do navio. Levante a lanterna perto do ponto. Quando ela pulsar em azul, vire-se para o vulto e segure até a barra encher.",
+    "en": "Demeniss, on the shore of the Bay of Abundance, at the foot of the shipwreck and near the Sanctum of Revelation. Look for the barrel by the side of the ship. Raise the lantern near the spot. When it pulses blue, face the ghostly figure and hold until the bar fills."
+   },
+   "src": [
+    "https://mapmaster.io/games/crimson-desert/guides/Memory%20Fragment",
+    "https://steamcommunity.com/sharedfiles/filedetails/?id=3836954384"
+   ]
   }
  ],
  "notices": [],

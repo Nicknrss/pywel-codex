@@ -122,6 +122,16 @@ const SaveFile = (() => {
       if (n === 8) return v.getUint32(o, true) + (s ? v.getInt32(o + 4, true) : v.getUint32(o + 4, true)) * 2 ** 32;
       return null;  // ids no page needs
     }
+    /* every block of this name; one that can't be read is left out, without calling the save incomplete */
+    every(name) {
+      const out = [];
+      for (const [cls, off, size] of this.toc) {
+        const td = this.types[cls]; if (!td || td.name !== name) continue;
+        try { let n = this.v.getUint16(off, true); if (n < 1 || n > 16) n = Math.max(1, Math.ceil(td.fields.length / 8)); out.push(this.walk(td, off + 2, n, off + 2 + n + 4, off + size)[0]); } catch (e) { if (!soft(e)) throw e; if (e.out) out.push(e.out); }
+        this.skipped = false;
+      }
+      return out;
+    }
     first(name) {
       if (name in this.cache) return this.cache[name];
       let out = null;
@@ -271,6 +281,8 @@ const SaveFile = (() => {
       quests, missions, know: list(body.first('KnowledgeSaveData'), '_list').filter(x => '_key' in x).map(x => x._key),
       discovered: list(body.first('DiscoveredLevelGimmickSceneObjectSaveData'), '_discoveredLevelGimmickSceneObjectSaveDataList')
         .map(x => ({ type: x._levelGimmickSceneObjectInfoKey, pos: x._fogPivotPosition, done: !!x._isCompleted })),
+      lit: body.every('FieldSaveData').flatMap(o => list(o, '_fieldGimmickSaveDataList')).filter(x => x?._gimmickInfoKey === 1003226 && x._initStateNameHash === 353047760 && x._originSpawnTransform?.length === 10)
+        .map(x => [x._originSpawnTransform[7], x._originSpawnTransform[9]]),  // Abyss nexuses in their lit state
       items, held: new Set([...held, ...items]), mercs: new Set(list(merc, '_mercenaryDataList').map(m => m?._characterKey)),
     };
     res.fog = fogOf(body.first('FogSaveData')?._fogRLESaveData); res.heroes = heroesOf(body, merc);
@@ -286,6 +298,8 @@ const SaveFile = (() => {
       const need = q.missions.filter(m => !endless(m) && cat.missions[m].title && !cat.missions[m].name.endsWith('_Start'));
       if (need.every(m => p.missions[m] === DONE)) p.quests[q.key] = DONE;
     }
+    // a lit nexus counts, also when the save has no entry for its part of the challenge (#25)
+    for (const pt of cat.points?.abyss_ruins || []) if (pt.mission && p.missions[pt.mission] !== DONE && p.lit.some(([x, z]) => Math.abs(x - pt.pos[0]) < 25 && Math.abs(z - pt.pos[2]) < 25)) p.missions[pt.mission] = DONE;
     const know = new Set(p.know);
     for (const i of cat.items || []) if (i.know && i.cat !== 'home' && i.cat !== 'steed' && p.items.has(i.key)) know.add(i.know);
     p.know = [...know];

@@ -1711,7 +1711,7 @@ function knowRow(x, on, full = false) {
   const seen = w.seen.length ? `<div class="d where">${IC.quests}<span>${t('seen_in')}: ${w.seen.map(qlink).join(' · ')}</span></div>` : '';
   const ar = w.area ? `<div class="d where">${IC.pin}<span>${t('kn_region', { p: esc(w.area.title) })}</span></div>` : '';
   const p0 = n0?.pos || w.qs.map(o => o.m ? stepPlace(o.m, o.q).pos : questPos(o.q)).find(Boolean) || w.seen.map(o => o.pos).find(Boolean);
-  return `<div class="row ${on ? 'done' : ''}">${knowCheck(x, on)}<div class="grow"><div class="t">${esc(x.title)}</div>${x.desc ? (full ? `<div class="d full">${nl(x.desc)}</div>` : `<div class="d">${esc(short(x.desc, 240))}</div>`) : ''}${where}${how}${seen}${ar}${on ? knUndone(x) : ''}${!where && !how && !seen && !ar ? `<div class="d faint">${t('where_unknown')}</div>` : ''}</div>
+  return `<div class="row ${on ? 'done' : ''}">${knowCheck(x, on)}<div class="grow"><div class="t">${esc(x.title)}</div>${x.desc && !x.hush ? (full ? `<div class="d full">${nl(x.desc)}</div>` : `<div class="d">${esc(short(x.desc, 240))}</div>`) : ''}${where}${how}${seen}${ar}${on ? knUndone(x) : ''}${!where && !how && !seen && !ar ? `<div class="d faint">${t('where_unknown')}</div>` : ''}</div>
     ${p0 ? `<span class="dist">${distLabel(distTo(p0))}</span>${mapBtn(p0, x.title)}${pinBtn(p0, x.title)}` : ''}</div>`;
 }
 

@@ -163,7 +163,7 @@ function mapItems() {
     out.push({ cat: 'tracked', pos: tr.pos, title: q?.title || '', sub: missionTitle(m) || missionTitle(mission(tr.mission)), quest: tr.quest, done: false });
   }
   for (const p of (S.status?.settings?.pins || [])) out.push({ cat: 'pin', pos: p.pos, title: p.label || t('cat_map_pin'), sub: t('cat_map_pin'), done: false, pin: true });
-  for (const p of CM.places) out.push({ cat: 'community', pos: p.pos, title: cmText(p.title), sub: '', cm: p.id, done: !!p.know && learned.has(p.know), trackable: false });
+  for (const p of CM.places) out.push({ cat: 'community', pos: p.pos, title: cmText(p.title), sub: cmCatName(cmCat(p)), cm: p.id, done: !!p.know && learned.has(p.know), trackable: false });
   for (const [mk, pos] of Object.entries(v.missionPos || {})) {
     if (tr && (+mk === tr.mission || +mk === tr.step)) continue;
     const m = mission(mk); if (!m) continue;
