@@ -11,7 +11,7 @@ const cmBy = x => x.by ? `<small class="faint">${t('cm_by', { n: esc(x.by) })}</
 async function loadCommunity() {
   let d; try { const r = await fetch('community/content.json', { cache: 'no-cache' }); if (!r.ok) return; d = await r.json(); } catch { return; }
   if (d?.v !== 1 || d.updated === CM.updated) return;
-  const list = k => Array.isArray(d[k]) ? d[k].filter(x => x && typeof x.id === 'string') : [];
+  const list = k => Array.isArray(d[k]) ? d[k].filter(x => x && typeof x.id === 'string').map(x => x.spoiler === 'no' ? { ...x, spoiler: '' } : x) : [];
   Object.assign(CM, { updated: d.updated, guides: list('guides'), places: list('places').filter(x => cmPos(x.pos)), notices: list('notices').filter(x => !x.until || Date.parse(x.until) > Date.now()), fixes: d.fixes || {} });
   cmFix();
   return true;
@@ -32,14 +32,17 @@ function cmFix() {
 const cmGuides = names => CM.guides.filter(g => (g.for || []).some(n => names.includes(n)));
 /* what gives nothing away is on the page; the solution stays folded until the player opens it, one guide at a time */
 const cmSrc = g => { const l = (Array.isArray(g.src) ? g.src : []).filter(u => /^https:\/\/[\w.-]+\//.test(u)); return l.length ? `<small class="cm-src faint">${l.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(new URL(u).hostname.replace(/^www\./, ''))}</a>`).join(' · ')}</small>` : ''; };
+const cmShow = x => t({ story: 'cm_show_story', loot: 'cm_show_loot' }[x.spoiler] || 'cm_show');
+/* where it is: the nearest place the game names, and the button that opens the map there */
+const cmAt = (pos, title) => cmPos(pos) ? `<div class="cm-at">${IC.pin}<span class="grow">${esc([...new Set([nearestNode(pos, 2500)?.title, regionAt(pos[0], pos[2])?.title])].filter(Boolean).join(' · '))}</span>${mapBtn(pos, title)}</div>` : '';
 function cmGuide(g, folded = false) {
   const step = s => `<li>${nl(cmText(s.t))}${(s.img ? [].concat(s.img) : []).map(cmImg).join('')}</li>`, steps = (g.steps || []).map(step).join('');
   const fact = (k, label) => g[k] ? `<p class="cm-fact"><b>${t(label)}:</b> ${esc(cmText(g[k]))}</p>` : '', loot = fact('reward', 'cf_reward') + fact('items', 'cf_items');
   return `<div class="cm-guide"><div class="cm-h">${IC.book}<b class="grow">${folded ? '' : esc(cmText(g.title))}</b>${cmBy(g)}</div>
     ${g.intro ? `<p>${nl(cmText(g.intro))}</p>` : ''}${(g.imgs || []).map(cmImg).join('')}
     ${fact('needs', 'cf_needs')}${g.spoiler === 'loot' ? '' : loot}
-    ${cmPos(g.pos) ? mapBtn(g.pos, cmText(g.title)) : ''}
-    ${!steps ? '' : g.spoiler ? `<details data-id="cm-${esc(g.id)}"><summary>${IC.chev}${t('cm_show')}</summary>${g.spoiler === 'loot' ? loot : ''}<ol>${steps}</ol></details>` : `<ol>${steps}</ol>`}
+    ${folded ? cmAt(g.pos || cmTarget(g.for?.[0])?.pos, cmText(g.title)) : cmPos(g.pos) ? mapBtn(g.pos, cmText(g.title)) : ''}
+    ${!steps ? '' : g.spoiler ? `<details data-id="cm-${esc(g.id)}"><summary>${IC.chev}${cmShow(g)}</summary>${g.spoiler === 'loot' ? loot : ''}<ol>${steps}</ol></details>` : `<ol>${steps}</ol>`}
     <button class="link-btn" data-cm="change:${esc(g.id)}">${t('cm_change')}</button>${cmSrc(g)}</div>`;
 }
 const cmFold = (g, more = '') => `<details class="cm-fold" data-id="cf-${esc(g.id)}"><summary>${IC.chev}<b>${esc(cmText(g.title))}</b></summary>${cmGuide(g, true)}${more}</details>`;
@@ -51,8 +54,9 @@ function cmQuestBox(q) {
 }
 function cmNotice(n) { return `<div class="note cm-notice">${IC.flag}<div class="grow"><b>${esc(cmText(n.title))}</b><p>${nl(cmText(n.text))}</p>${cmBy(n)}</div></div>`; }
 function cmPlace(p) {
-  const body = `${p.text ? `<p>${nl(cmText(p.text))}</p>` : ''}${(p.imgs || []).map(cmImg).join('')}`;
-  return `<div class="cm-place">${p.spoiler ? `<details><summary>${IC.chev}${t('cm_show')}</summary>${body}</details>` : body}${cmBy(p)} <button class="link-btn" data-cm="change:${esc(p.id)}">${t('cm_change')}</button></div>`;
+  const text = p.text ? `<p>${nl(cmText(p.text))}</p>` : '';
+  return `<div class="cm-place">${p.how ? `<p>${nl(cmText(p.how))}</p>` : ''}${p.needs ? `<p class="cm-fact"><b>${t('cf_needs')}:</b> ${esc(cmText(p.needs))}</p>` : ''}${(p.imgs || []).map(cmImg).join('')}
+    ${text && p.spoiler ? `<details data-id="cp-${esc(p.id)}"><summary>${IC.chev}${cmShow(p)}</summary>${text}</details>` : text}${cmBy(p)} <button class="link-btn" data-cm="change:${esc(p.id)}">${t('cm_change')}</button>${cmSrc(p)}</div>`;
 }
 /* the card of a point on the map */
 function cmCard(it) {
@@ -67,7 +71,7 @@ function cmCard(it) {
 function cmMapItems(out) {
   const has = new Set(CM.guides.flatMap(g => g.for || []));
   for (const it of out) if (it.mission && has.has(mission(it.mission)?.name)) it.help = true;
-  for (const g of CM.guides) if (cmPos(g.pos)) out.push({ cat: 'community', pos: g.pos, title: cmText(g.title), sub: t('cm_guide'), cg: g.id, done: false, trackable: false });
+  for (const g of CM.guides) if (cmPos(g.pos)) out.push({ cat: 'community', pos: g.pos, title: cmText(g.title), sub: cmCatName(cmCat(g)), cg: g.id, done: !!g.know && (S.view?.learned || []).includes(g.know), trackable: false });
 }
 /* what the map asks when a point is marked */
 function cmAsk() {
@@ -89,18 +93,40 @@ function cmHome() {
   return `<div class="section-title"><div><h3>${t('cm_title')}</h3></div></div>${CM.notices.filter(n => !n.for?.length).slice(0, 2).map(cmNotice).join('')}
     <div class="cm-home"><p class="grow muted">${t('cm_d')}</p><a class="btn" href="#/community">${IC.book}${t('cm_title')}</a><button class="btn primary" data-cm="mark">${IC.pin}${t('mk_btn')}</button></div>`;
 }
+/* what each thing is about: one tab each. tools/community.py accepts only these */
+const CM_CATS = ['memory', 'ruins', 'maze', 'sanctum', 'strongbox', 'abyss', 'other'];
+const cmCat = x => CM_CATS.includes(x.cat) ? x.cat : 'other';
+const cmMemRoot = () => Object.values(S.cat.knowledgeGroups || {}).find(g => g.name === 'KnowledgeGroup_VisioneReadMemory');
+const cmCatName = c => ({ memory: () => t('cm_mem'), ruins: () => catLabel('ancient_ruins'), maze: () => catLabel('maze'), sanctum: () => catLabel('sanctum'), strongbox: () => t('cm_box'), abyss: () => t('layer_abyss') }[c]?.() || t('mk_other'));
+/* every memory fragment of the game's journal, by region: the ones players found, the ones named after a place, and the ones still to be found */
+function cmMemories() {
+  const K = S.cat.knowledgeGroups, KN = S.cat.knowledge, learned = new Set(S.view?.learned || []), by = new Map(CM.places.filter(p => p.know).map(p => [p.know, p]));
+  const all = (g, n = 0) => !g || n > 5 ? [] : [...(g.items || []), ...(g.children || []).flatMap(c => all(K[c], n + 1))];
+  const row = (x, ask) => {
+    const p = by.get(x.key), on = learned.has(x.key);
+    if (p) return `<details class="cm-fold" data-id="cf-${esc(p.id)}"><summary>${IC.chev}<b class="grow">${esc(x.title)}</b>${on ? `<span class="badge ok">${IC.check}</span>` : IC.pin}</summary>${cmPlace(p)}${cmAt(p.pos, x.title)}</details>`;
+    return knowRow({ ...x, hush: !on }, on) + (on || !ask || knowWhere(x).nodes.length ? '' : `<p class="cm-ask"><button class="link-btn" data-cm="mem:${x.key}">${t('cm_mem_send')}</button></p>`);
+  };
+  return (cmMemRoot()?.children || []).map(c => K[c]).filter(Boolean).map(g => {
+    const l = [...new Set(all(g))].map(k => KN[k]).filter(x => x?.title).sort((a, b) => by.has(b.key) - by.has(a.key) || learned.has(a.key) - learned.has(b.key) || a.title.localeCompare(b.title, locale()));
+    return l.length ? `<details class="cm-all cm-mem" data-id="cm-mem-${g.key}"><summary>${IC.chev}<b class="grow">${esc(g.title)}</b> <small class="faint">${l.filter(x => learned.has(x.key)).length}/${l.length} ${t('learned')}</small></summary>${l.map(x => row(x, !/BossRematch|Journal/.test(g.name))).join('')}</details>` : '';  // a boss leaves its own where it falls; the archive's are read there
+  }).join('');
+}
 function pageCommunity(main) {
-  const sec = (h, l) => l.length ? `<h2>${t(h)} <small class="faint">${l.length}</small></h2>${l.join('')}` : '';
   const about = g => (g.for || []).map(cmTarget).filter(Boolean).map(x => `<a href="#/quests/${x.quest || x.key}">${esc(cmTitle(x))}</a>`).join(' · ');
-  const by = new Map();
-  for (const g of CM.guides) { const x = cmTarget(g.for?.[0]), h = x ? cmTitle(x.quest ? quest(x.quest) : x) : t('cm_guide'); (by.get(h) || by.set(h, []).get(h)).push(g); }
-  const groups = [...by].map(([h, l]) => [h, l.sort((a, b) => cmText(a.title).localeCompare(cmText(b.title), locale()))]);
+  const name = (a, b) => cmText(a.title).localeCompare(cmText(b.title), locale()), of = (l, c) => l.filter(x => cmCat(x) === c).sort(name);
+  const count = c => of(CM.guides, c).length + of(CM.places, c).length + of(CM.notices, c).length;
+  const cats = CM_CATS.filter(c => count(c) || (c === 'memory' && cmMemRoot())), cur = cats.includes(S.arg?.[0]) ? S.arg[0] : '';
+  const place = p => `<section class="cm-box"><h3>${esc(cmText(p.title))}</h3>${cmPlace(p)}${cmAt(p.pos, cmText(p.title))}</section>`;
+  const body = c => of(CM.notices, c).map(cmNotice).join('') + of(CM.guides, c).map(g => cmFold(g, about(g))).join('') + (c === 'memory' ? '' : of(CM.places, c).map(place).join(''));
+  const tab = (c, label, n) => `<a href="#/community${c ? '/' + c : ''}" ${c === cur ? 'class="on" aria-current="page"' : ''}>${esc(label)}${n ? ` <small>${n}</small>` : ''}</a>`;
+  const card = c => c === 'memory' ? `<h2><a href="#/community/memory">${esc(cmCatName(c))}</a> <small class="faint">${count(c)}</small></h2>${of(CM.places, c).map(p => `<details class="cm-fold" data-id="cf-${esc(p.id)}"><summary>${IC.chev}<b>${esc(cmText(p.title))}</b></summary>${cmPlace(p)}${cmAt(p.pos, cmText(p.title))}</details>`).join('')}` : `<h2>${esc(cmCatName(c))} <small class="faint">${count(c)}</small></h2>${body(c)}`;
   main.innerHTML = `<div class="page narrowish cm-page"><div class="page-head"><div><h1>${t('cm_title')}</h1><p class="muted">${t('cm_d')}</p></div></div>
-    <div class="note cm-invite">${IC.pin}<div class="grow"><b>${t('nw_title')}</b><p>${t('nw_text')}</p><div class="row-btns"><button class="btn primary" data-cm="mark">${IC.pin}${t('mk_btn')}</button>${['guide', 'place', 'notice'].map(k => `<button class="btn" data-cm="${k}">${t('cm_' + k)}</button>`).join('')}</div></div></div>
-    ${sec('cm_notice', CM.notices.map(cmNotice))}
-    ${groups.map(([h, l]) => `<h2>${esc(h)} <small class="faint">${l.length}</small></h2>${l.map(g => cmFold(g, about(g))).join('')}`).join('')}
-    ${sec('cm_place', CM.places.map(p => `<section class="cm-box"><h3>${esc(cmText(p.title))}</h3>${cmPlace(p)}${mapBtn(p.pos, cmText(p.title))}</section>`))}
-    ${CM.notices.length + CM.guides.length + CM.places.length ? '' : `<div class="empty">${t('cm_empty')}</div>`}</div>`;
+    <nav class="cm-tabs" aria-label="${t('cm_title')}">${tab('', t('cm_all'), 0)}${cats.map(c => tab(c, cmCatName(c), count(c))).join('')}</nav>
+    ${cur ? '' : `<div class="note cm-invite">${IC.pin}<div class="grow"><b>${t('nw_title')}</b><p>${t('nw_text')}</p><div class="row-btns"><button class="btn primary" data-cm="mark">${IC.pin}${t('mk_btn')}</button>${['guide', 'place', 'notice'].map(k => `<button class="btn" data-cm="${k}">${t('cm_' + k)}</button>`).join('')}</div></div></div>`}
+    ${cur === 'memory' ? `<h2>${esc(cmCatName(cur))}</h2><p class="muted">${t('cm_mem_d')}</p>${cmMemories()}` : cur ? `<h2>${esc(cmCatName(cur))} <small class="faint">${count(cur)}</small></h2>${body(cur)}` : cats.map(card).join('')}
+    ${cats.length ? '' : `<div class="empty">${t('cm_empty')}</div>`}</div>`;
+  bindRows(main);
 }
 
 /* ---------- sending ---------- */
@@ -113,7 +139,7 @@ function cmMark(pick) { CMPICK = pick; S.placing = true; if (S.page !== 'map') l
 const CF_TEXT = ['adds', 'spWhat', 'items', 'needs'], CF_REWARD = { artifact: 'Abyss Artifact', gear: 'Weapon or armor', item: 'Item or material', skill: 'Skill', money: 'Money', other: 'Other' };
 function openContribute(kind, about, pos = null) {
   if (!S.cat) return;
-  CMD = { kind, title: '', text: '', spoiler: null, pos, imgs: [], for: '', change: '', adds: '', spWhat: '', items: '', needs: '', reward: [] };
+  CMD = { kind, title: '', text: '', spoiler: null, pos, imgs: [], for: '', change: '', adds: '', spWhat: '', items: '', needs: '', reward: [], know: null };
   if (kind === 'change') { const x = [...CM.guides, ...CM.places].find(g => g.id === about); CMD.change = about; CMD.title = x ? cmText(x.title) : ''; }
   else if (about) { CMD.for = about; CMD.title = cmTitle(cmTarget(about)); }
   drawContribute();
@@ -167,7 +193,7 @@ function cmGuideURL(d, data) {
   return [make({ name: d.title }), Object.entries(f).filter(x => x[1]).map(([k, v]) => `${k}: ${v}`).join('\n\n')];
 }
 function cmURL(d) {
-  const data = JSON.stringify({ v: 1, app: S.status?.version || 'web', lang: locale(), kind: d.kind, pos: d.pos && d.pos.map(Math.round), for: d.for || null, change: d.change || null, spoiler: d.spoiler, images: d.imgs.length });
+  const data = JSON.stringify({ v: 1, app: S.status?.version || 'web', lang: locale(), kind: d.kind, pos: d.pos && d.pos.map(Math.round), for: d.for || null, change: d.change || null, know: d.know || undefined, spoiler: d.spoiler, images: d.imgs.length });
   if (d.kind === 'guide') return cmGuideURL(d, data);
   const make = text => `${REPO_URL}/issues/new?${new URLSearchParams({ template: 'community.yml', title: `[${d.kind}] ${d.title}`, name: d.title, text, spoiler: CM_EN[d.spoiler], data })}`;
   const u = make(d.text); return u.length < 7500 ? [u, ''] : [make(''), d.text];  // too long for an address: pasted by hand
@@ -191,5 +217,6 @@ document.addEventListener('click', e => {
     const pos = S.mapSel?.pos, near = rest[0] === 'guide' && pos ? cmNear(pos)[0] : null;
     openContribute(rest[0], near && near[0] < 80 ? near[1] : '', pos);
   }
+  else if (act === 'mem') { const x = S.cat.knowledge[rest[0]]; openContribute('place', ''); CMD.know = x.key; CMD.title = x.title; drawContribute(); }  // which fragment it is goes along
   else openContribute(act, rest.join(':'));
 });

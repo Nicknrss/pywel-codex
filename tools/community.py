@@ -28,6 +28,8 @@ DIR = ROOT / "docs" / "community"
 IMAGE = re.compile(r"https://(?:github\.com/user-attachments/assets/[0-9a-f-]{36}|user-images\.githubusercontent\.com/[\w./-]+)")
 SHEET = {"adds": "What it adds / O que acrescenta", "where": "Where it is / Onde fica", "reward": "Reward / Recompensa",
          "items": "Special items / Itens especiais", "needs": "What you need / O que precisa"}
+# what each thing is about: a tab of its own on the Community page (CM_CATS in community.js)
+CATS = ("memory", "ruins", "maze", "sanctum", "strongbox", "abyss", "other")
 KINDS = {"place": "places", "guide": "guides", "notice": "notices"}
 
 
@@ -53,7 +55,7 @@ def parse(issue: dict) -> dict:
     return {"n": issue.get("number"), "by": _plain((issue.get("author") or {}).get("login"), 40), "kind": _plain(d.get("kind"), 10),
             "title": _plain(section(body, "Title") or issue.get("title"), 120), "text": section(body, "Text")[:4000],
             "spoiler": _plain(section(body, "Spoilers"), 60), "pos": _xyz(d.get("pos")), "for": _plain(d.get("for"), 120),
-            "change": _plain(d.get("change"), 60), "lang": _plain(d.get("lang"), 8), "images": list(dict.fromkeys(IMAGE.findall(body)))[:6]}
+            "change": _plain(d.get("change"), 60), "know": d["know"] if isinstance(d.get("know"), int) else None, "lang": _plain(d.get("lang"), 8), "images": list(dict.fromkeys(IMAGE.findall(body)))[:6]}
 
 
 def clean_image(raw: bytes) -> bytes:
@@ -77,6 +79,14 @@ def check(entry: dict, kind: str) -> dict:
         raise SystemExit("src")
     if not entry.get("title"):
         raise SystemExit("title")
+    # what the player sent is only the start: every entry says what it is, was checked against other
+    # sources, and says whether it gives something away
+    if entry.get("cat") not in CATS:
+        raise SystemExit(f"cat: one of {', '.join(CATS)}")
+    if kind != "notices" and not entry.get("src"):
+        raise SystemExit("src: the pages it was checked against")
+    if kind != "notices" and entry.get("spoiler", "") not in ("no", "puzzle", "story", "loot"):
+        raise SystemExit("spoiler: no, puzzle, story or loot")
     for n in [*(entry.get("imgs") or []), *(i for s in entry.get("steps") or [] for i in ([s["img"]] if isinstance(s.get("img"), str) else s.get("img") or []))]:
         if not (DIR / "img" / n).is_file() or not re.fullmatch(r"[\w-]+\.webp", n):
             raise SystemExit(f"image {n}")

@@ -128,6 +128,7 @@ class Model:
                 qs[q["key"]] = DONE
         if qs:
             prog = {**prog, "quests": qs}
+        prog = self.lit_nexuses(prog)
         prog = self.one_wedding(prog)
         owned = set(prog.get("items") or {}) | set(prog.get("equipped") or [])
         if owned and self.item_know:
@@ -136,6 +137,15 @@ class Model:
             if extra:
                 prog = {**prog, "knowledge": list(prog.get("knowledge") or []) + extra}
         return prog
+
+    def lit_nexuses(self, prog: dict) -> dict:
+        """A nexus that is lit counts, also when the save has no entry for its part of the challenge: two of
+        the expansion's came in a later patch and older saves never got theirs (#25)."""
+        lit = prog.get("lit") or []
+        new = {p["mission"]: DONE for p in ((self.cat.get("points") or {}).get("abyss_ruins") or []) if lit and p.get("mission")
+               and prog["missions"].get(p["mission"]) != DONE
+               and any(abs(x - p["pos"][0]) < 25 and abs(z - p["pos"][2]) < 25 for x, z in lit)}
+        return {**prog, "missions": {**prog["missions"], **new}} if new else prog
 
     def mission_done(self, prog: dict, mk: int) -> bool:
         return prog["missions"].get(mk) == DONE

@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -763,3 +764,32 @@ def test_windows_error_events_are_read():
     x = "<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='Application Error'/><EventID>1000</EventID><TimeCreated SystemTime='2026-12-27T10:00:00.1234567Z'/></System><EventData><Data>CrimsonDesert.exe</Data><Data>1</Data></EventData></Event>"
     e = parse_events(x + "<Event broken</Event>" + x)
     assert len(e) == 2 and e[0]["id"] == 1000 and e[0]["by"] == "Application Error" and e[0]["data"][0] == "CrimsonDesert.exe" and e[0]["at"] == 1798365600.0
+
+
+# -- 3.5.2: what each entry is about, and the nexuses the save forgets ----------
+def test_every_entry_says_what_it_is_and_where_it_was_checked():
+    import json
+    import sys
+    import pytest
+    root = Path(__file__).parent.parent
+    sys.path.insert(0, str(root / "tools"))
+    import community
+    js = (root / "pywel_codex/web/community.js").read_text("utf-8")
+    assert re.findall(r"'(\w+)'", re.search(r"const CM_CATS = \[(.*?)\]", js)[1]) == list(community.CATS)
+    d = json.loads((root / "docs/community/content.json").read_text("utf-8"))
+    ok = d["places"][0]
+    for drop in ("cat", "src", "spoiler"):
+        with pytest.raises(SystemExit):
+            community.check({k: v for k, v in ok.items() if k != drop}, "places")
+    for p in d["places"]:
+        assert p["how"]["en"] and p["how"]["pt-BR"] and (p["cat"] != "memory" or p["know"]), p["id"]
+
+
+def test_a_lit_nexus_counts_when_the_save_has_no_entry_for_it():
+    from pywel_codex.compute import DONE, Model
+    m = Model.__new__(Model)
+    m.cat = {"points": {"abyss_ruins": [{"mission": 1, "pos": [100, 5, 100]}, {"mission": 2, "pos": [900, 5, 900]}, {"mission": 3, "pos": [500, 5, 500]}]}}
+    out = m.lit_nexuses({"missions": {2: 2, 3: DONE}, "lit": [[103.0, 98.0]]})["missions"]
+    assert out == {1: DONE, 2: 2, 3: DONE}
+    same = {"missions": {2: 2}}
+    assert m.lit_nexuses(same) is same  # a save read by an older version has no list
