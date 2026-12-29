@@ -520,6 +520,8 @@ I18N["ar"] = {
   cat_map_wanted: "المطلوبون",
   cat_map_island: "الجزر",
   cat_map_abyss_island: "جزر أبيس",
+  cat_map_ocean_ruins: "الأنقاض البحرية",
+  exd_ocean_ruins: "أطلال التوسعة، على الجزر وفي قاع البحر. في كل منها لغز.",
   cat_map_hidden_place: "الأماكن السرية",
   cat_map_ancient_ruins: "الأطلال القديمة",
   cat_map_sanctum: "المعابد",

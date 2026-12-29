@@ -793,3 +793,27 @@ def test_a_lit_nexus_counts_when_the_save_has_no_entry_for_it():
     assert out == {1: DONE, 2: 2, 3: DONE}
     same = {"missions": {2: 2}}
     assert m.lit_nexuses(same) is same  # a save read by an older version has no list
+
+
+def test_every_ocean_ruin_has_a_guide_and_a_point():
+    """3.5.3: the nine ruins of the expansion, which the map had left out."""
+    root = Path(__file__).parent.parent
+    d = json.loads((root / "docs/community/content.json").read_text("utf-8"))
+    l = [g for g in d["guides"] if g["cat"] == "ocean"]
+    assert len({g["for"][0] for g in l}) == len(l) == 9
+    assert all(g["for"][0].startswith("Challenge_Standstone_Ocean_") and g["steps"] and g["reward"] for g in l)
+    js = (root / "pywel_codex/web/mapview.js").read_text("utf-8")
+    fn = re.search(r"function sortRuins\(cat\) \{.*?\n\}\n", js, re.S)[0]
+    m = lambda k, x: {"key": k, "title": f"M{k}", "pos": [x, 0, 0]}
+    cat = {"quests": {"8": {"key": 8, "name": "Challenge_Maze", "missions": [4, 5]}, "9": {"key": 9, "name": "Challenge_Standstone_Puzzle_II", "missions": [1]}},
+           "missions": {"1": m(1, 3000), "4": m(4, 5000), "5": m(5, 7000)},
+           "points": {"maze": [{"pos": [5000, 0, 0], "mission": 4}],
+                      "ancient_ruins": [{"pos": [9000, 0, 0], "mission": 7, "src": "puzzle_bell_0001_standstone"},
+                                        {"pos": [5020, 0, 0], "src": "puzzle_maze_0001_standstone"}, {"pos": [7010, 0, 0], "src": "puzzle_maze_0004_standstone"},
+                                        {"pos": [3010, 0, 0], "src": "puzzle_ocean_0001_standstone"}]}}
+    if not shutil.which("node"):
+        pytest.skip("node")
+    out = subprocess.run(["node", "-e", f"{fn}const c={json.dumps(cat)};sortRuins(c);sortRuins(c);sortRuins(null);console.log(JSON.stringify(c.points.ancient_ruins.map(p=>[p.mission,p.layer])))"],
+                         capture_output=True, encoding="utf-8", check=True).stdout
+    # the ruin stays, the maze that has its point gives none, the other maze and the ocean ruin go to their layers, in the same order
+    assert json.loads(out) == [[7, None], [None, ""], [5, "maze"], [1, "ocean_ruins"]]

@@ -14,6 +14,7 @@ const GLYPH = {
   abyss_ruins: 'M3 12s3.4-6 9-6 9 6 9 6-3.4 6-9 6-9-6-9-6zM12 9.5a2.5 2.5 0 1 0 .01 0',
   hidden_place: 'M3 19l6-9 4 6 2-3 6 6zM15 4v6M15 4h4l-1 1.5 1 1.5h-4',
   ancient_ruins: 'M5 20h14M6.5 20V10M10 20V10M14 20V10M17.5 20V10M4 10l8-5.5L20 10z',
+  ocean_ruins: 'M5 16h14M6.5 16V9M10 16V9M14 16V9M17.5 16V9M4 9l8-5 8 5zM3 20c1.5-1.4 3-1.4 4.5 0s3 1.4 4.5 0 3-1.4 4.5 0 3 1.4 4.5 0',
   maze: 'M4 4h16v16H4zM8 8h8v8H8zM12 4v4M12 16v4M4 12h4',
   constellation: 'M6 7h.01M17 5h.01M12 12h.01M7 18h.01M18 17h.01M6 7l6 5 5-7M12 12l-5 6M12 12l6 5',
   sanctum: 'M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2-4 0 2 1 3 2 3 0-3-1-6 1-9z',
@@ -70,6 +71,7 @@ const MAPCATS = [
   { id: 'mine', group: 'explore', color: '#86685a', on: false },
   { id: 'wanted', group: 'explore', color: '#c0392b', on: true },
   { id: 'island', group: 'dlc', color: '#22a8b5', on: true },
+  { id: 'ocean_ruins', group: 'dlc', color: '#3f9fb0', quest: 'Challenge_Standstone_Puzzle_II', on: true },
   { id: 'abyss_island', group: 'dlc', color: '#7b54c0', on: true },
   { id: 'gear_weapon', group: 'gear', color: '#d9534f', on: false },
   { id: 'gear_armor', group: 'gear', color: '#5b8def', on: false },
@@ -113,6 +115,7 @@ const CTX_RULES = [
   [/sealedartifact|sealed_artifact/i, ['sealed_artifact']],
   [/abyssruins|abyss_ruins/i, ['abyss_ruins']],
   [/standstone_adventure|hidden_?place/i, ['hidden_place']],
+  [/standstone_puzzle_ii|standstone_ocean/i, ['ocean_ruins']],
   [/standstone_puzzle|standstone/i, ['ancient_ruins']],
   [/shadowtemple|sanctum/i, ['sanctum']],
   [/maze/i, ['maze']],
@@ -152,6 +155,24 @@ function arrowHTML(pos) {
 }
 
 /* ---------- items ---------- */
+/* the Ancient Ruins' level files also hold the expansion's Ocean Ruins and the stone at the end of each maze.
+   Each goes to its own layer, tied to its challenge; the list keeps its order, which the marks made by hand use */
+function sortRuins(cat) {
+  const pts = cat?.points?.ancient_ruins, q = n => Object.values(cat.quests || {}).find(x => x.name === n);
+  if (!pts || cat.ruinsSorted) return;
+  cat.ruinsSorted = true;
+  const has = new Set((cat.points.maze || []).map(p => p.mission));
+  for (const [re, name, layer] of [[/^puzzle_ocean_/, 'Challenge_Standstone_Puzzle_II', 'ocean_ruins'], [/^puzzle_maze_/, 'Challenge_Maze', 'maze']]) {
+    const c = q(name), ms = (c?.missions || []).map(k => cat.missions[k]).filter(m => m?.pos);
+    for (const p of pts) {
+      if (p.mission || !re.test(p.src || '')) continue;
+      const far = m => Math.hypot(m.pos[0] - p.pos[0], m.pos[2] - p.pos[2]), m = ms.slice().sort((a, b) => far(a) - far(b))[0];
+      if (!m || far(m) > 100) continue;
+      if (has.has(m.key)) { p.layer = ''; continue; }  // the maze already has its point, at the entrance
+      Object.assign(p, { mission: m.key, quest: c.key, title: m.title, layer }); has.add(m.key);
+    }
+  }
+}
 function mapItems() {
   const out = [];
   const v = S.view || {}, cat = S.cat;
@@ -187,9 +208,10 @@ function mapItems() {
          the same total for every save, in the app and on the site */
       const counts = (cat.points?.[src] || []).some(p => p.mission);
       (cat.points?.[src] || []).forEach((p, i) => {
+        if (p.layer === '') return;
         const m = p.mission && mission(p.mission);
         const sub = c.id === 'wanted' ? wantedSub(p) : p.title ? catLabel(c) : '';
-        out.push({ cat: c.id, pos: p.pos, title: p.title || catLabel(c), sub, generic: !p.title, desc: m?.desc || '', quest: p.quest, mission: p.mission, done: doneSet.has(i) || (!!p.mission && missionDone(p.mission, qDone(p.quest))), counts, trackable: counts || (pd[src] != null) || isManual(), src, idx: i });
+        out.push({ cat: p.layer || c.id, pos: p.pos, title: p.title || catLabel(c), sub, generic: !p.title, desc: m?.desc || '', quest: p.quest, mission: p.mission, done: doneSet.has(i) || (!!p.mission && missionDone(p.mission, qDone(p.quest))), counts, trackable: counts || (pd[src] != null) || isManual(), src, idx: i });
       });
     }
   }
@@ -572,7 +594,7 @@ function loadIcons() {
     }
   }).catch(() => {});
 }
-function iconURL(catId) { return S.mapMeta?.icons && !CATBY[catId]?.group?.startsWith('gear') && !['pin', 'community'].includes(catId) ? `map/icons/${catId}.png?v=${S.mapMeta.version}` : null; }
+function iconURL(catId) { return S.mapMeta?.icons && !CATBY[catId]?.group?.startsWith('gear') && !['pin', 'community', 'ocean_ruins'].includes(catId) ? `map/icons/${catId}.png?v=${S.mapMeta.version}` : null; }
 
 /* ---------- sprites ---------- */
 const SPR = {};

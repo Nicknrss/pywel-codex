@@ -29,7 +29,7 @@ IMAGE = re.compile(r"https://(?:github\.com/user-attachments/assets/[0-9a-f-]{36
 SHEET = {"adds": "What it adds / O que acrescenta", "where": "Where it is / Onde fica", "reward": "Reward / Recompensa",
          "items": "Special items / Itens especiais", "needs": "What you need / O que precisa"}
 # what each thing is about: a tab of its own on the Community page (CM_CATS in community.js)
-CATS = ("memory", "ruins", "maze", "sanctum", "strongbox", "abyss", "other")
+CATS = ("memory", "ruins", "ocean", "maze", "sanctum", "strongbox", "abyss", "other")
 KINDS = {"place": "places", "guide": "guides", "notice": "notices"}
 
 

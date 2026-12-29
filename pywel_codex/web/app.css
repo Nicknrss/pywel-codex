@@ -1805,3 +1805,4 @@ body.quiet *, body.quiet *::before, body.quiet *::after { animation: none !impor
 .cm-tabs a:hover, .cm-tabs a:focus-visible { color: var(--text); border-color: var(--accent); } .cm-tabs a.on { color: var(--accent-fg); background: var(--accent); border-color: var(--accent); }
 .cm-at { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; color: var(--text-2); } .cm-at > svg { width: 16px; height: 16px; flex: none; }
 .cm-mem > summary .grow, .cm-fold > summary .grow { flex: 1; min-width: 0; }
+.cm-it[hidden], .cm-sec[hidden], .cm-mem[hidden] { display: none; }

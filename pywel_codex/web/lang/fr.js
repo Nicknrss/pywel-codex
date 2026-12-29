@@ -520,6 +520,8 @@ I18N["fr"] = {
   cat_map_wanted: "Avis de recherche",
   cat_map_island: "Îles",
   cat_map_abyss_island: "Îles abyssales",
+  cat_map_ocean_ruins: "Ruines marines",
+  exd_ocean_ruins: "Les ruines de l'extension, sur les îles et au fond de la mer. Chacune a son énigme.",
   cat_map_hidden_place: "Mauvaise fortune",
   cat_map_ancient_ruins: "Ruines anciennes",
   cat_map_sanctum: "Sanctuaires",

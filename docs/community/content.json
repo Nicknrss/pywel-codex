@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": 1798494114,
+ "updated": 1798516325,
  "guides": [
   {
    "id": "azure-moon-labyrinth",
@@ -3842,6 +3842,534 @@
     "https://thegameswiki.com/crimson-desert/wiki/ring-of-lightning",
     "https://nerdschalk.com/crimson-desert-ring-of-lightning-location-strongbox-puzzle-solution-uses-and-effects-explained/"
    ]
+  },
+  {
+   "id": "samora-ocean-ruins",
+   "for": [
+    "Challenge_Standstone_Ocean_Vane_0001"
+   ],
+   "cat": "ocean",
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Oceânicas da Ilha Samora",
+    "en": "Ocean Ruins of Samora Island"
+   },
+   "intro": {
+    "pt-BR": "Em uma colina na ponta norte da Ilha de Samora, a leste de Delesyia. Não é preciso libertar a ilha nem avançar na história das ilhas.",
+    "en": "On a hill at the northern end of Samora Island, east of Delesyia. You do not need to free the island or advance the islands' story."
+   },
+   "needs": {
+    "pt-BR": "Escudo dos Ventos, e Clarão Ofuscante ou um ataque de fogo",
+    "en": "Nature's Snare, and Blinding Flash or a fire attack"
+   },
+   "reward": {
+    "pt-BR": "Artefato do Abismo, 2 Relíquias Antigas e Mapa do Tesouro Esquecido. O Marco do Abismo vira ponto de viagem rápida",
+    "en": "Abyss Artifact, 2 Ancient Relics and a Forgotten Treasure Map. The Abyss Cresset becomes a fast travel point"
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "A ruína está alagada. Mergulhe e procure a hélice no canto nordeste.",
+      "en": "The ruin is flooded. Dive and look for the propeller in the northeastern corner."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Gire a hélice com o Escudo dos Ventos até a água sair toda. Ignore a hélice do lado sul: ela não esvazia a ruína.",
+      "en": "Spin it with Nature's Snare until all the water is gone. Ignore the propeller on the south side: it does not drain the ruin."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Queime os cipós da entrada com o Clarão Ofuscante ou com um ataque de fogo.",
+      "en": "Burn the vines at the entrance with Blinding Flash or a fire attack."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Ative o Marco do Abismo e pegue o Mapa do Tesouro Esquecido ao lado dele.",
+      "en": "Activate the Abyss Cresset and pick up the Forgotten Treasure Map next to it."
+     }
+    }
+   ],
+   "src": [
+    "https://game8.co/games/Crimson-Desert/archives/637884",
+    "https://www.tiktok.com/@valsnoturpal/video/7706272312533781774",
+    "https://vulkk.com/2026/11/25/crimson-desert-ocean-ruins-challenges-guide/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "iliya-rocky-hill-ocean-ruins",
+   "for": [
+    "Challenge_Standstone_Ocean_Statue_0001"
+   ],
+   "cat": "ocean",
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Oceânicas da Colina Rochosa da Ilha de Iliya",
+    "en": "Rocky Hill Ocean Ruins of Iliya Island"
+   },
+   "intro": {
+    "pt-BR": "No sul da Ilha de Iliya, na encosta rochosa. Não confunda com a outra ruína da ilha, a do penhasco. O enigma é um mural de baleia feito de 4 discos.",
+    "en": "In the south of Iliya Island, on the rocky slope. Do not mix it up with the island's other ruin, the one at the cliff. The puzzle is a whale mural made of 4 discs."
+   },
+   "reward": {
+    "pt-BR": "Artefato do Abismo, 3 Relíquias Antigas e Mapa do Tesouro Esquecido. O Marco do Abismo vira ponto de viagem rápida",
+    "en": "Abyss Artifact, 3 Ancient Relics and a Forgotten Treasure Map. The Abyss Cresset becomes a fast travel point"
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Chegue ao meio do mural para o enigma aparecer. Use o controle na plataforma de pedra para girar os discos. O lado do giro não importa.",
+      "en": "Walk to the middle of the mural to make the puzzle appear. Use the dial on the stone platform to turn the discs. Either direction works."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Escolha os discos de baixo e da direita (cauda e barbatana) e gire até a barbatana encaixar no desenho.",
+      "en": "Pick the bottom and right discs (tail and fin) and turn until the fin joins the picture."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Escolha os 3 discos da cabeça, da cauda e da montanha e gire até a cauda encaixar.",
+      "en": "Pick the 3 discs with the head, the tail and the mountain and turn until the tail fits."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Escolha os 4 discos e gire até a cabeça (à esquerda) encaixar.",
+      "en": "Pick all 4 discs and turn until the head (on the left) fits."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Volte aos discos de baixo e da direita e encaixe os dois.",
+      "en": "Go back to the bottom and right discs and fit them both."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Por último, escolha só o disco de cima (montanha) e complete a baleia.",
+      "en": "Last, pick only the top disc (mountain) and complete the whale."
+     }
+    }
+   ],
+   "src": [
+    "https://game8.co/games/Crimson-Desert/archives/637019",
+    "https://vulkk.com/2026/11/06/rocky-hill-ocean-ruins-puzzle-walkthrough-in-crimson-desert/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "razanui-ocean-ruins",
+   "for": [
+    "Challenge_Standstone_Ocean_Crank_0001"
+   ],
+   "cat": "ocean",
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Oceânicas perto da Ilha de Razanui",
+    "en": "Ocean Ruins by Razanui Island"
+   },
+   "intro": {
+    "pt-BR": "Debaixo d’água, a noroeste da Ilha de Razanui, em uma ruína construída na parede de rocha. O enigma é um disco com anéis que forma um navio.",
+    "en": "Underwater, northwest of Razanui Island, in a ruin built into the rock face. The puzzle is a disc with rings that forms a ship."
+   },
+   "reward": {
+    "pt-BR": "Artefato do Abismo, 2 Relíquias Antigas. O Marco do Abismo vira ponto de viagem rápida",
+    "en": "Abyss Artifact, 2 Ancient Relics. The Abyss Cresset becomes a fast travel point"
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "São 4 partes: anel de fora, anel do meio, anel de dentro e círculo do centro. O controle ao lado gira duas de cada vez.",
+      "en": "There are 4 parts: outer ring, middle ring, inner ring and centre circle. The dial next to it turns two at a time."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Anel do meio + centro: 6 vezes para a esquerda (anti-horário). O mastro do centro precisa ficar certo.",
+      "en": "Middle ring + centre: 6 times to the left (counterclockwise). The pole in the centre must line up."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Anel de fora + anel de dentro: 3 vezes para a direita (horário).",
+      "en": "Outer ring + inner ring: 3 times to the right (clockwise)."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Anel do meio + centro: 3 vezes para a esquerda.",
+      "en": "Middle ring + centre: 3 times to the left."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Anel de fora + centro: 3 vezes para a direita. O navio se completa.",
+      "en": "Outer ring + centre: 3 times to the right. The ship is complete."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "A conta vale com o disco na posição inicial. Se você já mexeu nele, guie-se pelas bordas do desenho.",
+      "en": "The counts are for the disc in its starting position. If you already turned it, go by the edges of the picture."
+     }
+    }
+   ],
+   "src": [
+    "https://game8.co/games/Crimson-Desert/archives/637421",
+    "https://vulkk.com/2026/11/25/crimson-desert-ocean-ruins-challenges-guide/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "iliya-cliff-ocean-ruins",
+   "for": [
+    "Challenge_Standstone_Ocean_Bell_0001"
+   ],
+   "cat": "ocean",
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Oceânicas do Penhasco da Ilha de Iliya",
+    "en": "Cliff Ocean Ruins of Iliya Island"
+   },
+   "intro": {
+    "pt-BR": "No lado leste da Ilha de Iliya, perto da cachoeira que cai na praia. O enigma são 8 sinos.",
+    "en": "On the east side of Iliya Island, near the waterfall by the shore. The puzzle is 8 bells."
+   },
+   "needs": {
+    "pt-BR": "Palma Impulsora: Transferência ou Flechas explosivas",
+    "en": "Force Current or Explosive Arrows"
+   },
+   "reward": {
+    "pt-BR": "Artefato do Abismo, 1 Relíquia Antiga e Mapa do Tesouro Esquecido. O Marco do Abismo vira ponto de viagem rápida",
+    "en": "Abyss Artifact, 1 Ancient Relic and a Forgotten Treasure Map. The Abyss Cresset becomes a fast travel point"
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Os sinos só tocam com um golpe forte. Use a Força Axiom com a Transferência ou uma Flecha explosiva. O símbolo acima do sino tem que ficar todo azul.",
+      "en": "The bells only ring with a strong hit. Use Axiom Force with Force Current, or an Explosive Arrow. The symbol above the bell must turn fully blue."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Conte os sinos de 1 a 8, da esquerda para a direita.",
+      "en": "Number the bells 1 to 8, from left to right."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Toque nesta ordem: 2, 2, 6, 6, 5, 4, 3, 2.",
+      "en": "Ring them in this order: 2, 2, 6, 6, 5, 4, 3, 2."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Não demore entre um toque e outro, senão o enigma recomeça. Encha o Espírito antes de começar.",
+      "en": "Do not take long between hits or the puzzle starts over. Fill your Spirit before you begin."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Pegue o Mapa do Tesouro Esquecido no chão, ao lado do Marco do Abismo.",
+      "en": "Pick up the Forgotten Treasure Map on the ground, next to the Abyss Cresset."
+     }
+    }
+   ],
+   "src": [
+    "https://game8.co/games/Crimson-Desert/archives/637033",
+    "https://vulkk.com/2026/11/07/cliff-ocean-ruins-iliya-island-puzzle-walkthrough-in-crimson-desert/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "phragma-ocean-ruins",
+   "for": [
+    "Challenge_Standstone_Ocean_PushSlab_0001"
+   ],
+   "cat": "ocean",
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Oceânicas da Ilha Phragma",
+    "en": "Ocean Ruins of Phragma Island"
+   },
+   "intro": {
+    "pt-BR": "Debaixo d’água, a oeste da Ilha Phragma. A entrada é uma caverna perto de um arco cercado de corais, ao sul de onde a interrogação aparece.",
+    "en": "Underwater, west of Phragma Island. The way in is a cave near an arch surrounded by coral, south of where the question mark shows up."
+   },
+   "reward": {
+    "pt-BR": "Artefato do Abismo, 2 Relíquias Antigas. O Marco do Abismo vira ponto de viagem rápida",
+    "en": "Abyss Artifact, 2 Ancient Relics. The Abyss Cresset becomes a fast travel point"
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Na caverna, a correnteza leva você para dentro. No fim, olhe para cima: a entrada da ruína fica no teto.",
+      "en": "In the cave the current carries you in. At the dead end look up: the ruin's entrance is in the ceiling."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Salve o jogo antes de mexer. O enigma é um quadro de 3 por 3 com peças que deslizam e formam um dragão. A luz da sala muda e atrapalha: espere ela firmar.",
+      "en": "Save before touching it. The puzzle is a 3 by 3 board of sliding tiles that forms a dragon. The light in the room keeps changing: wait for it to settle."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Suba a peça do centro e a de baixo no meio, para abrir espaço embaixo. Leve a peça de baixo à direita até embaixo à esquerda.",
+      "en": "Move the centre and bottom-middle tiles up, to make room below. Take the bottom-right tile all the way to the bottom left."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Desça a peça de cima à direita até embaixo à direita. Leve a de cima no meio para o meio à direita. Leve a de cima à esquerda até em cima à direita.",
+      "en": "Take the top-right tile down to the bottom right. Move the top-middle tile to the middle right. Take the top-left tile all the way to the top right."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Leve a do centro para cima no meio, a do meio à esquerda para o centro e a de baixo à esquerda até em cima à esquerda.",
+      "en": "Move the centre tile to the top middle, the middle-left tile to the centre, and the bottom-left tile all the way to the top left."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Leve a de baixo à direita até o meio à esquerda. Leve a do centro até embaixo à direita.",
+      "en": "Take the bottom-right tile to the middle left. Take the centre tile to the bottom right."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Leve a do meio à direita para o centro e a de baixo à direita para o meio à direita. O dragão se completa.",
+      "en": "Move the middle-right tile to the centre and the bottom-right tile to the middle right. The dragon is complete."
+     }
+    }
+   ],
+   "src": [
+    "https://game8.co/games/Crimson-Desert/archives/637440",
+    "https://vulkk.com/2026/11/25/crimson-desert-ocean-ruins-challenges-guide/",
+    "https://www.tiktok.com/@valsnoturpal/video/7705581030517837070"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "bergel-ocean-ruins",
+   "for": [
+    "Challenge_Standstone_Ocean_Height_0001"
+   ],
+   "cat": "ocean",
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Oceânicas da Ilha Bergel",
+    "en": "Ocean Ruins of Bergel Island"
+   },
+   "intro": {
+    "pt-BR": "No centro da Ilha de Bergel, ao lado de um santuário em ruínas de Leviakan. O enigma são 5 pilares pintados, que formam um dragão quando ficam na altura certa.",
+    "en": "In the centre of Bergel Island, next to a ruined shrine of Leviakan. The puzzle is 5 painted pillars that form a dragon when they are at the right height."
+   },
+   "reward": {
+    "pt-BR": "Artefato do Abismo, 1 Relíquia Antiga. O Marco do Abismo vira ponto de viagem rápida",
+    "en": "Abyss Artifact, 1 Ancient Relic. The Abyss Cresset becomes a fast travel point"
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Conte os pilares de 1 a 5, da esquerda para a direita. O controle na frente move dois de cada vez.",
+      "en": "Number the pillars 1 to 5, from left to right. The dial in front moves two at a time."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Escolha o 2 e o 4 e mova até ficarem na linha do 3.",
+      "en": "Pick 2 and 4 and move them level with 3."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Escolha o 3 e o 5 e suba até o 3 ficar na linha do 1.",
+      "en": "Pick 3 and 5 and raise them until 3 is level with 1."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Escolha o 1 e o 3 e desça até a altura dos outros. O dragão se completa.",
+      "en": "Pick 1 and 3 and lower them level with the others. The dragon is complete."
+     }
+    }
+   ],
+   "src": [
+    "https://game8.co/games/Crimson-Desert/archives/636998",
+    "https://gamerhour.net/guides/ocean-ruins-of-bergel-island-puzzle-solution-in-crimson-desert/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "carcano-ocean-ruins",
+   "for": [
+    "Challenge_Standstone_Ocean_Mugunghwa_0001"
+   ],
+   "cat": "ocean",
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Oceânicas próximas à Ilha Carcano",
+    "en": "Ocean Ruins by Carcano Island"
+   },
+   "intro": {
+    "pt-BR": "Debaixo d’água, ao sul da Ilha Carcano, que fica ao sul de Delesyia. Aqui o desafio é não ser visto.",
+    "en": "Underwater, south of Carcano Island, which is south of Delesyia. Here the challenge is not to be seen."
+   },
+   "reward": {
+    "pt-BR": "Artefato do Abismo, 3 Relíquias Antigas. O Marco do Abismo vira ponto de viagem rápida",
+    "en": "Abyss Artifact, 3 Ancient Relics. The Abyss Cresset becomes a fast travel point"
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Funciona como “batatinha frita 1, 2, 3”: chegue à estátua gigante no fim do caminho sem as estátuas verem você.",
+      "en": "It works like “red light, green light”: reach the giant statue at the end of the path without the statues seeing you."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Quando elas olharem, fique atrás de uma parede. Quando virarem de costas, avance até a próxima.",
+      "en": "While they look, stay behind a wall. When they turn away, move to the next one."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Com o Dispositivo Respiratório de Propulsão fica mais fácil: ele empurra você rápido até a estátua.",
+      "en": "The Propulsion Breathing Device makes it easier: it pushes you quickly towards the statue."
+     }
+    }
+   ],
+   "src": [
+    "https://game8.co/games/Crimson-Desert/archives/637815",
+    "https://vulkk.com/2026/11/25/crimson-desert-ocean-ruins-challenges-guide/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "satyros-ocean-ruins",
+   "for": [
+    "Challenge_Standstone_Ocean_OneTouchDrawing_0001"
+   ],
+   "cat": "ocean",
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Oceânicas da Ilha dos Sátiros",
+    "en": "Ocean Ruins of Satyros Island"
+   },
+   "intro": {
+    "pt-BR": "No lado oeste da Ilha dos Sátiros, perto da costa. O enigma é um chão de pedras com símbolos, que você liga andando.",
+    "en": "On the west side of Satyros Island, near the shore. The puzzle is a floor of stones with symbols that you connect by walking."
+   },
+   "reward": {
+    "pt-BR": "Artefato do Abismo, 3 Relíquias Antigas e Mapa do Tesouro Esquecido. O Marco do Abismo vira ponto de viagem rápida",
+    "en": "Abyss Artifact, 3 Ancient Relics and a Forgotten Treasure Map. The Abyss Cresset becomes a fast travel point"
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Ande sobre as pedras para ligar os símbolos iguais, um tipo de cada vez.",
+      "en": "Walk on the stones to connect matching symbols, one kind at a time."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Recomeça tudo se você sair das pedras, pisar em uma já apertada ou ligar símbolos diferentes. Vá devagar e não pise em duas ao mesmo tempo.",
+      "en": "It all starts over if you step off the stones, step on one already pressed or connect different symbols. Go slowly and do not stand on two at once."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Primeiro a runa: comece na pedra levantada do centro e ligue as outras três runas.",
+      "en": "First the rune: start on the raised stone in the centre and connect the other three runes."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Depois a água: comece no símbolo de cima, à direita.",
+      "en": "Then the water: start on the symbol at the top right."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Por último o triângulo: siga pelas pedras que ainda estão levantadas até ligar todos.",
+      "en": "Last the triangle: follow the stones that are still raised until all are connected."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "O caminho exato, pedra por pedra, está desenhado nas imagens do Game8 e da VULKK (links abaixo).",
+      "en": "The exact path, stone by stone, is drawn in the pictures at Game8 and VULKK (links below)."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Antes de sair, pegue o Mapa do Tesouro Esquecido à esquerda do Marco do Abismo.",
+      "en": "Before you leave, pick up the Forgotten Treasure Map to the left of the Abyss Cresset."
+     }
+    }
+   ],
+   "src": [
+    "https://game8.co/games/Crimson-Desert/archives/637825",
+    "https://vulkk.com/2026/11/06/ocean-ruins-satyros-island-tiles-puzzle-walkthrough-in-crimson-desert/",
+    "https://gamerhour.net/guides/ocean-ruins-of-satyros-island-puzzle-solution-in-crimson-desert/"
+   ],
+   "by": "Pywel Codex"
+  },
+  {
+   "id": "nirakan-ocean-ruins",
+   "for": [
+    "Challenge_Standstone_Ocean_JiJeongTa_0001"
+   ],
+   "cat": "ocean",
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Ruínas Oceânicas da Ilha Nirakan",
+    "en": "Ocean Ruins of Nirakan Island"
+   },
+   "intro": {
+    "pt-BR": "No fundo do mar, a sudeste da Ilha Nirakan. O enigma leva a luz por uma parede de botões redondos até as duas fontes de energia.",
+    "en": "On the seabed, southeast of Nirakan Island. The puzzle carries light across a wall of round switches to the two power sources."
+   },
+   "needs": {
+    "pt-BR": "Palma Impulsora (a Transferência ajuda)",
+    "en": "Force Palm (Force Current helps)"
+   },
+   "reward": {
+    "pt-BR": "Artefato do Abismo, 2 Relíquias Antigas e Mapa do Tesouro Esquecido. O Marco do Abismo vira ponto de viagem rápida",
+    "en": "Abyss Artifact, 2 Ancient Relics and a Forgotten Treasure Map. The Abyss Cresset becomes a fast travel point"
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Aperte os botões com a Força Axiom e a Transferência. Ou agarre-se a um botão, segure Resistir e use a Palma Impulsora.",
+      "en": "Hit the switches with Axiom Force and Force Current. Or cling to a switch, hold Resist and use Force Palm."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Conte as colunas da esquerda para a direita e aperte nesta ordem: coluna 2, o do meio; coluna 1, o de baixo; coluna 1, o de cima.",
+      "en": "Count the columns from left to right and hit in this order: column 2, middle; column 1, bottom; column 1, top."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Continue: coluna 3, o de cima; coluna 3, o de baixo; coluna 5, o do meio. A luz chega às duas fontes, à direita.",
+      "en": "Go on: column 3, top; column 3, bottom; column 5, middle. The light reaches both sources, on the right."
+     }
+    }
+   ],
+   "src": [
+    "https://game8.co/games/Crimson-Desert/archives/637849",
+    "https://vulkk.com/2026/11/25/crimson-desert-ocean-ruins-challenges-guide/"
+   ],
+   "by": "Pywel Codex"
   }
  ],
  "places": [

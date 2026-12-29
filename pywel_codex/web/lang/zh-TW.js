@@ -520,6 +520,8 @@ I18N["zh-TW"] = {
   cat_map_wanted: "懸賞通緝",
   cat_map_island: "島嶼",
   cat_map_abyss_island: "阿比斯島嶼",
+  cat_map_ocean_ruins: "大洋遺跡",
+  exd_ocean_ruins: "擴充內容中的遺跡，位於島嶼和海底。每處都有一個謎題。",
   cat_map_hidden_place: "秘境",
   cat_map_ancient_ruins: "古代遺跡",
   cat_map_sanctum: "聖所",
