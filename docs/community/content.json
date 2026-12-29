@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": 1798516325,
+ "updated": 1798549498,
  "guides": [
   {
    "id": "azure-moon-labyrinth",
@@ -3805,8 +3805,8 @@
     "ar": "خاتم البرق"
    },
    "items": {
-    "pt-BR": "O anel solta raios em volta de você. Ele só carrega na chuva (cerca de 2 minutos) e perde a carga quando ela para. O Colar da Tempestade faz chover. Não dá para refinar o anel.",
-    "en": "The ring strikes lightning around you. It only charges in the rain (about 2 minutes) and loses the charge when the rain stops. The Rainstorm Necklace makes it rain. The ring cannot be refined."
+    "pt-BR": "O anel solta raios em volta de você. Ele só carrega na chuva (cerca de 2 minutos) e perde a carga quando ela para. O Colar da Tempestade faz chover. Dá para refinar até o nível 10: o ataque vai de 4 a 7. A Oficina da Bruxa Bari, em Pailune, também vende o anel.",
+    "en": "The ring strikes lightning around you. It only charges in the rain (about 2 minutes) and loses the charge when the rain stops. The Rainstorm Necklace makes it rain. It can be refined up to level 10: attack goes from 4 to 7. Bari's Witch's Workshop in Pailune also sells it."
    },
    "steps": [
     {
@@ -3839,7 +3839,7 @@
    "src": [
     "https://game8.co/games/Crimson-Desert/archives/592097",
     "https://allthings.how/crimson-desert-ring-of-lightning-location-and-how-the-charge-works/",
-    "https://thegameswiki.com/crimson-desert/wiki/ring-of-lightning",
+    "https://vulkk.com/database/crimson-desert/items/ring-of-lightning/",
     "https://nerdschalk.com/crimson-desert-ring-of-lightning-location-strongbox-puzzle-solution-uses-and-effects-explained/"
    ]
   },
