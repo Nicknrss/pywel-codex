@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": 1798549498,
+ "updated": 1798553421,
  "guides": [
   {
    "id": "azure-moon-labyrinth",
@@ -4370,6 +4370,56 @@
     "https://vulkk.com/2026/11/25/crimson-desert-ocean-ruins-challenges-guide/"
    ],
    "by": "Pywel Codex"
+  },
+  {
+   "id": "giant-hand-of-everfrost",
+   "for": [
+    "Challenge_Standstone_Adventure_0008"
+   ],
+   "cat": "secret",
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "A Mão Gigante da Montanha Invernal",
+    "en": "Giant Hand of Everfrost"
+   },
+   "intro": {
+    "pt-BR": "Em Hernand, no alto de uma montanha a nordeste do Sacrário da Bênção. No mapa do jogo, fica logo à esquerda do \"R\" de HERNAND. Não há quebra-cabeça: o desafio é chegar ao Marco do Abismo no topo.",
+    "en": "In Hernand, on top of a mountain northeast of the Sanctum of Benediction. On the game's map it is just to the left of the \"R\" in HERNAND. There is no puzzle: the challenge is to reach the Abyss Cresset at the top."
+   },
+   "needs": {
+    "pt-BR": "Nada especial: basta escalar",
+    "en": "Nothing special: just climbing"
+   },
+   "reward": {
+    "pt-BR": "Artefato do Abismo e um ponto de viagem rápida",
+    "en": "Abyss Artifact and a fast travel point"
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Siga a estrada até perto do Sacrário da Bênção. Pouco antes de chegar, saia dela e vá para o norte.",
+      "en": "Follow the road towards the Sanctum of Benediction. Just before you reach it, leave the road and head north."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Escale a montanha em forma de mão. O Marco do Abismo está no topo.",
+      "en": "Climb the hand-shaped mountain. The Abyss Cresset is at the top."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Interaja com o marco e pegue o artefato para concluir o desafio.",
+      "en": "Interact with the cresset and take the artifact to complete the challenge."
+     }
+    }
+   ],
+   "by": "AZ4RIA5",
+   "src": [
+    "https://www.powerpyx.com/crimson-desert-all-secret-places-locations/",
+    "https://www.ludo.guide/guide/crimson-desert/collectibles-and-locations/all-secret-places-locations-abyss-cressets",
+    "https://crimsondesertgame.wiki.fextralife.com/All_Abyss_Artifact_Locations"
+   ]
   }
  ],
  "places": [
@@ -4623,5 +4673,16 @@
   }
  ],
  "notices": [],
- "fixes": {}
+ "fixes": {
+  "Challenge_Standstone_Adventure_0008": [
+   -12161.2,
+   1111.8,
+   -3314.0
+  ],
+  "Challenge_Standstone_Adventure_0008_0": [
+   -12161.2,
+   1111.8,
+   -3314.0
+  ]
+ }
 }
