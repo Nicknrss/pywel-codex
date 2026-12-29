@@ -847,6 +847,7 @@ I18N["it"] = {
   web_scan_off: "Per aprirla sul telefono con un codice QR, attiva l'accesso dal telefono.",
   web_console: "Giochi su console? Collega gli account e usa il salvataggio incrociato del gioco per portare il salvataggio su PC, apri il gioco e salva una volta. Devi possedere il gioco anche su PC. Su Xbox, la copia digitale include già la versione PC tramite l'app Xbox (Play Anywhere).",
   web_in_title: "Importare i progressi dal PC?",
+  sv_keep: "I punti della mappa segnati a mano, di cui il salvataggio non dice nulla, restano segnati in entrambi i casi.",
   web_in_text: "Questo dispositivo ha già dei progressi spuntati. Puoi unire i due o sostituirli con quelli del PC.",
   web_in_add: "Unisci i due",
   web_in_replace: "Sostituisci con quelli del PC",

@@ -176,8 +176,14 @@ class Manual:
         return {**prog, "quests": quests, "missions": missions}
 
     def points_over(self, done: dict, model: Model) -> dict:
-        """The points the save shows as done, with the ones the player marked by hand (PC)."""
+        """The points the save shows as done, with the ones the player marked by hand (PC). The ones marked before
+        the save took over stay too: the save says nothing about points that belong to no quest."""
         out = dict(done)
+        for cid, idx in (self.data.get("points") or {}).items():
+            pts = (model.cat.get("points") or {}).get(cid) or []
+            mine = {i for i in idx if i < len(pts) and not pts[i].get("mission")}
+            if mine:
+                out[cid] = sorted(mine | set(out.get(cid) or []))
         for cid, spots in (self.data.get("overP") or {}).items():
             on = set(out.get(cid) or [])
             for i, p in enumerate((model.cat.get("points") or {}).get(cid) or []):

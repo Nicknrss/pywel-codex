@@ -847,6 +847,7 @@ I18N["tr"] = {
   web_scan_off: "Telefonda QR kodla açmak için telefon erişimini aç.",
   web_console: "Konsolda mı oynuyorsun? Hesaplarını bağla, oyunun çapraz kayıt özelliğiyle kaydını PC'ye getir, oyunu aç ve bir kez kaydet. Oyunun PC'de de sende olması gerekir. Xbox'ta dijital kopya, Xbox uygulaması üzerinden PC sürümünü zaten içerir (Play Anywhere).",
   web_in_title: "PC'deki ilerleme alınsın mı?",
+  sv_keep: "Elle işaretlediğin ve kaydın bilgi vermediği harita noktaları her iki durumda da işaretli kalır.",
   web_in_text: "Bu cihazda zaten işaretli ilerleme var. İkisini birleştirebilir veya PC'dekiyle değiştirebilirsin.",
   web_in_add: "İkisini birleştir",
   web_in_replace: "PC'dekiyle değiştir",

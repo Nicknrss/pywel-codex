@@ -847,6 +847,7 @@ I18N["es"] = {
   web_scan_off: "Para abrirlo en el móvil con un código QR, activa el acceso desde el móvil.",
   web_console: "¿Juegas en consola? Vincula tus cuentas y usa el guardado cruzado del juego para traer tu partida al PC, abre el juego y guarda una vez. También necesitas tener el juego en PC. En Xbox, la copia digital ya incluye la versión de PC en la app Xbox (Play Anywhere).",
   web_in_title: "¿Traer el progreso del PC?",
+  sv_keep: "Los puntos del mapa que marcaste a mano y que la partida no indica siguen marcados en ambos casos.",
   web_in_text: "Este dispositivo ya tiene progreso marcado. Puedes sumar los dos o cambiarlo por el del PC.",
   web_in_add: "Sumar los dos",
   web_in_replace: "Cambiar por el del PC",

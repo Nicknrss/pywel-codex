@@ -847,6 +847,7 @@ I18N["zh-CN"] = {
   web_scan_off: "要用二维码在手机上打开，请开启手机访问。",
   web_console: "在主机上玩？关联账号，用游戏的跨平台存档把存档带到 PC，打开游戏并保存一次。你还需要在 PC 上拥有该游戏。Xbox 数字版已包含可通过 Xbox 应用游玩的 PC 版（Play Anywhere）。",
   web_in_title: "要导入 PC 上的进度吗？",
+  sv_keep: "你手动标记且存档中没有记录的地图点，无论选哪一项都会保留。",
   web_in_text: "此设备上已有勾选的进度。你可以将两者合并，或替换为 PC 上的进度。",
   web_in_add: "合并两者",
   web_in_replace: "替换为 PC 进度",

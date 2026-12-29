@@ -817,3 +817,34 @@ def test_every_ocean_ruin_has_a_guide_and_a_point():
                          capture_output=True, encoding="utf-8", check=True).stdout
     # the ruin stays, the maze that has its point gives none, the other maze and the ocean ruin go to their layers, in the same order
     assert json.loads(out) == [[7, None], [None, ""], [5, "maze"], [1, "ocean_ruins"]]
+
+
+def test_a_sealed_artifact_taken_is_read_from_the_save():
+    """3.5.4 (#25): every one had to be marked by hand. The app and the website agree."""
+    from pywel_codex.compute import DONE, Model
+    m = Model.__new__(Model)
+    pts = [{"pos": [100, 5, 100]}, {"pos": [200, 5, 200]}, {"pos": [300, 5, 300]}, {"pos": [400, 5, 400]}]
+    m.missions = {7: {"key": 7, "name": "Challenge_SealedArtifact_Crime_I_1", "pos": [200, 5, 200]}, 8: {"key": 8, "name": "Challenge_SealedArtifact_Crime_II_1", "pos": [300, 5, 300]},
+                  9: {"key": 9, "name": "Mission_Other", "pos": [400, 5, 400]}}
+    m.cat = {"points": {"sealed_artifact": pts}, "missions": m.missions}
+    prog = {"missions": {7: DONE, 8: 2, 9: DONE}, "quests": {}, "discovered": [], "taken": [[100.5, 99.8]]}
+    assert m.points_done(prog) == {"sealed_artifact": [0, 1]}
+    assert m.points_done({**prog, "taken": None, "missions": {}}) == {}
+    if not shutil.which("node"):
+        pytest.skip("node")
+    js = (Path(__file__).parent.parent / "pywel_codex/web/savefile.js").read_text("utf-8")
+    fn = re.search(r"  function pointsDone\(p, cat\) \{.*?\n  \}\n", js, re.S)[0]
+    out = subprocess.run(["node", "-e", f"const DONE=5;{fn}console.log(JSON.stringify(pointsDone({json.dumps(prog)},{json.dumps(m.cat)})))"],
+                         capture_output=True, encoding="utf-8", check=True).stdout
+    assert json.loads(out) == {"sealed_artifact": [0, 1]}
+
+
+def test_marks_made_before_the_save_took_over_stay(tmp_path):
+    from pywel_codex.manual import Manual
+    model = type("M", (), {"cat": {"points": {"treasure": [{"pos": [10, 0, 20]}, {"pos": [50, 0, 50]}, {"pos": [90, 0, 90]}], "maze": [{"pos": [1, 0, 1], "mission": 4}]}}})
+    m = Manual(tmp_path / "m.json")
+    m.update({"enabled": True, "points": {"treasure": [0, 1, 99], "maze": [0]}})
+    m.update({"enabled": False})
+    assert m.points_over({"treasure": [2]}, model) == {"treasure": [0, 1, 2]}  # the save decides about the maze
+    m.update({"overP": {"treasure": {"50,50": False}}})
+    assert m.points_over({"treasure": [2]}, model) == {"treasure": [0, 2]}

@@ -847,6 +847,7 @@ I18N["zh-TW"] = {
   web_scan_off: "要用 QR 碼在手機上開啟，請開啟手機存取。",
   web_console: "在主機上玩？連結帳號，用遊戲的跨平台存檔把存檔帶到 PC，開啟遊戲並儲存一次。你也需要在 PC 上擁有該遊戲。Xbox 數位版已包含可透過 Xbox 應用程式遊玩的 PC 版（Play Anywhere）。",
   web_in_title: "要匯入 PC 上的進度嗎？",
+  sv_keep: "你手動標記且存檔中沒有記錄的地圖點，無論選哪一項都會保留。",
   web_in_text: "此裝置上已有勾選的進度。你可以將兩者合併，或替換為 PC 上的進度。",
   web_in_add: "合併兩者",
   web_in_replace: "替換為 PC 進度",

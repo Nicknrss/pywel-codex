@@ -321,6 +321,11 @@ class Model:
         disc = prog.get("discovered") or []
         out = {}
         for cid, pts in (self.cat.get("points") or {}).items():
+            if cid == "sealed_artifact":
+                done = self.artifacts_taken(prog, pts)
+                if done:
+                    out[cid] = done
+                continue
             want = set(types.get(cid) or [])
             keys = {int(k) for k, v in info.items() if v in want} if info else set()
             cand = [d for d in disc if d.get("pos") and (not keys or d.get("type") in keys)]
@@ -343,6 +348,12 @@ class Model:
                 out[cid] = done
         # learned places count as visited
         return out
+
+    def artifacts_taken(self, prog: dict, pts: list[dict]) -> list[int]:
+        """The sealed artifacts the player has: the object left in the world, or a finished step at that very spot (#25)."""
+        spots = list(prog.get("taken") or []) + [[m["pos"][0], m["pos"][2]] for k, st in prog["missions"].items() if st == DONE
+                 and (m := self.missions.get(k)) and m.get("pos") and m["name"].startswith("Challenge_SealedArtifact_")]
+        return [i for i, p in enumerate(pts) if any(abs(x - p["pos"][0]) < 3 and abs(z - p["pos"][2]) < 3 for x, z in spots)]
 
     def owned(self, prog: dict | None) -> list[int]:
         """Catalog items the save shows the player holding, the mounts registered and the Honorary Greymanes."""

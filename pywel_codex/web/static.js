@@ -308,7 +308,7 @@ async function siteSave(bytes) {
   if (!siteModel || siteModel.cat !== cat) siteModel = new SiteModel(cat);
   const inc = SaveFile.marks(p, cat, siteModel), items = (await siteJSON(`data/achievements_${siteLocale()}.json`).catch(() => ({}))).items || [];
   inc.achievements = siteModel.achievements(p, { items }).filter(a => a.progress && a.progress[1] && a.progress[0] >= a.progress[1]).map(a => a.id);
-  if (!siteHasMarks(siteManual())) { closeModal(); await siteTake(inc, false); } else siteAsk(inc);
+  if (!siteHasMarks(siteManual())) { closeModal(); await siteTake(inc, false); } else siteAsk({ ...inc, save: true });
   if (p.partial.length) toast(`${IC.flag}<div><span>${t('sv_part')}</span></div>`, { ms: 30000, action: t('rp_btn'), onAction: () => openReport('page', 0) });
 }
 async function siteTake(inc, add) {
@@ -317,7 +317,9 @@ async function siteTake(inc, add) {
   for (const k of ['achievements', 'know']) out[k] = [...new Set([...(add ? now[k] || [] : []), ...inc[k]])];
   for (const k of ['factions', 'challenges']) out[k] = add ? now[k] : [];
   out.points = { ...inc.points };
-  if (add) for (const [c, i] of Object.entries(now.points || {})) out.points[c] = [...new Set([...i, ...(inc.points[c] || [])])];
+  // a save tells nothing about points that belong to no quest: the ones marked by hand stay
+  const own = add ? now.points : inc.save ? Object.fromEntries(Object.entries(now.points || {}).map(([c, i]) => [c, i.filter(k => S.cat?.points?.[c]?.[k] && !S.cat.points[c][k].mission)]).filter(([, i]) => i.length)) : {};
+  for (const [c, i] of Object.entries(own || {})) out.points[c] = [...new Set([...i, ...(inc.points[c] || [])])];
   out.achAt = add ? now.achAt : {};
   out.chapter = inc.chapter || (add ? now.chapter : null);
   out.updated = Date.now() / 1000;
@@ -337,7 +339,7 @@ async function siteIncoming() {
   return true;
 }
 function siteAsk(inc) {
-  openModal(`<div class="confirm"><h3>${t('web_in_title')}</h3><p>${t('web_in_text')}</p><div class="wz-foot"><button class="btn ghost" id="siNo">${t('cancel')}</button><span class="spacer"></span><button class="btn" id="siRep">${t('web_in_replace')}</button><button class="btn primary" id="siAdd">${t('web_in_add')}</button></div></div>`, 'small');
+  openModal(`<div class="confirm"><h3>${t('web_in_title')}</h3><p>${t('web_in_text')}</p>${inc.save ? `<p class="muted">${t('sv_keep')}</p>` : ''}<div class="wz-foot"><button class="btn ghost" id="siNo">${t('cancel')}</button><span class="spacer"></span><button class="btn" id="siRep">${t('web_in_replace')}</button><button class="btn primary" id="siAdd">${t('web_in_add')}</button></div></div>`, 'small');
   $('#siNo').onclick = closeModal;
   $('#siRep').onclick = () => { closeModal(); siteTake(inc, false); };
   $('#siAdd').onclick = () => { closeModal(); siteTake(inc, true); };

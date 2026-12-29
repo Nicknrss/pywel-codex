@@ -1,6 +1,6 @@
 """Pywel Codex: a 100% companion for Crimson Desert."""
 
-__version__ = "3.5.3"
+__version__ = "3.5.4"
 APP_NAME = "Pywel Codex"
 
 import os as _os

@@ -185,6 +185,8 @@ def heroes(kliff: dict | None, clan: dict) -> list[dict]:
 
 # object and state of a lit nexus. In 12 saves: on every finished one, on none of the others
 NEXUS_LIT = (1003226, 353047760)
+# a sealed artifact already taken: in 12 saves, there exactly when the challenge's "get the artifact" step is done
+ARTIFACT_TAKEN = (1004255, 2255254665)
 
 
 def extract(body: SaveBody) -> dict:
@@ -229,9 +231,11 @@ def extract(body: SaveBody) -> dict:
     res["discovered"] = disc
 
     # the Abyss nexuses that are lit: the save keeps the object of each one, in its lit state
-    res["lit"] = [[t[-3], t[-1]] for o in body.all("FieldSaveData") for x in o.get("_fieldGimmickSaveDataList") or []
-                  if isinstance(x, dict) and (x.get("_gimmickInfoKey"), x.get("_initStateNameHash")) == NEXUS_LIT
-                  and len(t := x.get("_originSpawnTransform") or []) == 10]
+    # and the sealed artifacts taken, in the same list
+    objs = [((x.get("_gimmickInfoKey"), x.get("_initStateNameHash")), [t[-3], t[-1]]) for o in body.all("FieldSaveData")
+            for x in o.get("_fieldGimmickSaveDataList") or [] if isinstance(x, dict) and len(t := x.get("_originSpawnTransform") or []) == 10]
+    res["lit"] = [at for k, at in objs if k == NEXUS_LIT]
+    res["taken"] = [at for k, at in objs if k == ARTIFACT_TAKEN]
 
     res["fog"] = fog_grid(body)
 
