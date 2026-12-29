@@ -888,3 +888,31 @@ def test_a_nexus_unmarked_by_hand_stays_unmarked(tmp_path):
     assert lit() == {}
     src = (Path(__file__).parent.parent / "pywel_codex/server.py").read_text("utf-8")
     assert "corrected(model.lit_nexuses(prog), model)" in src
+
+
+def test_open_chests_finish_their_grottos():
+    """3.5.6 (#25): chests and grottos read from the save. The app and the website agree."""
+    from pywel_codex.compute import Model
+    from pywel_codex.save.progress import LIDS
+    js = (Path(__file__).parent.parent / "pywel_codex/web/savefile.js").read_text("utf-8")
+    assert {int(x) for x in re.search(r"const LIDS = new Set\(\[(.*?)\]", js)[1].split(",")} == LIDS and len(LIDS) > 40
+    m = Model.__new__(Model)
+    m.missions = {}
+    m.cat = {"missions": {}, "points": {"treasure": [{"src": "a", "pos": [100, 5, 100]}, {"src": "b", "pos": [500, 5, 500]}, {"src": "b", "pos": [520, 5, 500]}, {"src": "c", "pos": [100, 90, 100]}],
+                                        "cave": [{"src": "a", "pos": [110, 5, 100]}, {"src": "b", "pos": [500, 5, 510]}, {"src": "near", "pos": [130, 5, 100]}, {"src": "none", "pos": [300, 5, 100]}]}}
+    prog = {"missions": {}, "quests": {}, "discovered": [], "taken": [], "opened": [[100.4, 5.1, 99.9], [500, 5, 500]]}
+    want = {"treasure": [0, 1], "cave": [0, 2]}  # one of b's two chests is still closed; c's is far above
+    assert m.points_done(prog) == want
+    if not shutil.which("node"):
+        pytest.skip("node")
+    fn = re.search(r"  function pointsDone\(p, cat\) \{.*?\n  \}\n", js.replace("\r\n", "\n"), re.S)[0]
+    out = subprocess.run(["node", "-e", f"const DONE=5;{fn}console.log(JSON.stringify(pointsDone({json.dumps(prog)},{json.dumps(m.cat)})))"], capture_output=True, encoding="utf-8", check=True).stdout
+    assert json.loads(out) == want
+
+
+def test_objects_around_zero_do_not_move_a_place():
+    """3.5.6 (#28): the average of the real spot and of objects placed relative to it was a place halfway to the origin."""
+    from pywel_codex.data.points import _centroid, near_zero
+    real, own = [(-12172, 1126, -3330), (-12150, 1098, -3298)], [(22, -35, 31), (18, -30, 28)]
+    assert _centroid(real + own) == _centroid(real) == [-12161, 1112, -3314]
+    assert _centroid(own) is None and near_zero(own + own + real) and not near_zero(real)

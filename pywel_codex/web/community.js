@@ -99,10 +99,10 @@ function cmHome() {
     <div class="cm-home"><p class="grow muted">${t('cm_d')}</p><a class="btn" href="#/community">${IC.book}${t('cm_title')}</a><button class="btn primary" data-cm="mark">${IC.pin}${t('mk_btn')}</button></div>`;
 }
 /* what each thing is about: one tab each. tools/community.py accepts only these */
-const CM_CATS = ['memory', 'ruins', 'ocean', 'maze', 'sanctum', 'strongbox', 'abyss', 'other'];
+const CM_CATS = ['memory', 'ruins', 'ocean', 'maze', 'sanctum', 'strongbox', 'secret', 'abyss', 'other'];
 const cmCat = x => CM_CATS.includes(x.cat) ? x.cat : 'other';
 const cmMemRoot = () => Object.values(S.cat.knowledgeGroups || {}).find(g => g.name === 'KnowledgeGroup_VisioneReadMemory');
-const cmCatName = c => ({ memory: () => t('cm_mem'), ruins: () => catLabel('ancient_ruins'), ocean: () => catLabel('ocean_ruins'), maze: () => catLabel('maze'), sanctum: () => catLabel('sanctum'), strongbox: () => t('cm_box'), abyss: () => t('layer_abyss') }[c]?.() || t('mk_other'));
+const cmCatName = c => ({ memory: () => t('cm_mem'), ruins: () => catLabel('ancient_ruins'), ocean: () => catLabel('ocean_ruins'), maze: () => catLabel('maze'), sanctum: () => catLabel('sanctum'), strongbox: () => t('cm_box'), secret: () => catLabel('hidden_place'), abyss: () => t('layer_abyss') }[c]?.() || t('mk_other'));
 /* every memory fragment of the game's journal, by region: the ones players found, the ones named after a place, and the ones still to be found */
 function cmMemories() {
   const K = S.cat.knowledgeGroups, KN = S.cat.knowledge, learned = new Set(S.view?.learned || []), by = new Map(CM.places.filter(p => p.know).map(p => [p.know, p]));

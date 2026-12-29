@@ -72,7 +72,7 @@ def _name_kind(name: str) -> str:
 CATALOG_VERSION = 27
 # additions older apps can ignore: the website's data keeps the version above, so apps that take the
 # guide from there go on working; an app that has the game reads it again when this changes
-CATALOG_REV = 10
+CATALOG_REV = 11
 # the story DLC: one chapter for each of the three heroes
 ENDLESS_MISSIONS = {"Mission_GreymaneCamp_Contents_RescueRefugees"}
 DLC_STORY = ("Quest_MapmakerStory_Kliff", "Quest_PoliticianStory_Damian", "Quest_EngineerStory_Oongka")
@@ -439,6 +439,12 @@ class Extractor:
                     elif not (abs(p["pos"][0]) < 1500 and abs(p["pos"][2]) < 1500) and (not m["pos"] or m.get("posFrom") == "name"):
                         m["pos"], m["posFrom"] = list(p["pos"]), "point"  # a puzzle or hidden place: where it stands
                         m.get("loc", {}).pop("at", None)
+        # islands of the Abyss that older versions left out and no challenge names: parts of the story or never used
+        if pts.get("abyss_island"):
+            pts["abyss_island"] = [p for p in pts["abyss_island"] if p.get("mission") or not p.get("late")]
+        for lst in pts.values():
+            for p in lst:
+                p.pop("late", None)
         # Abyss nexus parts with no nexus anywhere in the world are spare rows of the game's table
         # (no save has ever finished one): kept, but marked so they don't count
         nx_q = next((q for q in quests.values() if q["name"] == "Challenge_Abyssruins"), None)

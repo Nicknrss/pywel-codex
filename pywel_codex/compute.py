@@ -68,6 +68,9 @@ ACHIEVEMENT_RULES: dict[str, dict] = {
 SKY = 1500  # above every mountain, below every island of the Abyss
 
 
+CHESTS = ("treasure", "abyss_treasure", "camp_treasure")
+
+
 class Model:
     people: list = []  # who can become an Honorary Greymane
 
@@ -339,6 +342,11 @@ class Model:
                 if done:
                     out[cid] = done
                 continue
+            if cid in CHESTS or cid == "cave":
+                done = [i for i, p in enumerate(pts) if (self.cave_done(p, prog) if cid == "cave" else self.chest_open(p, prog))]
+                if done:
+                    out[cid] = done
+                continue
             want = set(types.get(cid) or [])
             keys = {int(k) for k, v in info.items() if v in want} if info else set()
             cand = [d for d in disc if d.get("pos") and (not keys or d.get("type") in keys)]
@@ -361,6 +369,17 @@ class Model:
                 out[cid] = done
         # learned places count as visited
         return out
+
+    @staticmethod
+    def chest_open(p: dict, prog: dict) -> bool:
+        return any(abs(x - p["pos"][0]) < 2 and abs(z - p["pos"][2]) < 2 and abs(y - p["pos"][1]) < 4 for x, y, z in prog.get("opened") or [])
+
+    def cave_done(self, cave: dict, prog: dict) -> bool:
+        """A grotto is finished when its chest is open. Its own, or the ones placed within 50 m of it. The ones
+        without a chest are marked by hand: the save tells nothing."""
+        every = (self.cat.get("points") or {}).get("treasure") or []
+        mine = [p for p in every if p.get("src") == cave.get("src")] or [p for p in every if math.dist(p["pos"], cave["pos"]) < 50]
+        return bool(mine) and all(self.chest_open(p, prog) for p in mine)
 
     def artifacts_taken(self, prog: dict, pts: list[dict]) -> list[int]:
         """The sealed artifacts the player has: the object left in the world, or a finished step at that very spot (#25)."""

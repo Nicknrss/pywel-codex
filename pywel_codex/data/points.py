@@ -61,7 +61,14 @@ def _dedupe(pts, dist=6.0):
     return out
 
 
+def near_zero(pts) -> bool:
+    m = np.median(np.array(pts), axis=0)
+    return abs(m[0]) < 1500 and abs(m[2]) < 1500
+
+
 def _centroid(pts):
+    # some files also hold objects placed around zero, relative to the place: no place of the game is there (#28)
+    pts = [p for p in pts if abs(p[0]) >= 300 or abs(p[2]) >= 300]
     if not pts:
         return None
     # the densest cluster's centre (puzzle files may include a far-away trigger or two)
@@ -237,10 +244,12 @@ def extract(fs: GameFS, log=print, cache: Path | None = None) -> dict:
             if mode == "one":
                 c = _centroid(p)
                 if c:
-                    pts.append({"pos": c, "src": name})
+                    pts.append({"pos": c, "src": name, **({"late": 1} if cid in ("cave", "abyss_island") and near_zero(p) else {})})
             else:
                 for q in _dedupe(p):
                     pts.append({"pos": [round(q[0], 1), round(q[1], 1), round(q[2], 1)], "src": name})
+        # places older versions left out go to the end: marks made by hand are kept by their number in the list
+        pts.sort(key=lambda p: p.get("late", 0))
         # one marker per spot (several files can describe the same place)
         uniq = []
         for p in pts:

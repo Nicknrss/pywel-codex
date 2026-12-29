@@ -187,6 +187,16 @@ def heroes(kliff: dict | None, clan: dict) -> list[dict]:
 NEXUS_LIT = (1003226, 353047760)
 # a sealed artifact already taken: in 12 saves, there exactly when the challenge's "get the artifact" step is done
 ARTIFACT_TAKEN = (1004255, 2255254665)
+# the lid of each kind of chest: kept once the chest is opened. In 12 saves, on every chest the game lists as found, and on
+# none of those left closed on the Abyss islands already finished. web/savefile.js has the same list
+LIDS = frozenset({
+    1000426, 1000427, 1000428, 1000429, 1001821, 1001822, 1001895, 1001947, 1001970, 1001987, 1005282,
+    1008984, 1010165, 1012374, 1012487, 1013338, 1013708, 1014017, 16050001, 16050005, 16050006, 16050007,
+    16050035, 16070008, 16070009, 16070010, 16070011, 16070012, 16070013, 16070014, 16070015, 16070016,
+    16070017, 16070018, 16070019, 16070021, 16070022, 16070024, 16070025, 16070026, 16070028, 16070029,
+    16070031, 16070035, 16070036, 16070037, 16070038, 16070039, 16070040, 16070041, 16070042, 16070043
+})
+LID_OPEN = 2255254665
 
 
 def extract(body: SaveBody) -> dict:
@@ -233,10 +243,11 @@ def extract(body: SaveBody) -> dict:
 
     # the Abyss nexuses that are lit: the save keeps the object of each one, in its lit state
     # and the sealed artifacts taken, in the same list
-    objs = [((x.get("_gimmickInfoKey"), x.get("_initStateNameHash")), [t[-3], t[-1]]) for o in body.all("FieldSaveData")
+    objs = [((x.get("_gimmickInfoKey"), x.get("_initStateNameHash")), t[-3:]) for o in body.all("FieldSaveData")
             for x in o.get("_fieldGimmickSaveDataList") or [] if isinstance(x, dict) and len(t := x.get("_originSpawnTransform") or []) == 10]
-    res["lit"] = [at for k, at in objs if k == NEXUS_LIT]
-    res["taken"] = [at for k, at in objs if k == ARTIFACT_TAKEN]
+    res["lit"] = [[x, z] for k, (x, _, z) in objs if k == NEXUS_LIT]
+    res["taken"] = [[x, z] for k, (x, _, z) in objs if k == ARTIFACT_TAKEN]
+    res["opened"] = [list(at) for k, at in objs if k[0] in LIDS and k[1] == LID_OPEN]
 
     res["fog"] = fog_grid(body)
 
