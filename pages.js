@@ -1150,7 +1150,7 @@ function pageCollection(main) {
 /* A small always-on-top window: the map follows the player, filled at every zoom, with the
    categories the player chose and, when the tracked mission is about something on the map
    (bounties, treasure, ruins…), the nearest of those first. */
-const OV_DEFAULT = new Set(['tracked', 'hidden_place', 'ancient_ruins', 'sanctum', 'maze', 'constellation', 'treasure', 'bell', 'wanted', 'island', 'abyss_island', 'castle', 'city', 'port']);
+const OV_DEFAULT = new Set(['tracked', 'hidden_place', 'ancient_ruins', 'ocean_ruins', 'sanctum', 'maze', 'constellation', 'treasure', 'bell', 'wanted', 'island', 'abyss_island', 'castle', 'city', 'port']);
 const OV_TEXT = [60, 70, 80, 90, 100, 115, 130];
 function ovPrefs() { const o = S.status?.settings?.overlay || {}; return { cats: o.cats || {}, smart: o.smart !== false, list: o.list !== false, text: OV_TEXT.includes(o.text) ? o.text : 90 }; }
 function ovCatOn(id) { const v = ovPrefs().cats[id]; return v ?? OV_DEFAULT.has(id); }

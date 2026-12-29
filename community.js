@@ -29,23 +29,28 @@ function cmFix() {
 }
 
 /* ---------- reading ---------- */
+/* a guide's name: in the player's language, or as the game itself names the place */
+const cmName = g => g.title?.[locale()] || (typeof g.title !== 'string' && cmTitle(cmTarget(g.for?.[0]))) || cmText(g.title);
+/* finished: every part it is about is done, or what it gives is already in the Journal */
+const cmDone = x => x.know ? (S.view?.learned || []).includes(x.know) : !!x.for?.length && x.for.every(n => { const o = cmTarget(n); return o && (o.quest ? missionDone(o.key, qDone(o.quest)) : qDone(o.key)); });
+const cmTick = x => cmDone(x) ? `<span class="badge ok">${IC.check}</span>` : '';
 const cmGuides = names => CM.guides.filter(g => (g.for || []).some(n => names.includes(n)));
 /* what gives nothing away is on the page; the solution stays folded until the player opens it, one guide at a time */
 const cmSrc = g => { const l = (Array.isArray(g.src) ? g.src : []).filter(u => /^https:\/\/[\w.-]+\//.test(u)); return l.length ? `<small class="cm-src faint">${l.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(new URL(u).hostname.replace(/^www\./, ''))}</a>`).join(' · ')}</small>` : ''; };
 const cmShow = x => t({ story: 'cm_show_story', loot: 'cm_show_loot' }[x.spoiler] || 'cm_show');
 /* where it is: the nearest place the game names, and the button that opens the map there */
-const cmAt = (pos, title) => cmPos(pos) ? `<div class="cm-at">${IC.pin}<span class="grow">${esc([...new Set([nearestNode(pos, 2500)?.title, regionAt(pos[0], pos[2])?.title])].filter(Boolean).join(' · '))}</span>${mapBtn(pos, title)}</div>` : '';
+const cmAt = (pos, title) => cmPos(pos) ? `<div class="cm-at">${IC.pin}<span class="grow">${esc([...new Set([nearestNode(pos, 2500)?.title, regionAt(pos[0], pos[2])?.title])].filter(x => x && x !== catLabel('ocean_ruins')).join(' · ') || t('grp_dlc'))}</span>${mapBtn(pos, title)}</div>` : '';
 function cmGuide(g, folded = false) {
   const step = s => `<li>${nl(cmText(s.t))}${(s.img ? [].concat(s.img) : []).map(cmImg).join('')}</li>`, steps = (g.steps || []).map(step).join('');
   const fact = (k, label) => g[k] ? `<p class="cm-fact"><b>${t(label)}:</b> ${esc(cmText(g[k]))}</p>` : '', loot = fact('reward', 'cf_reward') + fact('items', 'cf_items');
-  return `<div class="cm-guide"><div class="cm-h">${IC.book}<b class="grow">${folded ? '' : esc(cmText(g.title))}</b>${cmBy(g)}</div>
+  return `<div class="cm-guide"><div class="cm-h">${IC.book}<b class="grow">${folded ? '' : esc(cmName(g))}</b>${cmBy(g)}</div>
     ${g.intro ? `<p>${nl(cmText(g.intro))}</p>` : ''}${(g.imgs || []).map(cmImg).join('')}
     ${fact('needs', 'cf_needs')}${g.spoiler === 'loot' ? '' : loot}
-    ${folded ? cmAt(g.pos || cmTarget(g.for?.[0])?.pos, cmText(g.title)) : cmPos(g.pos) ? mapBtn(g.pos, cmText(g.title)) : ''}
+    ${folded ? cmAt(g.pos || cmTarget(g.for?.[0])?.pos, cmName(g)) : cmPos(g.pos) ? mapBtn(g.pos, cmName(g)) : ''}
     ${!steps ? '' : g.spoiler ? `<details data-id="cm-${esc(g.id)}"><summary>${IC.chev}${cmShow(g)}</summary>${g.spoiler === 'loot' ? loot : ''}<ol>${steps}</ol></details>` : `<ol>${steps}</ol>`}
     <button class="link-btn" data-cm="change:${esc(g.id)}">${t('cm_change')}</button>${cmSrc(g)}</div>`;
 }
-const cmFold = (g, more = '') => `<details class="cm-fold" data-id="cf-${esc(g.id)}"><summary>${IC.chev}<b>${esc(cmText(g.title))}</b></summary>${cmGuide(g, true)}${more}</details>`;
+const cmFold = (g, more = '') => `<details class="cm-fold" data-id="cf-${esc(g.id)}"><summary>${IC.chev}<b class="grow">${esc(cmName(g))}</b>${cmTick(g)}</summary>${cmGuide(g, true)}${more}</details>`;
 /* the help of a quest page: its own and its parts' guides, or the invitation to write the first one */
 function cmQuestBox(q) {
   const names = [q.name, ...(q.missions || []).map(m => mission(m)?.name)], gs = cmGuides(names), ns = CM.notices.filter(n => (n.for || []).some(x => names.includes(x)));
@@ -71,7 +76,7 @@ function cmCard(it) {
 function cmMapItems(out) {
   const has = new Set(CM.guides.flatMap(g => g.for || []));
   for (const it of out) if (it.mission && has.has(mission(it.mission)?.name)) it.help = true;
-  for (const g of CM.guides) if (cmPos(g.pos)) out.push({ cat: 'community', pos: g.pos, title: cmText(g.title), sub: cmCatName(cmCat(g)), cg: g.id, done: !!g.know && (S.view?.learned || []).includes(g.know), trackable: false });
+  for (const g of CM.guides) if (cmPos(g.pos)) out.push({ cat: 'community', pos: g.pos, title: cmName(g), sub: cmCatName(cmCat(g)), cg: g.id, done: !!g.know && (S.view?.learned || []).includes(g.know), trackable: false });
 }
 /* what the map asks when a point is marked */
 function cmAsk() {
@@ -94,10 +99,10 @@ function cmHome() {
     <div class="cm-home"><p class="grow muted">${t('cm_d')}</p><a class="btn" href="#/community">${IC.book}${t('cm_title')}</a><button class="btn primary" data-cm="mark">${IC.pin}${t('mk_btn')}</button></div>`;
 }
 /* what each thing is about: one tab each. tools/community.py accepts only these */
-const CM_CATS = ['memory', 'ruins', 'maze', 'sanctum', 'strongbox', 'abyss', 'other'];
+const CM_CATS = ['memory', 'ruins', 'ocean', 'maze', 'sanctum', 'strongbox', 'abyss', 'other'];
 const cmCat = x => CM_CATS.includes(x.cat) ? x.cat : 'other';
 const cmMemRoot = () => Object.values(S.cat.knowledgeGroups || {}).find(g => g.name === 'KnowledgeGroup_VisioneReadMemory');
-const cmCatName = c => ({ memory: () => t('cm_mem'), ruins: () => catLabel('ancient_ruins'), maze: () => catLabel('maze'), sanctum: () => catLabel('sanctum'), strongbox: () => t('cm_box'), abyss: () => t('layer_abyss') }[c]?.() || t('mk_other'));
+const cmCatName = c => ({ memory: () => t('cm_mem'), ruins: () => catLabel('ancient_ruins'), ocean: () => catLabel('ocean_ruins'), maze: () => catLabel('maze'), sanctum: () => catLabel('sanctum'), strongbox: () => t('cm_box'), abyss: () => t('layer_abyss') }[c]?.() || t('mk_other'));
 /* every memory fragment of the game's journal, by region: the ones players found, the ones named after a place, and the ones still to be found */
 function cmMemories() {
   const K = S.cat.knowledgeGroups, KN = S.cat.knowledge, learned = new Set(S.view?.learned || []), by = new Map(CM.places.filter(p => p.know).map(p => [p.know, p]));
@@ -109,24 +114,40 @@ function cmMemories() {
   };
   return (cmMemRoot()?.children || []).map(c => K[c]).filter(Boolean).map(g => {
     const l = [...new Set(all(g))].map(k => KN[k]).filter(x => x?.title).sort((a, b) => by.has(b.key) - by.has(a.key) || learned.has(a.key) - learned.has(b.key) || a.title.localeCompare(b.title, locale()));
-    return l.length ? `<details class="cm-all cm-mem" data-id="cm-mem-${g.key}"><summary>${IC.chev}<b class="grow">${esc(g.title)}</b> <small class="faint">${l.filter(x => learned.has(x.key)).length}/${l.length} ${t('learned')}</small></summary>${l.map(x => row(x, !/BossRematch|Journal/.test(g.name))).join('')}</details>` : '';  // a boss leaves its own where it falls; the archive's are read there
+    return l.length ? `<details class="cm-all cm-mem" data-id="cm-mem-${g.key}"><summary>${IC.chev}<b class="grow">${esc(g.title)}</b> <small class="faint">${l.filter(x => learned.has(x.key)).length}/${l.length} ${t('learned')}</small></summary>${l.map(x => cmIt(row(x, !/BossRematch|Journal/.test(g.name)), x.title, learned.has(x.key))).join('')}</details>` : '';  // a boss leaves its own where it falls; the archive's are read there
   }).join('');
+}
+/* an entry the search box and "show completed" can hide */
+const cmIt = (html, q, done) => `<div class="cm-it" data-q="${esc(normU(q))}" ${done ? 'data-done' : ''}>${html}</div>`;
+function cmFilter(main) {
+  const q = normU(S.ui.cmQ || ''), all = S.ui.cmDone !== false; let n = 0;
+  main.querySelectorAll('.cm-it').forEach(e => { const ok = (all || !('done' in e.dataset)) && q.split(' ').every(w => e.dataset.q.includes(w)); e.hidden = !ok; n += ok; });
+  main.querySelectorAll('.cm-sec, .cm-mem').forEach(e => {
+    const has = !!e.querySelector('.cm-it:not([hidden])'); e.hidden = !has;
+    if (e.tagName === 'DETAILS') { if (q && has && !e.open) { e.open = true; e.dataset.auto = 1; } else if (!q && e.dataset.auto) { e.open = false; delete e.dataset.auto; } }
+  });
+  const no = main.querySelector('#cmNone'); if (no) no.hidden = !!n;
 }
 function pageCommunity(main) {
   const about = g => (g.for || []).map(cmTarget).filter(Boolean).map(x => `<a href="#/quests/${x.quest || x.key}">${esc(cmTitle(x))}</a>`).join(' · ');
-  const name = (a, b) => cmText(a.title).localeCompare(cmText(b.title), locale()), of = (l, c) => l.filter(x => cmCat(x) === c).sort(name);
+  const ttl = x => x.steps ? cmName(x) : cmText(x.title), name = (a, b) => ttl(a).localeCompare(ttl(b), locale()), of = (l, c) => l.filter(x => cmCat(x) === c).sort(name);
   const count = c => of(CM.guides, c).length + of(CM.places, c).length + of(CM.notices, c).length;
   const cats = CM_CATS.filter(c => count(c) || (c === 'memory' && cmMemRoot())), cur = cats.includes(S.arg?.[0]) ? S.arg[0] : '';
   const place = p => `<section class="cm-box"><h3>${esc(cmText(p.title))}</h3>${cmPlace(p)}${cmAt(p.pos, cmText(p.title))}</section>`;
-  const body = c => of(CM.notices, c).map(cmNotice).join('') + of(CM.guides, c).map(g => cmFold(g, about(g))).join('') + (c === 'memory' ? '' : of(CM.places, c).map(place).join(''));
+  const body = c => of(CM.notices, c).map(x => cmIt(cmNotice(x), cmText(x.title))).join('') + of(CM.guides, c).map(g => cmIt(cmFold(g, about(g)), `${cmName(g)} ${g.title?.en || ''}`, cmDone(g))).join('') + (c === 'memory' ? '' : of(CM.places, c).map(p => cmIt(place(p), cmText(p.title), cmDone(p))).join(''));
   const tab = (c, label, n) => `<a href="#/community${c ? '/' + c : ''}" ${c === cur ? 'class="on" aria-current="page"' : ''}>${esc(label)}${n ? ` <small>${n}</small>` : ''}</a>`;
-  const card = c => c === 'memory' ? `<h2><a href="#/community/memory">${esc(cmCatName(c))}</a> <small class="faint">${count(c)}</small></h2>${of(CM.places, c).map(p => `<details class="cm-fold" data-id="cf-${esc(p.id)}"><summary>${IC.chev}<b>${esc(cmText(p.title))}</b></summary>${cmPlace(p)}${cmAt(p.pos, cmText(p.title))}</details>`).join('')}` : `<h2>${esc(cmCatName(c))} <small class="faint">${count(c)}</small></h2>${body(c)}`;
+  const card = c => c === 'memory' ? `<h2><a href="#/community/memory">${esc(cmCatName(c))}</a> <small class="faint">${count(c)}</small></h2>${of(CM.places, c).map(p => cmIt(`<details class="cm-fold" data-id="cf-${esc(p.id)}"><summary>${IC.chev}<b class="grow">${esc(cmText(p.title))}</b>${cmTick(p)}</summary>${cmPlace(p)}${cmAt(p.pos, cmText(p.title))}</details>`, cmText(p.title), cmDone(p))).join('')}` : `<h2>${esc(cmCatName(c))} <small class="faint">${count(c)}</small></h2>${body(c)}`;
   main.innerHTML = `<div class="page narrowish cm-page"><div class="page-head"><div><h1>${t('cm_title')}</h1><p class="muted">${t('cm_d')}</p></div></div>
     <nav class="cm-tabs" aria-label="${t('cm_title')}">${tab('', t('cm_all'), 0)}${cats.map(c => tab(c, cmCatName(c), count(c))).join('')}</nav>
+    ${cats.length ? `<div class="hon-tools"><div class="searchbox">${IC.search}<input id="cmQ" placeholder="${t('search')}" value="${esc(S.ui.cmQ || '')}" aria-label="${t('search')}"></div><label class="toggle"><input type="checkbox" id="cmD" ${S.ui.cmDone !== false ? 'checked' : ''}>${t('show_done')}</label></div>` : ''}
     ${cur ? '' : `<div class="note cm-invite">${IC.pin}<div class="grow"><b>${t('nw_title')}</b><p>${t('nw_text')}</p><div class="row-btns"><button class="btn primary" data-cm="mark">${IC.pin}${t('mk_btn')}</button>${['guide', 'place', 'notice'].map(k => `<button class="btn" data-cm="${k}">${t('cm_' + k)}</button>`).join('')}</div></div></div>`}
-    ${cur === 'memory' ? `<h2>${esc(cmCatName(cur))}</h2><p class="muted">${t('cm_mem_d')}</p>${cmMemories()}` : cur ? `<h2>${esc(cmCatName(cur))} <small class="faint">${count(cur)}</small></h2>${body(cur)}` : cats.map(card).join('')}
-    ${cats.length ? '' : `<div class="empty">${t('cm_empty')}</div>`}</div>`;
+    ${cur === 'memory' ? `<h2>${esc(cmCatName(cur))}</h2><p class="muted">${t('cm_mem_d')}</p>${cmMemories()}` : cur ? `<h2>${esc(cmCatName(cur))} <small class="faint">${count(cur)}</small></h2>${body(cur)}` : cats.map(c => `<section class="cm-sec">${card(c)}</section>`).join('')}
+    ${cats.length ? `<div class="empty" id="cmNone" hidden>${t('no_results')}</div>` : `<div class="empty">${t('cm_empty')}</div>`}</div>`;
   bindRows(main);
+  const q = $('#cmQ'), d = $('#cmD'); if (!q) return;
+  q.oninput = () => { S.ui.cmQ = q.value; cmFilter(main); };
+  d.onchange = () => { S.ui.cmDone = d.checked; cmFilter(main); };
+  cmFilter(main);
 }
 
 /* ---------- sending ---------- */

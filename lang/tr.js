@@ -520,6 +520,8 @@ I18N["tr"] = {
   cat_map_wanted: "Aranıyor",
   cat_map_island: "Adalar",
   cat_map_abyss_island: "Abis adaları",
+  cat_map_ocean_ruins: "Deniz Harabeleri",
+  exd_ocean_ruins: "Genişletme paketinin harabeleri, adalarda ve deniz dibinde. Her birinde bir bulmaca var.",
   cat_map_hidden_place: "Talihsizlik",
   cat_map_ancient_ruins: "Kadim Kalıntılar",
   cat_map_sanctum: "Mabetler",

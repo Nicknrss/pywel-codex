@@ -520,6 +520,8 @@ I18N["ja"] = {
   cat_map_wanted: "指名手配",
   cat_map_island: "島",
   cat_map_abyss_island: "アビスの島",
+  cat_map_ocean_ruins: "海洋遺跡",
+  exd_ocean_ruins: "拡張コンテンツの遺跡。島や海底にあり、それぞれに謎解きがあります。",
   cat_map_hidden_place: "秘境",
   cat_map_ancient_ruins: "古代遺跡",
   cat_map_sanctum: "聖所",

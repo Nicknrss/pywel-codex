@@ -520,6 +520,8 @@ I18N["de"] = {
   cat_map_wanted: "Kopfgelder",
   cat_map_island: "Inseln",
   cat_map_abyss_island: "Abyss-Inseln",
+  cat_map_ocean_ruins: "Ozeanruinen",
+  exd_ocean_ruins: "Die Ruinen der Erweiterung, auf den Inseln und am Meeresgrund. Jede hat ein Rätsel.",
   cat_map_hidden_place: "Geheime Orte",
   cat_map_ancient_ruins: "Uralte Ruinen",
   cat_map_sanctum: "Heiligtümer",

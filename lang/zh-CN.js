@@ -520,6 +520,8 @@ I18N["zh-CN"] = {
   cat_map_wanted: "悬赏通缉",
   cat_map_island: "岛屿",
   cat_map_abyss_island: "阿比斯岛屿",
+  cat_map_ocean_ruins: "大洋遗迹",
+  exd_ocean_ruins: "扩展内容中的遗迹，位于岛屿和海底。每处都有一个谜题。",
   cat_map_hidden_place: "秘境",
   cat_map_ancient_ruins: "古代遗迹",
   cat_map_sanctum: "圣所",

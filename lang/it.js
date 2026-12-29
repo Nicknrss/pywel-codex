@@ -520,6 +520,8 @@ I18N["it"] = {
   cat_map_wanted: "Taglie",
   cat_map_island: "Isole",
   cat_map_abyss_island: "Isole dell’Abisso",
+  cat_map_ocean_ruins: "Rovine sottomarine",
+  exd_ocean_ruins: "Le rovine dell'espansione, sulle isole e in fondo al mare. Ognuna ha un enigma.",
   cat_map_hidden_place: "Sventura",
   cat_map_ancient_ruins: "Antiche rovine",
   cat_map_sanctum: "Santuari",

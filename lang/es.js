@@ -520,6 +520,8 @@ I18N["es"] = {
   cat_map_wanted: "Recompensas",
   cat_map_island: "Islas",
   cat_map_abyss_island: "Islas del Abismo",
+  cat_map_ocean_ruins: "Ruinas marinas",
+  exd_ocean_ruins: "Las ruinas de la expansión, en las islas y en el fondo del mar. Cada una tiene un acertijo.",
   cat_map_hidden_place: "Infortunio",
   cat_map_ancient_ruins: "Ruinas ancestrales",
   cat_map_sanctum: "Santuarios",

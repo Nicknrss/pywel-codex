@@ -520,6 +520,8 @@ I18N["pl"] = {
   cat_map_wanted: "Listy gończe",
   cat_map_island: "Wyspy",
   cat_map_abyss_island: "Wyspy Otchłani",
+  cat_map_ocean_ruins: "Morskie ruiny",
+  exd_ocean_ruins: "Ruiny z dodatku, na wyspach i na dnie morza. W każdej czeka zagadka.",
   cat_map_hidden_place: "Nieszczęście",
   cat_map_ancient_ruins: "Pradawne ruiny",
   cat_map_sanctum: "Sanktuaria",

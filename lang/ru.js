@@ -520,6 +520,8 @@ I18N["ru"] = {
   cat_map_wanted: "Розыск",
   cat_map_island: "Острова",
   cat_map_abyss_island: "Острова Бездны",
+  cat_map_ocean_ruins: "Морские руины",
+  exd_ocean_ruins: "Руины из дополнения: на островах и на дне моря. В каждых есть загадка.",
   cat_map_hidden_place: "Тайные места",
   cat_map_ancient_ruins: "Древние руины",
   cat_map_sanctum: "Святилища",

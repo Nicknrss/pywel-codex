@@ -520,6 +520,8 @@ I18N["ko"] = {
   cat_map_wanted: "현상 수배",
   cat_map_island: "섬",
   cat_map_abyss_island: "어비스 섬",
+  cat_map_ocean_ruins: "해양 유적",
+  exd_ocean_ruins: "확장팩의 유적으로, 섬과 해저에 있습니다. 각각 퍼즐이 있습니다.",
   cat_map_hidden_place: "비경",
   cat_map_ancient_ruins: "고대 유적",
   cat_map_sanctum: "성소",
