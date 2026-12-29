@@ -848,3 +848,43 @@ def test_marks_made_before_the_save_took_over_stay(tmp_path):
     assert m.points_over({"treasure": [2]}, model) == {"treasure": [0, 1, 2]}  # the save decides about the maze
     m.update({"overP": {"treasure": {"50,50": False}}})
     assert m.points_over({"treasure": [2]}, model) == {"treasure": [0, 2]}
+
+
+def test_a_nexus_the_player_found_is_read_by_its_id():
+    """3.5.5 (#25): the save lists the nexuses found by id. With no entry in the challenge, that is all there is to go by;
+    with an open entry it is only told. The app and the website agree."""
+    from pywel_codex.compute import DONE, Model
+    from pywel_codex.save.nexus_ids import IDS
+    js = (Path(__file__).parent.parent / "pywel_codex/web/savefile.js").read_text("utf-8")
+    assert json.loads(re.search(r"const NEXUS_ID = (\{.*?\});", js)[1]) == IDS and len(set(IDS.values())) == len(IDS) == 240
+    names = ["abyssruins_cd_0006_dlc01", "abyssruins_cd_0002", "abyssruins_cd_0007_dlc01", "abyssruins_cd_0010"]
+    pts = [{"mission": k, "src": n, "pos": [k * 1000, 5, 0]} for k, n in enumerate(names, 1)]
+    m = Model.__new__(Model)
+    m.cat = {"points": {"abyss_ruins": pts}}
+    found = [IDS[n] for n in (names[0], names[1], names[3])]
+    out = m.lit_nexuses({"missions": {2: 2, 4: DONE}, "lit": [], "found": found})
+    assert out["missions"] == {1: DONE, 2: 2, 4: DONE} and out["nexusFound"] == [2]
+    assert m.lit_nexuses(None) is None
+    if not shutil.which("node"):
+        pytest.skip("node")
+    fn = re.search(r"  function normalize\(p, cat\) \{.*?\n  \}\n", js.replace("\r\n", "\n"), re.S)[0]
+    p = {"missions": {2: 2, 4: DONE}, "quests": {}, "lit": [], "know": [], "items": [], "discovered": [{"id": x} for x in found]}
+    cat = {**m.cat, "quests": {}, "missions": {}}
+    r = subprocess.run(["node", "-e", f"const DONE=5,NEXUS_ID={json.dumps(IDS)};{fn}const p=normalize({json.dumps(p)},{json.dumps(cat)});console.log(JSON.stringify([p.missions,p.nexusFound]))"],
+                       capture_output=True, encoding="utf-8", check=True).stdout
+    assert json.loads(r) == [{"1": 5, "2": 2, "4": 5}, [2]]
+
+
+def test_a_nexus_unmarked_by_hand_stays_unmarked(tmp_path):
+    from pywel_codex.compute import DONE, Model
+    from pywel_codex.manual import Manual
+    m = Model.__new__(Model)
+    m.cat, m.quests = {"points": {"abyss_ruins": [{"mission": 1, "src": "x", "pos": [100, 5, 100]}]}}, {}
+    m.missions = {1: {"key": 1, "quest": 9, "steps": [], "parent": None}}
+    hand = Manual(tmp_path / "m.json")
+    lit = lambda: hand.corrected(m.lit_nexuses({"missions": {}, "quests": {}, "lit": [[100, 100]]}), m)["missions"]
+    assert lit() == {1: DONE}
+    hand.update({"overM": {"1": 0}})
+    assert lit() == {}
+    src = (Path(__file__).parent.parent / "pywel_codex/server.py").read_text("utf-8")
+    assert "corrected(model.lit_nexuses(prog), model)" in src

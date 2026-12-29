@@ -242,7 +242,7 @@ async function siteView() {
     factions: siteModel.factions(prog), knowledge: siteModel.knowledgeSummary(prog),
     steam: { available: true, unlocked: st.unlocked, total: st.total },
     player: heroes.find(h => h.id === hero) || heroes[0] || null, heroes, fog: place.fog ? 'site:' + place.at : null, character: null, nearby: { nodes: [], missions: [] }, quests: prog.quests, missions: prog.missions,
-    missionPos: {}, learned: prog.know, owned: [], discovered: [], tracked: null, pointsDone: pts,
+    missionPos: {}, learned: prog.know, owned: [], discovered: [], nexusFound: place.nexus || [], tracked: null, pointsDone: pts,
   };
 }
 /* the veil over what the save has not walked yet: server.py veil_png() */
@@ -324,7 +324,7 @@ async function siteTake(inc, add) {
   out.chapter = inc.chapter || (add ? now.chapter : null);
   out.updated = Date.now() / 1000;
   lsSet('manual', out);
-  if (inc.fog || inc.heroes?.length || !add) lsSet('place', { fog: inc.fog || null, heroes: inc.heroes || [], at: Date.now() });
+  if (inc.fog || inc.heroes?.length || !add) lsSet('place', { fog: inc.fog || null, heroes: inc.heroes || [], nexus: inc.nexusFound || [], at: Date.now() });
   const st = lsGet('settings', {});
   if (!st.locale && SITE_LOCALES.includes(inc.locale)) { lsSet('settings', { ...st, locale: inc.locale }); location.reload(); return; }
   await loadStatus(); await loadView(); render();

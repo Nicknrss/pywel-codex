@@ -229,6 +229,7 @@ def extract(body: SaveBody) -> dict:
                      "pos": x.get("_fogPivotPosition"), "done": bool(x.get("_isCompleted")),
                      "found": bool(x.get("_isDiscoverd"))})
     res["discovered"] = disc
+    res["found"] = [d["uuid"][:24] for d in disc if isinstance(d["uuid"], str)]  # by id: which ones, see nexus_ids.py
 
     # the Abyss nexuses that are lit: the save keeps the object of each one, in its lit state
     # and the sealed artifacts taken, in the same list

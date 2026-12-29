@@ -704,7 +704,7 @@ class State:
             prog = self.manual.progress(model)
             st = self.manual.steam(st)
         else:
-            prog = self.manual.corrected(prog, model)
+            prog = self.manual.corrected(model.lit_nexuses(prog), model)
         if prog and self.manual.data.get("loveSkip"):
             prog = {**prog, "loveSkip": True}
         prog = model.normalize(prog)
@@ -743,6 +743,7 @@ class State:
             out["owned"] = [] if manual else model.owned(prog)
             out["trust"] = {} if manual else model.trust(prog)
             out["discovered"] = prog["discovered"]
+            out["nexusFound"] = prog.get("nexusFound") or []
             out["tracked"] = model.tracked(prog)
             out["pointsDone"] = self.manual.points_done() if manual else self.manual.points_over(model.points_done(prog), model)
             if not manual and prog.get("fog") is not None and self.land_file():
