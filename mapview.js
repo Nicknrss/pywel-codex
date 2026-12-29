@@ -1130,6 +1130,7 @@ function renderCard() {
     <div class="mc-head">${badgeHTML(it.cat, 34)}<div><div class="eyebrow">${esc(catLabel(c))}${reg ? ' · ' + esc(reg.title) : ''}</div><h3>${esc(it.generic ? (placeName(it.pos) || catLabel(c)) : (it.title || catLabel(c)))}</h3>${it.sub && it.sub !== it.title && it.sub !== catLabel(c) ? `<div class="muted">${esc(it.sub)}</div>` : ''}</div></div>
     ${gi ? `<a class="mc-item" href="#/items/${gi.key}">${itemIcon(gi)}<span><b>${esc(gi.title)}</b><small>${esc(typeT(gi))} · ${esc(gradeT(gi.grade))}</small></span>${IC.chev}</a>` : ''}
     ${desc ? `<p class="mc-desc">${esc(short(desc.replace(/\n+/g, ' '), 320))}</p>` : ''}
+    ${!it.done && it.mission && S.view?.nexusFound?.includes(it.mission) ? `<p class="mc-found"><b>${t('nx_found')}</b> ${t('nx_found_d')}</p>` : ''}
     ${it.temp && it.cat === 'pin' && !it.ask ? `<label class="mc-pinlabel"><span>${t('pin_name')}</span><input id="pinLabel" maxlength="60" placeholder="${t('pin_name_ph')}"></label>` : ''}
     ${cmCard(it)}
     ${why && !it.temp ? `<details class="mc-why"><summary>${IC.book}${t('what_is_this')}</summary><p>${esc(why)}</p></details>` : ''}
