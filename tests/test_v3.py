@@ -906,8 +906,35 @@ def test_open_chests_finish_their_grottos():
     if not shutil.which("node"):
         pytest.skip("node")
     fn = re.search(r"  function pointsDone\(p, cat\) \{.*?\n  \}\n", js.replace("\r\n", "\n"), re.S)[0]
-    out = subprocess.run(["node", "-e", f"const DONE=5;{fn}console.log(JSON.stringify(pointsDone({json.dumps(prog)},{json.dumps(m.cat)})))"], capture_output=True, encoding="utf-8", check=True).stdout
+    out = subprocess.run(["node", "-e", f"const DONE=5,VEINS={{}},MINES={{}},LOOT=[];{fn}console.log(JSON.stringify(pointsDone({json.dumps(prog)},{json.dumps(m.cat)})))"], capture_output=True, encoding="utf-8", check=True).stdout
     assert json.loads(out) == want
+
+
+def test_grottos_without_a_chest():
+    """3.5.7 (#25): gold veins, ore and gold bars prove a grotto; the ones with none of these stay open."""
+    from pywel_codex.compute import Model
+    from pywel_codex.save.grotto_ids import LOOT, MINES, VEINS
+    from pywel_codex.save.progress import BARS
+    js = (Path(__file__).parent.parent / "pywel_codex/web/savefile.js").read_text("utf-8").replace("\r\n", "\n")
+    tables = re.search(r"const VEINS = .*?const LOOT = .*?;\n", js, re.S)[0]
+    m = Model.__new__(Model)
+    m.missions = {}
+    names = [*VEINS, "04_aka_her_cave_0015", "04_aka_her_cave_0021", *LOOT[1:4], "none"]
+    ore, other = sorted(MINES["04_aka_her_cave_0015"])[0], sorted(MINES["04_aka_her_cave_0021"])[0]
+    m.cat = {"missions": {}, "gimmickTypes": {"1": VEINS[names[0]], "2": "MineCopper_04", "3": "CampFire04"},
+             "points": {"cave": [{"src": n, "pos": [1000 * i, 5, 100]} for i, n in enumerate(names)]}}
+    prog = {"missions": {}, "quests": {}, "taken": [], "bars": [[4010, 5, 100], [7000, 5, 100]], "opened": [[5000, 5, 110], [6000, 90, 100]],
+            "discovered": [{"type": 1, "uuid": "00", "id": "00"}, {"type": 2, "uuid": ore + "00000000", "id": ore + "00000000"}, {"type": 3, "uuid": other, "id": other}]}
+    want = {"cave": [0, 2, 4, 5]}  # a campfire is not ore; a chest 85 m above is another place; nothing proves the last one
+    assert m.points_done(prog) == want
+    if not shutil.which("node"):
+        pytest.skip("node")
+    fn = re.search(r"  function pointsDone\(p, cat\) \{.*?\n  \}\n", js, re.S)[0]
+    out = json.loads(subprocess.run(["node", "-e", f"const DONE=5;{tables}{fn}console.log(JSON.stringify([pointsDone({json.dumps(prog)},{json.dumps(m.cat)}),VEINS,MINES,LOOT,[...BARS]]))"],
+                                    capture_output=True, encoding="utf-8", check=True).stdout)
+    assert out[0] == want
+    assert out[1] == VEINS and {k: set(v.split()) for k, v in out[2].items()} == {k: set(v) for k, v in MINES.items()}
+    assert tuple(out[3]) == LOOT and set(out[4]) == BARS
 
 
 def test_objects_around_zero_do_not_move_a_place():

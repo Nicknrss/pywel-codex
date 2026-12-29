@@ -197,6 +197,8 @@ LIDS = frozenset({
     16070031, 16070035, 16070036, 16070037, 16070038, 16070039, 16070040, 16070041, 16070042, 16070043
 })
 LID_OPEN = 2255254665
+# gold and silver bars lying in the world: kept once taken, in the same state as the lids
+BARS = frozenset({1000712, 1010321, 1010322, 1010323, 1010324, 1010325})
 
 
 def extract(body: SaveBody) -> dict:
@@ -248,6 +250,7 @@ def extract(body: SaveBody) -> dict:
     res["lit"] = [[x, z] for k, (x, _, z) in objs if k == NEXUS_LIT]
     res["taken"] = [[x, z] for k, (x, _, z) in objs if k == ARTIFACT_TAKEN]
     res["opened"] = [list(at) for k, at in objs if k[0] in LIDS and k[1] == LID_OPEN]
+    res["bars"] = [list(at) for k, at in objs if k[0] in BARS and k[1] == LID_OPEN]
 
     res["fog"] = fog_grid(body)
 

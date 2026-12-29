@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 
+from .save.grotto_ids import LOOT, MINES, VEINS
 from .save.progress import DONE
 
 MAIN_CHAPTERS = ["Prologue"] + [f"Chapter_{i}" for i in range(1, 13)] + ["Epilogue"]
@@ -375,8 +376,15 @@ class Model:
         return any(abs(x - p["pos"][0]) < 2 and abs(z - p["pos"][2]) < 2 and abs(y - p["pos"][1]) < 4 for x, y, z in prog.get("opened") or [])
 
     def cave_done(self, cave: dict, prog: dict) -> bool:
-        """A grotto is finished when its chest is open. Its own, or the ones placed within 50 m of it. The ones
-        without a chest are marked by hand: the save tells nothing."""
+        """A grotto is finished when its chest is open. Its own, or the ones placed within 50 m of it. Without a
+        chest: its ore vein was found, or its gold was taken. The few with none of these are marked by hand."""
+        src = cave.get("src")
+        if src in VEINS or src in MINES:
+            info, ids = self.cat.get("gimmickTypes") or {}, MINES.get(src, ())
+            return any(info.get(str(d.get("type")), "") == VEINS.get(src) or (str(d.get("uuid") or "")[:24] in ids and info.get(str(d.get("type")), "").startswith("Mine"))
+                       for d in prog.get("discovered") or [])
+        if src in LOOT:
+            return any(math.dist(at, cave["pos"]) < 40 for at in (prog.get("bars") or []) + (prog.get("opened") or []))
         every = (self.cat.get("points") or {}).get("treasure") or []
         mine = [p for p in every if p.get("src") == cave.get("src")] or [p for p in every if math.dist(p["pos"], cave["pos"]) < 50]
         return bool(mine) and all(self.chest_open(p, prog) for p in mine)
