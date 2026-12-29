@@ -847,6 +847,7 @@ I18N["fr"] = {
   web_scan_off: "Pour l'ouvrir sur ton téléphone avec un QR code, active l'accès depuis le téléphone.",
   web_console: "Tu joues sur console ? Lie tes comptes et utilise la sauvegarde croisée du jeu pour amener ta sauvegarde sur PC, lance le jeu et sauvegarde une fois. Il faut aussi posséder le jeu sur PC. Sur Xbox, la copie numérique inclut déjà la version PC via l'application Xbox (Play Anywhere).",
   web_in_title: "Récupérer la progression du PC ?",
+  sv_keep: "Les points de la carte cochés à la main, dont la sauvegarde ne dit rien, restent cochés dans les deux cas.",
   web_in_text: "Cet appareil a déjà une progression cochée. Tu peux additionner les deux ou la remplacer par celle du PC.",
   web_in_add: "Additionner les deux",
   web_in_replace: "Remplacer par celle du PC",

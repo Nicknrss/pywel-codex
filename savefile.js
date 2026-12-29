@@ -277,12 +277,13 @@ const SaveFile = (() => {
       for (const k in o) if (o[k] && typeof o[k] === 'object') walk(o[k]);
     };
     for (const o of [inv, eq, merc]) if (o) walk(o);
+    const objs = body.every('FieldSaveData').flatMap(o => list(o, '_fieldGimmickSaveDataList')).filter(x => x?._originSpawnTransform?.length === 10);
+    const where = (what, state) => objs.filter(x => x._gimmickInfoKey === what && x._initStateNameHash === state).map(x => [x._originSpawnTransform[7], x._originSpawnTransform[9]]);
     const res = {
       quests, missions, know: list(body.first('KnowledgeSaveData'), '_list').filter(x => '_key' in x).map(x => x._key),
       discovered: list(body.first('DiscoveredLevelGimmickSceneObjectSaveData'), '_discoveredLevelGimmickSceneObjectSaveDataList')
         .map(x => ({ type: x._levelGimmickSceneObjectInfoKey, pos: x._fogPivotPosition, done: !!x._isCompleted })),
-      lit: body.every('FieldSaveData').flatMap(o => list(o, '_fieldGimmickSaveDataList')).filter(x => x?._gimmickInfoKey === 1003226 && x._initStateNameHash === 353047760 && x._originSpawnTransform?.length === 10)
-        .map(x => [x._originSpawnTransform[7], x._originSpawnTransform[9]]),  // Abyss nexuses in their lit state
+      lit: where(1003226, 353047760), taken: where(1004255, 2255254665),  // Abyss nexuses in their lit state, sealed artifacts taken
       items, held: new Set([...held, ...items]), mercs: new Set(list(merc, '_mercenaryDataList').map(m => m?._characterKey)),
     };
     res.fog = fogOf(body.first('FogSaveData')?._fogRLESaveData); res.heroes = heroesOf(body, merc);
@@ -308,6 +309,12 @@ const SaveFile = (() => {
   function pointsDone(p, cat) {
     const out = {}, types = cat.pointTypes || {}, info = Object.entries(cat.gimmickTypes || {});
     for (const [cid, pts] of Object.entries(cat.points || {})) {
+      if (cid === 'sealed_artifact') {  // the object left in the world, or a finished step at that very spot
+        const spots = p.taken.concat(Object.values(cat.missions).filter(m => m.pos && p.missions[m.key] === DONE && m.name.startsWith('Challenge_SealedArtifact_')).map(m => [m.pos[0], m.pos[2]]));
+        const got = pts.flatMap((pt, i) => spots.some(([x, z]) => Math.abs(x - pt.pos[0]) < 3 && Math.abs(z - pt.pos[2]) < 3) ? [i] : []);
+        if (got.length) out[cid] = got;
+        continue;
+      }
       const want = new Set(types[cid] || []), keys = new Set(info.filter(([, v]) => want.has(v)).map(([k]) => +k));
       const cand = p.discovered.filter(d => d.pos && (!keys.size || keys.has(d.type))), done = [];
       pts.forEach((pt, i) => {

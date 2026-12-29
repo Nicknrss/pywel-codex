@@ -847,6 +847,7 @@ I18N["de"] = {
   web_scan_off: "Um es per QR-Code auf dem Handy zu öffnen, schalte den Handyzugriff ein.",
   web_console: "Du spielst auf der Konsole? Verknüpfe deine Konten, hole deinen Spielstand mit dem Cross-Save des Spiels auf den PC, starte das Spiel und speichere einmal. Du musst das Spiel auch für PC besitzen. Auf Xbox enthält die digitale Version bereits die PC-Version über die Xbox-App (Play Anywhere).",
   web_in_title: "Fortschritt vom PC übernehmen?",
+  sv_keep: "Kartenpunkte, die du von Hand markiert hast und über die der Spielstand nichts aussagt, bleiben in beiden Fällen markiert.",
   web_in_text: "Auf diesem Gerät ist schon Fortschritt abgehakt. Du kannst beides zusammenführen oder ihn durch den vom PC ersetzen.",
   web_in_add: "Zusammenführen",
   web_in_replace: "Durch PC-Stand ersetzen",

@@ -847,6 +847,7 @@ I18N["pl"] = {
   web_scan_off: "Aby otworzyć na telefonie kodem QR, włącz dostęp z telefonu.",
   web_console: "Grasz na konsoli? Połącz konta i użyj zapisu międzyplatformowego w grze, aby przenieść zapis na PC, uruchom grę i zapisz raz. Musisz mieć grę także na PC. Na Xboksie wersja cyfrowa zawiera już wersję PC w aplikacji Xbox (Play Anywhere).",
   web_in_title: "Wczytać postęp z PC?",
+  sv_keep: "Punkty na mapie zaznaczone ręcznie, o których zapis nic nie mówi, w obu przypadkach pozostaną zaznaczone.",
   web_in_text: "Na tym urządzeniu jest już odhaczony postęp. Możesz połączyć oba albo zastąpić go postępem z PC.",
   web_in_add: "Połącz oba",
   web_in_replace: "Zastąp postępem z PC",
