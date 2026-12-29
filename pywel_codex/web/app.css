@@ -562,6 +562,7 @@ details.fold.quest > .body { padding-inline-start: 20px; }
 .mc-head { display: flex; gap: 12px; align-items: center; padding-inline-end: 30px; }
 .mc-head h3 { margin: 2px 0 0; font: 500 17px var(--serif); }
 .mc-desc { color: var(--text-2); font-size: 15px; margin: 10px 0 0; line-height: 1.5; }
+.mc-found { margin: 0 0 12px; line-height: 1.45; }
 .mc-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; font-size: 14px; }
 .mc-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 @media (max-width: 900px) {
