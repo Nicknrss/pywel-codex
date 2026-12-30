@@ -3,6 +3,7 @@
 
 async function loadStatus() {
   S.status = await api('/api/status');
+  document.body.classList.toggle('offline', !!S.status.offline);  // the edition without internet access: app.css
   if (REMOTE && !SITE_MODE) {  // a phone keeps its own look; it cannot change the PC's settings
     for (const k of ['palette', 'theme', 'mapLayers']) { try { const v = localStorage.getItem('pywel.' + k); if (v) S.status.settings[k] = JSON.parse(v); } catch {} }
   }
@@ -120,7 +121,7 @@ function connect() {
 /* A greeting for everyone, in the app and on the website, for as long as the website has notice.json. */
 const NOTICES = { xmas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 7.5 9h2L6 14h2.5L4.5 19h15l-4-5H18l-3.5-5h2zM12 19v3"/></svg>' };
 async function notice() {
-  if (S.page === 'overlay') return;
+  if (S.page === 'overlay' || S.status?.offline) return;
   let id;
   try { const r = await fetch((SITE_MODE ? '' : WEB_URL) + 'notice.json', { cache: 'no-store' }); id = r.ok && (await r.json()).id; } catch { return; }
   if (!Object.hasOwn(NOTICES, id) || document.querySelector('.notice-bar')) return;

@@ -23,6 +23,7 @@ import urllib.request
 from pathlib import Path
 
 from . import __version__
+from .edition import OFFLINE
 
 REPO = "Nicknrss/pywel-codex"
 API = f"https://api.github.com/repos/{REPO}/releases/latest"
@@ -88,6 +89,8 @@ class Updater:
         self._lock = threading.Lock()
 
     def check(self) -> dict:
+        if OFFLINE:
+            return self.state
         with self._lock:
             self.state.update(checking=True, error=None)
         try:

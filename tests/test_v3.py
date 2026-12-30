@@ -971,3 +971,35 @@ def test_the_site_keeps_its_google_verification():
     """Search Console loses its owner when the tag is left out of a build (it was, from 2.1.0 to 3.6.0)."""
     from pywel_codex import site
     assert site._index("1", ["en"]).count(f'<meta name="google-site-verification" content="{site.GOOGLE_VERIFY}">') == 1
+
+
+def test_the_old_address_leads_to_the_new_one():
+    """3.6.3: the page left at the old address takes only this project's progress along: another project lives there too."""
+    from pywel_codex import server, site
+    p = site.moved_page()
+    assert server.SITE == site.SITE_URL != site.OLD_URL and f"const WEB_URL = '{site.SITE_URL}'" in (Path(site.WEB) / "core.js").read_text("utf-8")
+    assert "%" not in p and f'<link rel="canonical" href="{site.SITE_URL}">' in p and site.OLD_URL not in p
+    assert set(re.findall(r"localStorage\.(\w+)\(([^)]*)", p)) == {("getItem", "'pywel.site.' + k")}  # read, never changed
+    head = site._index("1", ["en"])
+    assert '"@type": "WebSite", "name": "Pywel Codex"' in head and '<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">' in head
+
+
+def test_the_offline_edition_never_goes_online(tmp_path, monkeypatch):
+    """3.6.3: for sites that take no program with internet access. What it has of the website came with it."""
+    import urllib.request
+    from pywel_codex import edition, server, updater
+    (tmp_path / "community").mkdir()
+    (tmp_path / "community/content.json").write_text('{"v": 1}')
+    (tmp_path.parent / "secret.txt").write_text("x")
+    asked = []
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: asked.append(a) or (_ for _ in ()).throw(OSError("net")))
+    monkeypatch.setattr(edition, "DATA", tmp_path)
+    for m in (server, updater):
+        assert m.OFFLINE is False  # the usual edition
+        monkeypatch.setattr(m, "OFFLINE", True)
+    assert server.site_get("community/content.json") == b'{"v": 1}'
+    for rel in ("data/catalog_en.json", "../secret.txt"):
+        with pytest.raises(OSError):
+            server.site_get(rel)
+    st = updater.Updater().check()
+    assert not st["available"] and st["error"] is None and asked == []

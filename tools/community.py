@@ -106,19 +106,24 @@ def one(n: str) -> dict:
 
 def publish() -> None:
     run = lambda *a, cwd=ROOT: subprocess.run(["git", *a], cwd=cwd, check=True, capture_output=True, encoding="utf-8").stdout
-    run("fetch", "-q", "origin", "gh-pages")
+    for where, branch in (("https://github.com/pywel-codex/pywel-codex.github.io.git", "main"), ("origin", "gh-pages")):
+        _publish(run, where, branch)  # the second is the address used until 3.6.2: older apps still read it
+
+
+def _publish(run, where: str, branch: str) -> None:
+    run("fetch", "-q", "--no-tags", where, branch)
     tmp = Path(tempfile.mkdtemp()) / "site"
-    run("worktree", "add", "-q", "--no-checkout", "--detach", str(tmp), "origin/gh-pages")
+    run("worktree", "add", "-q", "--no-checkout", "--detach", str(tmp), "FETCH_HEAD")
     try:
         run("read-tree", "HEAD", cwd=tmp)
         shutil.copytree(DIR, tmp / "community")
         run("add", "-A", "community", cwd=tmp)
         if run("diff", "--cached", "--name-only", cwd=tmp).strip():
             run("commit", "-q", "-m", "Community content", cwd=tmp)
-            run("push", "-q", "origin", "HEAD:gh-pages", cwd=tmp)
-            print("online")
+            run("push", "-q", where, f"HEAD:{branch}", cwd=tmp)
+            print(branch, "online")
         else:
-            print("nothing new")
+            print(branch, "nothing new")
     finally:
         run("worktree", "remove", "--force", str(tmp))
 

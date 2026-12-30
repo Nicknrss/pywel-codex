@@ -297,10 +297,13 @@ setSetting = function (k, v) {
 function siteExport() {
   saveJSON({ app: 'pywel-codex', manual: siteManual(), settings: lsGet('settings', {}) }, 'pywel-codex-progress.json');
 }
+/* what the browser kept at the site's old address, sent by the page left there (site.py moved_page) with the page asked for */
+let SITE_MOVED = null;
+{ const m = location.hash.match(/^#moved=([\w-]+);?(.*)$/); if (m) { SITE_MOVED = m[1]; history.replaceState(null, '', location.pathname + location.search + '#' + (m[2] || '/overview')); } }
 /* progress sent by the PC app in the address (#import=…): read once, then taken out of the address bar */
 let SITE_IN = (location.hash.match(/^#import=([\w-]+)$/) || [])[1];
 if (SITE_IN) history.replaceState(null, '', location.pathname + location.search + '#/overview');
-window.addEventListener('hashchange', e => { if (/#import=/.test(e.newURL)) location.reload(); });
+window.addEventListener('hashchange', e => { if (/#(import|moved)=/.test(e.newURL)) location.reload(); });
 const siteHasMarks = m => !!(m.chapter || ['factions', 'challenges', 'achievements', 'know'].some(k => m[k]?.length) || ['quests', 'missions', 'points', 'own'].some(k => Object.keys(m[k] || {}).length));
 /* a save.save chosen on this device: read here, in the browser */
 async function siteSave(bytes) {
@@ -330,7 +333,31 @@ async function siteTake(inc, add) {
   await loadStatus(); await loadView(); render();
   toast(`${IC.check}<div><b>${t('web_in_done')}</b><span>${t('web_in_done_d')}</span></div>`, { ms: 9000 });
 }
+/* taken in once. Nothing done here is lost: both are added up, and what was chosen here wins */
+async function siteMoved(s) {
+  if (lsGet('moved')) return false;
+  let by = Uint8Array.from(atob(s.slice(1).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  if (s[0] === 'z') by = new Uint8Array(await new Response(new Blob([by]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+  const obj = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {}, arr = x => Array.isArray(x) ? x : [];
+  const j = obj(JSON.parse(new TextDecoder().decode(by))), old = obj(j.manual), now = obj(lsGet('manual', {})), out = { ...MANUAL_EMPTY, ...old };
+  for (const [k, d] of Object.entries(MANUAL_EMPTY)) {
+    if (k === 'points') out[k] = Object.fromEntries([...new Set([...Object.keys(obj(old[k])), ...Object.keys(obj(now[k]))])].map(c => [c, [...new Set([...arr(obj(old[k])[c]), ...arr(obj(now[k])[c])])]]));
+    else if (Array.isArray(d)) out[k] = [...new Set([...arr(old[k]), ...arr(now[k])])];
+    else if (d && typeof d === 'object') out[k] = { ...obj(old[k]), ...obj(now[k]) };
+    else out[k] = now[k] || old[k] || d;
+  }
+  if (j.manual) lsSet('manual', out);
+  lsSet('settings', { ...obj(j.settings), ...obj(lsGet('settings', {})) });
+  if (j.place && !lsGet('place')) lsSet('place', obj(j.place));
+  lsSet('moved', 1);
+  return true;
+}
 async function siteIncoming() {
+  if (SITE_MOVED) {
+    const s = SITE_MOVED; SITE_MOVED = null;
+    try { if (await siteMoved(s)) { if (SITE_IN) history.replaceState(null, '', location.pathname + location.search + '#import=' + SITE_IN); location.reload(); return true; } }
+    catch (e) { console.error(e); toast(t('site_import_bad')); }
+  }
   if (!SITE_IN) return false;
   const s = SITE_IN; SITE_IN = null;
   let inc; try { inc = await unpackProgress(s); } catch (e) { console.error(e); toast(t('site_import_bad')); return false; }

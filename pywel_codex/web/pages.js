@@ -1464,7 +1464,7 @@ function pageSettings(main) {
       <div class="form-row"><div class="lbl"><b>${t('mm_enable')}</b><small>${t('mm_enable_d')}</small></div><input type="checkbox" class="switch" id="sMan" aria-label="${t('mm_enable')}" ${S.status?.manual?.enabled ? 'checked' : ''}></div>
       <div class="form-row"><div class="lbl"><b>${t('mm_quiz')}</b><small>${t('mm_quiz_d')}</small></div><button class="btn small" id="sWiz">${IC.refresh}${t('mm_quiz_btn')}</button></div>
     </section>
-    <section class="set-card"><h3>${IC.download}${t('updates')}</h3>
+    <section class="set-card" data-net><h3>${IC.download}${t('updates')}</h3>
       <div class="form-row"><div class="lbl"><b>${t('version')} ${esc(st?.version || '')}</b><small>${u.checking ? t('upd_checking') : u.available ? t('upd_available', { v: esc(u.latest) }) : u.error === 'not-found' ? t('upd_private') : u.error ? t('upd_offline') : u.latest ? t('upd_latest') : '—'}</small></div>
         <button class="btn small" id="sUpd">${IC.refresh}${t('upd_check')}</button></div>
       <div class="form-row"><div class="lbl"><b>${t('upd_auto')}</b><small>${t('upd_auto_d')}</small></div><input type="checkbox" class="switch" id="sAuto" aria-label="${t('upd_auto')}" ${s.autoUpdate !== false ? 'checked' : ''}></div>
@@ -1473,9 +1473,9 @@ function pageSettings(main) {
       <div class="form-row"><div class="lbl"><b>${t('game_dir')}</b><small>${esc(st?.game?.dir || t(st?.platform === 'macos' ? 'no_game_mac' : 'no_game'))}${st?.game?.unread ? `<br>${t('gd_site')}` : ''}</small></div><input class="select wide" id="sGame" aria-label="${t('game_dir')}" placeholder="${st?.platform === 'macos' ? '~/Library/Application Support/Steam/steamapps/common/Crimson Desert' : st?.platform === 'linux' ? '~/.local/share/Steam/steamapps/common/Crimson Desert' : 'C:\\…\\steamapps\\common\\Crimson Desert'}" value="${esc(s.gameDir || '')}">${browse('sGameB')}</div>
       <div class="form-row"><div class="lbl"><b>${t('save_dir')}</b><small>${t('save_dir_d')}</small></div><input class="select wide" id="sSaves" aria-label="${t('save_dir')}" placeholder="${esc((slots[0]?.path || '').replace(/[\\/][^\\/]+[\\/][^\\/]+[\\/][^\\/]+$/, '') || t('auto'))}" value="${esc(s.saveDir || '')}">${browse('sSavesB')}</div>
       <div class="form-row"><div class="lbl"><b>${t('sv_title')}</b><small>${t('sv_d')}</small></div><button class="btn small" id="sFile">${IC.save}${t('sv_pick')}</button></div>
-      <div class="form-row"><div class="lbl"><b>${t('xb_title')} <span class="badge">${t('xb_test')}</span></b><small>${t('xb_d')}</small></div><button class="btn small" id="sXbox">${IC.download}${t('xb_title')}</button></div>
-      <div class="form-row"><div class="lbl"><b>${t('ps_title')} <span class="badge">${t('xb_test')}</span></b><small>${t('ps_d')}</small></div><button class="btn small" id="sPs5">${IC.download}${t('ps_title')}</button></div>
-      ${st?.game?.found ? '' : `<div class="form-row"><div class="lbl"><b>${t('ng_btn')}</b><small>${t('ng_d')}</small></div><input type="checkbox" class="switch" id="sSite" aria-label="${t('ng_btn')}" ${s.siteData ? 'checked' : ''}></div>`}
+      <div class="form-row" data-net><div class="lbl"><b>${t('xb_title')} <span class="badge">${t('xb_test')}</span></b><small>${t('xb_d')}</small></div><button class="btn small" id="sXbox">${IC.download}${t('xb_title')}</button></div>
+      <div class="form-row" data-net><div class="lbl"><b>${t('ps_title')} <span class="badge">${t('xb_test')}</span></b><small>${t('ps_d')}</small></div><button class="btn small" id="sPs5">${IC.download}${t('ps_title')}</button></div>
+      ${st?.game?.found ? '' : `<div class="form-row" data-net><div class="lbl"><b>${t('ng_btn')}</b><small>${t('ng_d')}</small></div><input type="checkbox" class="switch" id="sSite" aria-label="${t('ng_btn')}" ${s.siteData ? 'checked' : ''}></div>`}
       ${st?.platform === 'macos' ? '' : `<div class="form-row"><div class="lbl"><b>${t('gw_title')}</b><small>${t('gw_d')}</small></div><button class="btn small" id="sRuns">${IC.flag}${t('gw_btn')}</button></div>`}
       <div class="form-row"><div class="lbl"><b>${t('rebuild')}</b><small>${t('rebuild_d')}</small></div><button class="btn small" id="sRebuild">${IC.refresh}${t('rebuild')}</button></div>
     </section>`}

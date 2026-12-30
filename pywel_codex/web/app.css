@@ -1807,3 +1807,5 @@ body.quiet *, body.quiet *::before, body.quiet *::after { animation: none !impor
 .cm-at { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; color: var(--text-2); } .cm-at > svg { width: 16px; height: 16px; flex: none; }
 .cm-mem > summary .grow, .cm-fold > summary .grow { flex: 1; min-width: 0; }
 .cm-it[hidden], .cm-sec[hidden], .cm-mem[hidden] { display: none; }
+/* the edition without internet access: what needs it is not offered */
+.offline [data-net] { display: none !important; }

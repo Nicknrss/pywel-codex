@@ -4,7 +4,7 @@
 const S = { status: null, view: null, cat: null, guides: null, mapMeta: null, page: 'overview', arg: null, ui: {}, maps: [], follow: true };
 const DONE = 5;
 const SITE_MODE = !!window.PYWEL_SITE;  // the web version (phones, consoles): no PC app behind it
-const WEB_URL = 'https://nicknrss.github.io/pywel-codex/';
+const WEB_URL = 'https://pywel-codex.github.io/';
 const AUTHOR_URL = 'https://github.com/Nicknrss';
 /* the PC app, always the newest release: each release also carries the files under these fixed names */
 const DL_BASE = 'https://github.com/Nicknrss/pywel-codex/releases/latest';
@@ -442,7 +442,7 @@ function firstRun() {
     ${!err && st?.job?.waiting ? `<div class="note first-wait"><span>${t('wait_game')}</span>${REMOTE ? '' : `<button class="btn small" data-readnow>${t('wait_now')}</button>`}</div>` : ''}
     ${!err ? `<div class="first-bar"><i style="width:${Math.round((st?.job?.pct || 0) * 100)}%"></i></div><p class="faint" id="firstStep">${esc(st?.job?.running && !st.job.waiting ? jobStep(st.job) : '')}</p>` : ''}
     ${err && !REMOTE ? `<div class="row-btns first-btns"><a class="btn primary" href="#/settings">${IC.settings}${t('nav_settings')}</a>
-      ${st?.game?.found ? '' : `<button class="btn" id="ngBtn">${IC.download}${t('ng_btn')}</button>`}</div>${st?.game?.found ? '' : `<p class="faint">${t('ng_d')}</p>`}` : ''}</div></div>`;
+      ${st?.game?.found ? '' : `<button class="btn" id="ngBtn" data-net>${IC.download}${t('ng_btn')}</button>`}</div>${st?.game?.found ? '' : `<p class="faint" data-net>${t('ng_d')}</p>`}` : ''}</div></div>`;
 }
 /* no game on this PC: the guide and the map come from the web version */
 async function useSite(on) {

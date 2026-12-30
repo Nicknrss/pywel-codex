@@ -29,6 +29,7 @@ from .manual import Manual
 from .data import aliases as aliases_mod
 from .data import images as images_mod
 from .data.extract import CATALOG_REV, CATALOG_VERSION, fingerprint
+from .edition import OFFLINE, site_file as packed_file
 from .mapgen import MAP_VERSION
 from .save.progress import list_slots, read_progress
 from .save.reader import SaveError, settled
@@ -40,12 +41,13 @@ from .xbox import Cloud
 WEB = resource("web")
 GUIDES = resource("guides")
 PLATFORM = "windows" if os.name == "nt" else "macos" if sys.platform == "darwin" else "linux"
-SITE = "https://nicknrss.github.io/pywel-codex/"
-ACH_URL = SITE + "data/achievements_{loc}.json"
+SITE = "https://pywel-codex.github.io/"
 
 
 def site_get(rel: str, limit: int = 40_000_000) -> bytes | None:
     """A file of the project's own website (None when it has no such file)."""
+    if OFFLINE:
+        return packed_file(rel)
     import gzip
     import urllib.error
     import urllib.request
@@ -562,11 +564,8 @@ class State:
             self._ach_try = time.time()
 
             def fetch():
-                import urllib.request
                 try:
-                    req = urllib.request.Request(ACH_URL.format(loc=loc), headers={"User-Agent": "PywelCodex"})
-                    with urllib.request.urlopen(req, timeout=20) as r:
-                        raw = r.read(4_000_000)
+                    raw = site_get(f"data/achievements_{loc}.json", 4_000_000)
                     if json.loads(raw).get("items"):
                         f.parent.mkdir(parents=True, exist_ok=True)
                         f.write_bytes(raw)
@@ -679,6 +678,7 @@ class State:
             "lan": lan_urls(self.lan_httpd.server_address[1]) if self.lan_httpd else [],
             "update": self.updater.state,
             "platform": PLATFORM,
+            "offline": OFFLINE,
             "gameRunning": gentle.game_running(),
             "windowed": self.windowed,
             "liveWasOn": self.s.live_was_on,
@@ -802,6 +802,8 @@ def make_handler(state: State):
             if cache is None and self.path.startswith("/map/"):
                 cache = 86400
             self.send_header("Cache-Control", f"max-age={cache}" if cache else "no-cache")
+            if OFFLINE:  # nothing from outside, whatever a page asks for
+                self.send_header("Content-Security-Policy", "default-src 'self' 'unsafe-inline' data: blob:")
             self.end_headers()
             if self.command != "HEAD":
                 self.wfile.write(body)
@@ -1007,6 +1009,8 @@ def make_handler(state: State):
                     state.refresh_progress(force=True)
                     state.emit("progress", {})
                 return self._json(state.status())
+            if OFFLINE and p in ("/api/xbox", "/api/ps5"):
+                return self._json({"error": "offline"}, 404)
             if p == "/api/xbox":  # this PC only: the sign-in code never goes to a phone
                 act = body.get("action")
                 if act in ("start", "sync", "cancel", "forget"):
@@ -1103,7 +1107,8 @@ def start(settings: Settings) -> tuple[ThreadingHTTPServer, State]:
         seed = lambda: ((state.progress or {}).get("player") or {}).get("yaw")
         threading.Thread(target=state.live.run, args=(seed,), daemon=True, name="live").start()
     state.ensure_data()
-    state.xbox.sync(asked=False)  # signed in to the Xbox cloud: the newest save comes by itself
+    if not OFFLINE:
+        state.xbox.sync(asked=False)  # signed in to the Xbox cloud: the newest save comes by itself
     if settings.get("lan"):
         state.set_lan(True)
     state.updater.check_async()

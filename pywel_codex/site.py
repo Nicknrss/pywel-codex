@@ -23,7 +23,8 @@ from .settings import SUPPORTED_LOCALES, app_dir
 ROOT = Path(__file__).resolve().parent.parent
 WEB = Path(__file__).parent / "web"
 GUIDES = Path(__file__).parent / "guides"
-SITE_URL = "https://nicknrss.github.io/pywel-codex/"
+SITE_URL = "https://pywel-codex.github.io/"
+OLD_URL = "https://nicknrss.github.io/pywel-codex/"  # until 3.6.2: moved_page() is there now, next to the data that older apps still read
 REPO_URL = "https://github.com/Nicknrss/pywel-codex"
 AUTHOR = "Nicknrss"
 GOOGLE_VERIFY = "HE1cOtlr7EZ00gfC6PZLwz2MVtFUTRsa6ruWdXT6QgU"  # proves to Search Console whose site this is: on every build, or the access is lost
@@ -115,7 +116,55 @@ def _seo_head() -> str:
             '<meta name="twitter:card" content="summary_large_image">\n'
             f'<meta name="twitter:title" content="{t}">\n<meta name="twitter:description" content="{d}">\n'
             f'<meta name="twitter:image" content="{SITE_URL}og.png">\n'
-            f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n')
+            f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n'
+            # the name Google shows over the result: read only from the root of the address
+            f'<script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@type": "WebSite", "name": "Pywel Codex", "url": SITE_URL})}</script>\n')
+
+
+def moved_page() -> str:
+    """The page at the address used until 3.6.2: takes the visitor to the new one, with the progress kept in the browser
+    (static.js siteMoved). That address is shared with other projects: only this one's own keys, caches and worker are touched."""
+    return MOVED.replace("%NEW%", SITE_URL).replace("%VERIFY%", GOOGLE_VERIFY)
+
+
+MOVED = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pywel Codex</title>
+<link rel="canonical" href="%NEW%">
+<meta name="google-site-verification" content="%VERIFY%">
+<noscript><meta http-equiv="refresh" content="0; url=%NEW%"></noscript>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#121212;color:#eee;font:18px/1.5 system-ui,sans-serif;text-align:center}a{color:#e0a04a}</style>
+</head>
+<body>
+<p>Pywel Codex<br><a id="go" href="%NEW%">pywel-codex.github.io</a></p>
+<script>
+(async () => {
+  const NEW = '%NEW%', rest = location.hash.slice(1);
+  let to = NEW + location.search + (rest ? '#' + rest : '');
+  try {
+    const get = k => JSON.parse(localStorage.getItem('pywel.site.' + k) || 'null'), all = { manual: get('manual'), settings: get('settings'), place: get('place') };
+    if (all.manual || all.settings || all.place) {
+      let by = new TextEncoder().encode(JSON.stringify(all)), kind = 'j', s = '';
+      if (window.CompressionStream) { by = new Uint8Array(await new Response(new Blob([by]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer()); kind = 'z'; }
+      for (let i = 0; i < by.length; i += 8192) s += String.fromCharCode(...by.subarray(i, i + 8192));
+      to = NEW + location.search + '#moved=' + kind + btoa(s).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '') + ';' + rest;
+    }
+  } catch (e) { console.error(e); }
+  document.getElementById('go').href = to;
+  const clean = async () => {
+    const r = await navigator.serviceWorker?.getRegistration(); if (r && /\\/pywel-codex\\/$/.test(r.scope)) await r.unregister();
+    for (const k of await caches.keys()) if (/^(shell|map|data)-\\d{12}$/.test(k)) await caches.delete(k);
+  };
+  await Promise.race([clean().catch(() => {}), new Promise(r => setTimeout(r, 1200))]);
+  location.replace(to);
+})();
+</script>
+</body>
+</html>
+"""
 
 
 def _art(out: Path, log) -> dict:
@@ -157,6 +206,7 @@ def _index(build: str, locales: list[str], art: dict | None = None) -> str:
     html = html.replace('<main id="main"></main>', f'<main id="main">{INTRO}</main>')
     html = html.replace('<script src="core.js"></script>',
                         f'<script>window.PYWEL_SITE = {cfg};</script>\n<script src="core.js"></script>\n<script src="savefile.js"></script>\n<script src="static.js"></script>')
+    html = html.replace('<link rel="icon" href="icon.svg" type="image/svg+xml">', '<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">')  # Google takes no SVG
     # cache-bust the app's own files
     return re.sub(r'(src|href)="((?!vendor/)[a-z0-9]+\.(?:js|css))"', rf'\1="\2?v={build}"', html)
 
@@ -243,6 +293,7 @@ def build(out: Path, game: Path | None = None, locales: list[str] | None = None,
     log("copiando o app…")
     shutil.copytree(WEB, out, dirs_exist_ok=True, ignore=lambda d, names: [n for n in names if n in ("index.html", "icon.ico")])
     (out / "index.html").write_text(_index(build_id, locales, art), "utf-8")
+    shutil.copyfile(WEB / "icon.ico", out / "favicon.ico")
     (out / "sw.js").write_text(SW % build_id, "utf-8")
     try:
         from PIL import Image
