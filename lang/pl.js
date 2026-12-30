@@ -964,7 +964,7 @@ I18N["pl"] = {
   rp_copied: "Skopiowano zgłoszenie",
   nw_title: "Czy Pywel Codex ci pomaga?",
   nw_text: "Jest darmowy i stworzony przez fana. Jeśli ci się przydaje, zostaw gwiazdkę na GitHubie: pomaga innym graczom znaleźć projekt.",
-  nw_note: "Wystarczy jedno kliknięcie i darmowe konto GitHub. Ten komunikat pojawia się tylko raz.",
+  nw_note: "Wystarczy jedno kliknięcie i darmowe konto GitHub.",
   nw_ok: "Nie teraz",
   nw_star: "Daj gwiazdkę na GitHubie",
   rp_ask: "Miejsce na mapie lub coś w tym zadaniu się nie zgadza?",

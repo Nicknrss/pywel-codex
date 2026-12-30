@@ -964,7 +964,7 @@ I18N["tr"] = {
   rp_copied: "Bildirim kopyalandı",
   nw_title: "Pywel Codex işine yarıyor mu?",
   nw_text: "Ücretsizdir ve bir hayran tarafından yapılmıştır. İşine yarıyorsa GitHub’da bir yıldız bırak: diğer oyuncuların projeyi bulmasına yardımcı olur.",
-  nw_note: "Ücretsiz bir GitHub hesabıyla tek tık yeterli. Bu mesaj yalnızca bir kez görünür.",
+  nw_note: "Ücretsiz bir GitHub hesabıyla tek tık yeterli.",
   nw_ok: "Şimdi değil",
   nw_star: "GitHub’da yıldız ver",
   rp_ask: "Haritadaki yer veya bu görevdeki bir şey yanlış mı?",

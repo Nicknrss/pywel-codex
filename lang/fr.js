@@ -964,7 +964,7 @@ I18N["fr"] = {
   rp_copied: "Signalement copié",
   nw_title: "Pywel Codex vous aide ?",
   nw_text: "Il est gratuit et créé par un fan. S’il vous est utile, laissez une étoile sur GitHub : elle aide d’autres joueurs à trouver le projet.",
-  nw_note: "Un clic suffit, avec un compte GitHub gratuit. Ce message ne s’affiche qu’une fois.",
+  nw_note: "Un clic suffit, avec un compte GitHub gratuit.",
   nw_ok: "Pas maintenant",
   nw_star: "Mettre une étoile sur GitHub",
   rp_ask: "Le lieu sur la carte ou un élément de cette quête est faux ?",
