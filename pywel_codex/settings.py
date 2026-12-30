@@ -103,7 +103,7 @@ DEFAULTS = {
     "overlayWin": {},       # overlay window as the player left it: {w, h, x, y}
     "pins": [],             # my destinations on the Codex map: [{id, pos, label, t}]
     "build": {},            # set builder: {char, lv, slots: {slot: {k, runes}}}
-    "news": None,           # the last "what is new" window already shown
+    "news": None,           # not used since 3.6.2; settings of older versions still have it
     "firstRun": True,
 }
 

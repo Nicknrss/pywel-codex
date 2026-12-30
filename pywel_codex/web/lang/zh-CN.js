@@ -964,7 +964,7 @@ I18N["zh-CN"] = {
   rp_copied: "已复制报告",
   nw_title: "Pywel Codex 对你有帮助吗？",
   nw_text: "它是由粉丝制作的免费工具。如果觉得有用，请在 GitHub 上点一颗星，帮助更多玩家找到这个项目。",
-  nw_note: "只需一个免费的 GitHub 账号，点一下即可。此消息只显示一次。",
+  nw_note: "只需一个免费的 GitHub 账号，点一下即可。",
   nw_ok: "以后再说",
   nw_star: "在 GitHub 上点星",
   rp_ask: "地图上的位置或此任务的内容有误？",
