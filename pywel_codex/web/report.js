@@ -113,13 +113,17 @@ document.addEventListener('click', e => {
 
 /* What is new, once: after an update, or on the next visit of the website. Kept in the settings, because the
    app's window forgets its localStorage when it closes. Another window open (first steps): next time. */
-const NEWS = 'community';
+const NEWS = 'star';
+let newsLater = false;
 function news() {
   if (!S.cat || !S.view || S.page === 'overlay' || !$('#modal').classList.contains('hidden') || new URLSearchParams(location.search).has('static')) return;
   if (S.status?.settings?.news === NEWS) return;
   try { if (REMOTE && !SITE_MODE && localStorage.getItem('pywel.news') === JSON.stringify(NEWS)) return; } catch { /* no storage: shown */ }
+  // someone new has not used it yet: asked the next time it opens
+  if (newsLater) return;
+  if (!S.status?.settings?.news) { newsLater = true; setSetting('news', 'new').catch(() => {}); return; }
   openModal(`<div class="confirm"><h3>${t('nw_title')}</h3><p>${t('nw_text')}</p><p>${t('nw_note')}</p>
-    <div class="wz-foot"><span class="spacer"></span><button class="btn" id="nwOk">${t('nw_ok')}</button><button class="btn primary" id="nwGo" data-cm="mark">${IC.pin}${t('mk_btn')}</button></div></div>`, 'small');
-  $('#nwOk').onclick = closeModal; $('#nwGo').focus();
+    <div class="wz-foot"><span class="spacer"></span><button class="btn" id="nwOk">${t('nw_ok')}</button><button class="btn primary" id="nwGo">${IC.star}${t('nw_star')}</button></div></div>`, 'small');
+  $('#nwOk').onclick = closeModal; $('#nwGo').onclick = () => { openExternal(REPO_URL); closeModal(); }; $('#nwGo').focus();
   setSetting('news', NEWS).catch(() => {});
 }

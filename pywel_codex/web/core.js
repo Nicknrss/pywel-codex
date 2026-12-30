@@ -26,7 +26,7 @@ const signHTML = () => {
   return `<footer class="app-sign"><div class="fs-in">
     <div class="fs-id"><span class="logo-mini">${logoSVG('logo sm')}</span><div><b>Pywel Codex</b><p>${t('foot_what')}</p></div></div>
     <nav aria-label="${t('foot_go')}"><b>${t('foot_go')}</b>${nav.map(([p, k]) => `<a href="#/${p}">${t('nav_' + k)}</a>`).join('')}</nav>
-    <div class="fs-proj"><b>${t('foot_proj')}</b>${ext(REPO_URL, t('foot_code'))}${ext(REPO_URL + '/issues', t('foot_bug'))}${SITE_MODE ? ext(DL.page, t('foot_app')) : ext(WEB_URL, t('foot_site'))}</div>
+    <div class="fs-proj"><b>${t('foot_proj')}</b>${ext(REPO_URL, t('foot_code'))}${ext(REPO_URL, t('nw_star'))}${ext(REPO_URL + '/issues', t('foot_bug'))}${SITE_MODE ? ext(DL.page, t('foot_app')) : ext(WEB_URL, t('foot_site'))}</div>
     <div class="fs-end"><span>${esc([S.status?.version && t('version') + ' ' + S.status.version].filter(Boolean).join(''))}</span><span>${t('foot_legal')}</span>${ext(AUTHOR_URL, `${GH_ICON}made by Nicknrss`)}</div>
   </div></footer>`;
 };
@@ -95,6 +95,7 @@ async function api(path, body) {
 
 /* ---------------- icons ---------------- */
 const IC = {
+  star: '<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></svg>',
   overview: '<svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg>',
   map: '<svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>',
   guide: '<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M4 19a2 2 0 0 1 2-2h13v4H6a2 2 0 0 1-2-2zM9 8l2 2 4-4"/></svg>',

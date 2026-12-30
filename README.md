@@ -37,6 +37,8 @@ Since 3.0:
 - **Did the game close by itself?** Settings shows how your last game sessions ended, with a report ready to send.
 - **Game Pass, Mac and Linux** fixes, and quests checked against the game files so they point to the right place.
 
+If Pywel Codex helps you, **leave a star** at the top of this page: it helps other players find it.
+
 Every change is in the [releases](../../releases).
 
 ## What you can do
