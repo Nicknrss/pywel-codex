@@ -28,13 +28,13 @@ OLD_URL = "https://nicknrss.github.io/pywel-codex/"  # until 3.6.2: moved_page()
 REPO_URL = "https://github.com/Nicknrss/pywel-codex"
 AUTHOR = "Nicknrss"
 GOOGLE_VERIFY = "HE1cOtlr7EZ00gfC6PZLwz2MVtFUTRsa6ruWdXT6QgU"  # proves to Search Console whose site this is: on every build, or the access is lost
-TITLE = "Pywel Codex: Crimson Desert 100% tracker, interactive map and guide"
+TITLE = "Pywel Codex: the complete Crimson Desert companion, map and 100% guide"
 DESCRIPTION = ("Free Crimson Desert 100% companion by Nicknrss: an interactive map with every chest, wanted "
                "poster, Abyss ruin and collectible, quest walkthroughs, all 41 achievements and progress "
                "tracking. Works in the browser on phones, for PC, PS5 and Xbox players.")
 # what search engines (and anyone without JavaScript) read before the app takes over the page
 INTRO = f"""<section class="seo-intro">
-  <h1>Pywel Codex: the Crimson Desert 100% tracker</h1>
+  <h1>Pywel Codex: the complete Crimson Desert companion</h1>
   <p>{DESCRIPTION}</p>
   <ul>
     <li><b>Interactive map</b> of Pywel drawn like the in-game map: chests, wanted criminals, Abyss ruins, sealed artifacts, constellations, labyrinths, the Abyss and the Great Ocean islands.</li>
@@ -203,7 +203,7 @@ def _index(build: str, locales: list[str], art: dict | None = None) -> str:
             + _seo_head())
     html = html.replace("</head>", head + "</head>")
     html = html.replace("<title>Pywel Codex</title>", f"<title>{TITLE}</title>")
-    html = html.replace('<main id="main"></main>', f'<main id="main">{INTRO}</main>')
+    html = html.replace("</main>", INTRO + "</main>", 1)  # after the loading picture; the app replaces both
     html = html.replace('<script src="core.js"></script>',
                         f'<script>window.PYWEL_SITE = {cfg};</script>\n<script src="core.js"></script>\n<script src="savefile.js"></script>\n<script src="static.js"></script>')
     html = html.replace('<link rel="icon" href="icon.svg" type="image/svg+xml">', '<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">')  # Google takes no SVG

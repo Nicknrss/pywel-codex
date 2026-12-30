@@ -4,7 +4,7 @@
 
 # Pywel Codex
 
-**A free Crimson Desert 100% companion that reads your save and shows only what you have left.**
+**The complete Crimson Desert companion: it reads your save and shows only what you have left. Free.**
 
 Interactive map, quest walkthroughs, factions, challenges, items and all 41 achievements, in 15 languages.<br>
 For Windows, Mac and Linux, and in the [browser](https://pywel-codex.github.io/) for PS5, Xbox, GeForce NOW and phones.

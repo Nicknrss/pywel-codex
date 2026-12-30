@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Pywel Codex
-Comment=Guia 100% de Crimson Desert: mapa ao vivo, missões e conquistas
+Comment=O companheiro completo para Crimson Desert: mapa, guias, itens e conquistas
 Exec=@DIR@/PywelCodex
 Icon=@DIR@/icon.png
 Terminal=false

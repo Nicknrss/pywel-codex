@@ -971,6 +971,8 @@ def test_the_site_keeps_its_google_verification():
     """Search Console loses its owner when the tag is left out of a build (it was, from 2.1.0 to 3.6.0)."""
     from pywel_codex import site
     assert site._index("1", ["en"]).count(f'<meta name="google-site-verification" content="{site.GOOGLE_VERIFY}">') == 1
+    page = site._index("1", ["en"])  # the text for search engines: missing from 1.5.0 to 3.6.3
+    assert page.count("<h1>") == 1 and page.index("<main") < page.index("<h1>") < page.index("</main>")
 
 
 def test_the_old_address_leads_to_the_new_one():
