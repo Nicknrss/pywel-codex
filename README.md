@@ -16,7 +16,7 @@ For Windows, Mac and Linux, and in the [browser](https://pywel-codex.github.io/)
 
 <img src="docs/screenshots/demo.gif" width="860" alt="Pywel Codex demo">
 
-[What's new](#whats-new-in-36) · [Install](#install) · [Bring your save](#bring-your-save) · [Screens](#screens) · [Privacy](#privacy-and-safety) · [FAQ](#faq)
+[What's new](#whats-new-in-37) · [Install](#install) · [Bring your save](#bring-your-save) · [Screens](#screens) · [Privacy](#privacy-and-safety) · [FAQ](#faq)
 
 <sub>made by <b>Nicknrss</b></sub>
 
@@ -24,14 +24,15 @@ For Windows, Mac and Linux, and in the [browser](https://pywel-codex.github.io/)
 
 > A fan project, inspired by [Hyrule Tracker](https://github.com/jv-prado/hyrule-tracker). Not affiliated with Pearl Abyss.
 
-## What's new in 3.6
+## What's new in 3.7
 
+- **The website has a new address:** [pywel-codex.github.io](https://pywel-codex.github.io/). The old one takes you there, with the progress you kept in the browser.
 - **Gold and silver veins on the map.** All 22, in a layer of their own. The ones you have found are marked from your save.
 
 Since 3.0:
 
 - **More is read from your save.** Opened chests, sealed artifacts, Abyss Nexuses and most grottos are marked by themselves.
-- **66 step-by-step guides** for the ancient ruins, mazes, sanctums and Ocean Ruins. Solutions stay hidden until you open them.
+- **68 step-by-step guides** for the ancient ruins, mazes, sanctums and Ocean Ruins. Solutions stay hidden until you open them.
 - **Community.** Send places, guides and notices from the app or the website. Each one is reviewed before it goes online.
 - **Kliff, Damiane and Oongka** are each shown on the map, and you choose who to follow.
 - **Did the game close by itself?** Settings shows how your last game sessions ended, with a report ready to send.
