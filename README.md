@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="pywel_codex/web/icon.png" width="96" alt="Pywel Codex">
+<img src="docs/screenshots/banner.png" width="100%" alt="Pywel Codex, the complete Crimson Desert companion: the map, the home page and the phone version">
 
 # Pywel Codex
 
 **The complete Crimson Desert companion: it reads your save and shows only what you have left. Free.**
 
-Interactive map, quest walkthroughs, factions, challenges, items and all 41 achievements, in 15 languages.<br>
+Interactive map, 68 puzzle guides, quest walkthroughs, items, a set builder and all 41 achievements, in 15 languages.<br>
 For Windows, Mac and Linux, and in the [browser](https://pywel-codex.github.io/) for PS5, Xbox, GeForce NOW and phones.
 
 [![Download for Windows](https://img.shields.io/badge/Windows-Download%20setup.exe-c8402f?style=for-the-badge&logo=windows)](../../releases/latest)
@@ -48,6 +48,8 @@ Every change is in the [releases](../../releases).
 - **Follow any quest step by step**: who to talk to, what to do, where to go and what unlocks it.
 - **Plan your 100%**: story, factions, challenges, exploration and the journal, with the base game and the DLC counted apart.
 - **Get all 41 achievements**: the missable ones come first, each with the steps you still need.
+- **Solve every puzzle**: 68 step-by-step guides for ancient ruins, mazes, sanctums and Ocean Ruins, with the solution hidden until you open it.
+- **Share what you find**: send places, guides and notices to the Community page. Each one is reviewed first.
 - **Look up anything**: items, characters, places, quests and shops, by their name in any of the game's languages.
 - **Build a set**: compare weapons, armor and runes, let the app pick the best pieces and see where to get each one.
 - **Play with the overlay**: the tracked quest and what is near you, on top of the game.
@@ -65,7 +67,7 @@ Every change is in the [releases](../../releases).
 | **Get it** | [Download](../../releases/latest) | [Open the site](https://pywel-codex.github.io/) | *Settings → Open on your phone* |
 
 <div align="center">
-<a href="https://pywel-codex.github.io/"><img src="docs/screenshots/web-phone.png" width="760" alt="Web version on a phone: home, map and opening a save file"></a>
+<a href="https://pywel-codex.github.io/"><img src="docs/screenshots/web-phone.png" width="760" alt="Web version on a phone: home, map and the 100% guide"></a>
 <br><sub>The <a href="https://pywel-codex.github.io/">web version</a> on a phone. Nothing to install, and you can add it to your home screen.</sub>
 </div>
 
@@ -128,8 +130,16 @@ This is the same method [Save Garage](https://github.com/NotHGM/save-garage) use
 <td width="50%"><img src="docs/screenshots/map.png" alt="The game's map"><br><sub><b>The game's map</b>: the in-game look, with only what you have left.</sub></td>
 </tr>
 <tr>
+<td width="50%"><img src="docs/screenshots/veins.png" alt="Gold and silver veins"><br><sub><b>Gold and silver veins</b>: all 22, with the ones you have found marked.</sub></td>
+<td width="50%"><img src="docs/screenshots/guides.png" alt="Puzzle guides"><br><sub><b>Puzzle guides</b>: what you need, the reward and a hidden solution.</sub></td>
+</tr>
+<tr>
 <td width="50%"><img src="docs/screenshots/quest.png" alt="Quests"><br><sub><b>Quests</b>: step by step, with finished steps checked and the next one highlighted.</sub></td>
 <td width="50%"><img src="docs/screenshots/board-quests.png" alt="Board quests"><br><sub><b>Board quests</b>: what your region still has for you to pick up.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/community.png" alt="Community"><br><sub><b>Community</b>: places and guides sent by players, each one reviewed.</sub></td>
+<td width="50%"><img src="docs/screenshots/challenges.png" alt="Challenges"><br><sub><b>Challenges</b>: grouped by type, with a trophy on those that count toward an achievement.</sub></td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/screenshots/greymanes.png" alt="Honorary Greymanes"><br><sub><b>Honorary Greymanes</b>: work skills and ranks, your Trust and where they are.</sub></td>
@@ -150,7 +160,7 @@ This is the same method [Save Garage](https://github.com/NotHGM/save-garage) use
 <td width="50%"><img src="docs/screenshots/factions.png" alt="Factions"><br><sub><b>Factions</b>: one card per kingdom, as in the game's journal.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/screenshots/challenges.png" alt="Challenges"><br><sub><b>Challenges</b>: grouped by type, with a trophy on those that count toward an achievement.</sub></td>
+<td width="50%"><img src="docs/screenshots/explore.png" alt="Exploration"><br><sub><b>Exploration</b>: everything there is to find, with how much you have of each kind.</sub></td>
 <td width="50%"><img src="docs/screenshots/achievements.png" alt="Achievements"><br><sub><b>Achievements</b>: missable ones first, with what is left for each.</sub></td>
 </tr>
 <tr>
@@ -247,7 +257,7 @@ Players can send new places, step-by-step guides and notices from the app or the
 
 **An antivirus or VirusTotal says it is a virus.** It is a false alarm. The app is made in Python and packed with PyInstaller, and it has no paid digital signature, so a few engines (SecureAge and, at times, Microsoft's on VirusTotal) flag it without knowing what it does. The code is all here to read, and the Windows installer's SHA-256 is next to the file on the [release page](https://github.com/Nicknrss/pywel-codex/releases/latest). Download it only from there. If you prefer not to install anything, use the [web version](https://pywel-codex.github.io/).
 
-**My game closes when the app is open.** Update to 3.0 or newer. Older versions read the game's files with up to 7 GB of memory, even with the game running, and could hold a save file open at the moment the game was replacing it. Both are fixed, and live position is off unless you turn it on. If it still happens, [open an issue](../../issues) with your PC's memory and graphics card.
+**My game closes when the app is open.** Update to 3.0 or newer. Older versions read the game's files with up to 7 GB of memory, even with the game running, and could hold a save file open at the moment the game was replacing it. Both are fixed, and live position is off unless you turn it on. A few players still report it, and the cause has not been found. Settings shows how your last game sessions ended and prepares a report you can read before sending: please send it if it happens to you.
 
 **Does the map show gear and random events?** Gear, yes: turn on the optional gear layers. Random events, not yet: the game files have no fixed points for them. If you know a reliable source, open an *issue*.
 

@@ -112,7 +112,7 @@ def _seo_head() -> str:
             '<meta property="og:type" content="website">\n<meta property="og:site_name" content="Pywel Codex">\n'
             f'<meta property="og:title" content="{t}">\n<meta property="og:description" content="{d}">\n'
             f'<meta property="og:url" content="{SITE_URL}">\n<meta property="og:image" content="{SITE_URL}og.png">\n'
-            '<meta property="og:image:width" content="1440">\n<meta property="og:image:height" content="900">\n'
+            '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
             '<meta name="twitter:card" content="summary_large_image">\n'
             f'<meta name="twitter:title" content="{t}">\n<meta name="twitter:description" content="{d}">\n'
             f'<meta name="twitter:image" content="{SITE_URL}og.png">\n'
@@ -319,7 +319,7 @@ def build(out: Path, game: Path | None = None, locales: list[str] | None = None,
         shutil.copyfile(note, out / "notice.json")
     shutil.copytree(ROOT / "docs" / "community", out / "community", ignore=shutil.ignore_patterns(".*"))  # the app reads it from here
     # search engines: where the site is and that it may be indexed
-    shot = ROOT / "docs" / "screenshots" / "map.png"
+    shot = ROOT / "docs" / "screenshots" / "og.png"
     if shot.is_file():
         shutil.copyfile(shot, out / "og.png")
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n", "utf-8")
