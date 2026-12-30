@@ -1480,12 +1480,13 @@ function pageSettings(main) {
       <div class="form-row"><div class="lbl"><b>${t('rebuild')}</b><small>${t('rebuild_d')}</small></div><button class="btn small" id="sRebuild">${IC.refresh}${t('rebuild')}</button></div>
     </section>`}
     <section class="set-card about"><h3>${logoSVG('logo sm')}${t('about')}</h3><p>${t('about_text')}</p><p class="faint small">${t('readonly')}</p>
-      <p class="faint small">${t('credits')}${SITE_MODE ? '' : ` ${t('ps_credit')} <span dir="ltr">GarlicTransfer (earthonion), GPL-3.0. Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)</span>`} <span dir="ltr">Honorary Greymanes: Greymane Atlas (greymane-atlas.netlify.app).</span></p><div class="row-btns"><button class="btn small ghost" id="sGh">${IC.linkOut}GitHub</button>${!S.status?.windowed && !REMOTE ? `<button class="btn small ghost" id="sQuit">${IC.close}${t('quit_app')}</button>` : ''}</div></section>
+      <p class="faint small">${t('credits')}${SITE_MODE ? '' : ` ${t('ps_credit')} <span dir="ltr">GarlicTransfer (earthonion), GPL-3.0. Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)</span>`} <span dir="ltr">Honorary Greymanes: Greymane Atlas (greymane-atlas.netlify.app).</span></p><div class="row-btns"><button class="btn small" id="sStar">${IC.star}${t('nw_star')}</button><button class="btn small ghost" id="sGh">${IC.linkOut}GitHub</button>${!S.status?.windowed && !REMOTE ? `<button class="btn small ghost" id="sQuit">${IC.close}${t('quit_app')}</button>` : ''}</div></section>
   </div>`;
   const set = (k, v) => setSetting(k, v).then(() => { applyTheme(); render(); });
   $$('[data-pal]').forEach(b => b.onclick = () => set('palette', b.dataset.pal));
   $$('#modeSeg button').forEach(b => b.onclick = () => set('theme', b.dataset.m));
   $('#sLoc').onchange = e => { setSetting('locale', e.target.value).then(() => { S.cat = null; render(); }); };
+  $('#sStar').onclick = () => openExternal(REPO_URL);
   $('#sGh').onclick = () => openExternal('https://github.com/Nicknrss/pywel-codex');
   if (SITE_MODE) {
     $('#sExp').onclick = siteExport; $('#sImp').onclick = siteImport; $('#sFile').onclick = openSaveFile; $('#sWiz').onclick = () => openWizard();
