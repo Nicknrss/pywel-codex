@@ -965,3 +965,9 @@ def test_gold_and_silver_veins_are_read_from_the_save():
     fn = re.search(r"  function pointsDone\(p, cat\) \{.*?\n  \}\n", js, re.S)[0]
     out = subprocess.run(["node", "-e", f"const DONE=5;{fn}console.log(JSON.stringify(pointsDone({json.dumps(prog)},{json.dumps(m.cat)})))"], capture_output=True, encoding="utf-8", check=True).stdout
     assert json.loads(out) == want
+
+
+def test_the_site_keeps_its_google_verification():
+    """Search Console loses its owner when the tag is left out of a build (it was, from 2.1.0 to 3.6.0)."""
+    from pywel_codex import site
+    assert site._index("1", ["en"]).count(f'<meta name="google-site-verification" content="{site.GOOGLE_VERIFY}">') == 1

@@ -26,6 +26,7 @@ GUIDES = Path(__file__).parent / "guides"
 SITE_URL = "https://nicknrss.github.io/pywel-codex/"
 REPO_URL = "https://github.com/Nicknrss/pywel-codex"
 AUTHOR = "Nicknrss"
+GOOGLE_VERIFY = "HE1cOtlr7EZ00gfC6PZLwz2MVtFUTRsa6ruWdXT6QgU"  # proves to Search Console whose site this is: on every build, or the access is lost
 TITLE = "Pywel Codex: Crimson Desert 100% tracker, interactive map and guide"
 DESCRIPTION = ("Free Crimson Desert 100% companion by Nicknrss: an interactive map with every chest, wanted "
                "poster, Abyss ruin and collectible, quest walkthroughs, all 41 achievements and progress "
@@ -105,6 +106,7 @@ def _seo_head() -> str:
             'Crimson Desert tracker, Crimson Desert achievements, Crimson Desert trophies, Crimson Desert chests, Crimson Desert wanted posters, '
             'Pywel, Pywel Codex, mapa Crimson Desert, guia Crimson Desert">\n'
             '<meta name="robots" content="index, follow">\n'
+            f'<meta name="google-site-verification" content="{GOOGLE_VERIFY}">\n'
             f'<link rel="canonical" href="{SITE_URL}">\n'
             '<meta property="og:type" content="website">\n<meta property="og:site_name" content="Pywel Codex">\n'
             f'<meta property="og:title" content="{t}">\n<meta property="og:description" content="{d}">\n'
@@ -274,7 +276,7 @@ def build(out: Path, game: Path | None = None, locales: list[str] | None = None,
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         f'  <url><loc>{SITE_URL}</loc><lastmod>{time.strftime("%Y-%m-%d")}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>\n'
         '</urlset>\n', "utf-8")
-    if google_verify:
+    if google_verify and google_verify != GOOGLE_VERIFY:
         (out / "index.html").write_text((out / "index.html").read_text("utf-8").replace(
             "</head>", f'<meta name="google-site-verification" content="{google_verify}">\n</head>'), "utf-8")
     log(f"site pronto em {out}")
