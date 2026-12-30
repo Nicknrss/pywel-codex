@@ -343,6 +343,12 @@ class Model:
                 if done:
                     out[cid] = done
                 continue
+            if cid == "vein":  # the save lists each vein found by its own type, the name of its level file
+                found = {info.get(str(d.get("type")), "").lower() for d in disc}
+                done = [i for i, p in enumerate(pts) if p.get("src") in found]
+                if done:
+                    out[cid] = done
+                continue
             if cid in CHESTS or cid == "cave":
                 done = [i for i, p in enumerate(pts) if (self.cave_done(p, prog) if cid == "cave" else self.chest_open(p, prog))]
                 if done:

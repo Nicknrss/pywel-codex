@@ -16,7 +16,7 @@ For Windows, Mac and Linux, and in the [browser](https://nicknrss.github.io/pywe
 
 <img src="docs/screenshots/demo.gif" width="860" alt="Pywel Codex demo">
 
-[What's new](#whats-new-in-30) · [Install](#install) · [Bring your save](#bring-your-save) · [Screens](#screens) · [Privacy](#privacy-and-safety) · [FAQ](#faq)
+[What's new](#whats-new-in-36) · [Install](#install) · [Bring your save](#bring-your-save) · [Screens](#screens) · [Privacy](#privacy-and-safety) · [FAQ](#faq)
 
 <sub>made by <b>Nicknrss</b></sub>
 
@@ -24,13 +24,18 @@ For Windows, Mac and Linux, and in the [browser](https://nicknrss.github.io/pywe
 
 > A fan project, inspired by [Hyrule Tracker](https://github.com/jv-prado/hyrule-tracker). Not affiliated with Pearl Abyss.
 
-## What's new in 3.0
+## What's new in 3.6
 
-- **Out of the game's way.** Some players reported the game closing with the app open. The cause was never confirmed, but the app now uses about 1 GB instead of up to 6.7 GB to read the game's files, waits for the game to close before doing it, never locks a save, and has live position off by default.
-- **Work skills of the Honorary Greymanes.** Smithing III, Farming II… filter by skill and the best come first.
-- **Mac app**, for Apple Silicon and Intel.
-- **GeForce NOW.** Open the save you download from Steam Cloud, in the app or on the website.
-- **Game Pass on PC.** The app looks for saves in more places and accepts any folder that has them inside.
+- **Gold and silver veins on the map.** All 22, in a layer of their own. The ones you have found are marked from your save.
+
+Since 3.0:
+
+- **More is read from your save.** Opened chests, sealed artifacts, Abyss Nexuses and most grottos are marked by themselves.
+- **66 step-by-step guides** for the ancient ruins, mazes, sanctums and Ocean Ruins. Solutions stay hidden until you open them.
+- **Community.** Send places, guides and notices from the app or the website. Each one is reviewed before it goes online.
+- **Kliff, Damiane and Oongka** are each shown on the map, and you choose who to follow.
+- **Did the game close by itself?** Settings shows how your last game sessions ended, with a report ready to send.
+- **Game Pass, Mac and Linux** fixes, and quests checked against the game files so they point to the right place.
 
 Every change is in the [releases](../../releases).
 
@@ -247,7 +252,7 @@ Players can send new places, step-by-step guides and notices from the app or the
 
 **The app does not find my save (Epic, Game Pass).** Set **Settings → Save folder** to any folder that has your saves inside. If you used *Use my save file* before, also set *Settings → Save* to *Automatic (latest)*. Support for these stores was tested with sample folders only, so if yours is still not found, please [open an issue](../../issues) with the path of the folder. Without Steam, achievements are worked out from your save, and you can mark the others by hand.
 
-**Something was not checked off.** The game does not record some categories in the save (chests, Abyss Ruins, Sealed Artifacts). For those the app lists the places, and since 3.2 you can mark them yourself: click the place on the map and choose *Mark as done*.
+**Something was not checked off.** Chests, sealed artifacts, Abyss Nexuses, gold and silver veins and 58 of the 71 grottos are read from your save. For the rest, such as mines and the other 13 grottos, the save shows nothing we can use: click the place on the map and choose *Mark as done*. If something you finished stays open, use *Report a mistake* on its card.
 
 **Does it work for PlayStation or Xbox players?** Yes. On Xbox the app can download your save from the cloud (*Settings → Bring my save from Xbox*, experimental). On PS5 it can bring your save over your home network with the help of the GarlicSaves service ([how it works](#save-from-your-ps5), experimental). If you prefer, tracking is manual: when the app finds no save on the PC it runs a short questionnaire: which chapter you are on (or whether you finished the story), which factions and challenges you completed and which trophies you have. From then on the 100% guide shows only what is left, and you check off the rest by tapping quests, map points and achievements. You can also open it on your phone on the same network and check things off there. Without a PC, use the [web version](https://nicknrss.github.io/pywel-codex/) right on your phone. To switch between save and manual tracking, go to **Settings → PlayStation and Xbox**.
 

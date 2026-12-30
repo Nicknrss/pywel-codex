@@ -95,6 +95,8 @@ CATEGORIES = [
     ("visione", r"^(abyss_marni_visione_(field|gate)_\d+|visione_chip)$", "each", ["Visione_Chip", "Visione_Chip_Sector", "Visione_Chip_Boss"]),
     ("wanted", r"^wanted_criminal_\d+_gimmick$", "one", []),
     ("mine", r"^\d+_[a-z]+_(dungeon_|neutralzone_)?mine_\d+$", "one", []),
+    # gold and silver veins: a level file each, named like the type the save lists once the vein is found
+    ("vein", r"^vein_minerals_[a-z]+_(gold|silver)_levelindex_\d+$", "one", []),
     ("island", r"^construction_([a-z]+)island_working_\d+_tosidewalk$", "one", []),
     # not shown as markers: everything the expansion places, so its sea and islands count as playable
     ("_dlc_area", r"^.*dlc.*$", "each", []),

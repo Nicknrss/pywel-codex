@@ -943,3 +943,25 @@ def test_objects_around_zero_do_not_move_a_place():
     real, own = [(-12172, 1126, -3330), (-12150, 1098, -3298)], [(22, -35, 31), (18, -30, 28)]
     assert _centroid(real + own) == _centroid(real) == [-12161, 1112, -3314]
     assert _centroid(own) is None and near_zero(own + own + real) and not near_zero(real)
+
+
+def test_gold_and_silver_veins_are_read_from_the_save():
+    """3.6.0: a layer of its own, one place per vein, done when the save lists the vein's own type. App and website agree."""
+    from pywel_codex.compute import Model
+    from pywel_codex.data.points import CATEGORIES
+    rx = re.compile(next(p for c, p, *_ in CATEGORIES if c == "vein"))
+    names = ["vein_minerals_north_gold_levelindex_03", "vein_minerals_south_silver_levelindex_65", "vein_minerals_desert_gold_levelindex_11"]
+    assert all(rx.match(n) for n in names) and not rx.match("vein_minerals_north") and not rx.match("vein_minerals")
+    m = Model.__new__(Model)
+    m.missions = {}
+    m.cat = {"missions": {}, "gimmickTypes": {"1": "Vein_Minerals_North_Gold_Levelindex_03", "2": "MineCopper_04", "3": "Vein_Minerals_Desert_Gold_Levelindex_11"},
+             "points": {"vein": [{"src": n, "pos": [1000 * i, 5, 100]} for i, n in enumerate(names)]}}
+    prog = {"missions": {}, "quests": {}, "taken": [], "bars": [], "opened": [], "discovered": [{"type": 1}, {"type": 2}, {"type": 3}, {"type": 99}]}
+    want = {"vein": [0, 2]}
+    assert m.points_done(prog) == want and m.points_done({**prog, "discovered": [{"type": 99}, {"type": None}]}) == {}
+    if not shutil.which("node"):
+        pytest.skip("node")
+    js = (Path(__file__).parent.parent / "pywel_codex/web/savefile.js").read_text("utf-8").replace("\r\n", "\n")
+    fn = re.search(r"  function pointsDone\(p, cat\) \{.*?\n  \}\n", js, re.S)[0]
+    out = subprocess.run(["node", "-e", f"const DONE=5;{fn}console.log(JSON.stringify(pointsDone({json.dumps(prog)},{json.dumps(m.cat)})))"], capture_output=True, encoding="utf-8", check=True).stdout
+    assert json.loads(out) == want
