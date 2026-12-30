@@ -24,6 +24,7 @@ const GLYPH = {
   visione: 'M12 2.5l4 6.5-4 12.5L8 9zM8 9h8',
   wanted: 'M6 3h12v18H6zM9.5 7.5h5M12 10.5a2.2 2.2 0 1 0 .01 0M9 17h6',
   mine: 'M5 20l8.5-8.5M10.5 4.5c4.5-1.5 8 1 9 4.5M10.5 4.5l9 9M19.5 9c1 2.5.5 4.5-.5 5',
+  vein: 'M3 18l2.5-6h5L13 18zM11 18l2.5-6h5L21 18zM7 11l2.2-5h5.6L17 11z',
   island: 'M12 21v-9M12 12c-2-4-6-4-8-2M12 12c2-4 6-4 8-2M12 12c0-4-2-6-5-7M3 21h18',
   abyss_island: 'M5 10h14l-3 5H8zM9.5 15l2.5 5 2.5-5M12 3v4M9.5 5h5',
   gates: 'M7 21V10a5 5 0 0 1 10 0v11M4 21h16M12 13v.01',
@@ -69,6 +70,7 @@ const MAPCATS = [
   { id: 'bell', group: 'explore', color: '#caa233', on: true },
   { id: 'cave_pt', group: 'explore', color: '#8d7f6a', src: 'cave', on: false },
   { id: 'mine', group: 'explore', color: '#86685a', on: false },
+  { id: 'vein', group: 'explore', color: '#c9932e', on: true },
   { id: 'wanted', group: 'explore', color: '#c0392b', on: true },
   { id: 'island', group: 'dlc', color: '#22a8b5', on: true },
   { id: 'ocean_ruins', group: 'dlc', color: '#3f9fb0', quest: 'Challenge_Standstone_Puzzle_II', on: true },
@@ -92,6 +94,8 @@ const MAPCATS = [
   { id: 'cave', group: 'places', color: '#9fb0ba', kind: 'cave', on: false },
   { id: 'place', group: 'places', color: '#b5b5b5', kind: 'place', on: false },
 ];
+/* categories the save itself tells about: with none done yet they are still followed, not just a list of places */
+const FROM_SAVE = new Set(['sealed_artifact', 'treasure', 'abyss_treasure', 'camp_treasure', 'cave_pt', 'vein']);
 const CATBY = Object.fromEntries(MAPCATS.map(c => [c.id, c]));
 const MAPGROUPS = ['progress', 'explore', 'dlc', 'gear', 'places'];
 function catLabel(c) {
@@ -210,8 +214,9 @@ function mapItems() {
       (cat.points?.[src] || []).forEach((p, i) => {
         if (p.layer === '') return;
         const m = p.mission && mission(p.mission);
-        const sub = c.id === 'wanted' ? wantedSub(p) : p.title ? catLabel(c) : '';
-        out.push({ cat: p.layer || c.id, pos: p.pos, title: p.title || catLabel(c), sub, generic: !p.title, desc: m?.desc || '', quest: p.quest, mission: p.mission, done: doneSet.has(i) || (!!p.mission && missionDone(p.mission, qDone(p.quest))), counts, trackable: counts || (pd[src] != null) || isManual(), src, idx: i });
+        const name = c.id === 'vein' ? t(/_gold_/.test(p.src) ? 'vein_gold' : 'vein_silver') : p.title;
+        const sub = c.id === 'wanted' ? wantedSub(p) : name ? catLabel(c) : '';
+        out.push({ cat: p.layer || c.id, pos: p.pos, title: name || catLabel(c), sub, generic: !name, desc: m?.desc || '', quest: p.quest, mission: p.mission, done: doneSet.has(i) || (!!p.mission && missionDone(p.mission, qDone(p.quest))), counts, trackable: counts || FROM_SAVE.has(c.id) || (pd[src] != null) || isManual(), src, idx: i });
       });
     }
   }
@@ -594,7 +599,7 @@ function loadIcons() {
     }
   }).catch(() => {});
 }
-function iconURL(catId) { return S.mapMeta?.icons && !CATBY[catId]?.group?.startsWith('gear') && !['pin', 'community', 'ocean_ruins'].includes(catId) ? `map/icons/${catId}.png?v=${S.mapMeta.version}` : null; }
+function iconURL(catId) { return S.mapMeta?.icons && !CATBY[catId]?.group?.startsWith('gear') && !['pin', 'community', 'ocean_ruins', 'vein'].includes(catId) ? `map/icons/${catId}.png?v=${S.mapMeta.version}` : null; }
 
 /* ---------- sprites ---------- */
 const SPR = {};

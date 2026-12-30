@@ -342,6 +342,12 @@ const SaveFile = (() => {
         if (got.length) out[cid] = got;
         continue;
       }
+      if (cid === 'vein') {  // each vein found is listed by its own type, the name of its level file
+        const found = new Set(p.discovered.map(d => (cat.gimmickTypes?.[d.type] || '').toLowerCase()));
+        const got = pts.flatMap((pt, i) => found.has(pt.src) ? [i] : []);
+        if (got.length) out[cid] = got;
+        continue;
+      }
       if (cid === 'cave' || ['treasure', 'abyss_treasure', 'camp_treasure'].includes(cid)) {  // compute.py chest_open(), cave_done()
         const open = c => p.opened.some(([x, y, z]) => Math.abs(x - c.pos[0]) < 2 && Math.abs(z - c.pos[2]) < 2 && Math.abs(y - c.pos[1]) < 4);
         const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), type = d => cat.gimmickTypes?.[d.type] || '';
