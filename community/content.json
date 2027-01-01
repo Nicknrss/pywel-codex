@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": 1798553421,
+ "updated": 1798810146,
  "guides": [
   {
    "id": "azure-moon-labyrinth",
@@ -4420,6 +4420,85 @@
     "https://www.ludo.guide/guide/crimson-desert/collectibles-and-locations/all-secret-places-locations-abyss-cressets",
     "https://crimsondesertgame.wiki.fextralife.com/All_Abyss_Artifact_Locations"
    ]
+  },
+  {
+   "id": "strongbox-brookfield-manor",
+   "cat": "strongbox",
+   "for": [],
+   "know": 1002890,
+   "pos": [
+    -7904,
+    540,
+    -3304
+   ],
+   "spoiler": "puzzle",
+   "title": {
+    "pt-BR": "Cofre da Mansão Brookfield",
+    "en": "Brookfield Manor Strongbox",
+    "es": "Caja fuerte: Mansión de Campoarroyo",
+    "es-MX": "Caja fuerte: Mansión Campo del Arroyo",
+    "fr": "Coffre-fort : Manoir de Ruisseterre",
+    "de": "Tresor: Bruchau-Anwesen",
+    "it": "Cassaforte: Maniero di Camporuscello",
+    "pl": "Kasa pancerna: Dwór Brookfield",
+    "ru": "Сейф: Поместье Брукфилд",
+    "tr": "Kasa: Deretarla Malikânesi",
+    "ja": "ブルックフィールド邸の金庫",
+    "ko": "브룩필드 저택 금고",
+    "zh-CN": "布鲁克菲尔德大宅保险箱",
+    "zh-TW": "溪流原野大宅保險箱",
+    "ar": "خزنة: قصر بروكفيلد"
+   },
+   "intro": {
+    "pt-BR": "Cidade de Demeniss, lado nordeste. O cofre fica no segundo andar da mansão, atrás de uma estante giratória. O baú marcado no mapa está na altura desse andar, não na da rua.",
+    "en": "City of Demeniss, northeast side. The strongbox is on the second floor of the manor, behind a rotating bookshelf. The chest marked on the map is at the height of that floor, not of the street."
+   },
+   "needs": {
+    "pt-BR": "Uma máscara: pegar o que está no cofre conta como roubo",
+    "en": "A mask: taking what is inside counts as stealing"
+   },
+   "reward": {
+    "ar": "الوجبة الراقية",
+    "de": "Extravagantes Festmahl",
+    "en": "Extravagant Meal",
+    "es-MX": "Comida extravagante",
+    "es": "Banquete extravagante",
+    "fr": "Repas extravagant",
+    "it": "Pasto prelibato",
+    "ja": "珍味定食",
+    "ko": "별미 정식",
+    "pl": "Znakomita uczta",
+    "pt-BR": "Refeição Farta",
+    "ru": "Роскошная трапеза",
+    "tr": "Eşsiz Lezzetli Yemek",
+    "zh-CN": "佳肴套餐",
+    "zh-TW": "風味套餐"
+   },
+   "steps": [
+    {
+     "t": {
+      "pt-BR": "Os guardas não deixam entrar pela porta da frente. Escale até a varanda do segundo andar e entre por uma janela.",
+      "en": "The guards do not let you in through the front door. Climb to the second-floor balcony and go in through a window."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Gire a estante para chegar ao cofre. Ele tem duas fileiras de teclas: 3 em cima e 5 embaixo. O aparelho ao lado toca a melodia.",
+      "en": "Turn the bookshelf to reach the strongbox. It has two rows of keys: 3 on top and 5 below. The device on its side plays the tune."
+     }
+    },
+    {
+     "t": {
+      "pt-BR": "Toque nesta ordem: 3ª de cima, 3ª de baixo, 4ª de baixo, 5ª de baixo, 4ª de baixo, 3ª de baixo, 5ª de baixo.",
+      "en": "Play them in this order: top 3rd, bottom 3rd, bottom 4th, bottom 5th, bottom 4th, bottom 3rd, bottom 5th."
+     }
+    }
+   ],
+   "by": "sunnieknight",
+   "src": [
+    "https://game8.co/games/Crimson-Desert/archives/587754",
+    "https://patchcrazy.co.uk/all-strongbox-locations-and-puzzle-solutions-in-crimson-desert/"
+   ]
   }
  ],
  "places": [
@@ -4670,6 +4749,50 @@
     "https://mapmaster.io/games/crimson-desert/guides/Memory%20Fragment",
     "https://steamcommunity.com/sharedfiles/filedetails/?id=3836954384"
    ]
+  },
+  {
+   "id": "place-coralwood-grotto",
+   "cat": "secret",
+   "know": 1007007,
+   "pos": [
+    -9711,
+    60,
+    -14143
+   ],
+   "spoiler": "loot",
+   "title": {
+    "ar": "كهف غابة المرجان",
+    "de": "Korallenwald-Höhle",
+    "en": "Coralwood Grotto",
+    "es-MX": "Cueva del Bosque de Coral",
+    "es": "Cueva del Bosque de coral",
+    "fr": "Grotte de la forêt de corail",
+    "it": "Grotta del legno corallino",
+    "ja": "サンゴの森の洞窟",
+    "ko": "산호 숲 동굴",
+    "pl": "Jaskinia w Koralowym Lesie",
+    "pt-BR": "Caverna da Floresta de Coral",
+    "ru": "Пещера кораллового леса",
+    "tr": "Mercan Ormanı Mağarası",
+    "zh-CN": "珊瑚森林洞窟",
+    "zh-TW": "珊瑚森林洞穴"
+   },
+   "imgs": [
+    "place-coralwood-grotto-1.webp",
+    "place-coralwood-grotto-2.webp"
+   ],
+   "how": {
+    "pt-BR": "Grande Oceano, no fundo do Grande Recife de Corais. A entrada fica debaixo d'água: mergulhe até a abertura no paredão e nade para cima. Dentro há ar, e o baú fica no fundo da gruta, entre os cristais.",
+    "en": "The Great Ocean, deep in the Great Coral Reef. The way in is underwater: dive to the opening in the cliffside and swim up. There is air inside, and the chest is at the back of the grotto, among the crystals."
+   },
+   "text": {
+    "pt-BR": "O baú guarda o projeto da Vela das Ondas Azuis. Segundo o próprio jogo, ela só serve em navios especiais.",
+    "en": "The chest holds the blueprint of the Bluewake Sail. The game itself says it only fits certain special ships."
+   },
+   "src": [
+    "https://vulkk.com/database/crimson-desert/items/blueprint-bluewake-sail/"
+   ],
+   "by": "AZ4RIA5"
   }
  ],
  "notices": [],
