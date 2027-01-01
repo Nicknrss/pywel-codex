@@ -1079,6 +1079,7 @@ I18N["tr"] = {
   gw_app: "Codex {n} dk açık",
   gw_noapp: "Codex kaydı yok",
   gw_live: "gerçek zamanlı {n} dk",
+  gw_live_off: "Gerçek zamanlı konum açıktı ve önlem olarak kapatıldı. Ayarlar'dan yeniden açabilirsin.",
   gw_off: "Gerçek zamanlı konumu kapat",
   gw_none: "Bu bilgisayarda oyun günlüğü bulunamadı.",
   gw_what: "Ne yapıyordun? (isteğe bağlı)",

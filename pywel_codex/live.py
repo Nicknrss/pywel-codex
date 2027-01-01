@@ -113,6 +113,7 @@ class LiveReader:
         self.yaw: float | None = None
         self._last_save: tuple | None = None
         self._searches = 0
+        self._lost: int | None = None  # the run of the game where it was looked for and not found
         self._seen_pid: tuple[int, float] | None = None  # (game, when it was first seen)
         self._lock = threading.Lock()
         self._stop = threading.Event()
@@ -137,7 +138,7 @@ class LiveReader:
             return False
         if not self._seen_pid or self._seen_pid[0] != pid:
             self._seen_pid, self._searches = (pid, time.monotonic()), 0
-        if time.monotonic() - self._seen_pid[1] < SETTLE:
+        if pid == self._lost or time.monotonic() - self._seen_pid[1] < SETTLE:
             return False
         h = _k32.OpenProcess(PROCESS_VM_READ | PROCESS_QUERY_LIMITED, False, pid)
         if not h:
@@ -235,14 +236,18 @@ class LiveReader:
         if key == self._last_save:
             return
         self._last_save = key
-        if time.time() - mtime > 20:
+        age = time.time() - mtime
+        if age > 20:
             return
         cur = self._xyz(self.offset) if self.offset is not None else None
+        reach = 50 + 30 * max(0.0, age)  # on a horse a few seconds after the save, the place is right and far from it
         # any of the characters: playing as Damiane, only Kliff was compared, the position never "matched" and the
         # game's memory was searched again after every save
-        if cur and any(abs(cur[0] - h["x"]) < 50 and abs(cur[2] - h["z"]) < 50 for h in [player, *(heroes or [])]):
+        if cur and any(abs(cur[0] - h["x"]) < reach and abs(cur[2] - h["z"]) < reach for h in [player, *(heroes or [])]):
             return
         if self._searches >= SEARCHES:  # not where this version of the game keeps it: stop looking
+            if not _plausible(cur):
+                self._lost = self.pid  # and let go of the game: there is nothing to read in it
             return
         self._searches += 1
         self.calibrate(player["x"], player["y"], player["z"])
@@ -260,7 +265,7 @@ class LiveReader:
                 time.sleep(1.0)
                 continue
             try:
-                if self.h and not self._alive():
+                if self.h and (self._lost == self.pid or not self._alive()):
                     self._close()
                 if not self.h:
                     self.state = "waiting"

@@ -1079,6 +1079,7 @@ I18N["es-MX"] = {
   gw_app: "Codex abierto {n} min",
   gw_noapp: "sin registro de Codex",
   gw_live: "tiempo real {n} min",
+  gw_live_off: "La posición en tiempo real estaba activada y se desactivó por precaución. Puedes volver a activarla en Ajustes.",
   gw_off: "Desactivar la posición en tiempo real",
   gw_none: "No se encontró ningún registro del juego en esta computadora.",
   gw_what: "¿Qué estabas haciendo? (opcional)",

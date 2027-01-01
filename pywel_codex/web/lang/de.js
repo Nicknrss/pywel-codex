@@ -1079,6 +1079,7 @@ I18N["de"] = {
   gw_app: "Codex {n} Min. offen",
   gw_noapp: "keine Codex-Aufzeichnung",
   gw_live: "Echtzeit {n} Min.",
+  gw_live_off: "Die Echtzeitposition war an und wurde vorsichtshalber ausgeschaltet. Du kannst sie in den Einstellungen wieder einschalten.",
   gw_off: "Echtzeitposition ausschalten",
   gw_none: "Auf diesem Computer wurde kein Protokoll des Spiels gefunden.",
   gw_what: "Was hast du gerade gemacht? (optional)",

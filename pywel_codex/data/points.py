@@ -169,7 +169,10 @@ def _chest_points(fs: GameFS, entries: dict, log=print, cache: Path | None = Non
             old = json.loads(Path(cache).read_text("utf-8"))
         except Exception:
             old = {}
-    names = [n for n in sorted(entries) if not n.startswith("treasurebox")]  # treasurebox: the "treasure" category
+    # the kingdoms' own files are the "treasure" category; the expansion's (treasurebox_ocean_01…) have chests of their own.
+    # Those come last: marks made by hand are kept by the point's number in the list
+    kingdoms = re.compile(next(pat for cid, pat, *_ in CATEGORIES if cid == "treasure"))
+    names = sorted((n for n in entries if not kingdoms.match(n)), key=lambda n: (n.startswith("treasurebox"), n))
     found: dict[str, list] = {}
     todo = []
     for n in names:

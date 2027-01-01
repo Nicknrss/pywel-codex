@@ -6,7 +6,7 @@
 
 **The complete Crimson Desert companion: it reads your save and shows only what you have left. Free.**
 
-Interactive map, 68 puzzle guides, quest walkthroughs, items, a set builder and all 41 achievements, in 15 languages.<br>
+Interactive map, 69 puzzle guides, quest walkthroughs, items, a set builder and all 41 achievements, in 15 languages.<br>
 For Windows, Mac and Linux, and in the [browser](https://pywel-codex.github.io/) for PS5, Xbox, GeForce NOW and phones.
 
 [![Download for Windows](https://img.shields.io/badge/Windows-Download%20setup.exe-c8402f?style=for-the-badge&logo=windows)](../../releases/latest)
@@ -26,13 +26,16 @@ For Windows, Mac and Linux, and in the [browser](https://pywel-codex.github.io/)
 
 ## What's new in 3.7
 
+- **Portable version for Windows.** A folder you extract anywhere, with no installer. Your settings and marks stay inside it. [How to use it](#windows-portable-no-installer).
+- **48 chests of the Great Ocean expansion** were missing from the map. They are there now, and the ones you open are read from your save.
+- **Gear on the map can be marked as owned**, from its card. What your save shows you holding is marked by itself.
 - **The website has a new address:** [pywel-codex.github.io](https://pywel-codex.github.io/). The old one takes you there, with the progress you kept in the browser.
 - **Gold and silver veins on the map.** All 22, in a layer of their own. The ones you have found are marked from your save.
 
 Since 3.0:
 
 - **More is read from your save.** Opened chests, sealed artifacts, Abyss Nexuses and most grottos are marked by themselves.
-- **68 step-by-step guides** for the ancient ruins, mazes, sanctums and Ocean Ruins. Solutions stay hidden until you open them.
+- **69 step-by-step guides** for the ancient ruins, mazes, sanctums and Ocean Ruins. Solutions stay hidden until you open them.
 - **Community.** Send places, guides and notices from the app or the website. Each one is reviewed before it goes online.
 - **Kliff, Damiane and Oongka** are each shown on the map, and you choose who to follow.
 - **Did the game close by itself?** Settings shows how your last game sessions ended, with a report ready to send.
@@ -48,7 +51,7 @@ Every change is in the [releases](../../releases).
 - **Follow any quest step by step**: who to talk to, what to do, where to go and what unlocks it.
 - **Plan your 100%**: story, factions, challenges, exploration and the journal, with the base game and the DLC counted apart.
 - **Get all 41 achievements**: the missable ones come first, each with the steps you still need.
-- **Solve every puzzle**: 68 step-by-step guides for ancient ruins, mazes, sanctums and Ocean Ruins, with the solution hidden until you open it.
+- **Solve every puzzle**: 69 step-by-step guides for ancient ruins, mazes, sanctums and Ocean Ruins, with the solution hidden until you open it.
 - **Share what you find**: send places, guides and notices to the Community page. Each one is reviewed first.
 - **Look up anything**: items, characters, places, quests and shops, by their name in any of the game's languages.
 - **Build a set**: compare weapons, armor and runes, let the app pick the best pieces and see where to get each one.
@@ -79,6 +82,12 @@ Every change is in the [releases](../../releases).
 3. On first launch the app reads the game files and draws the map. This takes a few minutes with the game closed, and only happens again when the game or the app needs it.
 
 To uninstall, use Windows *Settings → Apps*. Your saves are never touched.
+
+### Windows, portable (no installer)
+1. Download **`PywelCodex-Portable.zip`** from [Releases](../../releases/latest) and extract the whole folder anywhere you like, for example in Documents or on a USB drive. Do not put it in the game's folder or in *Program Files*.
+2. Open `PywelCodex.exe` inside it.
+
+It is the same app. It makes no shortcuts and no entry in Windows' list of apps, and keeps your settings, marks and map in the folder `data`, next to the program. Updates are installed in the same folder. To remove it, close the app and delete the folder. It starts with its own settings. To bring the marks you made by hand in the installed app, close both and copy `manual.json` from `%LOCALAPPDATA%\PywelCodex` to `data`.
 
 ### Mac
 1. Download **`PywelCodex-macOS-AppleSilicon.dmg`** (M1 or newer) or **`PywelCodex-macOS-Intel.dmg`** from [Releases](../../releases/latest), open it and drag *Pywel Codex* to *Applications*.
@@ -245,7 +254,7 @@ Players can send new places, step-by-step guides and notices from the app or the
 - **Read-only.** Pywel Codex never changes the game or your saves.
 - **Live position (Windows, off by default since 3.0).** To move your character on the map in real time, the app reads its position from the running game's memory. It opens the game with read-only access and never writes to it. It is the only feature that accesses the running game. Turn it on in **Settings → Follow the character in real time**; without it, the map uses the position from your last save.
 - **Out of the game's way.** While the game runs, the app does not read the game's files or draw the map (it waits until you close the game), does not update itself, and reads a save only after the game has finished writing it, without locking the file.
-- **The PC app downloads nothing from the game.** Texts, quests and the map are extracted from your own install, on your machine, and cached in `%LOCALAPPDATA%\PywelCodex` (Windows), `~/Library/Application Support/PywelCodex` (Mac) or `~/.local/share/pywel-codex` (Linux). Only the web version, made for players without the game on a PC, publishes the ready-made catalog and map (`python -m pywel_codex.site`). No game files and no saves go into it.
+- **The PC app downloads nothing from the game.** Texts, quests and the map are extracted from your own install, on your machine, and cached in `%LOCALAPPDATA%\PywelCodex` (Windows; the portable version uses its own folder), `~/Library/Application Support/PywelCodex` (Mac) or `~/.local/share/pywel-codex` (Linux). Only the web version, made for players without the game on a PC, publishes the ready-made catalog and map (`python -m pywel_codex.site`). No game files and no saves go into it.
 - **Xbox cloud (only if you use it).** You sign in on Microsoft's own page; the app never sees your password. Microsoft has no official way for other apps to read these saves, so the app uses Minecraft's public sign-in id (that name may show on the page) and it may stop working at any time. It only sends read requests to Microsoft's servers and never changes or uploads a save. On Windows the sign-in is kept encrypted for your user; *Sign out* deletes it together with the downloaded saves.
 - **PS5 save (only if you use it).** Your encrypted save, which contains your PSN account ID, is sent to GarlicSaves, a third-party service made by fans, and opened on a volunteer's console. The project is not affiliated with it and cannot guarantee what is done with that data. Only Crimson Desert saves are sent. Your PSN password is never asked for, and no save on the PS5 is changed.
 - **No game on this PC (only if you turn it on).** The app then downloads the guide data, the map and the pictures from the project's website.
@@ -257,7 +266,7 @@ Players can send new places, step-by-step guides and notices from the app or the
 
 **An antivirus or VirusTotal says it is a virus.** It is a false alarm. The app is made in Python and packed with PyInstaller, and it has no paid digital signature, so a few engines (SecureAge and, at times, Microsoft's on VirusTotal) flag it without knowing what it does. The code is all here to read, and the Windows installer's SHA-256 is next to the file on the [release page](https://github.com/Nicknrss/pywel-codex/releases/latest). Download it only from there. If you prefer not to install anything, use the [web version](https://pywel-codex.github.io/).
 
-**My game closes when the app is open.** Update to 3.0 or newer. Older versions read the game's files with up to 7 GB of memory, even with the game running, and could hold a save file open at the moment the game was replacing it. Both are fixed, and live position is off unless you turn it on. A few players still report it, and the cause has not been found. Settings shows how your last game sessions ended and prepares a report you can read before sending: please send it if it happens to you.
+**My game closes when the app is open.** Update to 3.0 or newer. Older versions read the game's files with up to 7 GB of memory, even with the game running, and could hold a save file open at the moment the game was replacing it. Both are fixed, and live position is off unless you turn it on. Since 3.7.1, it also turns itself off after the game crashes with it on. A few players still report it, and the cause has not been found. Settings shows how your last game sessions ended and prepares a report you can read before sending: please send it if it happens to you.
 
 **Does the map show gear and random events?** Gear, yes: turn on the optional gear layers. Random events, not yet: the game files have no fixed points for them. If you know a reliable source, open an *issue*.
 
@@ -281,7 +290,7 @@ git clone https://github.com/Nicknrss/pywel-codex && cd pywel-codex
 python -m venv .venv && .venv/bin/pip install -e .      # Windows: .venv\Scripts\pip
 .venv/bin/python -m pywel_codex                         # --browser opens it in a browser
 ```
-Requires Python 3.11 or newer. On Windows you can also start it with `Pywel Codex.bat`. To build the Windows installer, run `.\build.ps1`.
+Requires Python 3.11 or newer. On Windows you can also start it with `Pywel Codex.bat`. To build the Windows installer and the portable version, run `.\build.ps1`.
 
 ```sh
 python -m pytest
@@ -317,6 +326,7 @@ Updates use GitHub's public API. For a private copy of the repository, set the `
 | Local server + live events | `pywel_codex/server.py` |
 | Updates (GitHub Releases) | `pywel_codex/updater.py` |
 | Windows installer | `installer/`, `pywel_codex/winsetup.py` |
+| Portable version | `tools/portable.py`, `pywel_codex/portable.py` |
 | Interface | `pywel_codex/web/` |
 | Interface texts in the other 13 languages | `pywel_codex/web/lang/` |
 | Written guides (achievements, route, factions) | `pywel_codex/guides/` |

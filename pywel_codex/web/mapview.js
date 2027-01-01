@@ -220,7 +220,7 @@ function mapItems() {
       });
     }
   }
-  out.push(...gearPoints());  // cached per catalog; hidden until its layer is on
+  for (const g of gearPoints()) out.push(owns(g.item) ? { ...g, done: true } : g);  // cached per catalog; hidden until its layer is on
   for (const n of cat.nodes) {
     if (!n.title || !CATBY[n.kind]) continue;
     const known = n.knowledge ? learned.has(n.knowledge) : false;
@@ -270,7 +270,7 @@ function gearPoints() {
     if (!pos) continue;
     const k = it.title + '|' + pos.join(',');
     if (seen.has(k)) continue; seen.add(k);
-    GEAR.push({ cat: gearCat(it), pos, title: it.title, sub: how, item: it.key, quest: q?.key, done: false, trackable: false });
+    GEAR.push({ cat: gearCat(it), pos, title: it.title, sub: how, item: it.key, quest: q?.key, done: false, trackable: true });
   }
   return GEAR;
 }
@@ -1141,9 +1141,9 @@ function renderCard() {
     ${why && !it.temp ? `<details class="mc-why"><summary>${IC.book}${t('what_is_this')}</summary><p>${esc(why)}</p></details>` : ''}
     ${gearHere.length ? `<div class="mc-near"><div class="eyebrow">${t('gear_here')}</div><div class="mc-gear">${gearHere.map(x => `<a href="#/items/${x.key}" title="${esc(x.title)}" aria-label="${esc(x.title)}">${itemIcon(x)}<span>${esc(x.title)}</span></a>`).join('')}</div></div>` : ''}
     ${near.length ? `<div class="mc-near"><div class="eyebrow">${t('quests_here')}</div>${near.map(x => `<button class="mc-q" data-quest="${x.key}">${IC.quests}<span class="grow">${esc(x.title)}<small>${esc(t('cat_' + questCategory(x)))} · ${esc(t('st_' + qStatus(x.key)))}</small></span>${IC.chev}</button>`).join('')}</div>` : ''}
-    <div class="mc-meta">${it.temp ? '' : it.done ? `<span class="badge ok">${IC.check}${t(c.group === 'places' ? 'known' : 'st_done')}</span>` : c.group === 'places' ? `<span class="badge">${t('unknown')}</span>` : it.trackable === false ? '' : `<span class="badge warn">${t('remaining_one')}</span>`}
+    <div class="mc-meta">${it.temp ? '' : it.done ? `<span class="badge ok">${IC.check}${t(c.group === 'places' ? 'known' : gi ? 'own_on' : 'st_done')}</span>` : c.group === 'places' ? `<span class="badge">${t('unknown')}</span>` : it.trackable === false ? '' : `<span class="badge warn">${t('remaining_one')}</span>`}
       ${d != null ? `<span class="badge">${IC.compass}${distLabel(d)}</span>` : ''}${reg?.chain?.length > 1 ? `<span class="faint">${esc(reg.chain.slice(1).join(' · '))}</span>` : ''}</div>
-    <div class="mc-actions ${it.ask ? 'hidden' : ''}">${it.mission ? manualMissionBtn(it.mission, q) : manualPointBtn(it)}${!it.mission && it.cat === 'quests' ? manualQuestBtn(q) : ''}${q ? `<button class="btn small primary" data-quest="${q.key}">${IC.quests}${t('open_guide')}</button>` : ''}
+    <div class="mc-actions ${it.ask ? 'hidden' : ''}">${gi ? ownBtn(gi, true) : it.mission ? manualMissionBtn(it.mission, q) : manualPointBtn(it)}${!it.mission && it.cat === 'quests' ? manualQuestBtn(q) : ''}${q ? `<button class="btn small primary" data-quest="${q.key}">${IC.quests}${t('open_guide')}</button>` : ''}
       ${pinBtn(it.pos, it.title, it.temp && it.cat === 'pin')}<button class="btn small" id="cardCenter">${IC.target}${t('center')}</button>${it.cat === 'pin' ? '' : reportBtn('map', 0)}</div>`;
   $('#cardClose').onclick = () => { S.mapSel = null; renderCard(); S.mapLayer?.schedule(); };
   const pl = $('#pinLabel'); if (pl) { pl.oninput = () => { const b = el.querySelector('[data-pin]'); if (b) b.dataset.label = pl.value.trim() || t('cat_map_pin'); }; setTimeout(() => pl.focus(), 30); }

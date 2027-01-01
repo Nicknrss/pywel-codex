@@ -36,7 +36,9 @@ async function openGameRuns() {
     catch { $('.gw-log').open = true; getSelection().selectAllChildren($('.gw-log pre')); }
   };
 }
-function gameClosed() {
+function gameClosed(e) {
+  let off = false; try { off = !!JSON.parse(e.data).liveOff; } catch { /* nothing more to say */ }
+  if (off && S.status?.settings) S.status.settings.livePosition = false;
   if (REMOTE || S.page === 'overlay') return;
-  toast(`${IC.flag}<div><b>${t('gw_told')}</b><span>${t('gw_told_d')}</span></div>`, { ms: 60000, action: t('gw_btn'), onAction: openGameRuns });
+  toast(`${IC.flag}<div><b>${t('gw_told')}</b><span>${off ? t('gw_live_off') + ' ' : ''}${t('gw_told_d')}</span></div>`, { ms: 60000, action: t('gw_btn'), onAction: openGameRuns });
 }

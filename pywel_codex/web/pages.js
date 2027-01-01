@@ -1465,7 +1465,7 @@ function pageSettings(main) {
       <div class="form-row"><div class="lbl"><b>${t('mm_quiz')}</b><small>${t('mm_quiz_d')}</small></div><button class="btn small" id="sWiz">${IC.refresh}${t('mm_quiz_btn')}</button></div>
     </section>
     <section class="set-card" data-net><h3>${IC.download}${t('updates')}</h3>
-      <div class="form-row"><div class="lbl"><b>${t('version')} ${esc(st?.version || '')}</b><small>${u.checking ? t('upd_checking') : u.available ? t('upd_available', { v: esc(u.latest) }) : u.error === 'not-found' ? t('upd_private') : u.error ? t('upd_offline') : u.latest ? t('upd_latest') : '—'}</small></div>
+      <div class="form-row"><div class="lbl"><b>${t('version')} ${esc(st?.version || '')}${st?.portable ? ' · portable' : ''}</b><small>${u.checking ? t('upd_checking') : u.available ? t('upd_available', { v: esc(u.latest) }) : u.error === 'not-found' ? t('upd_private') : u.error ? t('upd_offline') : u.latest ? t('upd_latest') : '—'}</small></div>
         <button class="btn small" id="sUpd">${IC.refresh}${t('upd_check')}</button></div>
       <div class="form-row"><div class="lbl"><b>${t('upd_auto')}</b><small>${t('upd_auto_d')}</small></div><input type="checkbox" class="switch" id="sAuto" aria-label="${t('upd_auto')}" ${s.autoUpdate !== false ? 'checked' : ''}></div>
     </section>

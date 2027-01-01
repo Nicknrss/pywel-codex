@@ -1,5 +1,6 @@
 ﻿# Builds the Windows app and its installer:
 #   dist\PywelCodex\PywelCodex.exe             (the app folder)
+#   dist\PywelCodex-Portable.zip             (the same app with no installer, also on the release, always this name)
 #   dist\PywelCodex-Setup.exe                 (the installer that goes on the GitHub release, always this name)
 $ErrorActionPreference = 'Continue'  # native tools print warnings on stderr; failures are checked by exit code
 Set-Location $PSScriptRoot
@@ -36,6 +37,10 @@ Copy-Item -Force ps5helper\poc\*.py dist\PywelCodex\ps5\source\poc
 $payload = 'build\payload.zip'
 if (Test-Path $payload) { Remove-Item $payload }
 Compress-Archive -Path 'dist\PywelCodex\*' -DestinationPath $payload -CompressionLevel Optimal
+
+# 2b. the portable edition: the same folder in a zip, with the file that makes it portable
+& $py tools\portable.py
+if ($LASTEXITCODE) { throw 'portable falhou' }
 
 # 3. the installer (one file)
 & $py -m PyInstaller --noconfirm --clean --noupx --onefile --windowed --name PywelCodex-Setup --version-file build\v_setup.txt `

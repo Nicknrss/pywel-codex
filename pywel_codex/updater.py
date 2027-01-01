@@ -3,7 +3,7 @@
 On every start the app asks GitHub for the latest release. When it is newer than the running
 version, the page offers it (or, with auto-update on, installs it right away): on Windows the
 release's setup.exe runs in update mode, waits for this process to close and starts the new
-version; on Linux the release archive replaces the installed folder and the app restarts.
+version (the portable edition is replaced in its own folder, see portable.py); on Linux the release archive replaces the installed folder and the app restarts.
 """
 
 from __future__ import annotations
@@ -22,8 +22,9 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from . import __version__
+from . import __version__, portable
 from .edition import OFFLINE
+from .settings import app_dir
 
 REPO = "Nicknrss/pywel-codex"
 API = f"https://api.github.com/repos/{REPO}/releases/latest"
@@ -57,6 +58,10 @@ MAC_ASSET = "PywelCodex-macOS-%s.dmg" % ("AppleSilicon" if platform.machine() ==
 FIXED_ASSET = "PywelCodex-Setup.exe" if os.name == "nt" else MAC_ASSET if sys.platform == "darwin" else "PywelCodex-linux-x86_64.tar.gz"
 
 
+def fixed_asset() -> str:
+    return portable.ASSET if portable.home() else FIXED_ASSET
+
+
 def latest_from_page() -> tuple[str, str]:
     """(tag, page url) from github.com's own /releases/latest redirect: unlike the REST API it has
     no 60-requests-an-hour limit per address, which a shared or busy connection runs out of."""
@@ -71,6 +76,8 @@ def latest_from_page() -> tuple[str, str]:
 
 def asset_name_matches(name: str) -> bool:
     n = name.lower()
+    if portable.home():
+        return n == portable.ASSET.lower()
     if os.name == "nt":
         return n.endswith(".exe") and "setup" in n
     if sys.platform == "darwin":
@@ -102,9 +109,11 @@ class Updater:
                 notes, url = (rel.get("body") or "")[:4000], rel.get("html_url") or PAGE
             except Exception:  # the API's hourly limit (403), or it is down: the release page still answers
                 tag, url = latest_from_page()
-                self._asset = {"name": FIXED_ASSET, "size": 0,
-                               "browser_download_url": f"https://github.com/{REPO}/releases/download/{tag}/{FIXED_ASSET}"}
+                self._asset = {"name": fixed_asset(), "size": 0,
+                               "browser_download_url": f"https://github.com/{REPO}/releases/download/{tag}/{fixed_asset()}"}
                 notes = ""
+            if portable.home() and portable.failed(tag, app_dir()):
+                self._asset = None  # could not take its place last time: by hand, from the release page
             newer = _ver(tag) > _ver(__version__)
             self.state.update(latest=tag.lstrip("v"), available=newer, notes=notes, url=url, hasAsset=bool(self._asset))
         except Exception as e:  # offline, private repository…
@@ -155,7 +164,13 @@ class Updater:
     def _install(self, on_quit) -> None:
         try:
             f = self._download()
-            if os.name == "nt":
+            if portable.home():
+                new = portable.stage(f, app_dir())
+                f.unlink(missing_ok=True)
+                portable.launch(new / portable.EXE, "--swap", str(portable.home()), "--wait", str(os.getpid()))
+                time.sleep(0.5)
+                on_quit()
+            elif os.name == "nt":
                 # the installer waits for this process, installs silently and starts the new version
                 flags = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
                 subprocess.Popen([str(f), "/update", f"/wait={os.getpid()}", f"/dir={Path(sys.executable).resolve().parent}"], creationflags=flags, close_fds=True)

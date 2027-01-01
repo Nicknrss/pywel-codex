@@ -146,6 +146,8 @@ def _on_crash(main) -> bool:
 
 def run_window(url: str, settings, state) -> None:
     import os
+    from . import portable
+    portable.unblock()
     import webview
     api = Api(url, settings)
     webview.settings["ALLOW_DOWNLOADS"] = True  # saving the progress file asks where to put it

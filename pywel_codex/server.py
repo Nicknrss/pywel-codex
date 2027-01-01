@@ -21,7 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urlparse
 
-from . import __version__, builder, gentle, savefile, steam, stores
+from . import __version__, builder, gentle, portable, savefile, steam, stores
 from .compute import Model
 from .gamewatch import GameWatch, report as game_report
 from .live import LiveReader, supported as live_supported
@@ -150,7 +150,15 @@ class State:
         self._game_was = False
         self.live = LiveReader(settings, self._on_live) if live_supported() else None
         self.other_at = -1e9  # when a phone or another device last asked for something
-        self.gamewatch = GameWatch(app_dir() / "game-runs.json", self._facts, lambda r: self.emit("gameclosed", r))
+        self.gamewatch = GameWatch(app_dir() / "game-runs.json", self._facts, self._on_game_end)
+
+    def _on_game_end(self, r: dict) -> None:
+        """The game did not close the usual way. After a crash the only part of the app that reads the running game
+        stays off until the player turns it on again (#21)."""
+        if r["state"] == "crash" and r.get("live") and self.s.get("livePosition"):
+            self.s.set("livePosition", False)
+            r = {**r, "liveOff": True}
+        self.emit("gameclosed", r)
 
     def _facts(self) -> dict:
         """What the app is doing next to the game, for the notes on how its runs end."""
@@ -677,6 +685,7 @@ class State:
             "manual": self.manual.data,
             "lan": lan_urls(self.lan_httpd.server_address[1]) if self.lan_httpd else [],
             "update": self.updater.state,
+            "portable": bool(portable.home()),
             "platform": PLATFORM,
             "offline": OFFLINE,
             "gameRunning": gentle.game_running(),

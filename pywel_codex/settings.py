@@ -9,10 +9,14 @@ import sys
 import threading
 from pathlib import Path
 
+from . import portable
+
 SUPPORTED_LOCALES = ["pt-BR", "en", "es", "es-MX", "fr", "de", "it", "pl", "ru", "tr", "ja", "ko", "zh-CN", "zh-TW", "ar"]
 
 
 def app_dir() -> Path:
+    if portable.data():
+        return portable.data()
     if os.name == "nt":
         base = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData/Local")
         d = Path(base) / "PywelCodex"
@@ -113,6 +117,8 @@ class Settings:
         self.path = path or app_dir() / "settings.json"
         self._lock = threading.Lock()
         self.data = dict(DEFAULTS)
+        if portable.home():
+            self.data["port"] = portable.PORT
         self.live_was_on = False
         if self.path.is_file():
             try:

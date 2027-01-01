@@ -7,9 +7,9 @@ import sys
 import time
 import webbrowser
 
-from . import APP_NAME, __version__
+from . import APP_NAME, __version__, portable
 from .server import start
-from .settings import Settings
+from .settings import Settings, app_dir
 
 
 def trust_store() -> None:
@@ -70,7 +70,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--version", action="version", version=__version__)
     ap.add_argument("--uninstall", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--quiet", action="store_true", help=argparse.SUPPRESS)
+    ap.add_argument("--swap", help=argparse.SUPPRESS)  # an update of the portable edition
+    ap.add_argument("--wait", type=int, default=0, help=argparse.SUPPRESS)
     args = ap.parse_args(argv)
+    if args.swap:
+        from pathlib import Path
+        from .portable import swap
+        return swap(Path(args.swap), args.wait)
     if args.uninstall and sys.platform == "win32":
         from .winsetup import uninstall
         return uninstall(args.quiet)
@@ -81,6 +87,8 @@ def main(argv: list[str] | None = None) -> int:
         settings.data["port"] = args.port
     elif not args.server and _already_running(settings.get("port")):
         return 0
+    if portable.home():
+        portable.tidy(app_dir())
     httpd, state = start(settings)
     url = f"http://127.0.0.1:{httpd.server_address[1]}/"
     state.on_show = lambda: webbrowser.open(url)

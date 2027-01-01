@@ -11,7 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import APP_NAME, __version__
+from . import APP_NAME, __version__, portable
 
 EXE = "PywelCodex.exe"
 OURS = (EXE, "_internal", "ps5")  # all the installer puts in the install folder
@@ -140,7 +140,7 @@ def _t(key: str) -> str:
 def uninstall(quiet: bool = False) -> int:
     """Called as ``PywelCodex.exe --uninstall``: remove shortcuts, the registry entry and the program folder."""
     here = Path(sys.executable).resolve().parent
-    if not getattr(sys, "frozen", False) or not (here / EXE).is_file():
+    if not getattr(sys, "frozen", False) or not (here / EXE).is_file() or portable.home():  # portable: its folder is deleted by hand
         print("Só a versão instalada pode ser desinstalada assim.", file=sys.stderr)
         return 1
     if not quiet and _msg(_t("un_ask"), 0x4 | 0x20) != 6:  # MB_YESNO | MB_ICONQUESTION -> IDYES
