@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import os
 import threading
 import time
 
-from . import APP_NAME
+from . import APP_NAME, glass
 
 
 OVERLAY_MIN = (200, 160)
@@ -33,34 +34,64 @@ class Api:
     def __init__(self, url: str, settings):
         self.url = url
         self.settings = settings
-        self.overlay = None
+        self._overlay = None  # the underscore keeps the page from walking through the window itself
+        self._hotkey, self._was = None, None  # while on the game: the styles the window had
         self._lock, self._timer, self._box = threading.Lock(), None, {}
 
     def toggle_overlay(self) -> bool:
         import webview
-        if self.overlay is not None:
+        if self._overlay is not None:
             try:
-                self.overlay.destroy()
+                self._overlay.destroy()
             except Exception:
                 pass
-            self.overlay = None
+            self._overlay_gone()
             return False
         try:
             screens = [(s.x, s.y, s.width, s.height) for s in webview.screens]
         except Exception:
             screens = []
         box = overlay_box(self.settings.get("overlayWin"), screens)
-        self.overlay = win = webview.create_window(
-            f"{APP_NAME} · Overlay", self.url + "#/overlay", **box,
+        self._overlay = win = webview.create_window(
+            f"{APP_NAME} · Overlay", self.url + "#/overlay", js_api=self, **box,
             on_top=bool(self.settings.get("overlayOnTop")), frameless=False, easy_drag=True,
             background_color="#141414", min_size=OVERLAY_MIN)
-        win.events.closed += lambda: setattr(self, "overlay", None)
+        win.events.closed += self._overlay_gone
         win.events.resized += lambda w, h: self._keep(w=w, h=h)
         win.events.moved += lambda x, y: self._keep(x=x, y=y)
         return True
 
+    def _overlay_gone(self) -> None:
+        self._overlay, self._was = None, None
+        if self._hotkey:
+            self._hotkey.stop()
+            self._hotkey = None
+
+    def overlay_glass(self) -> bool | None:
+        """The overlay goes onto the game (no frame, see-through, clicks pass) or back to a window.
+        None: it cannot, or the key that brings it back is taken by another program."""
+        win = self._overlay
+        if os.name != "nt" or win is None:
+            return None
+        if self._hotkey is None:
+            self._hotkey = glass.Hotkey(self.overlay_glass)
+        if not self._hotkey.ok:
+            self._hotkey = None
+            return None
+        hwnd = win.native.Handle.ToInt64()
+        on = self._was is None
+        if on:
+            self._was = glass.put_on(hwnd, self.settings.get("overlayOpacity"))
+        else:
+            was, self._was = self._was, None
+            glass.take_off(hwnd, was, bool(self.settings.get("overlayOnTop")))
+        win.evaluate_js(f"ovGlass({str(on).lower()})")
+        return on
+
     def _keep(self, **now) -> None:
         """Remember the overlay's size and place, once the player stops dragging it."""
+        if self._was is not None:
+            return  # on the game it has no frame: the size to remember is the window's
         if now.get("x", 0) < -30000 or now.get("w", 999) < OVERLAY_MIN[0] or now.get("h", 999) < OVERLAY_MIN[1]:
             return  # minimised
         with self._lock:

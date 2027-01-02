@@ -384,7 +384,7 @@ function wantedHint() {
     const pts = (S.cat.points?.wanted || []).filter(p => qs.has(p.quest) && wantedState(p) !== 'done');
     if (!pts.length) return;
     if (!catOn('wanted')) { saveMapPrefs({ cats: { ...mapPrefs().cats, wanted: true } }); S.mapLayer.setItems(filteredItems()); renderMapSide(); }
-    S.follow = false; $('#tFollow')?.classList.remove('on');
+    followOff();
     S.map.fitBounds(L.latLngBounds(pts.map(p => [p.pos[2], p.pos[0]])).pad(0.2), { maxZoom: 5 });
   };
 }
@@ -917,7 +917,9 @@ function heroChoices() {
   return hs.length < 2 || !p?.id || p.live || (REMOTE && !SITE_MODE) ? [] : hs;  // in real time it is the one being played
 }
 /* the follow button opens the choice of who to follow, beside it; picking the one being followed stops following */
-function setFollow(on) { S.follow = on; $('#tFollow')?.classList.toggle('on', on); drawHeroPick(); if (on) updatePlayer(S.map, true); }
+const smartOn = () => S.status?.settings?.smartView === true;
+function followOff() { S.follow = false; $('#tFollow')?.classList.remove('on'); $('#tSmart')?.classList.remove('on'); }
+function setFollow(on) { S.follow = on; $('#tFollow')?.classList.toggle('on', on); $('#tSmart')?.classList.toggle('on', on && smartOn()); drawHeroPick(); if (on) updatePlayer(S.map, true); }
 function openHeroPick(open) {
   const box = $('#heroPop'); if (!box) return;
   box.classList.toggle('hidden', !open); $('#tFollow')?.setAttribute('aria-expanded', String(open));
@@ -953,9 +955,29 @@ function updatePlayer(map, follow, live) {
     setMapStyle(map, up ? 'abyss' : surfaceStyle());
     map.fire('layerchange');
   }
+  if (smartOn() && !(Date.now() - S.smartHold < 15000) && smartFit(map, p, up)) return;
   // live updates come every ~0.2 s: short linear pans read as a smooth glide
   map.panTo([p.z, p.x], live ? { animate: true, duration: 0.22, easeLinearity: 1, noMoveStart: true } : { animate: true, duration: 0.6 });
 }
+/* where the player is going: the place of the tracked quest, or else the nearest of their own destinations */
+function smartDest() {
+  const tr = S.view?.tracked, m = tr && mission(tr.mission), pos = tr && (tr.pos || S.view?.missionPos?.[tr.mission] || m?.pos);
+  if (pos) return pos;
+  return (S.status?.settings?.pins || []).map(x => x.pos).filter(x => x?.length === 3).sort((a, b) => distTo(a) - distTo(b))[0];
+}
+/* Smart view: character and destination both on screen, closer as they get closer. The map stays still while both
+   fit well: it only moves when one reaches the edge or there is a clearly better zoom. False: nowhere to go. */
+function smartFit(map, p, up) {
+  const d = smartDest(); if (!d || inAbyss(d) !== up) return false;
+  const b = L.latLngBounds([[p.z, p.x], [d[2], d[0]]]), want = Math.max(map.getMinZoom(), Math.min(6.5, map.getBoundsZoom(b.pad(0.3))));
+  const now = Date.now(); if (now - map._smartAt < 700) return true;  // still gliding to the last one
+  if (map.getBounds().pad(-0.1).contains(b) && want - map.getZoom() < 0.5) return true;
+  map._smartAt = now;
+  map.setView(b.getCenter(), want, { animate: true, duration: 0.5 });
+  return true;
+}
+const smartHold = () => { if (smartOn()) S.smartHold = Date.now(); };  // zoomed by hand: leave it so for a while
+async function setSmart(on) { S.smartHold = 0; await setSetting('smartView', on); }
 function destroyMap() {
   if (S.map) { try { S.map.remove(); } catch {} }
   S.map = null; S.mapLayer = null; S.mapSel = null;
@@ -1020,6 +1042,7 @@ function pageMap(main) {
       </div>
       <div class="map-tools">
         <button class="tool ${S.follow ? 'on' : ''}" id="tFollow" title="${t('follow')}">${IC.target}</button>
+        <button class="tool ${S.follow && smartOn() ? 'on' : ''}" id="tSmart" title="${t('smart_view')}. ${t('smart_view_d')}" aria-label="${t('smart_view')}">${IC.smart}</button>
         <div class="hero-pop hidden" id="heroPop"></div>
         <button class="tool ${pr.names ? 'on' : ''}" id="tNames" title="${t('names')}"><b>Aa</b></button>
         <button class="tool ${pr.regions ? 'on' : ''}" id="tRegions" title="${t('regions')}">${IC.compass}</button>
@@ -1051,7 +1074,7 @@ function pageMap(main) {
   $('#mapMark').onclick = () => startMark(!S.placing);
   startMark(!!S.placing);
   map.on('dragend zoomend', () => rcSend(true));
-  map.on('dragstart', () => { if (S.follow) { S.follow = false; $('#tFollow')?.classList.remove('on'); } });
+  map.on('dragstart', () => { if (S.follow) { followOff(); } });
   $('#sideBtn').onclick = () => setSide(!S.ui.sideHidden);
   $('#sideShade').onclick = () => setSide(true);
   const syncSeg = () => $$('#styleSeg button').forEach(x => x.classList.toggle('on', x.dataset.s === map._style));
@@ -1062,6 +1085,8 @@ function pageMap(main) {
     setMapStyle(map, b.dataset.s); saveMapPrefs({ style: b.dataset.s }); syncSeg(); S.mapLayer.setItems(filteredItems()); renderMapSide();
   });
   $('#tFollow').onclick = () => { if (heroChoices().length) openHeroPick($('#heroPop').classList.contains('hidden')); else setFollow(!S.follow); };
+  $('#tSmart').onclick = () => { const on = !(S.follow && smartOn()); setSmart(on); if (on) { setFollow(true); if (S.view?.player && !smartDest()) toast(t('smart_none')); } else $('#tSmart').classList.remove('on'); };
+  map.getContainer().addEventListener('wheel', smartHold, { passive: true }); $('#tIn').addEventListener('click', smartHold); $('#tOut').addEventListener('click', smartHold);
   $('#tNames').onclick = () => { const v = !mapPrefs().names; saveMapPrefs({ names: v }); $('#tNames').classList.toggle('on', v); S.mapLayer.schedule(); };
   if ($('#tReveal')) $('#tReveal').onclick = () => {
     const v = mapPrefs().reveal === 'progress' ? 'all' : 'progress';
@@ -1106,7 +1131,7 @@ function markHere(ll) {
 }
 function mapGoto(g) {
   if (!S.map) return;
-  S.follow = false; $('#tFollow')?.classList.remove('on');
+  followOff();
   if (g.cat && !catOn(g.cat)) { const cats = { ...mapPrefs().cats, [g.cat]: true }; saveMapPrefs({ cats }); S.mapLayer.setItems(filteredItems()); renderMapSide(); }
   showLayerOf(g.pos);
   S.map.setView([g.pos[2], g.pos[0]], Math.max(S.map.getZoom(), 4.75));
@@ -1212,7 +1237,7 @@ function renderMapSide() {
   if ($('#allOn')) { $('#allOn').onclick = () => setAll(true); $('#allOff').onclick = () => setAll(false); }
   $$('[data-res]', el).forEach(b => b.onclick = () => {
     const it = S.ui.mapRes[+b.dataset.res];
-    S.follow = false; $('#tFollow')?.classList.remove('on');
+    followOff();
     showLayerOf(it.pos);
     S.map.setView([it.pos[2], it.pos[0]], Math.max(S.map.getZoom(), 5));
     S.mapSel = it; renderCard(); S.mapLayer.schedule();

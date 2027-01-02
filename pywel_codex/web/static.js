@@ -18,7 +18,7 @@ function siteLocale() {
   const nav = (navigator.language || 'en');
   return SITE_LOCALES.find(l => l === nav) || SITE_LOCALES.find(l => l.slice(0, 2) === nav.slice(0, 2)) || 'en';
 }
-const SITE_DEFAULTS = { theme: 'dark', palette: 'stone', trackedOpen: true, spoilers: false, mapLayers: {}, overlay: {}, followPlayer: false, nearbyRadius: 1500 };
+const SITE_DEFAULTS = { theme: 'dark', palette: 'stone', trackedOpen: true, spoilers: false, mapLayers: {}, overlay: {}, followPlayer: false, smartView: false, nearbyRadius: 1500 };
 function siteSettings() { return { ...SITE_DEFAULTS, ...lsGet('settings', {}), locale: siteLocale() }; }
 
 const MANUAL_EMPTY = { enabled: true, asked: false, platform: null, chapter: null, factions: [], challenges: [], quests: {}, missions: {}, points: {}, achievements: [], achAt: {}, know: [], own: {}, loveSkip: false, updated: 0 };

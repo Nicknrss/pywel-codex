@@ -635,6 +635,19 @@ def test_overlay_reopens_where_it_was_left():
     assert tiny == {"width": OVERLAY_MIN[0], "height": 1080}
 
 
+def test_the_overlay_pinned_over_the_game():
+    """3.7.3: what it may look like, and the size to remember stays the one the window had with its frame."""
+    from pywel_codex import glass
+    from pywel_codex.window import Api
+    assert [glass.opacity(v) for v in (0.6, 0, 5, None)] == [0.6, 0.3, 1.0, 0.92]
+    api = Api("http://x/", {})
+    assert api.overlay_glass() is None  # no overlay open
+    api._was = (1, 2)
+    api._keep(w=500, h=500)
+    assert not api._box and api._timer is None
+    assert not [n for n in vars(api) if not n.startswith("_") and n not in ("url", "settings")]  # the page is given every public name
+
+
 def test_bells_are_where_they_ring():
     """Each bell's mission is named after the quest's village: its place is the bell, not the village."""
     import os

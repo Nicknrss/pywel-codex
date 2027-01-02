@@ -95,6 +95,7 @@ DEFAULTS = {
     "lanKey": None,         # made the first time; a new one whenever control is turned off
     "nearbyRadius": 1500,
     "followPlayer": True,
+    "smartView": False,     # the map keeps the character and the destination in view, and zooms to do it
     "livePosition": False,  # follow the character in real time by reading the running game (read-only)
     "hero": None,           # whose place the map shows (kliff | damian | oongka); None: who the save says is being played
     "liveAsked": False,     # 3.0 turned it off for everyone once: it is the player's choice from then on

@@ -26,7 +26,7 @@ function rcSend(view) {
 function rcDo(c) {
   if (REMOTE || S.page === 'overlay') return;
   if (typeof c.hash === 'string' && c.hash.startsWith('#/') && !c.hash.startsWith('#/overlay') && location.hash !== c.hash) location.hash = c.hash;
-  if (c.view) setTimeout(() => { if (!S.map) return; S.follow = false; $('#tFollow')?.classList.remove('on'); S.map.setView([c.view[0], c.view[1]], c.view[2]); }, 60);
+  if (c.view) setTimeout(() => { if (!S.map) return; followOff(); S.map.setView([c.view[0], c.view[1]], c.view[2]); }, 60);
 }
 function openControl() {
   const can = rcCan(), s = S.status?.settings || {};

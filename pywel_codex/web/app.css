@@ -610,7 +610,9 @@ html:has(body.overlay), body.overlay { background: var(--bg); min-height: 100vh;
 .ov-done { align-self: flex-start; }
 /* the text and buttons follow the chosen size; the map does not (it measures the pointer itself) */
 .ov-info > *, .ov-tools, .ov-paused { zoom: var(--ovz, .9); }
-.ov-size { display: flex; align-items: center; gap: 8px; } .ov-size .btn { min-width: 34px; justify-content: center; }
+.ov-size input[type=range] { accent-color: var(--accent); min-width: 0; } .ov-size { display: flex; align-items: center; gap: 8px; } .ov-size .btn { min-width: 34px; justify-content: center; }
+/* on the game: nothing to press */
+body.glass .ov-tools, body.glass .ov-paused { display: none; } body.glass .ov-info { overflow: hidden; }
 /* a small window is a mini-map; its settings then take the whole window */
 @media (max-height: 300px) {
   .ov { grid-template-rows: 1fr 0; } .ov .ov-info { padding: 0; overflow: hidden; }

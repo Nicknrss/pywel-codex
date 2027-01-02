@@ -1160,12 +1160,22 @@ function ovItems(ctx) {
   const style = S.map?._style || surfaceStyle(), want = new Set(ctx?.cats || []);
   return (S.mapAll || []).filter(i => !i.done && i.cat !== 'active' && i.cat !== 'quests' && onLayer(i, style) && (ovCatOn(i.cat) || want.has(i.cat) || i.cat === 'tracked' || i.cat === 'pin'));
 }
+/* On the game (Windows): no frame, see-through, and the clicks go to the game. The app's window does it; the key brings it back. */
+const OV_KEY = 'Ctrl+Shift+F9';
+window.addEventListener('pywebviewready', () => { if (S.status?.platform === 'windows') $('#ovGlassBtn')?.classList.remove('hidden'); });
+function ovGlassAsk() {
+  openModal(`<h2>${t('ov_glass')}</h2><p>${t('ov_glass_d', { k: OV_KEY })}</p><p class="muted">${t('ov_glass_n')}</p><div class="wz-foot"><span class="spacer"></span><button class="btn primary" id="ovGo">${t('ov_glass_go')}</button></div>`);
+  $('#ovGo').onclick = async () => { closeModal(); if (await window.pywebview?.api?.overlay_glass?.() == null) toast(t('ov_glass_no', { k: OV_KEY })); };
+}
+function ovGlass(on) { document.body.classList.toggle('glass', on); S.ui.ovSet = false; $('#ovSetBtn')?.classList.remove('on'); S.ovPause = 0; if (S.page === 'overlay' && S.map) pageOverlay($('#main')); }
 function pageOverlay(main) {
   if (!S.mapMeta || !S.cat) { main.innerHTML = firstRun(); return; }
   if (!S.map || !$('#map')) {
     main.innerHTML = `<div class="ov"><div class="ov-map"><div id="map"></div>
         <div class="ov-tools"><button class="tool" id="ovZin" title="+"><b>+</b></button><button class="tool" id="ovZout" title="−"><b>−</b></button>
-        <button class="tool ${S.ui.ovSet ? 'on' : ''}" id="ovSetBtn" title="${t('ov_show')}">${IC.layers}</button></div>
+        <button class="tool ${S.ui.ovSet ? 'on' : ''}" id="ovSetBtn" title="${t('ov_show')}">${IC.layers}</button>
+        <button class="tool ${smartOn() ? 'on' : ''}" id="ovSmartV" title="${t('smart_view')}. ${t('smart_view_d')}" aria-label="${t('smart_view')}">${IC.smart}</button>
+        <button class="tool ${window.pywebview && S.status?.platform === 'windows' ? '' : 'hidden'}" id="ovGlassBtn" title="${t('ov_glass')}. ${t('ov_glass_d', { k: OV_KEY })}" aria-label="${t('ov_glass')}">${IC.glass}</button></div>
         <div class="ov-paused hidden" id="ovPaused"><button class="btn small primary" id="ovResume">${IC.target}${t('follow')}</button></div>
       </div><div class="ov-info" id="ovInfo"></div></div>`;
     const p = S.view?.player;
@@ -1175,8 +1185,11 @@ function pageOverlay(main) {
     S.map.on('dragstart', () => { S.ovPause = Date.now(); $('#ovPaused')?.classList.remove('hidden'); });
     S.map.on('layerchange', () => S.mapLayer.setItems(ovItems(ovCtx())));
     $('#ovResume').onclick = () => { S.ovPause = 0; $('#ovPaused').classList.add('hidden'); updatePlayer(S.map, true); };
-    $('#ovZin').onclick = () => S.map.zoomIn(0.5);
-    $('#ovZout').onclick = () => S.map.zoomOut(0.5);
+    $('#ovZin').onclick = () => { smartHold(); S.map.zoomIn(0.5); };
+    $('#ovZout').onclick = () => { smartHold(); S.map.zoomOut(0.5); };
+    $('#map').addEventListener('wheel', smartHold, { passive: true });
+    $('#ovSmartV').onclick = () => { const on = !smartOn(); setSmart(on); $('#ovSmartV').classList.toggle('on', on); if (on) $('#ovResume').onclick(); };
+    $('#ovGlassBtn').onclick = ovGlassAsk;
     $('#ovSetBtn').onclick = () => { S.ui.ovSet = !S.ui.ovSet; $('#ovSetBtn').classList.toggle('on', S.ui.ovSet); renderOvInfo(); };
   }
   S.mapAll = mapItems();
@@ -1224,6 +1237,7 @@ function renderOvInfo(ctx = ovCtx()) {
     const cats = MAPCATS.filter(c => !['active', 'quests', 'tracked'].includes(c.id) && (S.mapAll || []).some(i => i.cat === c.id));
     body = `<div class="ov-set"><label class="ov-sw"><input type="checkbox" class="switch" id="ovSmart" ${pr.smart ? 'checked' : ''}><span><b>${t('ov_smart')}</b><small>${t('ov_smart_d')}</small></span></label>
       <label class="ov-sw"><input type="checkbox" class="switch" id="ovList" ${pr.list ? 'checked' : ''}><span><b>${t('ov_list')}</b></span></label>
+      <label class="ov-size"><b>${t('ov_opacity')}</b><input type="range" class="grow" id="ovOpac" min="30" max="100" step="5" value="${Math.round((S.status?.settings?.overlayOpacity ?? .92) * 100)}"></label>
       <div class="ov-size"><b>${t('ov_text')}</b><span class="spacer"></span><button class="btn small" data-ovt="-1" aria-label="${t('ov_text')} −" ${pr.text === OV_TEXT[0] ? 'disabled' : ''}>−</button><span class="cnt">${pr.text}%</span><button class="btn small" data-ovt="1" aria-label="${t('ov_text')} +" ${pr.text === OV_TEXT.at(-1) ? 'disabled' : ''}>+</button></div>
       <div class="eyebrow">${t('ov_show')}</div>
       <div class="ov-chips">${cats.map(c => `<button class="ov-chip ${ovCatOn(c.id) ? 'on' : ''}" data-ovc="${c.id}">${badgeHTML(c.id, 18)}<span>${esc(catLabel(c))}</span></button>`).join('')}</div>
@@ -1247,6 +1261,7 @@ function renderOvInfo(ctx = ovCtx()) {
   $$('[data-ovc]', el).forEach(b => b.onclick = () => { const cats = { ...ovPrefs().cats, [b.dataset.ovc]: !ovCatOn(b.dataset.ovc) }; ovSave({ cats }); b.classList.toggle('on'); S.mapLayer?.setItems(ovItems(ovCtx())); });
   $$('[data-ovt]', el).forEach(b => b.onclick = () => { const p = ovPrefs(); ovSave({ text: OV_TEXT[OV_TEXT.indexOf(p.text) + +b.dataset.ovt] ?? p.text }); renderOvInfo(); });
   const sm = $('#ovSmart'); if (sm) sm.onchange = e => { ovSave({ smart: e.target.checked }); S.mapLayer?.setItems(ovItems(e.target.checked ? questContext() : null)); };
+  const op = $('#ovOpac'); if (op) op.onchange = e => setSetting('overlayOpacity', +e.target.value / 100);
   const li = $('#ovList'); if (li) li.onchange = e => ovSave({ list: e.target.checked });
   const dn = $('#ovSetDone'); if (dn) dn.onclick = () => { S.ui.ovSet = false; $('#ovSetBtn')?.classList.remove('on'); renderOvInfo(); };
   $$('[data-goto]', el).forEach(r => r.onclick = () => { const pos = r.dataset.goto.split(',').map(Number); S.ovPause = Date.now(); $('#ovPaused')?.classList.remove('hidden'); S.map.setView([pos[2], pos[0]], Math.max(S.map.getZoom(), 5)); });
