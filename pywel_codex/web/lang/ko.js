@@ -779,6 +779,8 @@ I18N["ko"] = {
   live_st_live: "실시간",
   live_st_waiting: "게임 꺼짐",
   live_st_searching: "찾는 중…",
+  live_st_denied: "Windows에서 게임 읽기를 허용하지 않았습니다. 게임을 관리자 권한으로 실행 중이라면 Codex도 관리자 권한으로 여세요.",
+  live_st_lost: "이번 세션에서 캐릭터를 찾지 못했습니다. 옵션을 껐다가 다시 켜면 재시도합니다.",
   live_game: "실시간 · 게임",
   tracked_open: "추적 중인 의뢰의 가이드 열기",
   tracked_open_d: "게임에서 다른 의뢰를 추적하면 그 가이드가 저절로 열립니다.",

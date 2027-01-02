@@ -779,6 +779,8 @@ I18N["es"] = {
   live_st_live: "En directo",
   live_st_waiting: "Juego cerrado",
   live_st_searching: "Buscando…",
+  live_st_denied: "Windows no permitió leer el juego. Si se ejecuta como administrador, abre también el Codex como administrador.",
+  live_st_lost: "No se encontró al personaje en esta partida. Apaga y enciende la opción para intentarlo de nuevo.",
   live_game: "En directo · juego",
   tracked_open: "Abrir la guía de la misión en seguimiento",
   tracked_open_d: "Cuando sigues otra misión en el juego, su guía se abre sola.",

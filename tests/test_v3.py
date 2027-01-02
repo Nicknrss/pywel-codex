@@ -548,6 +548,50 @@ def test_real_time_does_not_search_the_game_again_when_another_character_is_play
 
 
 @pytest.mark.skipif(os.name != "nt", reason="Windows")
+def test_real_time_uses_the_place_that_moves_not_the_copy_a_save_leaves(monkeypatch):
+    """#34: the position only changed when the game saved."""
+    import ctypes
+    from pywel_codex import live
+    mem = (ctypes.c_float * 65536)()  # stands in for the game's data, in this very process
+    copy, real = 100, 5000
+    def put(i, x, z): mem[i], mem[i + 1], mem[i + 2], mem[i + 3] = x, 600.0, z, 1.0
+    class Cfg(dict):
+        def set(self, k, v): self[k] = v
+    cfg = Cfg(livePosition=True)
+    r = live.LiveReader(cfg, lambda p: None)
+    r.h = live._k32.OpenProcess(live.PROCESS_VM_READ | live.PROCESS_QUERY_LIMITED, False, os.getpid())
+    r.base, r.size, r.build = ctypes.addressof(mem), ctypes.sizeof(mem), "b"
+    try:
+        r.offset = copy * 4  # what 3.7.1 may have remembered
+        save = lambda x, z: {"x": x, "y": 600.0, "z": z}
+        put(copy, -10000, -4000); put(real, -10000, -4000)
+        r.saw_save(save(-10000, -4000), time.time())
+        assert r.offset == copy * 4 and not r._searches  # nothing says it is wrong yet
+        put(copy, -9900, -4000); put(real, -9895, -4000)  # saved again, 100 m on, and the character kept walking
+        r.saw_save(save(-9900, -4000), time.time())
+        assert r.offset is None and {copy * 4, real * 4} <= set(r._found)
+        r.saw_save(save(-9900, -4001), time.time())
+        assert r._searches == 1  # standing still is no reason to search again
+        for i in range(live.PROOF):
+            put(real, -9894 + i, -4000)
+            r._prove()
+        assert r.offset == real * 4 and cfg["liveOffsets"] == {"b": real * 4} and not r._found
+    finally:
+        live._k32.CloseHandle(r.h)
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows")
+def test_real_time_says_when_windows_refuses(monkeypatch):
+    from pywel_codex import live
+    r = live.LiveReader({"livePosition": True}, lambda p: None)
+    monkeypatch.setattr(live, "game_pid", lambda: 4)  # the system's own process: nobody may read it
+    monkeypatch.setattr(live, "SETTLE", 0)
+    assert not r._attach() and r._denied
+    monkeypatch.setattr(live, "game_pid", lambda: None)
+    assert not r._attach() and not r._denied
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows")
 def test_the_bundled_certificates_are_added_to_those_of_windows(monkeypatch):
     import ssl
     from pywel_codex.__main__ import trust_store

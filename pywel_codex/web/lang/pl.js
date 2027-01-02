@@ -779,6 +779,8 @@ I18N["pl"] = {
   live_st_live: "Na żywo",
   live_st_waiting: "Gra zamknięta",
   live_st_searching: "Szukanie…",
+  live_st_denied: "System Windows nie pozwolił na odczyt gry. Jeśli działa jako administrator, otwórz Codex także jako administrator.",
+  live_st_lost: "Nie znaleziono postaci w tej sesji. Wyłącz i włącz opcję, aby spróbować ponownie.",
   live_game: "Na żywo · gra",
   tracked_open: "Otwieraj poradnik śledzonego zadania",
   tracked_open_d: "Gdy zaczniesz śledzić w grze inne zadanie, jego poradnik otworzy się sam.",

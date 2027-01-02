@@ -779,6 +779,8 @@ I18N["de"] = {
   live_st_live: "Live",
   live_st_waiting: "Spiel geschlossen",
   live_st_searching: "Suche läuft …",
+  live_st_denied: "Windows hat das Lesen des Spiels nicht erlaubt. Läuft es als Administrator, öffne auch den Codex als Administrator.",
+  live_st_lost: "Die Figur wurde in dieser Sitzung nicht gefunden. Schalte die Option aus und wieder ein, um es erneut zu versuchen.",
   live_game: "Live · Spiel",
   tracked_open: "Guide der verfolgten Quest öffnen",
   tracked_open_d: "Wenn du im Spiel eine andere Quest verfolgst, öffnet sich ihr Guide von selbst.",

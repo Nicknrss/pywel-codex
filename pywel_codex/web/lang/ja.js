@@ -779,6 +779,8 @@ I18N["ja"] = {
   live_st_live: "ライブ",
   live_st_waiting: "ゲーム未起動",
   live_st_searching: "検索中…",
+  live_st_denied: "Windowsによりゲームの読み取りが許可されませんでした。ゲームを管理者として実行している場合は、Codexも管理者として開いてください。",
+  live_st_lost: "このセッションではキャラクターが見つかりませんでした。設定をオフにしてからオンにすると再試行します。",
   live_game: "ライブ · ゲーム",
   tracked_open: "追跡中の依頼のガイドを開く",
   tracked_open_d: "ゲームで別の依頼を追跡すると、そのガイドが自動で開きます。",

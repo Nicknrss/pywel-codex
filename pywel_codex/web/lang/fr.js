@@ -779,6 +779,8 @@ I18N["fr"] = {
   live_st_live: "En direct",
   live_st_waiting: "Jeu fermé",
   live_st_searching: "Recherche…",
+  live_st_denied: "Windows n’a pas autorisé la lecture du jeu. S’il est lancé en tant qu’administrateur, ouvrez aussi le Codex en tant qu’administrateur.",
+  live_st_lost: "Le personnage n’a pas été trouvé pendant cette session. Désactivez puis réactivez l’option pour réessayer.",
   live_game: "En direct · jeu",
   tracked_open: "Ouvrir le guide de la quête suivie",
   tracked_open_d: "Quand tu suis une autre quête dans le jeu, son guide s’ouvre tout seul.",

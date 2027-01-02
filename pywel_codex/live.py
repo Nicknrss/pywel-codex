@@ -7,9 +7,10 @@ the save). This module opens the game with read-only rights (PROCESS_VM_READ), r
 bytes three times a second and hands them to the server.
 
 A game patch moves the global. When the known offset stops making sense, the reader recalibrates
-by itself: right after the game writes a save, the character stands exactly where the save says,
-so it searches the executable's writable data for those three floats and remembers the offset
-for that build of the game.
+by itself: right after the game writes a save, the character stands about where the save says,
+so it searches the executable's writable data for three such floats. The game also keeps copies
+that only change when it saves, so the offset remembered for that build of the game is one that
+was seen moving the way a character does.
 
 Windows only; elsewhere (and when anything fails) the tracker keeps using the save.
 """
@@ -34,6 +35,8 @@ TICK = 0.33                  # seconds between reads while attached
 SETTLE = 45                  # seconds a just opened game is left alone: it is loading
 SEARCHES = 3                 # searches of its memory in one run of the game, at most
 PIECE = 1 << 20              # the search for a lost position reads this much at a time, with a pause between
+NEAR = 40.0                  # how far from the saved place the character may already be when it is searched for
+PROOF = 4                    # reads in which a place in memory moved like a character, to trust it
 WORLD = 40000.0              # |x|, |z| of anything inside the playable world (Abyss included)
 
 if os.name == "nt":
@@ -96,6 +99,11 @@ def _plausible(v) -> bool:
             and -2000 < v[1] < 20000 and (abs(v[0]) > 1 or abs(v[2]) > 1))
 
 
+def _walked(a, b) -> bool:
+    """From one read to the next: a step or a ride, not standing still nor the jump of a copy made by a save."""
+    return 0.02 < math.dist(a, b) < 25
+
+
 class LiveReader:
     """Polls the running game for the player's position; `on_change(pos | None)` on every move."""
 
@@ -109,10 +117,15 @@ class LiveReader:
         self.build = ""
         self.offset: int | None = None
         self.pos: dict | None = None
-        self.state = "off"      # off | waiting (no game) | searching (game, offset unknown) | live
+        self.state = "off"      # off | waiting (no game) | denied (Windows refuses) | searching (offset unknown) | lost (gave up) | live
         self.yaw: float | None = None
         self._last_save: tuple | None = None
         self._searches = 0
+        self._moves = 0         # reads in which the offset in use moved like a character
+        self._moves_at_save = 0
+        self._saved_at: dict | None = None  # where the save before this one was made
+        self._found: dict[int, list] = {}   # offsets a search found, until one moves: offset -> [last read, moves, distance]
+        self._denied = False
         self._lost: int | None = None  # the run of the game where it was looked for and not found
         self._seen_pid: tuple[int, float] | None = None  # (game, when it was first seen)
         self._lock = threading.Lock()
@@ -123,6 +136,7 @@ class LiveReader:
         if self.h:
             _k32.CloseHandle(self.h)
         self.h, self.pid, self.offset = None, None, None
+        self._found, self._moves, self._moves_at_save, self._saved_at = {}, 0, 0, None
         if self.pos is not None:
             self.pos = None
             self.on_change(None)
@@ -133,6 +147,7 @@ class LiveReader:
 
     def _attach(self) -> bool:
         pid = game_pid()
+        self._denied = False
         if not pid:
             self._seen_pid = None
             return False
@@ -142,9 +157,11 @@ class LiveReader:
             return False
         h = _k32.OpenProcess(PROCESS_VM_READ | PROCESS_QUERY_LIMITED, False, pid)
         if not h:
+            self._denied = True
             return False
         mod = _module(pid)
         if not mod:
+            self._denied = True
             _k32.CloseHandle(h)
             return False
         self.h, self.pid = h, pid
@@ -171,7 +188,8 @@ class LiveReader:
         if not b:
             return None
         x, y, z, w = struct.unpack("<4f", b)
-        return (x, y, z) if w == 0.0 else None
+        # what follows the position tells a wrong default from a right one; an offset that was seen moving needs no such sign
+        return (x, y, z) if w == 0.0 or off != DEFAULT_OFFSET else None
 
     def _camera_yaw(self, x: float, z: float) -> float | None:
         """Where the camera looks, as a compass heading like the save's yaw (90 = east); None unless it is clearly the
@@ -193,7 +211,8 @@ class LiveReader:
 
     # -- calibration -----------------------------------------------------------
     def calibrate(self, x: float, y: float, z: float) -> bool:
-        """Find the global holding (x, y, z) in the executable's writable data (read-only search)."""
+        """Find what holds a place near (x, y, z) in the executable's writable data (read-only search).
+        `_prove` then keeps the one that moves."""
         if not self.h:
             return False
         import numpy as np
@@ -212,26 +231,44 @@ class LiveReader:
                         continue
                     a = np.frombuffer(data[: len(data) // 4 * 4], dtype=np.float32)
                     with np.errstate(all="ignore"):
-                        m = ((np.abs(a[:-3] - x) < 1.5) & (np.abs(a[1:-2] - y) < 1.5)
-                             & (np.abs(a[2:-1] - z) < 1.5) & (a[3:] == 0))
+                        m = (np.abs(a[:-2] - x) < NEAR) & (np.abs(a[1:-1] - y) < NEAR) & (np.abs(a[2:] - z) < NEAR)
                     for i in np.nonzero(m)[0]:
                         hits.append(mbi.BaseAddress - self.base + at + int(i) * 4)
             addr = mbi.BaseAddress + mbi.RegionSize
-        if not hits:
-            return False
-        off = DEFAULT_OFFSET if DEFAULT_OFFSET in hits else hits[0]
-        self.offset = off
+        found = {}
+        for off in hits[:256]:
+            v = self._xyz(off)
+            if _plausible(v):
+                found[off] = [v, 0, math.dist(v, (x, y, z))]
+        self._found = found
+        return bool(found)
+
+    def _prove(self) -> None:
+        """Among the places a search found, use the one that moves like a character."""
+        found = self._found  # the thread that watches the save may start another search meanwhile
+        for off, c in found.items():
+            v = self._xyz(off)
+            if not _plausible(v):
+                continue
+            c[1] += _walked(c[0], v)
+            c[0] = v
+        moving = [o for o, c in found.items() if c[1] >= PROOF]
+        if not moving:
+            return
+        off = DEFAULT_OFFSET if DEFAULT_OFFSET in moving else min(moving, key=lambda o: found[o][2])
+        self.offset, self._moves, self._moves_at_save, self._found = off, PROOF, 0, {}
         saved = dict(self.s.get("liveOffsets") or {})
         saved = {k: v for k, v in saved.items() if k == self.build or len(saved) < 4}
         saved[self.build] = off
         self.s.set("liveOffsets", saved)
-        return True
 
     def saw_save(self, player: dict | None, mtime: float, heroes: list[dict] | None = None) -> None:
         """The save changed: if the game is running and the position global is lost, a fresh
         save is the moment the character stands exactly at the saved position."""
         if not player or not self.h:
             return
+        before, self._saved_at = self._saved_at, player
+        moved, self._moves_at_save = self._moves > self._moves_at_save, self._moves
         key = (mtime, player.get("x"))
         if key == self._last_save:
             return
@@ -241,15 +278,22 @@ class LiveReader:
             return
         cur = self._xyz(self.offset) if self.offset is not None else None
         reach = 50 + 30 * max(0.0, age)  # on a horse a few seconds after the save, the place is right and far from it
+        # it says the same as the save, but stood still while the character went from one save to the next: a copy
+        went = before is not None and math.hypot(player["x"] - before["x"], player["z"] - before["z"]) > 10
+        if self._found and not went:
+            return  # a search already has its candidates: they wait for the character to move
+        frozen = went and not moved
         # any of the characters: playing as Damiane, only Kliff was compared, the position never "matched" and the
         # game's memory was searched again after every save
-        if cur and any(abs(cur[0] - h["x"]) < reach and abs(cur[2] - h["z"]) < reach for h in [player, *(heroes or [])]):
+        if cur and not frozen and any(abs(cur[0] - h["x"]) < reach and abs(cur[2] - h["z"]) < reach for h in [player, *(heroes or [])]):
             return
         if self._searches >= SEARCHES:  # not where this version of the game keeps it: stop looking
-            if not _plausible(cur):
+            if frozen or not _plausible(cur):
                 self._lost = self.pid  # and let go of the game: there is nothing to read in it
             return
         self._searches += 1
+        if frozen:
+            self.offset = None  # the map shows the save's place, as such, until the right one is found
         self.calibrate(player["x"], player["y"], player["z"])
         if self.yaw is None:
             self.yaw = player.get("yaw")
@@ -262,6 +306,7 @@ class LiveReader:
                 if self.h:
                     self._close()
                 self.state = "off"
+                self._lost, self._searches = None, 0  # turned on again by the player: a fresh start
                 time.sleep(1.0)
                 continue
             try:
@@ -273,9 +318,15 @@ class LiveReader:
                         last_find = time.time()
                         if self._attach():
                             self.yaw = seed_yaw()
+                    if self._denied:
+                        self.state = "denied"
+                    elif self._lost is not None and self._seen_pid and self._seen_pid[0] == self._lost:
+                        self.state = "lost"
                     if not self.h:
                         time.sleep(1.0)
                         continue
+                if self._found:
+                    self._prove()
                 with self._lock:
                     v = self._xyz(self.offset) if self.offset is not None else None
                 if not _plausible(v):
@@ -283,11 +334,13 @@ class LiveReader:
                     if self.pos is not None:
                         self.pos = None
                         self.on_change(None)
-                    time.sleep(1.0)
+                    time.sleep(TICK if self._found else 1.0)
                     continue
                 self.state = "live"
                 x, y, z = v
                 p = self.pos
+                if p is not None and _walked((p["x"], p["y"], p["z"]), v):
+                    self._moves += 1
                 cam = self._camera_yaw(x, z)
                 turned = cam is not None and (self.yaw is None or abs((cam - self.yaw + 180) % 360 - 180) > 2)
                 if turned:

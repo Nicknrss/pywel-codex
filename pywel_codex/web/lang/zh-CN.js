@@ -779,6 +779,8 @@ I18N["zh-CN"] = {
   live_st_live: "实时",
   live_st_waiting: "游戏未运行",
   live_st_searching: "搜索中…",
+  live_st_denied: "Windows 不允许读取游戏。如果游戏以管理员身份运行，请也以管理员身份打开 Codex。",
+  live_st_lost: "本次游戏中未找到角色。关闭再打开此选项即可重试。",
   live_game: "实时 · 游戏",
   tracked_open: "打开追踪任务的指南",
   tracked_open_d: "在游戏中追踪另一个任务时，它的指南会自动打开。",

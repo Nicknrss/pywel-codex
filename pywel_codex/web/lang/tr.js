@@ -779,6 +779,8 @@ I18N["tr"] = {
   live_st_live: "Canlı",
   live_st_waiting: "Oyun kapalı",
   live_st_searching: "Aranıyor…",
+  live_st_denied: "Windows oyunun okunmasına izin vermedi. Oyun yönetici olarak çalışıyorsa Codex’i de yönetici olarak açın.",
+  live_st_lost: "Karakter bu oturumda bulunamadı. Yeniden denemek için seçeneği kapatıp açın.",
   live_game: "Canlı · oyun",
   tracked_open: "Takip edilen görevin rehberini aç",
   tracked_open_d: "Oyunda başka bir görevi takip ettiğinde rehberi kendiliğinden açılır.",
