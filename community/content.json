@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": 1798810146,
+ "updated": 1798875777,
  "guides": [
   {
    "id": "azure-moon-labyrinth",
@@ -4806,6 +4806,26 @@
    -12161.2,
    1111.8,
    -3314.0
+  ],
+  "Mission_HernandCastle_Finale_BluemontManor_Rupert": [
+   -10692,
+   557,
+   -4197
+  ],
+  "Mission_HernandCastle_Finale_BluemontManor_Rupert_0": [
+   -10692,
+   557,
+   -4197
+  ],
+  "Mission_Slum_Finale_LifeSavor": [
+   -10781,
+   654,
+   -2756
+  ],
+  "Mission_Slum_Finale_LifeSavor_0": [
+   -10781,
+   654,
+   -2756
   ]
  }
 }
